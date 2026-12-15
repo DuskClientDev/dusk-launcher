@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dusk Launcher</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.6; color: #333; }
+    .header { border-bottom: 2px solid #1e1e28; padding-bottom: 1rem; margin-bottom: 1rem; }
+    .tagline { color: #666; font-size: 1.2rem; margin: 1rem 0; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0; }
+    .feature { background: #f8f8f8; padding: 1rem; border-radius: 8px; border: 1px solid #e0e0e0; }
+    code { background: #e8e8e8; padding: 2px 4px; border-radius: 4px; font-size: 0.9em; }
+    .badge { display: inline-block; padding: 2px 6px; background: #1e1e28; color: #fff; font-size: 0.8rem; border-radius: 3px; margin-left: 4px; }
+    .highlight { background: #1e1e28; color: #c5c5c5; padding: 1rem; border-radius: 4; margin: 1rem 0; overflow-x: auto; }
+    .footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e0e0e0; color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Dusk Launcher</h1>
+    <p class="tagline">Minecraft: Java Edition 26.3 launcher, rewritten in Rust</p>
+  </div>
+
+  <section class="features">
+    <div class="feature">
+      <h3>🎨 Themes</h3>
+      <p>10 unique themes from <code>dusk_themes.zip</code>: Dusk, Neon Afterdark, Ember Cabin, Verdant Wilds, Frostbound, Aurora Drift, Sakura Night, Sunset Harbor, Tempest, Frostlight</p>
+    </div>
+    <div class="feature">
+      <h3>🌙 Night Sky</h3>
+      <p>Deep indigo → near-black purple gradient replacing sunset/horizon visuals</p>
+    </div>
+    <div class="feature">
+      <h3>🎭 Appearance</h3>
+      <p>Glass, Oled, Painted, Solid looks with sea-green amber accents</p>
+    </div>
+    <div class="feature">
+      <h3>🌐 International</h3>
+      <p>i18n catalogs in 86 languages; English source catalog complete</p>
+    </div>
+    <div class="feature">
+      <h3>🎯 Custom Icon</h3>
+      <p>dusk.jpg-based icons with rounded corners; hicolor set (16–512), ICO, ICNS, favicons</p>
+    </div>
+    <div class="feature">
+      <h3>🔄 Migration</h3>
+      <p>palette_version=3 clears stale theme_accents; accent updated to amber <code>0xD98E4A</code></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Built with Rust &amp; gpui • <a href="https://github.com/dusk-launcher/dusk">GitHub</a></p>
+  </footer>
+</body>
+</html>
