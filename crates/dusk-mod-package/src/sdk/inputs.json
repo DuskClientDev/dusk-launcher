@@ -1,0 +1,67 @@
+{
+  "routes": {
+    "package": {
+      "program": [
+        "dusk-ctl",
+        "dusk-prepare",
+        "dusk-server",
+        "dusk-wasm-std.wasm"
+      ],
+      "checkout": [
+        "exporters/manifest.json"
+      ]
+    },
+    "package-server": {
+      "program": [
+        "dusk-prepare",
+        "dusk-server",
+        "dusk-wasm-std.wasm"
+      ],
+      "checkout": [
+        "exporters/manifest.json"
+      ]
+    },
+    "api": {
+      "sdk": [
+        "runtime",
+        "api"
+      ]
+    },
+    "engine": {
+      "sdk": [
+        "runtime",
+        "api",
+        "engine"
+      ]
+    }
+  },
+  "how": {
+    "dusk-ctl": "cargo build PROFILE -p dusk-client-lib --bin dusk-ctl",
+    "dusk-prepare": "cargo build PROFILE -p dusk-prepare",
+    "dusk-server": "cargo build PROFILE -p dusk-server",
+    "dusk-wasm-std.wasm": "cargo run --locked -p cargo-dusk-mod -- wasm-std PROGRAM_FOLDER/dusk-wasm-std.wasm",
+    "exporters/manifest.json": "dusk-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/",
+    "runtime": "the SDK release of the game's exact commit",
+    "api": "the SDK release of the game's exact commit",
+    "engine": "the SDK release of the game's exact commit"
+  },
+  "members": {
+    "runtime": [
+      "dusk-prebuilt.json",
+      "bin/@program:dusk-client",
+      "deps/@dylib:dusk_mod_host",
+      "deps/@dylib:dusk_mod_wasm",
+      "deps/@dylib:mod_api",
+      "deps/@dylib:mod_vocab",
+      "deps/@dylib:mod_points"
+    ],
+    "api": [
+      "native_mod_entry.rs.template",
+      "points.json",
+      "internals.json",
+      "loops.json",
+      "deps/@rmeta:mod_api",
+      "deps/@rmeta:mod_points"
+    ]
+  }
+}

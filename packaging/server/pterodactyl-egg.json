@@ -1,0 +1,112 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-11-03T00:00:00+00:00",
+    "name": "Dusk",
+    "author": "dusk-rust@users.noreply.github.com",
+    "description": "Dusk, Minecraft Java Edition 26.3 in Rust: dusk-server, one native program, no Java. Needs the game files prepared from your own copy of Minecraft (docs/hosting.md).",
+    "features": [],
+    "docker_images": {
+        "Debian": "ghcr.io/ptero-eggs/yolks:debian"
+    },
+    "file_denylist": [],
+    "startup": "sh ./dusk-start.sh",
+    "config": {
+        "files": "{}",
+        "startup": "{\n    \"done\": \")! For help, type \"\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# Dusk server install (packaging/server/pterodactyl-egg.json). Runs in the installer container with the server\n# folder at /mnt/server (override with DUSK_INSTALL_DIR for a dry run). Installs the Dusk release DUSK_VERSION\n# names (the newest Nightly by default) with packaging/server/install.sh, which installs only what\n# Dusk's signed releases list pins, and writes dusk-start.sh. Nothing of Mojang's is downloaded: the prepared\n# game files go in resources/ (docs/hosting.md).\nset -eu\nDIR=\"${DUSK_INSTALL_DIR:-/mnt/server}\"\n# The installer comes from Dusk's download host, or from GitHub when the installer isn't on that host.\nINSTALLERS=\"https://dl.playdusk.dev/install/install.sh https://raw.githubusercontent.com/dusk-rust/dusk/main/packaging/server/install.sh\"\nTAG=\"${DUSK_VERSION:-nightly}\"\n[ -n \"$TAG\" ] || TAG=nightly\ndie() { echo \"dusk install: $*\" >&2; exit 1; }\n# The tag becomes part of a URL and of messages; the panel's field is free text, so accept only what a tag looks like.\ncase \"$TAG\" in\n  \"\"|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) die \"DUSK_VERSION must be a release tag (letters, digits, '.', '_' and '-'), not '$TAG'\" ;;\nesac\n[ \"${#TAG}\" -le 64 ] || die \"DUSK_VERSION is longer than a release tag can be\"\ncommand -v curl >/dev/null || die \"curl is needed\"\n# install.sh checks the list's signature with OpenSSL 3, which an installer image may lack.\ncommand -v openssl >/dev/null || { command -v apt-get >/dev/null && apt-get update -qq && apt-get install -y -qq openssl >/dev/null; } || die \"OpenSSL 3 is needed\"\nmkdir -p \"$DIR\"\ncd \"$DIR\"\nTMP=$(mktemp -d)\ntrap 'rm -rf \"$TMP\"' EXIT\nGOT=\nfor INSTALLER in $INSTALLERS; do\n  curl -fsSL --proto =https -o \"$TMP/install.sh\" \"$INSTALLER\" && { GOT=1; break; }\ndone\n[ -n \"$GOT\" ] || die \"could not download the installer from $INSTALLERS\"\nsh \"$TMP/install.sh\" --version \"$TAG\" --dir \"$TMP/inst\" --bin \"$TMP/bin\"\nRELEASE=$(cd -P \"$TMP/inst/current\" && pwd)\n# Replace the program, keep the server's own files (server.toml, worlds, resources/).\nrm -rf \"$RELEASE/.local\" \"$DIR/dusk\"\nmv \"$RELEASE\" \"$DIR/dusk\"\nmkdir -p \"$DIR/resources\"\ncat > \"$DIR/dusk-start.sh\" <<'START'\n#!/bin/sh\n# Starts dusk-server in the server folder of a hosting panel (the Pterodactyl egg; docs/hosting.md).\n# The program sits in ./dusk/, the prepared game files in ./resources/. The first start writes server.toml\n# from the panel's DUSK_* variables (dusk-server init: DUSK_EULA, WORLD, SEED, WHITELIST, PLAYERS, OP,\n# ONLINE); the port always follows the panel's allocation (SERVER_PORT).\ncd \"$(dirname \"$0\")\" || exit 1\nif [ ! -f server.toml ]; then\n  ./dusk/dusk-server init --yes --port \"${SERVER_PORT:-25565}\" || exit 1\nfi\nsed -i \"s/^port = .*/port = ${SERVER_PORT:-25565}/\" server.toml\nexec ./dusk/dusk-server run\nSTART\nchmod +x \"$DIR/dusk-start.sh\"\necho \"Installed Dusk $TAG. Upload the prepared 26.3 game files to resources/ (docs/hosting.md), set DUSK_EULA to true, and start the server.\"\n",
+            "container": "ghcr.io/ptero-eggs/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Accept the Minecraft EULA",
+            "description": "true accepts the Minecraft EULA for this server. The first start fails until it is true.",
+            "env_variable": "DUSK_EULA",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Dusk release",
+            "description": "The release to install: nightly (the newest Nightly Dusk's signed releases list offers) or a tag it lists. Read at install and reinstall only.",
+            "env_variable": "DUSK_VERSION",
+            "default_value": "nightly",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "World name",
+            "description": "The world's folder name. Read on the first start only.",
+            "env_variable": "DUSK_WORLD",
+            "default_value": "world",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "World seed",
+            "description": "The world's seed; empty picks a random one. Read on the first start only.",
+            "env_variable": "DUSK_SEED",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Whitelist",
+            "description": "true turns the whitelist on, as in vanilla. Read on the first start only.",
+            "env_variable": "DUSK_WHITELIST",
+            "default_value": "true",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Whitelisted players",
+            "description": "Names separated by commas, added to the whitelist. Read on the first start only.",
+            "env_variable": "DUSK_PLAYERS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:512",
+            "field_type": "text"
+        },
+        {
+            "name": "Operator",
+            "description": "A player to make an operator. Read on the first start only.",
+            "env_variable": "DUSK_OP",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:16",
+            "field_type": "text"
+        },
+        {
+            "name": "Online mode",
+            "description": "true checks players' Minecraft accounts, as vanilla's online mode does (docs/hosting.md). Read on the first start only.",
+            "env_variable": "DUSK_ONLINE",
+            "default_value": "true",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        }
+    ]
+}

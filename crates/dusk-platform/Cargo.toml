@@ -1,0 +1,45 @@
+[package]
+name = "dusk-platform"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The platform's public API: what the Dusk layer and mods may use of the engine (docs/layers.md#platform)"
+
+[features]
+# Each part of the engine a Dusk crate may reach, so a crate builds only the engine it uses.
+# level.dat, servers.dat and region files: NBT, compression, region read and write.
+world = ["dep:dusk-world"]
+# A server's address after its SRV record, the offline-mode UUID of a name, and servers.dat.
+protocol = ["world", "dep:dusk-protocol"]
+# Preparing the game's files from the player's own Minecraft install.
+prepare = ["dep:dusk-prepare"]
+# A server's own files: server.properties, the op, white and ban lists, the user cache.
+server-files = ["dep:dusk-server-files", "dep:dusk-java-properties"]
+
+mod-build = ["dep:dusk-mod-api-gen"]
+
+# Mod files exposed to the launcher and registry without exposing engine dependencies.
+mod-package = ["dep:dusk-mod-package"]
+mod-index = ["mod-package", "dusk-mod-package/index"]
+mod-prebuilt = ["mod-package", "dusk-mod-package/prebuilt"]
+mod-runtime-process = ["mod-package", "dusk-mod-package/runtime-process"]
+
+[dependencies]
+dusk-guest-stack = { path = "../dusk-guest-stack" }
+dusk-mod-api-gen = { path = "../dusk-mod-api-gen", optional = true }
+dusk-mod-package = { path = "../dusk-mod-package", default-features = false, optional = true }
+dusk-core = { path = "../dusk-core" }
+dusk-system = { path = "../dusk-system" }
+dusk-bench = { path = "../dusk-bench" }
+dusk-perf-format = { path = "../dusk-perf-format" }
+dusk-world = { path = "../dusk-world", optional = true }
+dusk-protocol = { path = "../dusk-protocol", optional = true }
+dusk-prepare = { path = "../dusk-prepare", optional = true }
+dusk-server-files = { path = "../dusk-server-files", optional = true }
+dusk-java-properties = { path = "../dusk-java-properties", optional = true }
+# The game's extension points, re-exported as `hooks`.
+dusk-hooks = { path = "../dusk-hooks" }
+
+[lints]
+workspace = true

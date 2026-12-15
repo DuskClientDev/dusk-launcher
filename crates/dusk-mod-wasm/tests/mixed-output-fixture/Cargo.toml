@@ -1,0 +1,10 @@
+[package]
+name = "mixed-output-fixture"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+dusk-mod-api = { path = "../../../dusk-mod-api", features = ["mixed-output-fixture"] }
+
+[workspace]

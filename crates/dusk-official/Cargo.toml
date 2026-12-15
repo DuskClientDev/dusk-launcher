@@ -1,0 +1,35 @@
+[package]
+name = "dusk-official"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The official game executable: the platform's game with Dusk's own in-game parts plugged in (docs/layers.md)"
+
+# The binaries hold no tests (the library does): `cargo test` builds no empty test harness for them, each of which
+# linked the whole crate again. They still build for integration tests (CARGO_BIN_EXE_*) and clippy --all-targets.
+[[bin]]
+name = "dusk-official"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+dusk-addresses = { path = "../dusk-addresses" }
+dusk-game = { path = "../dusk-game" }
+dusk-platform = { path = "../dusk-platform" }
+dusk-theme = { path = "../dusk-theme" }
+dusk-heartbeat = { path = "../dusk-heartbeat" }
+dusk-friends = { path = "../dusk-friends", features = ["game"] }
+dusk-official-servers = { path = "../dusk-official-servers" }
+dusk-discord = { path = "../dusk-discord" }
+dusk-name-tag = { path = "../dusk-name-tag" }
+dusk-pregen = { path = "../dusk-pregen" }
+dusk-perf-share = { path = "../dusk-perf-share" }
+log = "0.4"
+
+[build-dependencies]
+# The build script runs on the host, but embeds resources based on the target OS.
+winresource = "0.1"
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "dusk-chunk-native"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Opt-in native SaveDir backend for Dusk dimensions"
+
+[dependencies]
+dusk-chunk-codec = { path = "../dusk-chunk-codec" }
+dusk-chunk-store = { path = "../dusk-chunk-store" }
+dusk-client-lib = { path = "../dusk-client-lib", default-features = false }
+dusk-core = { path = "../dusk-core" }
+dusk-threads = { path = "../dusk-threads" }
+rayon = "1.10"
+
+[dev-dependencies]
+dusk-assets = { path = "../dusk-assets" }
+dusk-chunk-store = { path = "../dusk-chunk-store", features = ["test-support"] }
+dusk-client-render = { path = "../dusk-client-render", features = ["test-support"] }
+dusk-world = { path = "../dusk-world" }
+tempfile = "3"
+
+[lints]
+workspace = true

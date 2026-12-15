@@ -1,0 +1,27 @@
+[package]
+name = "dusk-mod-render"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Unstable native-only raw rendering places for mods"
+
+[lib]
+name = "mod_render"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dusk-client-render = { path = "../dusk-client-render", default-features = false }
+dusk-mod-api = { path = "../dusk-mod-api" }
+wgpu = { version = "30.0.1", default-features = false, features = ["std"] }
+glam = "0.30"
+bytemuck = { version = "1.24", features = ["derive"] }
+
+[build-dependencies]
+dusk-mod-api-gen = { path = "../dusk-mod-api-gen" }
+
+[lints]
+workspace = true
+
+[dependencies]
+dusk-mod-api-macros = { path = "../dusk-mod-api-macros" }
+dusk-engine-slots = { path = "../dusk-engine-slots" }

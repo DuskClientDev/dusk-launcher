@@ -1,0 +1,8 @@
+[package]
+name = "wasm-test-observer"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+dusk-mod-api = { path = "../../../../dusk-mod-api" }
+wasm-test-library = { path = "../library" }
+[workspace]

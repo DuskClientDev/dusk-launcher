@@ -1,0 +1,22 @@
+[package]
+name = "dusk-mod-api-gen-tests"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Generated mod API dispatch contract tests"
+
+[dependencies]
+dusk-core = { path = "../../dusk-core" }
+dusk-mod-api-macros = { path = "../../dusk-mod-api-macros" }
+dusk-client-core = { path = "../../dusk-client-core" }
+dusk-mod-runtime = { path = "../../dusk-mod-runtime" }
+log = "0.4"
+serde_json = "1"
+
+[build-dependencies]
+dusk-mod-api-gen = { path = ".." }
+
+[lints]
+workspace = true

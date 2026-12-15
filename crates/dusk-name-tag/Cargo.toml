@@ -1,0 +1,17 @@
+[package]
+name = "dusk-name-tag"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Own name tag: your name over your head in third person, as other players see it (docs/extras.md)"
+
+[dependencies]
+dusk-platform = { path = "../dusk-platform" }
+
+[dev-dependencies]
+# The splitscreen seat a test plays as.
+dusk-hooks = { path = "../dusk-hooks" }
+
+[lints]
+workspace = true

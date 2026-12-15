@@ -1,0 +1,12 @@
+[package]
+name = "dusk-engine-slots"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+mod_vocab = { package = "dusk-mod-vocab", path = "../dusk-mod-vocab" }

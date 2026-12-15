@@ -1,0 +1,18 @@
+[package]
+name = "dusk-port-pack-cli"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Modpack porting command with Dusk's built-in download policy"
+
+[[bin]]
+name = "dusk-port-pack"
+path = "src/main.rs"
+
+[dependencies]
+dusk-port-pack = { path = "../dusk-port-pack" }
+dusk-addresses = { path = "../dusk-addresses" }
+
+[lints]
+workspace = true

@@ -1,0 +1,19 @@
+{
+  "$comment": "How the host (ludothinkpad, ludovic111/LifeOS nixos/ludothinkpad/dusk.nix) deploys this service: it rebuilds when main changes a path in watchPatterns, then checks healthcheckPath.",
+  "watchPatterns": [
+    "/crates/dusk-telemetry/**",
+    "/crates/dusk-addresses/**",
+    "/crates/dusk-bench/**",
+    "/crates/dusk-core/**",
+    "/crates/dusk-guest-stack/**",
+    "/crates/dusk-hooks/**",
+    "/crates/dusk-perf-format/**",
+    "/crates/dusk-platform/**",
+    "/crates/dusk-simd/**",
+    "/crates/dusk-system/**",
+    "/crates/dusk-telemetry-server/**",
+    "/crates/dusk-threads/**",
+    "/Cargo.toml"
+  ],
+  "healthcheckPath": "/healthz"
+}

@@ -1,0 +1,48 @@
+[package]
+name = "dusk-mod-host"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "The mod host above the engine: loading, Host implementations, registries and hook dispatch (arismoko/dusk#2534)"
+
+[dependencies]
+dusk-antidupe = { path = "../dusk-antidupe" }
+mod-render = { package = "dusk-mod-render", path = "../dusk-mod-render" }
+dusk-engine-slots = { path = "../dusk-engine-slots" }
+# Empty since #19576. Both SDK routes build this crate, so the dependency is what still builds and
+# ships `mod_points`, which launchers released before then link into every native mod.
+mod-points = { package = "dusk-mod-points", path = "../dusk-mod-points" }
+dusk-guest-stack = { path = "../dusk-guest-stack" }
+dusk-hooks = { path = "../dusk-hooks" }
+dusk-client = { path = "../dusk-client", default-features = false }
+
+dusk-mod-package = { path = "../dusk-mod-package", default-features = false, features = ["index"] }
+dusk-mod-wasm = { path = "../dusk-mod-wasm" }
+mod-api = { package = "dusk-mod-api", path = "../dusk-mod-api" }
+
+log = "0.4"
+libloading = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+[features]
+default = ["audio", "controllers", "dusk-extras"]
+audio = ["dusk-client/audio"]
+controllers = ["dusk-client/controllers"]
+dusk-extras = ["dusk-client/dusk-extras"]
+testing = ["dusk-client/testing"]
+friends = ["dusk-client/friends"]
+rng-trace = ["dusk-client/rng-trace"]
+system-allocator = ["dusk-client/system-allocator"]
+alloc-census = ["dusk-client/alloc-census"]
+windows-mimalloc = ["dusk-client/windows-mimalloc"]
+windows-segment-heap = ["dusk-client/windows-segment-heap"]
+
+[dev-dependencies]
+serde_json = "1"
