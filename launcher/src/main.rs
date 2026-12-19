@@ -936,7 +936,8 @@ mod tests {
             PlayPress::PrepareThenPlay
         );
         assert_eq!(play_press(false, Some(false), false), PlayPress::Nothing);
-        assert_eq!(play_press(false, None, false), PlayPress::Nothing);
+        // Ownership unknown: allow prepare attempt; prepare will report if sign-in is required.
+        assert_eq!(play_press(false, None, false), PlayPress::PrepareThenPlay);
         assert_eq!(play_press(false, Some(true), true), PlayPress::Nothing);
         assert_eq!(play_press(true, Some(true), true), PlayPress::Nothing);
     }
@@ -949,7 +950,7 @@ mod tests {
         assert_eq!(say(true, Some(true)), "Play");
         assert_eq!(say(false, Some(true)), "Prepare & play");
         assert_eq!(say(false, Some(false)), "Sign in to play");
-        assert_eq!(say(false, None), "Play");
+        assert_eq!(say(false, None), "Prepare & play");
     }
 
     /// A server's Join (and every other shortcut) waits like Play: not while the version's

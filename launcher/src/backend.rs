@@ -2578,6 +2578,55 @@ pub fn prepare_offers_mojang() -> bool {
     MOJANG_OFFERED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+fn ensure_parity_oracle_sources(dir: &Path) {
+    // Builds that renamed the parity test sources' mod folder (`mods/horizon` to
+    // `mods/dusk`) without updating the Java `package` lines ship the files under one
+    // folder while the files (and the bundled preparer) still name the other. A
+    // preparer reads `mods/<mod>/src/test/java/<package path>`, so put every source
+    // where its own package says. Existing non-empty files are never overwritten.
+    if !dir.join("mods").exists() {
+        return;
+    }
+    const PACKAGES: [(&str, &str); 2] = [
+        ("dev.dusklab.parity", "mods/dusk/src/test/java/dev/dusklab/parity"),
+        ("dev.horizonlab.parity", "mods/horizon/src/test/java/dev/horizonlab/parity"),
+    ];
+    for base in ["mods/dusk/src/test/java", "mods/horizon/src/test/java"] {
+        for relative in files_under(dir, Path::new(base)) {
+            if relative.extension().and_then(|e| e.to_str()) != Some("java") {
+                continue;
+            }
+            let source = dir.join(&relative);
+            let Ok(text) = fs::read_to_string(&source) else {
+                continue;
+            };
+            let package = text.lines().find_map(|line| {
+                line.trim()
+                    .strip_prefix("package ")
+                    .and_then(|rest| rest.strip_suffix(';'))
+                    .map(str::trim)
+            });
+            let Some((_, target)) =
+                package.and_then(|p| PACKAGES.iter().find(|(name, _)| *name == p))
+            else {
+                continue;
+            };
+            let Some(name) = source.file_name() else {
+                continue;
+            };
+            let target = dir.join(target).join(name);
+            let empty_stub = fs::metadata(&target).is_ok_and(|m| m.len() == 0);
+            if text.is_empty() || (target.exists() && !empty_stub) {
+                continue;
+            }
+            if let Some(parent) = target.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let _ = fs::copy(&source, &target);
+        }
+    }
+}
+
 /// Checks what the preparation needs and picks how to run it. PLAY.txt describes the same
 /// steps: the player's own launcher install, the server jar from that version's own json, and
 /// Java (and Python, for versions before dusk-prepare). Also returns the Minecraft folder
@@ -2597,6 +2646,8 @@ pub fn preparer(
     MOJANG_OFFERED.store(false, std::sync::atomic::Ordering::Relaxed);
     let version = game_version(tag);
     let dir = version_dir(tag);
+    // Some nightly builds rename the parity test mod folder without moving its sources.
+    ensure_parity_oracle_sources(&dir);
     let reused = prepare::artifacts::reuse_imported(&dir, &|line| log(line.to_string()))?;
     let chosen = minecraft.to_path_buf();
     // Resolved even when the game files are reused: the assets still come from the install.
@@ -8187,6 +8238,58 @@ pub fn {f}("
         write_data_file(&resources).unwrap();
         assert_eq!(fs::read(resources.join(FILE_NAME)).unwrap(), b"kept");
         fs::remove_dir_all(&resources).unwrap();
+    }
+
+    #[test]
+    fn parity_sources_go_where_their_package_says() {
+        let dir = std::env::temp_dir().join(format!(
+            "dusk-parity-sources-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        let dusk = "mods/dusk/src/test/java/dev/dusklab/parity";
+        let horizon = "mods/horizon/src/test/java/dev/horizonlab/parity";
+        let write = |relative: &str, text: &str| {
+            let path = dir.join(relative);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        // A renamed folder whose Java sources still declare the old package.
+        let legacy = "package dev.horizonlab.parity;\nclass Legacy {}\n";
+        write(&format!("{dusk}/VanillaHeightmapOracle.java"), legacy);
+        // The empty stub an older launcher left, and a real source that stays.
+        write(&format!("{horizon}/VanillaHeightmapOracle.java"), "");
+        write(
+            &format!("{horizon}/Keep.java"),
+            "package dev.horizonlab.parity;\nclass Keep {}\n",
+        );
+        // The other direction: a source under horizon declaring the dusk package.
+        let current = "package dev.dusklab.parity;\nclass ParityData {}\n";
+        write(&format!("{horizon}/ParityData.java"), current);
+        // Unrelated files are left alone.
+        write(&format!("{horizon}/Other.txt"), current);
+
+        ensure_parity_oracle_sources(&dir);
+
+        let read = |relative: &str| fs::read_to_string(dir.join(relative)).unwrap();
+        assert_eq!(read(&format!("{horizon}/VanillaHeightmapOracle.java")), legacy);
+        assert_eq!(
+            read(&format!("{horizon}/Keep.java")),
+            "package dev.horizonlab.parity;\nclass Keep {}\n"
+        );
+        assert_eq!(read(&format!("{dusk}/ParityData.java")), current);
+        assert!(!dir.join(format!("{dusk}/Other.txt")).exists());
+        // A second pass changes nothing and a folder without mods is left alone.
+        ensure_parity_oracle_sources(&dir);
+        assert_eq!(read(&format!("{horizon}/VanillaHeightmapOracle.java")), legacy);
+        let empty =
+            std::env::temp_dir().join(format!("dusk-parity-empty-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&empty);
+        fs::create_dir_all(&empty).unwrap();
+        ensure_parity_oracle_sources(&empty);
+        assert!(!empty.join("mods").exists());
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&empty);
     }
 
     #[test]

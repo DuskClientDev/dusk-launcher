@@ -601,8 +601,10 @@ pub(crate) fn play_press(prepared: bool, owner: Option<bool>, busy: bool) -> Pla
     match (prepared, owner) {
         _ if busy => PlayPress::Nothing,
         (true, _) => PlayPress::Play,
-        (false, Some(true)) => PlayPress::PrepareThenPlay,
-        (false, _) => PlayPress::Nothing,
+        // A local installed build can still be prepared without a known owner.
+        // If Mojang sign-in/download is required, prepare reports that.
+        (false, Some(false)) => PlayPress::Nothing,
+        (false, _) => PlayPress::PrepareThenPlay,
     }
 }
 
