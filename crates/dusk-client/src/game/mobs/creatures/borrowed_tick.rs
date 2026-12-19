@@ -814,7 +814,7 @@ impl Game<'_> {
                     // LivingEntity.tickDeath: after twenty ticks the body is removed.
                     if !kept && !m.removed && !m.alive() && m.death_time >= 20 {
                         let (width, height) = (f64::from(m.width()), f64::from(m.height()));
-                        // 🤖 Agent: `AbstractCubeMob.remove` splits a grown cube into
+                        // Note: `AbstractCubeMob.remove` splits a grown cube into
                         // its smaller halves when it is removed, twenty ticks after
                         // the death. The parent leaves the list before the split
                         // runs, so its size, position, kind and persistence are

@@ -485,13 +485,12 @@ home remains a managed lease requirement, so a late game cannot start after clea
 game builds still block shared-cache deletion, and a running game's leases prevent deletion
 until its final owner exits.
 
-## AI agents (MCP)
+## MCP
 
 `dusk mcp` is a Model Context Protocol server over stdio. `dusk
-agent-config` prints the config for Claude Code, Codex, Cursor and any MCP client, and the
-command that adds it; for Claude Code:
+agent-config` prints config for MCP clients and the command that adds it:
 
-    claude mcp add --scope user dusk -- dusk mcp
+    dusk agent-config
 
 (with the full path to the binary if it is not on your `PATH`). Every CLI command is a tool of the
 same name and arguments, generated from the CLI's definition (`src/cli_tools.rs`): `versions`,
@@ -502,7 +501,7 @@ output. Tools that delete something (`remove`, `mods_remove`, `modpack_remove`,
 itself, under the CLI's names: `play`, `server` with `server_command`, `server_log` and
 `server_stop`, `account_list` and `account_sign_in` (returns the link and code for the player;
 the sign-in finishes in the background). A server started through MCP stops (cleanly, with
-`stop`) when the session ends. Starting one needs `accept_eula`, which an agent should only pass
+`stop`) when the session ends. Starting one needs `accept_eula`, which should only be passed
 with the player's consent.
 
 The same server also plays the game: `play` starts it with a local control socket (`world`,

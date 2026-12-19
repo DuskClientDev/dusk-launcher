@@ -173,8 +173,8 @@ def scope(actor: ns.Actor, grants: Grants, today: date) -> list[str]:
 def parse(body: str) -> bool:
     """Whether a comment's first line is `/merge`. Raises Refused when it is, with words after it."""
     line = body.partition("\n")[0].rstrip()
-    # Agents start every comment with "🤖 Agent:" (AGENTS.md), so their `/merge` follows it, as in claim_command.
-    line = re.sub(r"^🤖 Agent: ", "", line, flags=re.IGNORECASE)
+    # Agents start every comment with "Note:" (AGENTS.md), so their `/merge` follows it, as in claim_command.
+    line = re.sub(r"^Note: ", "", line, flags=re.IGNORECASE)
     m = re.match(r"^/(\w+)(?:\s+(.*))?$", line)
     if not m or m.group(1).lower() != "merge":
         return False

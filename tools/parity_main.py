@@ -390,7 +390,7 @@ def bisect(since, timeout, comment, budget=90):
         hit = [name for name in hit if state["named"].get(name) != culprit]
         if comment and number and hit:
             url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{REPO}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
-            body = (f"🤖 Agent: parity-main found that this merge breaks {', '.join(f'`{name}`' for name in hit)} on main "
+            body = (f"Note: parity-main found that this merge breaks {', '.join(f'`{name}`' for name in hit)} on main "
                     f"(bisected over {len(commits)} merges: {url}). Releases wait until parity-main passes again.")
             if subprocess.run(["gh", "pr", "comment", number.group(1), "--repo", REPO, "--body", body]).returncode == 0:
                 state["named"].update({name: culprit for name in hit})

@@ -330,11 +330,11 @@ def plan(commit, run_url, tests, unfinished, passed, green_legs, open_issues, fi
         filed.add(title)
         if title in open_issues:
             actions.append(("comment", open_issues[title], title,
-                            f"🤖 Agent: {red_marks(run_url)[1]} on `{commit[:9]}`.\n\n{text}\n"))
+                            f"Note: {red_marks(run_url)[1]} on `{commit[:9]}`.\n\n{text}\n"))
         elif title in fixes:
             number, fix = fixes[title]
             actions.append(("comment", number, title,
-                            f"🤖 Agent: {red_marks(run_url)[1]} on `{commit[:9]}`, which predates the fix `{fix[:9]}`"
+                            f"Note: {red_marks(run_url)[1]} on `{commit[:9]}`, which predates the fix `{fix[:9]}`"
                             f" that closed this issue; it stays closed.\n\n{text}\n"))
         else:
             actions.append(("create", title,
@@ -352,7 +352,7 @@ def plan(commit, run_url, tests, unfinished, passed, green_legs, open_issues, fi
             back = (package, test) in passed
         if back:
             actions.append(("close", number, title,
-                            f"🤖 Agent: {green_mark(run_url)} on `{commit[:9]}`; closing.\n"))
+                            f"Note: {green_mark(run_url)} on `{commit[:9]}`; closing.\n"))
     return actions
 
 

@@ -80,7 +80,7 @@ def body(waiting, now):
     pools = {}
     for job in waiting:
         pools.setdefault(pool(job["labels"]), []).append(job)
-    lines = [f"🤖 Agent: written by `tools/ci/runner_watch.py` (runner-watch workflow), updated every 30 minutes; "
+    lines = [f"Note: written by `tools/ci/runner_watch.py` (runner-watch workflow), updated every 30 minutes; "
              f"last {now:%Y-%m-%d %H:%M} UTC.", "",
              "Jobs are waiting for self-hosted runners and none of those runners is running anything: they are "
              "offline (the maintainer's machines are probably off). GitHub fails such a job after a day.", "",
@@ -102,7 +102,7 @@ def plan(waiting, issue, now):
     if waiting:
         return ("update" if issue else "open"), body(waiting, now)
     if issue:
-        return "close", "🤖 Agent: no job waits for a self-hosted runner any more: closing."
+        return "close", "Note: no job waits for a self-hosted runner any more: closing."
     return None, ""
 
 

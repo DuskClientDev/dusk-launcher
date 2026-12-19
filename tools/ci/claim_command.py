@@ -34,7 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nightly_set as ns  # noqa: E402  (the same trusted reviewers and owner)
 
-PREFIX = "🤖 Claims: "
+PREFIX = "Claims: "
 MAX_CLAIMS = 8
 STALE = timedelta(days=5)
 # ASSIGNED_ISSUES asks GitHub for `timelineItems(last: 100, ...)`; a saturated window is not evidence
@@ -69,7 +69,7 @@ def safe(text: str) -> str:
 def parse(body: str) -> Command | None:
     """The command on a comment's first line; None when it isn't one. Raises Refused when it is one, but wrong."""
     line = next((line.strip() for line in body.splitlines() if line.strip()), "")
-    # Agents start every comment with "🤖 Agent:" (CLAUDE.md), so their `/claim` follows it.
+    # Agents start every comment with "Note:" (CLAUDE.md), so their `/claim` follows it.
     line = re.sub(r"^🤖\s*Agent:\s*", "", line)
     m = re.match(r"^/(\w+)(?:\s+(.*))?$", line)
     if not m or m.group(1).lower() not in ("claim", "unclaim"):

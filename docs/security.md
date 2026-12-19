@@ -1,6 +1,6 @@
 # Security
 
-How Horizon keeps its code and its downloads safe while most of the work is done by AI agents and releases go out
+How Dusk keeps its code and downloads safe.
 by themselves, including when Ludovic isn't at his computer. In plain words: what someone could have done before,
 what stops them now, and what still needs Ludovic.
 
@@ -25,8 +25,7 @@ doesn't solve" below).
 
 ## Who does what
 
-- **Agents** (Claude sessions run by Ludovic) write most pull requests, review them, merge them and answer
-  reports. Everything an agent posts on GitHub says so ("🤖 Agent:").
+- Contributors write and review pull requests and respond to reports.
 - **Contributors** send pull requests from their forks like on any open-source project.
 - **Players** report bugs on Discord and GitHub. Kira, the Discord bot, files their reports as issues.
 - **Releases** are automatic: every merged change that players run ships within the hour.

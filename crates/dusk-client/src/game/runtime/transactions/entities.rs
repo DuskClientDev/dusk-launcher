@@ -546,7 +546,7 @@ impl Game<'_> {
     pub(super) fn roll_back_in_flight(&mut self, level: &mut Level) {
         for (id, slot) in std::mem::take(&mut level.in_flight) {
             let holder = dusk_mod_runtime::attachments::Holder::Entity(id);
-            // 🤖 Agent: as in `journal_travel`, both are consumed and the travelled one, kept
+            // Note: as in `journal_travel`, both are consumed and the travelled one, kept
             // before the entity arrived under `id`, is the older and the one put back.
             let travelled = level.travelled.remove(&id);
             let kept = level.attachments.remove(&holder);
@@ -563,7 +563,7 @@ impl Game<'_> {
     pub(in crate::game) fn journal_travel(&mut self, source: u32, arrived: u32) {
         for level in self.transactions.iter_mut() {
             level.in_flight.remove(&source);
-            // 🤖 Agent: both are consumed, so nothing stays behind under `source`. A map that
+            // Note: both are consumed, so nothing stays behind under `source`. A map that
             // travelled to `source` was kept before anything kept it under `source`, so its
             // travelled entry is the older one, and the one an abort restores.
             let travelled = level.travelled.remove(&source);

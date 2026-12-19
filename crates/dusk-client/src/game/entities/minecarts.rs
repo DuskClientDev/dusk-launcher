@@ -358,7 +358,7 @@ impl Game<'_> {
             (scale * c.velocity.z).clamp(-max, max),
         );
         self.move_cart(c, delta);
-        // 🤖 Agent: `AbstractMinecart.move` runs applyEffectsFromBlocks at
+        // Note: `AbstractMinecart.move` runs applyEffectsFromBlocks at
         // once, the cart still at the rail's top height (below it is lowered).
         let here = c.position;
         // Where the fire pass applies the move's block effects.

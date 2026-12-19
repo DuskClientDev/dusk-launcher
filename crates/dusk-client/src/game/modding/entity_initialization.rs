@@ -241,7 +241,7 @@ impl Game<'_> {
         }
         // Even an empty map marks this as runtime state for `remember_uuid`.
         let mut map = state.attachments.unwrap_or_default();
-        // 🤖 Agent: an action that took this entity and was rolled back before it arrived left
+        // Note: an action that took this entity and was rolled back before it arrived left
         // the contents it first found here: the arrival carries those, not the action's writes.
         if let Some(kept) = state.rollback.and_then(|slot| {
             slot.lock()

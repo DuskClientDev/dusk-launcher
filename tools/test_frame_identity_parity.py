@@ -102,19 +102,19 @@ BASE_TARGET = RUN / 'target-base'
 EXE = '.exe' if os.name == 'nt' else ''
 SIZE = (854, 480)
 SEED = '7'
-# 🤖 Agent: changes under these, and Markdown outside crates/, build no game binary, so the base can reuse the
+# Note: changes under these, and Markdown outside crates/, build no game binary, so the base can reuse the
 # change's. Not all of docs/: horizon-port-pack embeds docs/modpacks/atm10-mods.csv. Not all of tools/ either:
 # horizon-mod-api-gen generates Rust from tools/native-hook-fragments/ (BUILT_FROM_TOOLS).
 NO_BINARY = ('tools/', 'tests/', '.github/')
 BUILT_FROM_TOOLS = ('tools/native-hook-fragments/',)
 BUILD = fast_bins.command('horizon-client', 'horizon-ctl')
-# 🤖 Agent: Where the overworld scenes are built, high above seed 7's spawn, so terrain below hardly shows.
+# Note: Where the overworld scenes are built, high above seed 7's spawn, so terrain below hardly shows.
 X, Y, Z = 8, 160, 8
-# 🤖 Agent: The entities' corner, out of every other viewpoint's sight.
+# Note: The entities' corner, out of every other viewpoint's sight.
 EX, EZ = X - 28, Z - 30
-# 🤖 Agent: And the items' corner, as far on the other side.
+# Note: And the items' corner, as far on the other side.
 IX, IZ = X + 30, Z - 30
-# 🤖 Agent: The entity stage's fixture, which some sessions draw as it is and the others with the stage cut off
+# Note: The entity stage's fixture, which some sessions draw as it is and the others with the stage cut off
 # (the manifest at its table, and the file it then has no use for).
 SAMPLES = ROOT / 'crates/horizon-shader-api/tests/samples'
 SAMPLE_PACKS = {'entity_stage': (SAMPLES / 'entity-stage', None, None),
@@ -169,7 +169,7 @@ def lavapipe():
     return None
 
 
-# 🤖 Agent: PNG, with the standard library only.
+# Note: PNG, with the standard library only.
 
 def read_png(path):
     """Width, height, bytes per pixel, filtered stream, and (depth, colour type)."""
@@ -264,7 +264,7 @@ def compare(base_path, head_path, diff_path):
     return f'{differing} of {width * height} pixels ({100 * differing / (width * height):.3f}%), largest step {largest}'
 
 
-# 🤖 Agent: the game.
+# Note: the game.
 
 class Game:
     """One build's game, started offscreen in its own game folder and driven through horizon-ctl."""
@@ -273,10 +273,10 @@ class Game:
         self.ctl_path = bin_dir / f'horizon-ctl{EXE}'
         self.client = bin_dir / f'horizon-client{EXE}'
         self.folder = folder
-        # 🤖 Agent: The parity runner supplies one HORIZON_HOME for the harness, but quit can return before a game's
+        # Note: The parity runner supplies one HORIZON_HOME for the harness, but quit can return before a game's
         # process releases its log lock. A new game sharing that home would log to stderr while ctl reads the old log.
         self.env = dict(env, HORIZON_HOME=str(folder / 'home'))
-        # 🤖 Agent: Sockets need short paths.
+        # Note: Sockets need short paths.
         self.socket = Path(tempfile.mkdtemp(prefix='hzfi')) / 'control.sock'
         self.args = args
 
@@ -291,7 +291,7 @@ class Game:
 
     def command(self, text):
         """Runs `text`; on chunks not loaded yet (forceloaded ones still generating) waits and tries again for a
-        minute. 🤖 Agent: a command on chunks not loaded changes less of the scene, differently each run."""
+        minute. Note: a command on chunks not loaded changes less of the scene, differently each run."""
         for _ in range(60):
             reply = self.ctl('command', text)
             if 'not loaded' not in json.dumps(reply):
@@ -300,7 +300,7 @@ class Game:
         raise RuntimeError(f'/{text}: {reply}')
 
     def launch(self):
-        # 🤖 Agent: A fixed name: the player's offline UUID, and so the hand's skin, follows it, and a random one is printed.
+        # Note: A fixed name: the player's offline UUID, and so the hand's skin, follows it, and a random one is printed.
         self.ctl('launch', '--game', self.client, '--resources', self.args.resources, '--world', 'scenes',
                  '--seed', SEED, '--creative', '--offscreen', '--wait', '--game-dir', self.folder, '--name', 'Frames',
                  '--width', SIZE[0], '--height', SIZE[1], '--render-distance', '6', timeout=900)
@@ -325,26 +325,26 @@ def prepare(game):
               'gamerule spawn_mobs false', 'weather clear 1000000', 'effect clear @s',
               f'forceload add {X - 40} {Z - 40} {X + 40} {Z + 40}'):
         game.command(c)
-    # 🤖 Agent: The player waits on the first viewpoint's block: left in the air, it falls into the sea below while the
+    # Note: The player waits on the first viewpoint's block: left in the air, it falls into the sea below while the
     # scenes are built, which unlocks the boat recipes, and their toast shows over the first shots at a different
     # moment each run.
     where, _, (x, y, z), _, _ = SCENES['day_water']
     game.command(f'execute in minecraft:{where} run setblock {int(x // 1)} {y - 1} {int(z // 1)} minecraft:stone')
     game.command(f'execute in minecraft:{where} run tp @s {x} {y} {z}')
     game.settle()
-    # 🤖 Agent: Day over water: a stone platform with a pool, sand around it, the sky and clouds behind.
+    # Note: Day over water: a stone platform with a pool, sand around it, the sky and clouds behind.
     game.command(f'fill {X - 8} {Y - 1} {Z - 8} {X + 8} {Y - 1} {Z + 8} minecraft:stone')
     game.command(f'fill {X - 4} {Y - 1} {Z - 4} {X + 4} {Y - 1} {Z + 4} minecraft:sand')
     game.command(f'fill {X - 3} {Y - 1} {Z - 3} {X + 3} {Y - 1} {Z + 3} minecraft:water')
     game.command(f'setblock {X + 6} {Y} {Z - 6} minecraft:oak_log')
     game.command(f'setblock {X + 6} {Y + 1} {Z - 6} minecraft:oak_leaves[persistent=true]')
-    # 🤖 Agent: Night with light sources: a closed room east of it, lit by torches, a lantern, glowstone and lava.
+    # Note: Night with light sources: a closed room east of it, lit by torches, a lantern, glowstone and lava.
     rx = X + 24
     game.command(f'fill {rx - 6} {Y - 1} {Z - 6} {rx + 6} {Y + 6} {Z + 6} minecraft:smooth_stone hollow')
     for x, z, block in ((-4, 4, 'torch'), (4, 4, 'lantern'), (0, 5, 'glowstone'), (-2, -4, 'soul_torch')):
         game.command(f'setblock {rx + x} {Y} {Z + z} minecraft:{block}')
     game.command(f'setblock {rx + 3} {Y - 1} {Z - 3} minecraft:lava')
-    # 🤖 Agent: Stained glass: panes and blocks of several colours before a white wall, with ice and water behind them.
+    # Note: Stained glass: panes and blocks of several colours before a white wall, with ice and water behind them.
     gx = X - 24
     game.command(f'fill {gx - 5} {Y - 1} {Z + 6} {gx + 5} {Y + 5} {Z + 6} minecraft:white_concrete')
     game.command(f'fill {gx - 5} {Y - 1} {Z - 6} {gx + 5} {Y - 1} {Z + 5} minecraft:stone')
@@ -353,18 +353,18 @@ def prepare(game):
         game.command(f'setblock {gx - 5 + 2 * i} {Y + 3} {Z} minecraft:{colour}_stained_glass_pane')
     game.command(f'fill {gx - 1} {Y} {Z + 4} {gx + 1} {Y} {Z + 4} minecraft:ice')
     game.command(f'fill {gx - 3} {Y} {Z + 5} {gx + 3} {Y} {Z + 5} minecraft:water')
-    # 🤖 Agent: A lava pool for the HUD over light, north of the platform, behind every other viewpoint and too far
+    # Note: A lava pool for the HUD over light, north of the platform, behind every other viewpoint and too far
     # for its light to reach them.
     game.command(f'fill {X - 7} {Y - 1} {Z - 35} {X + 7} {Y - 1} {Z - 29} minecraft:lava')
-    # 🤖 Agent: Relief (RELIEF_AT): a stone floor with a patch of sand, the blocks relief_pack gives heights, and smooth
+    # Note: Relief (RELIEF_AT): a stone floor with a patch of sand, the blocks relief_pack gives heights, and smooth
     # stone pillars on its east side whose morning shadows fall across it.
     lx, ly, lz = RELIEF_AT
     game.command(f'fill {lx - 6} {ly - 1} {lz - 6} {lx + 6} {ly - 1} {lz + 6} minecraft:stone')
     game.command(f'fill {lx - 3} {ly - 1} {lz - 2} {lx - 1} {ly - 1} {lz} minecraft:sand')
     for z in (lz - 4, lz - 1, lz + 2):
         game.command(f'fill {lx + 4} {ly} {z} {lx + 4} {ly + 2} {z} minecraft:smooth_stone')
-    # 🤖 Agent: The Nether: a pocket carved out of its rock, lit by glowstone, lava and soul fire.
-    # 🤖 Agent: Carved before the player goes there: the Nether's rock and lava would hold it, and set it on fire.
+    # Note: The Nether: a pocket carved out of its rock, lit by glowstone, lava and soul fire.
+    # Note: Carved before the player goes there: the Nether's rock and lava would hold it, and set it on fire.
     game.command('execute in minecraft:the_nether run forceload add -16 -16 16 16')
     game.command('execute in minecraft:the_nether run fill -6 60 -6 6 68 6 minecraft:netherrack hollow')
     game.command('execute in minecraft:the_nether run fill -5 61 -5 5 67 5 minecraft:air')
@@ -372,13 +372,13 @@ def prepare(game):
               'setblock 3 60 3 minecraft:soul_soil', 'setblock 3 61 3 minecraft:soul_fire',
               'setblock -4 61 -1 minecraft:crimson_fungus', 'setblock 4 60 -2 minecraft:nether_quartz_ore'):
         game.command(f'execute in minecraft:the_nether run {c}')
-    # 🤖 Agent: the player still ticks in a frozen world and falls: each viewpoint stands on a block, the End's once
+    # Note: the player still ticks in a frozen world and falls: each viewpoint stands on a block, the End's once
     # prepare_end has loaded it.
     for where, _, (x, y, z), _, _ in SCENES.values():
         if where != 'the_end':
             game.command(f'execute in minecraft:{where} run setblock {int(x // 1)} {y - 1} {int(z // 1)} minecraft:stone')
     game.command('kill @e[type=!player]')
-    # 🤖 Agent: Entities, after the sweep: the world is frozen (HORIZON_STILL), so they stay as summoned. A cow
+    # Note: Entities, after the sweep: the world is frozen (HORIZON_STILL), so they stay as summoned. A cow
     # (shoot hurts it), a cutout texture with full-bright eyes (the spider), enchanted armour and a held enchanted
     # item, an arrow and an End crystal (drawn apart from the mobs), block entities (a chest, a bell, a banner) and a
     # framed item. No dropped item: it spins from an angle that differs from run to run.
@@ -400,7 +400,7 @@ def prepare(game):
                  '{Facing:2b,Item:{id:"minecraft:diamond",count:1}}')
     game.command(f'summon minecraft:arrow {EX + 2.0} {Y + 1.5} {EZ - 1.0} {{NoGravity:1b}}')
     game.command(f'summon minecraft:end_crystal {EX - 4.5} {Y} {EZ + 2.5} {{ShowBottom:0b}}')
-    # 🤖 Agent: Items, which Horizon lights itself under any pack: two shown three blocks large by displays and one in
+    # Note: Items, which Horizon lights itself under any pack: two shown three blocks large by displays and one in
     # an unseen frame, at night over a dynamic light, so the light changes across each of their faces. The light is
     # a torch a husk holds in a closed cell under the floor (dynamic lights shine through blocks).
     game.command(f'fill {IX - 5} {Y - 1} {IZ - 5} {IX + 5} {Y - 1} {IZ + 4} minecraft:stone')
@@ -416,7 +416,7 @@ def prepare(game):
                      f'{{item:{{id:"minecraft:{item}",count:1}},{large}}}')
     game.command(f'summon minecraft:item_frame {IX} {Y + 3} {IZ + 3} '
                  '{Facing:2b,Invisible:1b,Item:{id:"minecraft:diamond",count:1}}')
-    # 🤖 Agent: The water mirror's plane is scanned only when the camera enters another 8-block cell: its other
+    # Note: The water mirror's plane is scanned only when the camera enters another 8-block cell: its other
     # trigger, the game time, stands still in a frozen world (Game::water_plane). Until then it is what the last
     # scan found, the sea at spawn or nothing, depending on which frames came before the chunks. Stepping onto the
     # platform's edge, out of the viewpoints' cell, once the pool is built and loaded has it found there, and the
@@ -433,45 +433,45 @@ def prepare_end(game):
     game.command(f'execute in minecraft:{where} run setblock {bx} {y - 1} {bz} minecraft:stone')
 
 
-# 🤖 Agent: Where the relief floor's centre block stands: 12 blocks up, nothing below it, between the lava pool and
+# Note: Where the relief floor's centre block stands: 12 blocks up, nothing below it, between the lava pool and
 # x 33..43, z -27..-18, kept free for an items scene. Cast against the scenes' blocks (a 70° frame at 854x480 from
 # every viewpoint's place, yaw and pitch), no other viewpoint sees it, and past its own blocks it sees only sky. Level
 # with the others there is no such place inside the forceloaded square: the viewpoints looking south see every spot
 # not behind a wall, and from behind a wall it is the wall that shows.
 RELIEF_AT = (X + 16, Y + 12, Z - 30)
 SCENES = {
-    # 🤖 Agent: name: (where, time of day, the player's feet, yaw, pitch)
+    # Note: name: (where, time of day, the player's feet, yaw, pitch)
     'day_water': ('overworld', 6000, (X + 0.5, Y + 3, Z - 9.5), 0, 25),
     'night_lights': ('overworld', 18000, (X + 24.5, Y, Z - 4.5), 0, 20),
     'glass': ('overworld', 6000, (X - 23.5, Y, Z - 3.5), 0, 5),
     'nether': ('the_nether', 18000, (0.5, 61, -4.5), 0, 15),
     'entities': ('overworld', 6000, (EX + 0.5, Y, EZ - 4.5), 0, 5),
     'items': ('overworld', 18000, (IX + 0.5, Y, IZ - 4.5), 0, 5),
-    # 🤖 Agent: The HUD over light (HUD below): chat over the sun high in the sky, the hotbar over the sky; and the same
+    # Note: The HUD over light (HUD below): chat over the sun high in the sky, the hotbar over the sky; and the same
     # view without chat, which shows where the sun's light passes white (hdr_gates).
     'hud_sun': ('overworld', 4000, (X + 0.5, Y + 3, Z - 9.5), -70, -85),
     'sun': ('overworld', 4000, (X + 0.5, Y + 3, Z - 9.5), -70, -85),
-    # 🤖 Agent: Chat and the crosshair over the lava pool at night, and the pause menu over both.
+    # Note: Chat and the crosshair over the lava pool at night, and the pause menu over both.
     'hud_lava': ('overworld', 18000, (X + 0.5, Y + 3, Z - 27.5), 180, 45),
     'menu': ('overworld', 18000, (X + 0.5, Y + 3, Z - 27.5), 180, 45),
-    # 🤖 Agent: The relief floor from its south edge, looking north and down, the sun low in the east: displaced
+    # Note: The relief floor from its south edge, looking north and down, the sun low in the east: displaced
     # stone and sand within [displacement]'s distance, the pillars' shadows over them.
     'relief': ('overworld', 2500, (RELIEF_AT[0] + 0.5, RELIEF_AT[1], RELIEF_AT[2] + 6.5), 180, 35),
-    # 🤖 Agent: From day_water's place: rain (RAIN) over the pool and the sky by day and by night, and the night sky
+    # Note: From day_water's place: rain (RAIN) over the pool and the sky by day and by night, and the night sky
     # high in the south-west, the moon at its top edge.
     'rain_day': ('overworld', 6000, (X + 0.5, Y + 3, Z - 9.5), 0, 10),
     'rain_night': ('overworld', 18000, (X + 0.5, Y + 3, Z - 9.5), 0, 10),
     'night_sky': ('overworld', 18000, (X + 0.5, Y + 3, Z - 9.5), 30, -55),
-    # 🤖 Agent: The End's sky, far out over the void and looking up: the outer islands load in some runs and not
+    # Note: The End's sky, far out over the void and looking up: the outer islands load in some runs and not
     # in others, and must not show.
     'end_sky': ('the_end', 6000, (1000.5, 100, 1000.5), 0, -50),
 }
-# 🤖 Agent: The scenes shot in rain, which stops again after the shot.
+# Note: The scenes shot in rain, which stops again after the shot.
 RAIN = ('rain_day', 'rain_night')
 WORLD = ['day_water', 'night_lights', 'glass', 'nether', 'entities']
-# 🤖 Agent: What each HUD scene shows over the world: chat, and the pause menu (its blur and darkening) over it.
+# Note: What each HUD scene shows over the world: chat, and the pause menu (its blur and darkening) over it.
 HUD = {'hud_sun': ('chat',), 'hud_lava': ('chat',), 'menu': ('chat', 'pause')}
-# 🤖 Agent: The options a scene turns off while it is shot. Over the sun, clouds and the vignette: either, drawn over
+# Note: The options a scene turns off while it is shot. Over the sun, clouds and the vignette: either, drawn over
 # light above white, comes out brighter than over vanilla's clipped sky (Why gamma storage), well beyond where the
 # light passes white, so all that covers the sun's light there is the HUD.
 OFF = {'hud_sun': ('renderClouds', 'vignette'), 'sun': ('renderClouds', 'vignette')}
@@ -484,7 +484,7 @@ def shoot(game, out, scene):
     game.command(f'execute in minecraft:{where} run tp @s {x} {y} {z} {yaw} {pitch}')
     game.ctl('look', yaw, pitch)
     if scene == 'entities':
-        # 🤖 Agent: The hurt flash is the client's, and gone once the cow is sent again (after the Nether): hurt
+        # Note: The hurt flash is the client's, and gone once the cow is sent again (after the Nether): hurt
         # with the player there, it stays in the frozen world.
         game.command('damage @e[type=minecraft:cow,limit=1] 1')
     for option in off:
@@ -492,13 +492,13 @@ def shoot(game, out, scene):
     if scene in RAIN:
         game.command('weather rain 1000000')
     if 'chat' in shows:
-        # 🤖 Agent: Chat lines over a see-through background, sent now: they fade on the client's ticks.
+        # Note: Chat lines over a see-through background, sent now: they fade on the client's ticks.
         game.ctl('options-set', 'chatVisibility', '0')
         for colour in ('white', 'yellow', 'red', 'aqua', 'white'):
             game.command(f'tellraw @s {{"text":"Chat over the light: {colour} text on its background","color":"{colour}"}}')
     game.settle()
     if 'pause' in shows:
-        # 🤖 Agent: The pause menu stops the ticks settle waits on; the screenshot is of a frame drawn after it.
+        # Note: The pause menu stops the ticks settle waits on; the screenshot is of a frame drawn after it.
         game.ctl('pause')
         game.ctl('wait-for', 'screen', 'paused', '--timeout', 30)
     game.ctl('screenshot', out / f'{scene}.png')
@@ -515,7 +515,7 @@ def shoot(game, out, scene):
 def set_hdr(game, on):
     """Turn HDR output on or off from its settings page, as a player does."""
     game.ctl('options', 'graphics-hdr')
-    # 🤖 Agent: Both the base's switch and the three-state choice reach an explicit On or Off.
+    # Note: Both the base's switch and the three-state choice reach an explicit On or Off.
     for _ in range(3):
         widgets = game.ctl('ui')
         widgets = widgets.get('widgets', widgets) if isinstance(widgets, dict) else widgets
@@ -534,27 +534,27 @@ def set_hdr(game, on):
 
 
 SESSIONS = {
-    # 🤖 Agent: name: (horizon-graphics.txt, extra environment, scenes, HDR turned off after the first shots)
+    # Note: name: (horizon-graphics.txt, extra environment, scenes, HDR turned off after the first shots)
     'vanilla': ('', {}, WORLD + list(HUD) + ['sun'], False),
-    # 🤖 Agent: An offered HDR output without a system report must leave Auto in SDR.
+    # Note: An offered HDR output without a system report must leave Auto in SDR.
     'auto_unknown': ('hdr:auto\n', {'HORIZON_HDR_OUTPUT': 'pq'}, ['day_water', 'night_lights'], False),
     'golden_hour': ('', {'HORIZON_SHADER_PACK': 'golden_hour'}, WORLD, False),
     'golden_hour_hdr': ('hdr:true\n', {'HORIZON_SHADER_PACK': 'golden_hour', 'HORIZON_HDR_OUTPUT': 'pq'},
                         ['day_water', 'night_lights', 'entities'], False),
     'hdr_toggle': ('hdr:true\n', {'HORIZON_HDR_OUTPUT': 'pq'}, ['day_water', 'night_lights', 'entities'], True),
     'oit': ('', {}, ['day_water', 'night_lights'], False),
-    # 🤖 Agent: The visibility buffer draws only frames drawn flat, which frames without a pack are by default only on
+    # Note: The visibility buffer draws only frames drawn flat, which frames without a pack are by default only on
     # Metal and some Intel drivers.
     'visbuffer': ('', {'HORIZON_VISBUFFER': '1', 'HORIZON_FLAT_DRAWS': '1'}, ['day_water', 'night_lights'], False),
     'float_hdr': ('hdr:true\n', {'HORIZON_HDR_OUTPUT': 'pq'}, WORLD + list(HUD), False),
     'float_oit': ('hdr:true\n', {'HORIZON_HDR_OUTPUT': 'pq'}, WORLD, False),
-    # 🤖 Agent: On a display with little headroom (300 nits), the HUD at half brightness: the tone curve and the HUD's
+    # Note: On a display with little headroom (300 nits), the HUD at half brightness: the tone curve and the HUD's
     # composite have the least room there (hdr_gates). An older file's 50% of a 200-nit paper white: it reads as 100
     # nits, so builds from before UI Brightness was in nits draw the same.
     'float_visbuffer': ('hdr:true\nhdrPeak:300\nhdrPaperWhite:200\nhdrUiBrightness:50\n',
                         {'HORIZON_HDR_OUTPUT': 'pq', 'HORIZON_VISBUFFER': '1', 'HORIZON_FLAT_DRAWS': '1'},
                         WORLD + list(HUD), False),
-    # 🤖 Agent: The Vanilla look, at that headroom too, where the tone curve's knee is at white: the picture is SDR's
+    # Note: The Vanilla look, at that headroom too, where the tone curve's knee is at white: the picture is SDR's
     # (hdr_gates). hdrLighting:false is the same look to a base from before hdrLook, which then draws the same.
     'float_unlit': ('hdr:true\nhdrLighting:false\nhdrLook:vanilla\nhdrPeak:300\n', {'HORIZON_HDR_OUTPUT': 'pq'},
                     WORLD + list(HUD) + ['sun'], False),
@@ -566,7 +566,7 @@ SESSIONS = {
     'world_pack': ('', {'HORIZON_SHADER_PACK': 'frame_identity_world'},
                    ['day_water', 'sun', 'night_sky', 'end_sky', 'rain_day', 'rain_night'], False),
     'world_pack_timed': ('', {'HORIZON_SHADER_PACK': 'frame_identity_world'}, ['sun', 'night_sky'], False),
-    # 🤖 Agent: The entity stage's fixture without its stage and with it (entity_gates): in SDR with the block
+    # Note: The entity stage's fixture without its stage and with it (entity_gates): in SDR with the block
     # entities drawn each frame, as by default, and with HDR on with them kept on the GPU (blockEntityCache), which
     # draws them with a pipeline of their own.
     'entity_off': ('', {'HORIZON_SHADER_PACK': 'entity_off'}, ['entities', 'items'], False),
@@ -575,32 +575,32 @@ SESSIONS = {
                        {'HORIZON_SHADER_PACK': 'entity_off', 'HORIZON_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
     'entity_stage_hdr': ('hdr:true\nblockEntityCache:true\n', {'HORIZON_SHADER_PACK': 'entity_stage',
                                                                'HORIZON_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
-    # 🤖 Agent: Horizon's HDR look drawn by its pack, at float_hdr's settings (look_gates); and the look and the pack
+    # Note: Horizon's HDR look drawn by its pack, at float_hdr's settings (look_gates); and the look and the pack
     # on a display below the scene's peak, where the tone curve, the pack's [tonemap], bends what shines.
     'horizon_hdr': ('hdr:true\n', {'HORIZON_SHADER_PACK': 'horizon_hdr', 'HORIZON_HDR_OUTPUT': 'pq'}, WORLD, False),
     'float_dim': ('hdr:true\nhdrPeak:300\n', {'HORIZON_HDR_OUTPUT': 'pq'}, ['night_lights', 'nether'], False),
     'horizon_hdr_dim': ('hdr:true\nhdrPeak:300\n', {'HORIZON_SHADER_PACK': 'horizon_hdr', 'HORIZON_HDR_OUTPUT': 'pq'},
                         ['night_lights', 'nether'], False),
-    # 🤖 Agent: Flat frames on any GPU: drawn per section, translucent terrain gets a pass of its own, which binds the
+    # Note: Flat frames on any GPU: drawn per section, translucent terrain gets a pass of its own, which binds the
     # material's group anyway.
     'entity_traced': ('', {'HORIZON_SHADER_PACK': 'entity_traced', 'HORIZON_FLAT_DRAWS': '1'}, ['entities'], False),
 }
-# 🤖 Agent: The sessions whose entities stand over water, translucent terrain drawn after them.
+# Note: The sessions whose entities stand over water, translucent terrain drawn after them.
 OVER_WATER = ('entity_traced',)
-# 🤖 Agent: The sessions drawn with GPU pass timing on, which draws the sky in a timed pass of its own.
+# Note: The sessions drawn with GPU pass timing on, which draws the sky in a timed pass of its own.
 TIMED = ('world_pack_timed',)
-# 🤖 Agent: The session a pack's pictures are held against in scenes the usual one (session_checks) doesn't shoot.
+# Note: The session a pack's pictures are held against in scenes the usual one (session_checks) doesn't shoot.
 PLAIN = 'world_plain'
-# 🤖 Agent: Where shader packs are found: the harness's fixtures, then the SDK's packs.
+# Note: Where shader packs are found: the harness's fixtures, then the SDK's packs.
 PACK_DIRS = (ROOT / 'tools/fixtures/shaderpacks', ROOT / 'crates/horizon-shader-api/packs')
-# 🤖 Agent: The shader packs drawn over relief_pack, whose heights their [displacement] needs.
+# Note: The shader packs drawn over relief_pack, whose heights their [displacement] needs.
 RELIEF_PACKS = ('frame_identity_terrain',)
-# 🤖 Agent: Auto paper white and peak are 203 and 1000 offscreen; written out so a change of Auto doesn't move the
+# Note: Auto paper white and peak are 203 and 1000 offscreen; written out so a change of Auto doesn't move the
 # pictures. TAA and frame generation build on earlier frames, which HORIZON_STILL doesn't cover: off, as by default.
 GRAPHICS = 'hdrPaperWhite:203\nhdrPeak:1000\ntaa:false\nfxaa:false\nframeGeneration:off\n'
 
 
-# 🤖 Agent: The base's own copies of PACK_DIRS and SAMPLES (base_packs).
+# Note: The base's own copies of PACK_DIRS and SAMPLES (base_packs).
 BASE_PACKS = RUN / 'base-packs'
 
 
@@ -627,7 +627,7 @@ def pack_dir(pack, label='change'):
     return (label == 'base' and find(BASE_PACKS)) or find(ROOT)
 
 
-# 🤖 Agent: relief_pack's heights, 0..1 at texel (x, y) of a 16-texel block texture: round bumps on stone, ripples
+# Note: relief_pack's heights, 0..1 at texel (x, y) of a 16-texel block texture: round bumps on stone, ripples
 # across sand, raised tiles on smooth stone.
 RELIEF = {
     'stone': lambda x, y: 0.55 + 0.45 * math.cos(math.pi * x / 4) * math.cos(math.pi * y / 4),
@@ -648,7 +648,7 @@ def relief_pack(folder):
         for y in range(16):
             row = bytearray()
             for x in range(16):
-                # 🤖 Agent: The normal from the heights' slope (wrapping), a height of 1 being 4 texels, as
+                # Note: The normal from the heights' slope (wrapping), a height of 1 being 4 texels, as
                 # material.wgsl's quarter block; rg along the texture's x and down it, b ambient occlusion.
                 dx = (height(x + 0.5, y) - height(x - 0.5, y)) * 4
                 dy = (height(x, y + 0.5) - height(x, y - 0.5)) * 4
@@ -665,7 +665,7 @@ def run_session(name, label, bin_dir, out, env_base, args):
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     (folder / 'horizon-graphics.txt').write_text(GRAPHICS + graphics)
-    # 🤖 Agent: No chat, no tutorial toasts, no pause when the offscreen window has no focus.
+    # Note: No chat, no tutorial toasts, no pause when the offscreen window has no focus.
     options = 'chatVisibility:2\ntutorialStep:none\npauseOnLostFocus:false\n'
     pack = extra.get('HORIZON_SHADER_PACK')
     if pack in RELIEF_PACKS:
@@ -673,7 +673,7 @@ def run_session(name, label, bin_dir, out, env_base, args):
         options += 'resourcePacks:["vanilla","file/relief"]\n'
     (folder / 'options.txt').write_text(options)
     if name.startswith('entity_'):
-        # 🤖 Agent: The items scene's light.
+        # Note: The items scene's light.
         (folder / 'horizon-extras.txt').write_text('dynamicLights:true\n')
     if pack:
         _, cut, unused = SAMPLE_PACKS.get(pack) or (None, None, None)
@@ -689,7 +689,7 @@ def run_session(name, label, bin_dir, out, env_base, args):
     try:
         game.launch()
         if name in ('oit', 'float_oit'):
-            # 🤖 Agent: Old unversioned options run through the graphics-mode migration, which resets this switch.
+            # Note: Old unversioned options run through the graphics-mode migration, which resets this switch.
             game.ctl('options-set', 'improvedTransparency', 'true')
             option = game.ctl('options-get', 'improvedTransparency')
             if option.get('options', {}).get('improvedTransparency', {}).get('value') is not True:
@@ -744,10 +744,10 @@ def session_checks(shots, sessions, label='change'):
                     problems.append(f'{prefix}.{scene}: screenshot missing')
                 if (shots / f'{prefix}.{scene}-hdr.png').exists() != on:
                     problems.append(f'{prefix}.{scene}: HDR output was {"off" if on else "on"}')
-        # 🤖 Agent: the pack's pictures against the same scenes without it: vanilla's, or with HDR on hdr_toggle's
+        # Note: the pack's pictures against the same scenes without it: vanilla's, or with HDR on hdr_toggle's
         # first shots (the same settings), sidecars included; PLAIN's where that session doesn't shoot the scene.
         without = 'float_hdr' if name == 'float_oit' else ('hdr_toggle' if hdr else 'vanilla')
-        # 🤖 Agent: Not the look's pack, whose pictures are meant to be the ones without it (look_gates); the load
+        # Note: Not the look's pack, whose pictures are meant to be the ones without it (look_gates); the load
         # line below says it ran.
         if 'HORIZON_SHADER_PACK' in extra and name not in LOOK_PAIRS:
             same = []
@@ -758,15 +758,15 @@ def session_checks(shots, sessions, label='change'):
                                  if (shots / f'{plain}.{s}{x}').exists() and (shots / f'{name}.{s}{x}').exists()):
                     same.append(s)
             problems += [f'{name}.{s}: the same as without the pack: it didn\'t run' for s in same]
-        # 🤖 Agent: a pack's passes aren't in the stats, but the renderer's are while timing is on.
+        # Note: a pack's passes aren't in the stats, but the renderer's are while timing is on.
         stats = shots / f'{name}.stats.json'
         if name in TIMED and not (stats.exists() and json.loads(stats.read_text(encoding='utf-8')).get('gpu_passes')):
             problems.append(f'{name}: no GPU pass was timed')
-        # 🤖 Agent: the log says whether the visibility buffer was built; with HORIZON_FLAT_DRAWS=1 it draws every frame.
+        # Note: the log says whether the visibility buffer was built; with HORIZON_FLAT_DRAWS=1 it draws every frame.
         log = shots / f'{name}.log'
         text = log.read_text(encoding='utf-8') if log.exists() else ''
         built = 'through a visibility buffer' in text
-        # 🤖 Agent: and whether the pack loaded (scenes no session without it shoots have nothing to compare with),
+        # Note: and whether the pack loaded (scenes no session without it shoots have nothing to compare with),
         # and the LabPBR maps its displacement needs.
         pack = extra.get('HORIZON_SHADER_PACK')
         manifest = pack_dir(pack, label) / 'horizon-shaders.toml' if pack else None
@@ -778,7 +778,7 @@ def session_checks(shots, sessions, label='change'):
             problems.append(f'{name}: no LabPBR maps were loaded')
         if 'HORIZON_VISBUFFER' in extra and not built:
             problems.append(f'{name}: the visibility buffer didn\'t run')
-        # 🤖 Agent: Improved Transparency needs blendable float targets; without them the option changes nothing.
+        # Note: Improved Transparency needs blendable float targets; without them the option changes nothing.
         # A missing shot on either side is already reported above, so it doesn't count here.
         pairs = [(shots / f'{without}.{s}{x}', shots / f'{name}.{s}{x}')
                  for s in scenes for x in ('.png', '-hdr.png')]
@@ -789,7 +789,7 @@ def session_checks(shots, sessions, label='change'):
     return problems
 
 
-# 🤖 Agent: The most a channel may differ between the entity stage's fixture and the same pack without the stage.
+# Note: The most a channel may differ between the entity stage's fixture and the same pack without the stage.
 # Entities: the stage's colours are decoded going in and its result encoded again, which rounds differently in
 # places. Items: the stage doesn't draw them, so nothing.
 ENTITY_STEPS = {'entities': 1, 'items': 0}
@@ -818,19 +818,19 @@ def entity_gates(shots, sessions):
     return problems
 
 
-# 🤖 Agent: Horizon's HDR look drawn by its pack: each of the pack's sessions, with the session that draws the look
+# Note: Horizon's HDR look drawn by its pack: each of the pack's sessions, with the session that draws the look
 # itself at the same settings.
 LOOK_PAIRS = {'horizon_hdr': 'float_hdr', 'horizon_hdr_dim': 'float_dim'}
-# 🤖 Agent: The most a channel may differ between the two, of the 8-bit screenshot's 255 and of the HDR shot's 1023.
+# Note: The most a channel may differ between the two, of the 8-bit screenshot's 255 and of the HDR shot's 1023.
 # The pack's route rounds apart from the look's own: its stages take linear light and return it, so each pixel goes
 # through more 2.2 powers, the whole picture is decoded into a half-float target for [tonemap] and encoded again,
 # and the lift's mark, which has 8 bits, falls on the other side of a step for a few texels.
 LOOK_STEPS = {'.png': 1, '-hdr.png': 2}
-# 🤖 Agent: What the pack doesn't reach in a scene, as fractions of the picture (x0, y0, x1, y1): the End crystal
+# Note: What the pack doesn't reach in a scene, as fractions of the picture (x0, y0, x1, y1): the End crystal
 # beside the cow, whose glass is drawn from both sides (the pack's README, "What it can't draw yet": the back faces
 # of a model that shines and is drawn from both sides).
 LOOK_APART = {'entities': ((0.73, 0.42, 0.83, 0.63),)}
-# 🤖 Agent: The stages the pack's load line must name (its manifest's names). Without one, or without the pack, the
+# Note: The stages the pack's load line must name (its manifest's names). Without one, or without the pack, the
 # game draws that part of the look itself, and the pictures would match without the pack having drawn them.
 LOOK_STAGES = ('Blocks', 'Entities', 'Tone curve')
 
@@ -850,7 +850,7 @@ def look_gates(shots, sessions):
         if packed not in sessions or plain not in sessions:
             continue
         log = shots / f'{packed}.log'
-        # 🤖 Agent: "[time] [Render thread/INFO]: shader pack horizon_hdr 1.0.0: Blocks, Entities, Tone curve in 58 ms".
+        # Note: "[time] [Render thread/INFO]: shader pack horizon_hdr 1.0.0: Blocks, Entities, Tone curve in 58 ms".
         lines = [line.split('shader pack horizon_hdr ', 1)[1].split(': ', 1)[-1].rsplit(' in ', 1)[0].split(', ')
                  for line in (log.read_text(encoding='utf-8') if log.exists() else '').splitlines()
                  if 'shader pack horizon_hdr ' in line and ' ms' in line]
@@ -860,7 +860,7 @@ def look_gates(shots, sessions):
         for scene in SESSIONS[packed][2]:
             for kind, most in LOOK_STEPS.items():
                 first, second = shots / f'{plain}.{scene}{kind}', shots / f'{packed}.{scene}{kind}'
-                # 🤖 Agent: A missing shot is session_checks' to report.
+                # Note: A missing shot is session_checks' to report.
                 if not (first.is_file() and second.is_file()):
                     continue
                 width, a = pixels(first)
@@ -888,14 +888,14 @@ def look_gates(shots, sessions):
     return problems
 
 
-# 🤖 Agent: HDR's gates (docs/design/hdr-linear-light.md, Tests 3 and 4): what a build's HDR shots must be against
+# Note: HDR's gates (docs/design/hdr-linear-light.md, Tests 3 and 4): what a build's HDR shots must be against
 # its SDR ones, whatever the base drew. The HDR shot is HDR10: BT.2020 primaries, SMPTE ST 2084 (PQ), 10 bits a
 # channel.
 
 ST2084 = (2610 / 16384, 2523 / 32, 3424 / 4096, 2413 / 128, 2392 / 128)
-# 🤖 Agent: Linear BT.709 to BT.2020, ITU-R BT.2087, by rows.
+# Note: Linear BT.709 to BT.2020, ITU-R BT.2087, by rows.
 BT2020 = ((0.6274, 0.3293, 0.0433), (0.0691, 0.9195, 0.0114), (0.0164, 0.0880, 0.8956))
-# 🤖 Agent: And back, ITU-R BT.2407.
+# Note: And back, ITU-R BT.2407.
 BT709 = ((1.6605, -0.5876, -0.0728), (-0.1246, 1.1329, -0.0083), (-0.0182, -0.1006, 1.1187))
 
 
@@ -928,7 +928,7 @@ def hud_boxes(width, height):
     window's, scaled by the desktop's)."""
     scale = max(1, min(width // 320, height // 240))
     x, y = width // 2, height // 2
-    # 🤖 Agent: The hotbar centres in GUI pixels, the window's width divided by the scale and rounded up: at an odd GUI
+    # Note: The hotbar centres in GUI pixels, the window's width divided by the scale and rounded up: at an odd GUI
     # width (854 wide at 2 is 427) it and its selected slot start a pixel left of the shot's middle. The crosshair's
     # box covers its sprite either way and stays where it was, so that no more of the world is left out.
     bar = -(-width // scale) // 2 * scale
@@ -948,7 +948,7 @@ def scaled(sdr, hdr, paper, cap):
     (hdr.wgsl screenshot_world) divides light from white up by its brightest channel, in gamma, which divides the
     light by one factor k, so the HDR shot holds the SDR pixel's light times one k from 1 to `cap`, each channel at
     most `cap` (as hdr10), within the rounding `shows` allows.
-    🤖 Agent: BT.2020's matrix has no negative entry, so each code only grows with k and allows k in an interval;
+    Note: BT.2020's matrix has no negative entry, so each code only grows with k and allows k in an interval;
     one k must lie in all three, so a hue the screenshot doesn't keep fails even where each code alone fits."""
     low, high = ([(max(v + step, 0) / 255) ** 2.2 for v in sdr] for step in (-0.5, 0.5))
 
@@ -998,7 +998,7 @@ def setting(name, key, default=None):
     return int(graphics.rsplit(f'{key}:', 1)[1].split()[0]) if f'{key}:' in graphics else default
 
 
-# 🤖 Agent: The white pixels each HUD scene shows at the HUD's white at least: its text is 3776 or more of them at
+# Note: The white pixels each HUD scene shows at the HUD's white at least: its text is 3776 or more of them at
 # the shots' size.
 HUD_WHITE = 200
 
@@ -1030,7 +1030,7 @@ def hdr_gates(shots, sessions):
 
     for name in sessions:
         graphics, extra = GRAPHICS + SESSIONS[name][0], SESSIONS[name][1]
-        # 🤖 Agent: Without a pack: a pack's [tonemap] maps its own picture for each output.
+        # Note: Without a pack: a pack's [tonemap] maps its own picture for each output.
         if 'HORIZON_SHADER_PACK' in extra or 'hdr:true' not in graphics:
             continue
         paper, peak, ui = setting(name, 'hdrPaperWhite'), setting(name, 'hdrPeak'), setting(name, 'hdrUiBrightness', 100)
@@ -1046,7 +1046,7 @@ def hdr_gates(shots, sessions):
                     if not sun.exists() or not plain_sun.exists():
                         problems.append(f'{name}.{scene}: no sun shots to find where light passes white')
                         continue
-                    # 🤖 Agent: Only where HDR off clipped too: HDR off's shot is the base's, byte for byte, so a
+                    # Note: Only where HDR off clipped too: HDR off's shot is the base's, byte for byte, so a
                     # build that wrongly lifts light above white can't excuse it.
                     hot = above_white(sun, paper) & clipped(plain_sun)
                 if 'vanilla' in sessions:
@@ -1072,7 +1072,7 @@ def hdr_gates(shots, sessions):
                 if max(h) > top:
                     return False
                 if scene in HUD or any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes):
-                    # 🤖 Agent: White is the HUD's white, the world's light from white up, or one over the other.
+                    # Note: White is the HUD's white, the world's light from white up, or one over the other.
                     return s != (255, 255, 255) or min(h) >= min(white, world) - 1
                 if 255 in s:
                     if (s, h) not in ranges:
@@ -1084,7 +1084,7 @@ def hdr_gates(shots, sessions):
             sdr, hdr = each(name, scene, test, 'the SDR screenshot isn\'t the HDR shot scaled down to white, white '
                             'under the HUD is dimmer than the HUD\'s and the world\'s, or the HDR shot passes the peak')
             if scene in HUD:
-                # 🤖 Agent: The rule above can't tell the HUD's white from light behind it, so the HUD's opaque white
+                # Note: The rule above can't tell the HUD's white from light behind it, so the HUD's opaque white
                 # (its text) is counted where it must be.
                 found = sum(s == (255, 255, 255) and all(abs(c - white) <= 1 for c in h) for s, h in zip(sdr, hdr))
                 if found < HUD_WHITE:
@@ -1118,7 +1118,7 @@ def main():
     unknown = [s for s in sessions if s not in SESSIONS]
     if unknown:
         sys.exit(f'unknown sessions: {unknown}')
-    # 🤖 Agent: Without the session it is held to, look_gates would skip the pack's.
+    # Note: Without the session it is held to, look_gates would skip the pack's.
     alone = [f'{p} needs {LOOK_PAIRS[p]}' for p in sessions if p in LOOK_PAIRS and LOOK_PAIRS[p] not in sessions]
     if alone:
         sys.exit(f'--sessions leaves out a session another is held to: {", ".join(alone)}')
@@ -1161,7 +1161,7 @@ def main():
             run_session(name, label, bin_dir, shots / label, env, args)
             timings[f'{name}_{label}_s'] = round(time.monotonic() - session_started)
         if "[entity] stage isn't drawn yet" in (shots / 'base' / f'{name}.log').read_text(encoding='utf-8'):
-            # 🤖 Agent: A base from before the game drew the entity stage refuses the fixture pack and draws without
+            # Note: A base from before the game drew the entity stage refuses the fixture pack and draws without
             # it: nothing of this session's to compare the change with.
             print(f'  {name}: the base refuses the pack, so it is not compared', flush=True)
             base_sessions.remove(name)

@@ -11,8 +11,8 @@ To play, use [the launcher](../launcher/README.md); the project site is [github.
 - [Forking](forking.md): the `horizon-extras` feature that holds Dusk's own extras (cosmetics, Friends, its settings pages…), building without them, and Microsoft sign-in rules for forks.
 - [Release flow](release-flow.md): pull request checks, merging and the automatic Nightly releases that reach players.
 - [Versioning](versioning.md): how releases are numbered from 0.2 (`v0.2.x`, `launcher@0.2.x`, Nightly tags), and how installs from before 0.2 get there.
-- [Operations](operations.md): running Dusk by hand when no agent runs and the maintainer's machines are off: merging, releases, offline runners, the mods registry, Kira, the official server, security.
-- [Security](security.md): how Dusk protects code, CI and automatic releases against untrusted input while work is performed by AI agents.
+- [Operations](operations.md): running Dusk by hand when automated runners are unavailable: merging, releases, offline runners, the mods registry, Kira, the official server, security.
+- [Security](security.md): how Dusk protects code, CI and automatic releases against untrusted input.
 - [Scoped source reviews](security-reviews.md): JSON records in `docs/security-reviews/` capturing what a reviewer inspected at a specific commit and file hash.
 - [Build times](build-times.md): `tools/build_times.py` measures cold and incremental builds per crate and the critical path, writes a JSON report and a table, and compares two reports; the first numbers, Windows and Linux.
 - [Known issues](known-issues.md): player-facing issues listed in each game release and removed as pull requests fix them.
@@ -61,7 +61,7 @@ To play, use [the launcher](../launcher/README.md); the project site is [github.
 - [Shader packs](shaders.md): Dusk's own WGSL shader packs, how to make and check one (`horizon-shader`).
 - [Upgrading a 26.2 data pack](datapack-upgrade.md): `horizon-port-pack upgrade-datapack` rewrites a 26.2 worldgen pack in 26.3's formats, and how the rewrite is checked against vanilla.
 - [Modpacks](modpacks.md): porting whole packs (ATM10 and smaller): import, inventory, carry-over, an agent per mod with a harness against the Java original, coverage, and how "10x" is measured.
-- [Agent control](agent-control.md): what AI agents can drive in the launcher and the game, and the design of the control socket, `horizon-ctl` and MCP.
+- [Agent control](agent-control.md): what external tools can drive in the launcher and the game, and the design of the control socket, `horizon-ctl` and MCP.
 - [horizon-ctl commands](horizon-ctl-commands.md): every command `horizon-ctl` takes, its CLI arguments, and the corresponding MCP tools for driving the game.
 
 ## Performance and telemetry
@@ -92,7 +92,7 @@ To play, use [the launcher](../launcher/README.md); the project site is [github.
 - [Dusk status](status.md): player-visible gaps open and the subsystem-by-subsystem harness score table.
 - [Rust rewrite status](rust-parity.md): detailed subsystem parity log and differential coverage notes.
 - [Parity workflow](parity-workflow.md): `tools/parity.py`, the gate, other machines, merging.
-- [Shared state dump](shared-state-dump.md): per-tick JSONL both vanilla (test agent) and Dusk (state-digest build) write, the diff between them, and scripted sessions run on both servers.
+- [Shared state dump](shared-state-dump.md): per-tick JSONL both vanilla (test harness) and Dusk (state-digest build) write, the diff between them, and scripted sessions run on both servers.
 - [RNG tape](rng-tape.md): vanilla random draws recorded per source per tick, replayed into Dusk to separate RNG drift from logic divergence.
 - [Port ledger](port-ledger.md): `tools/port_ledger.py`, every vanilla method next to the Rust functions that port it, both ways, with the gaps where a port isn't wired like vanilla.
 - [Paper event parity](paper-parity.md): local trace comparisons, scenarios and tolerances against Paper 26.3.
