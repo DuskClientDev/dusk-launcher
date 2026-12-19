@@ -1463,6 +1463,22 @@ fn resources_at(dir: &Path) -> PathBuf {
 }
 
 const RESOURCES_MANIFEST: &str = "dusk-resources.json";
+/// What a preparer from before the Dusk rename writes in the same folder.
+const LEGACY_RESOURCES_MANIFEST: &str = "horizon-resources.json";
+
+/// A preparer from before the Dusk rename writes `horizon-resources.json`; its launcher
+/// run passes `--output` so the resources land in `.local/dusk-client`, and this keeps a
+/// `dusk-resources.json` copy beside the old name for every reader here.
+fn adopt_legacy_manifest(resources: &Path) {
+    let current = resources.join(RESOURCES_MANIFEST);
+    if current.exists() {
+        return;
+    }
+    let legacy = resources.join(LEGACY_RESOURCES_MANIFEST);
+    if read_json(&legacy).is_some() {
+        let _ = fs::copy(&legacy, &current);
+    }
+}
 
 /// How long a drawn page believes an answer of [`is_prepared`] without looking at the disk again.
 /// What the launcher itself changes (a preparation, an install, a removal) drops it at once
@@ -1550,6 +1566,7 @@ pub fn forget_prepared() {
 /// copy left empty. Such a folder used to count as prepared, so Play started
 /// the game on it and the loader crashed on the empty file.
 fn prepared_at(resources: &Path) -> bool {
+    adopt_legacy_manifest(resources);
     if read_json(&resources.join(RESOURCES_MANIFEST)).is_none() {
         return false;
     }
@@ -1835,6 +1852,7 @@ pub(crate) fn copy_dir_except(from: &Path, to: &Path, skip: Option<&Path>) -> st
 fn reuse_prepared(versions: &Path, tag: &str) -> Option<String> {
     let target = versions.join(tag);
     let to = resources_at(&target);
+    adopt_legacy_manifest(&to);
     if to.join(RESOURCES_MANIFEST).exists() {
         return None;
     }
@@ -1845,6 +1863,7 @@ fn reuse_prepared(versions: &Path, tag: &str) -> Option<String> {
             continue;
         }
         let from = resources_at(&source);
+        adopt_legacy_manifest(&from);
         let Some(manifest) = read_json(&from.join(RESOURCES_MANIFEST)) else {
             continue;
         };
@@ -1994,6 +2013,7 @@ const RUNTIME_REPORTS: [&str; 2] = ["registries.json", "commands.json"];
 fn complete_reports(versions: &Path, tag: &str) -> bool {
     let target = versions.join(tag);
     let to = resources_at(&target);
+    adopt_legacy_manifest(&to);
     if !to.join(RESOURCES_MANIFEST).exists() {
         return false;
     }
@@ -2114,6 +2134,7 @@ fn complete_assets_in(
     static TRIED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
     let root = versions.join(tag);
     let resources = resources_at(&root);
+    adopt_legacy_manifest(&resources);
     let lacking = || -> Vec<&Completion> {
         if !resources.join(RESOURCES_MANIFEST).exists() {
             return Vec::new();
@@ -2773,6 +2794,9 @@ pub fn preparer(
         let mut cmd = Command::new(binary);
         with_java(&mut cmd, &java_home);
         cmd.current_dir(&dir).arg("--root").arg(&dir);
+        // A preparer from before the Dusk rename defaults to `.local/horizon-client`;
+        // direct its output to the folder this launcher reads.
+        cmd.arg("--output").arg(resources_at(&dir));
         if !reused {
             cmd.args(["--prepare", "--server-jar"]).arg(&jar);
         }
@@ -2813,6 +2837,8 @@ pub fn sounds(tag: &str, minecraft: &Path, log: &dyn Fn(String)) {
             .arg("sounds")
             .arg("--root")
             .arg(&dir)
+            .arg("--output")
+            .arg(resources_at(&dir))
             .arg("--minecraft-dir")
             .arg(minecraft)
             .output()
@@ -8211,6 +8237,32 @@ pub fn {f}("
         fs::write(dir.join(RESOURCES_MANIFEST), "").unwrap();
         assert!(!prepared_at(&dir), "an empty manifest is not prepared");
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_legacy_horizon_manifest_counts_as_prepared() {
+        let dir = std::env::temp_dir().join(format!(
+            "dusk-legacy-manifest-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(LEGACY_RESOURCES_MANIFEST), "{}").unwrap();
+        assert!(prepared_at(&dir));
+        assert!(
+            dir.join(RESOURCES_MANIFEST).exists(),
+            "the current manifest name is written beside it"
+        );
+        // An empty legacy manifest is not a manifest and is not copied.
+        let broken =
+            std::env::temp_dir().join(format!("dusk-legacy-empty-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&broken);
+        fs::create_dir_all(&broken).unwrap();
+        fs::write(broken.join(LEGACY_RESOURCES_MANIFEST), "").unwrap();
+        assert!(!prepared_at(&broken));
+        assert!(!broken.join(RESOURCES_MANIFEST).exists());
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&broken);
     }
 
     #[test]
