@@ -2,55 +2,136 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Dusk Launcher</title>
+  <title>Dusk Launcher — Download</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Download Dusk Launcher — a fast Rust launcher for Dusk and Minecraft: Java Edition.">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.6; color: #333; }
-    .header { border-bottom: 2px solid #1e1e28; padding-bottom: 1rem; margin-bottom: 1rem; }
-    .tagline { color: #666; font-size: 1.2rem; margin: 1rem 0; }
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0; }
-    .feature { background: #f8f8f8; padding: 1rem; border-radius: 8px; border: 1px solid #e0e0e0; }
-    code { background: #e8e8e8; padding: 2px 4px; border-radius: 4px; font-size: 0.9em; }
-    .badge { display: inline-block; padding: 2px 6px; background: #1e1e28; color: #fff; font-size: 0.8rem; border-radius: 3px; margin-left: 4px; }
-    .highlight { background: #1e1e28; color: #c5c5c5; padding: 1rem; border-radius: 4; margin: 1rem 0; overflow-x: auto; }
-    .footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e0e0e0; color: #666; font-size: 0.9rem; }
+    :root {
+      --bg: #0b1416;
+      --bg2: #102022;
+      --card: #13292b;
+      --card2: #173234;
+      --text: #e8f2f0;
+      --muted: #a9c2be;
+      --accent: #7fd3bf;
+      --accent2: #d98e4a;
+      --border: #244447;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #1a3b3e 0%, var(--bg) 55%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+    .hero {
+      padding: 48px 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    }
+    .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+    h1 { margin: 10px 0 12px; font-size: clamp(36px, 7vw, 64px); line-height: 1.05; }
+    .lead { max-width: 700px; color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 20px; border-radius: 12px; text-decoration: none; font-weight: 700;
+      border: 1px solid var(--border); transition: transform .08s ease, background .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #07201d; border-color: transparent; }
+    .btn-secondary { background: rgba(255,255,255,0.04); color: var(--text); }
+    .meta { margin-top: 16px; color: var(--muted); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 28px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .section { margin-top: 28px; }
+    .section h2 { margin: 0 0 12px; font-size: 24px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #d8ece8;
+    }
+    .note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+    a { color: var(--accent); }
+    .footer { margin-top: 32px; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>Dusk Launcher</h1>
-    <p class="tagline">Minecraft: Java Edition 26.3 launcher, rewritten in Rust</p>
+  <div class="wrap">
+    <main class="hero">
+      <div class="eyebrow">Dusk Launcher</div>
+      <h1>Play. Build. Launch.</h1>
+      <p class="lead">A fast desktop launcher for Dusk and Minecraft: Java Edition. Manage versions, instances, mods, and servers from one place.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/DuskClientDev/dusk-launcher/releases/latest">Download Launcher</a>
+        <a class="btn btn-secondary" href="https://github.com/DuskClientDev/dusk-launcher">View on GitHub</a>
+      </div>
+      <div class="meta">Downloads are provided through GitHub Releases.</div>
+    </main>
+
+    <section class="grid" aria-label="Features">
+      <div class="card">
+        <h3>Java Edition Versions</h3>
+        <p>Install and launch Minecraft: Java Edition versions, including older releases.</p>
+      </div>
+      <div class="card">
+        <h3>Instances</h3>
+        <p>Keep separate game folders, settings, mods, saves, and resource packs.</p>
+      </div>
+      <div class="card">
+        <h3>Mods & Packs</h3>
+        <p>Browse and install mods, modpacks, resource packs, shader packs, and data packs.</p>
+      </div>
+      <div class="card">
+        <h3>Servers</h3>
+        <p>Create and manage servers from the launcher, including Bedrock server setup.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Install</h2>
+      <div class="panel">
+        <pre>1. Open the latest GitHub release
+2. Download the launcher build for your platform
+3. Run Dusk Launcher</pre>
+        <p class="note">If a release asset isn’t available yet, check the repository for source and build instructions.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Build from source</h2>
+      <div class="panel">
+        <pre>git clone https://github.com/DuskClientDev/dusk-launcher.git
+cd dusk-launcher
+./tools/build-dusk.sh</pre>
+      </div>
+    </section>
+
+    <div class="footer">
+      Dusk Launcher • <a href="https://github.com/DuskClientDev/dusk-launcher/releases">All releases</a>
+    </div>
   </div>
-
-  <section class="features">
-    <div class="feature">
-      <h3>🎨 Themes</h3>
-      <p>8 unique themes from <code>dusk_themes.zip</code>: Dusk, Neon Afterdark, Ember Cabin, Verdant Wilds, Frostbound, Aurora Drift, Sakura Night, Sunset Harbor</p>
-    </div>
-    <div class="feature">
-      <h3>🌙 Night Sky</h3>
-      <p>Deep indigo → near-black purple gradient replacing sunset/horizon visuals</p>
-    </div>
-    <div class="feature">
-      <h3>🎭 Appearance</h3>
-      <p>Glass, Oled, Painted, Solid looks with sea-green amber accents</p>
-    </div>
-    <div class="feature">
-      <h3>🌐 International</h3>
-      <p>i18n catalogs in 86 languages; English source catalog complete</p>
-    </div>
-    <div class="feature">
-      <h3>🎯 Custom Icon</h3>
-      <p>dusk.jpg-based icons with rounded corners; hicolor set (16–512), ICO, ICNS, favicons</p>
-    </div>
-    <div class="feature">
-      <h3>🔄 Migration</h3>
-      <p>palette_version=3 clears stale theme_accents; accent updated to amber <code>0xD98E4A</code></p>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <p>Built with Rust &amp; gpui • <a href="https://github.com/dusk-launcher/dusk">GitHub</a></p>
-  </footer>
 </body>
 </html>
