@@ -837,7 +837,7 @@ fn clouds(layer: &CloudLayer, art: &SkyArt, depth: usize) -> Vec<[u8; 4]> {
     out
 }
 
-/// Whether the sky draws its clouds: every dark sky, and a blocky land's day too.
+/// Whether the sky draws its clouds: every dark sky, and a day sky with terrain.
 fn clouded(n: &Night) -> bool {
     n.dark || n.art.land != Land::Plain
 }
@@ -866,15 +866,7 @@ fn skyline_texels(line: &Skyline, art: &SkyArt, which: usize) -> (Vec<[u8; 4]>, 
         for y in top..line.rows {
             out[y * w + x] = texel(color);
         }
-        // Grass on the land, under the trees stood on it.
-        if let Land::Blocks { grass, .. } = art.land {
-            out[top * w + x] = texel(grass[which]);
-        }
     }
-    let prop = match art.land {
-        Land::Blocks { leaves, .. } => leaves,
-        _ => color,
-    };
     // The taiga stands woods of spruce on its land instead of the skyline's props.
     let woods: Vec<(usize, &[&str])>;
     let props = if let Land::Taiga { .. } = art.land {
@@ -895,7 +887,7 @@ fn skyline_texels(line: &Skyline, art: &SkyArt, which: usize) -> (Vec<[u8; 4]>, 
             .min()
             .unwrap_or(line.rows);
         let y = ground.saturating_sub(sprite.len());
-        stamp(&mut out, w, (x, y), sprite, |m| (m == b'#').then_some(prop));
+        stamp(&mut out, w, (x, y), sprite, |m| (m == b'#').then_some(color));
     }
     // A neon line, or snow, along the whole top, towers and trees included.
     if let Land::Neon(edge) | Land::Taiga { snow: edge } = art.land {
@@ -997,26 +989,6 @@ pub fn still_texels(n: &Night, w: f32, h: f32) -> (Vec<[f64; 3]>, usize, usize) 
 fn sun(art: &SkyArt) -> Vec<[u8; 4]> {
     let (r, w) = (SUN_RADIUS as f32, SUN_RADIUS * 2);
     let mut out = vec![[0; 4]; w * SUN_RADIUS];
-    // A blocky land's sun or moon is a square, rim to middle in its three colours.
-    if let Land::Blocks { .. } = art.land {
-        const HALF: usize = 7;
-        for y in SUN_RADIUS - 2 * HALF..SUN_RADIUS {
-            for x in SUN_RADIUS - HALF..SUN_RADIUS + HALF {
-                let ring = [
-                    x + HALF - SUN_RADIUS,
-                    SUN_RADIUS + HALF - 1 - x,
-                    y + 2 * HALF - SUN_RADIUS,
-                    SUN_RADIUS - 1 - y,
-                ]
-                .into_iter()
-                .min()
-                .unwrap_or(0);
-                let c = art.sun[ring.min(2)];
-                out[y * w + x] = [(c >> 16) as u8, (c >> 8) as u8, c as u8, 255];
-            }
-        }
-        return out;
-    }
     for y in 0..SUN_RADIUS {
         let dy = r - y as f32 - 0.5;
         let half = (r * r - dy * dy).sqrt().round() as usize;

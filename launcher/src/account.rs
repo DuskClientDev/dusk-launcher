@@ -2641,6 +2641,8 @@ impl SignIn {
                 let client_id = client_id().ok_or(NOT_CONFIGURED)?;
                 let code = device_code(&ep, &client_id)?;
                 set(SignInState::Code(code.clone()));
+                // Open the Microsoft device-login page in the user's browser.
+                let _ = std::process::Command::new("xdg-open").arg(&code.verification_uri).spawn();
                 let ms = wait_for_sign_in(&ep, &client_id, &code, &|| {
                     thread_cancel.load(Ordering::Relaxed)
                 })?;

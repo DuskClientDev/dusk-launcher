@@ -28,7 +28,7 @@ pub const RADIUS_PLATE: f32 = 0.;
 pub const CONTROL: f32 = 34.;
 /// The top bar, and the sidebar of instances and servers.
 pub const TOPBAR: f32 = 56.;
-pub const SIDEBAR: f32 = 248.;
+pub const SIDEBAR: f32 = 210.;
 pub const PAGE_GUTTER: f32 = 32.;
 
 /// Motion: short and eased out, never bouncy.
@@ -147,9 +147,9 @@ pub fn pinned_dark(choice: Appearance) -> Option<bool> {
 /// settings were read).
 pub fn from_settings(settings: &Settings, system: WindowAppearance) -> Theme {
     let mut theme = Theme::for_appearance(Appearance::Dark, settings.accent, system);
-    if let Some(picked) = themes::theme(settings.theme.as_deref()) {
-        theme = theme.with_launcher_theme(picked);
-    }
+    // No theme picked yet: start on Dusk's own twilight/crimson backdrop, not the stock sunset.
+    let picked = themes::theme(settings.theme.as_deref()).unwrap_or(&themes::DUSK_DEFAULT);
+    theme = theme.with_launcher_theme(picked);
     // Performance mode keeps a painted sky's colours and drops what drifts over it.
     // Its plates go solid too: no blurred copy of the sky to sample.
     if settings.performance() {
@@ -172,28 +172,18 @@ impl Theme {
         };
         let night = *night;
         let accent = self.accent_choice;
-        if picked.look != themes::Look::Solid {
-            // The same glass pages as Dusk's own: only the skies, the plates and the accent
-            // change, so a theme never changes how a page is laid out or works.
-            let mut themed = Self::from(accent.apply(night.blocks()), night, accent).glass(accent);
-            if themed.dark && picked.look == themes::Look::Oled {
-                themed.scene = false;
-                themed.edge = Some(night::over(night.stroke, night.stroke_alpha, night.card));
-            }
-            // The painted skies (and an OLED night's, with its edge) replace the sunset too; the
-            // plates frost them as they would it, so Glass and Blur apply.
-            if matches!(picked.look, themes::Look::Painted | themes::Look::Oled) {
-                themed.scene = false;
-                themed.look.own_sky = true;
-            }
-            return themed;
+        // The same glass pages as Dusk's own: only the skies, the plates and the accent
+        // change, so a theme never changes how a page is laid out or works.
+        let mut themed = Self::from(accent.apply(night.blocks()), night, accent).glass(accent);
+        if themed.dark && picked.look == themes::Look::Oled {
+            themed.scene = false;
+            themed.edge = Some(night::over(night.stroke, night.stroke_alpha, night.card));
         }
-        // A theme with its own palette draws the square, solid Blocks look: no glass plates, no
-        // rounded corners. The glass look's own colours stay the mockup's violet ones.
-        let mut themed = Self::from(accent.apply(night.blocks()), night, accent);
-        themed.look = tokens::glass::Glass::new(accent.rgb(), self.look.tint, self.look.blur);
-        if !themed.dark {
-            themed.look = light_look(themed.look);
+        // The painted skies (and an OLED night's, with its edge) replace the sunset too; the
+        // plates frost them as they would it, so Glass and Blur apply.
+        if matches!(picked.look, themes::Look::Painted | themes::Look::Oled) {
+            themed.scene = false;
+            themed.look.own_sky = true;
         }
         themed
     }
@@ -332,21 +322,24 @@ mod tests {
     use dusk_core::backend::{Appearance, Settings};
     use dusk_core::themes::Accent;
 
-    /// A theme with a Solid look asks for the solid, square Blocks look: no glass, and its
-    /// own palette with its accent rather than Dusk's glass colours.
+    /// A theme id no longer shipped (or a typo in settings.json) falls back to Dusk's own
+    /// twilight backdrop instead of a stale palette.
     #[test]
-    fn a_palette_theme_is_solid_and_square() {
+    fn an_unknown_theme_falls_back_to_dusk() {
         let settings = Settings {
             appearance: Appearance::Dark,
             accent: Accent::from_rgb(0x88c0d0),
-            theme: Some("tempest".into()),
+            theme: Some("no_such_theme".into()),
             ..Settings::default()
         };
         let theme = from_settings(&settings, WindowAppearance::Dark);
-        assert!(!theme.glass, "tempest draws the blocks look");
+        assert!(theme.glass);
         assert!(theme.dark);
-        assert_eq!(theme.night.page, 0x0b101a);
-        assert_eq!(theme.night.accent, 0xa9c7f5);
+        assert!(!theme.scene);
+        assert_eq!(
+            theme.night.sky,
+            dusk_theme::night::DEFAULT_BACKDROP_NIGHT.sky
+        );
         assert_eq!(theme.accent_choice.rgb(), 0x88c0d0);
     }
 

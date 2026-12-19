@@ -228,11 +228,11 @@ impl Launcher {
             Some(java) => match &java.loader {
                 Some(loader) => format!(
                     "{} · {} {}",
-                    java.minecraft,
+                    java.resolved_minecraft(),
                     loader.kind.name(),
                     loader.version
                 ),
-                None => java.minecraft.clone(),
+                None => java.resolved_minecraft(),
             },
             None => instance.version.as_deref().map_or_else(
                 || tr("Latest version").to_string(),

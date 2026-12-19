@@ -1682,6 +1682,19 @@ const LEGACY_EXPORTERS: [&str; 18] = [
     "VanillaPlayerHealthOracle.java",
 ];
 
+fn parity_source_path(dir: &Path, name: &str) -> Option<PathBuf> {
+    for prefix in [
+        "mods/dusk/src/test/java/dev/dusklab/parity",
+        "mods/horizon/src/test/java/dev/horizonlab/parity",
+    ] {
+        let path = dir.join(prefix).join(name);
+        if path.exists() {
+            return Some(path);
+        }
+    }
+    None
+}
+
 /// A version folder's preparer as the launchers before `OUTPUT_VERSION` compared it: the digest
 /// of its sources (`prepare::sources_sha256`) and of the exporters it ran, line endings
 /// as checked out ignored.
@@ -1691,13 +1704,14 @@ fn legacy_fingerprint(dir: &Path) -> Option<String> {
     let mut hash = sha2::Sha256::new();
     hash.update(sources.as_bytes());
     for name in LEGACY_EXPORTERS {
-        let path = format!("mods/dusk/src/test/java/dev/dusklab/parity/{name}");
-        let data: Vec<u8> = fs::read(dir.join(&path))
+        let path = parity_source_path(dir, name)?;
+        let rel = path.strip_prefix(dir).ok()?.to_string_lossy().replace('\\', "/");
+        let data: Vec<u8> = fs::read(&path)
             .ok()?
             .into_iter()
-            .filter(|b| *b != b'\r')
+            .filter(|b| *b != 13u8)
             .collect();
-        hash.update(format!("{path}\0{}\0", data.len()));
+        hash.update(format!("{rel}\0{}\0", data.len()));
         hash.update(&data);
     }
     Some(hash.finalize().iter().map(|b| format!("{b:02x}")).collect())
@@ -1730,9 +1744,15 @@ fn same_preparer(from: &Path, to: &Path, manifest: &serde_json::Value) -> bool {
     if !preparer.iter().all(|p| same_or_absent(p)) {
         return false;
     }
-    let mut sources = vec![
-        "mods/dusk/src/test/java/dev/dusklab/parity/VanillaHeightmapOracle.java".to_string(),
-    ];
+    let mut sources: Vec<String> = LEGACY_EXPORTERS
+        .iter()
+        .flat_map(|name| {
+            [
+                format!("mods/dusk/src/test/java/dev/dusklab/parity/{name}"),
+                format!("mods/horizon/src/test/java/dev/horizonlab/parity/{name}"),
+            ]
+        })
+        .collect();
     for (_, value) in fields
         .iter()
         .filter(|(key, _)| key.ends_with("_exporters_sha256"))
@@ -1744,11 +1764,24 @@ fn same_preparer(from: &Path, to: &Path, manifest: &serde_json::Value) -> bool {
     }
     let same = |source: &str| {
         let path = Path::new(source);
-        path.is_relative()
-            && path
+        if !path.is_relative()
+            || !path
                 .components()
                 .all(|c| matches!(c, std::path::Component::Normal(_)))
-            && matches!((fs::read(from.join(path)), fs::read(to.join(path))), (Ok(a), Ok(b)) if a == b)
+        {
+            return false;
+        }
+        match (fs::read(from.join(path)), fs::read(to.join(path))) {
+            (Ok(a), Ok(b)) => a == b,
+            (Err(a), Err(b))
+                if a.kind() == std::io::ErrorKind::NotFound
+                    && b.kind() == std::io::ErrorKind::NotFound =>
+            {
+                // Test-only parity oracle sources may be absent in runtime/nightly builds.
+                true
+            }
+            _ => false,
+        }
     };
     sources.iter().all(|s| same(s))
 }

@@ -6,7 +6,7 @@
 //! accent and the main action's face, bevel and lip) to it, keeping their saturation and
 //! lightness, then darkens or lightens each just enough to read as well as the violet does: white
 //! on the face at 4.5:1, the accent at 3:1 on every background.
-use dusk_theme::night::{Land, Mood, Night, SkyArt};
+use dusk_theme::night::{Land, Mood, Night, SkyArt, DEFAULT_BACKDROP_NIGHT};
 use dusk_theme::{contrast, Blocks};
 use std::path::{Path, PathBuf};
 
@@ -48,8 +48,6 @@ pub enum Look {
     /// The glass pages over the theme's own painted sky (`sky.rs`, with its drifting
     /// [`Mood`](dusk_theme::night::Mood)) instead of the sunset, its plates frosting it.
     Painted,
-    /// The square, solid Blocks look (Nord, kept as it was).
-    Solid,
 }
 
 /// A launcher theme: free for everyone in Settings › Appearance, never sold or claimed. Each
@@ -110,11 +108,11 @@ pub const DUSK_DEFAULT_NIGHT: Night = Night {
 pub const DUSK_DEFAULT: Theme = Theme {
     id: "dusk_default",
     name: "Dusk",
-    description: "The signature Dusk experience: deep teal skies, quiet forests and a warm fading horizon.",
-    sky: DUSK_DEFAULT_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x00d4aa),
-    palette: Some(&DUSK_DEFAULT_NIGHT),
-    look: Look::Glass,
+    description: "The signature Dusk experience: deep twilight skies, quiet horizons and a pixel-art backdrop.",
+    sky: DEFAULT_BACKDROP_NIGHT.sky,
+    accent: ThemeAccent::Colour(0xD98E4A),
+    palette: Some(&DEFAULT_BACKDROP_NIGHT),
+    look: Look::Painted,
 };
 
 /// Neon Afterdark: A midnight cityscape illuminated by electric signs and artificial light.
@@ -432,100 +430,10 @@ pub const SUNSET_HARBOR: Theme = Theme {
     look: Look::Painted,
 };
 
-/// Tempest: A dramatic storm front rolls across a dark landscape beneath distant lightning.
-pub const TEMPEST_NIGHT: Night = Night {
-    sky: [0x080d19, 0x11182a, 0x202a40, 0x35445c, 0x56647a, 0xa7b9d2],
-    page: 0x0b101a,
-    side: 0x070b13,
-    card: 0x171f2d,
-    card_alpha: 0.94,
-    card_hi: 0x222d3e,
-    card_hi_alpha: 1.0,
-    stroke: 0x637a9a,
-    stroke_alpha: 0.2,
-    rule_alpha: 0.10,
-    ink: 0xedf2fa,
-    ink_soft: 0xc0cbdd,
-    muted: 0x8997ac,
-    accent: 0xa9c7f5,
-    accent_hi: 0xd4e6ff,
-    on_accent: 0x101d33,
-    success: 0x78cda9,
-    warn: 0xe9bb70,
-    danger: 0xf0787e,
-    dark: true,
-    art: SkyArt {
-        sun: [0x7186a8, 0xa9c7f5, 0xe5eeff],
-        far: 0x27364c,
-        near: 0x111a29,
-        cloud: [0x202b3c, 0x354156, 0x4c596b],
-        lit: [0x52647b, 0x71839a, 0xa0adc0],
-        shade: 0x060b14,
-        star: 0xdce8ff,
-        mood: Mood::Plain,
-        land: Land::Plain,
-    },
-};
-
-pub const TEMPEST: Theme = Theme {
-    id: "tempest",
-    name: "Tempest",
-    description: "A dramatic storm front rolls across a dark landscape beneath distant lightning.",
-    sky: TEMPEST_NIGHT.sky,
-    accent: ThemeAccent::Colour(0xa9c7f5),
-    palette: Some(&TEMPEST_NIGHT),
-    look: Look::Solid,
-};
-
-/// Frostlight: A clear blue winter night with moonlit peaks and a distant frozen settlement.
-pub const FROSTLIGHT_NIGHT: Night = Night {
-    sky: [0x07152b, 0x0c2340, 0x15375b, 0x24527b, 0x4b83ae, 0xa9d9f2],
-    page: 0x091522,
-    side: 0x060f19,
-    card: 0x13263a,
-    card_alpha: 0.94,
-    card_hi: 0x1c344b,
-    card_hi_alpha: 1.0,
-    stroke: 0x5488b2,
-    stroke_alpha: 0.18,
-    rule_alpha: 0.10,
-    ink: 0xedf7ff,
-    ink_soft: 0xc2dded,
-    muted: 0x829eb7,
-    accent: 0x69bfff,
-    accent_hi: 0xa8deff,
-    on_accent: 0x071a2b,
-    success: 0x70d2b0,
-    warn: 0xe9c477,
-    danger: 0xf17f8b,
-    dark: true,
-    art: SkyArt {
-        sun: [0x77b6df, 0xb5ddf3, 0xf0faff],
-        far: 0x294a6a,
-        near: 0x10263d,
-        cloud: [0x263f5c, 0x385878, 0x54779a],
-        lit: [0x5b83a8, 0x82accb, 0xb7d8e9],
-        shade: 0x06111e,
-        star: 0xe5f5ff,
-        mood: Mood::Snow([0xeaf7ff, 0x10263d]),
-        land: Land::Blocks { grass: [0x315b7d, 0x1d3f60], leaves: 0x102840 },
-    },
-};
-
-pub const FROSTLIGHT: Theme = Theme {
-    id: "frostlight",
-    name: "Frostlight",
-    description: "A clear blue winter night with moonlit peaks and a distant frozen settlement.",
-    sky: FROSTLIGHT_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x69bfff),
-    palette: Some(&FROSTLIGHT_NIGHT),
-    look: Look::Solid,
-};
-
 /// Dusk's own theme's line in Settings.
-pub const DUSK_DESCRIPTION: &str = "Deep teal skies, quiet forests, warm horizon";
+pub const DUSK_DESCRIPTION: &str = "Deep twilight skies, crimson horizon and a pixel-art backdrop";
 
-pub const THEMES: [Theme; 10] = [
+pub const THEMES: [Theme; 8] = [
     DUSK_DEFAULT,
     NEON_AFTERDARK,
     EMBER_CABIN,
@@ -534,8 +442,6 @@ pub const THEMES: [Theme; 10] = [
     AURORA_DRIFT,
     SAKURA_NIGHT,
     SUNSET_HARBOR,
-    TEMPEST,
-    FROSTLIGHT,
 ];
 
 /// Dusk's own theme's key in `Settings::theme_accents`.

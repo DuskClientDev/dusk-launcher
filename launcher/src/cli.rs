@@ -2270,6 +2270,7 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
         } => {
             let spec = NewServer {
                 name,
+                kind: dusk_core::servers::ServerKind::Java,
                 world: match copy_world {
                     Some(dir) => World::Copy(dir),
                     None => World::New {
@@ -2887,11 +2888,11 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             (Some(java), _) => match &java.loader {
                 Some(l) => format!(
                     "  Minecraft {} (Java Edition) with {} {}",
-                    java.minecraft,
+                    java.resolved_minecraft(),
                     l.kind.name(),
                     l.version
                 ),
-                None => format!("  Minecraft {} (Java Edition)", java.minecraft),
+                None => format!("  Minecraft {} (Java Edition)", java.resolved_minecraft()),
             },
             (None, Some(v)) => format!(
                 "  {}",
@@ -2967,7 +2968,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             };
             if list {
                 let kind = loaders::Kind::parse(&loader)?;
-                let listed = loaders::versions(kind, &java.minecraft, &backend::get_bytes)?;
+                let listed = loaders::versions(kind, &java.resolved_minecraft(), &backend::get_bytes)?;
                 if as_json {
                     json(serde_json::json!(listed));
                 } else {
@@ -2979,7 +2980,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             }
             let loader = match loader.trim() {
                 "none" => None,
-                kind => Some(loaders::choose(kind, &java.minecraft, version.as_deref())?),
+                kind => Some(loaders::choose(kind, &java.resolved_minecraft(), version.as_deref())?),
             };
             changed(instances::edit(&instance, |m| {
                 m.java.get_or_insert_with(Default::default).loader = loader

@@ -20,6 +20,11 @@ mod build_mode;
 mod cli;
 mod cli_tools;
 mod collection;
+mod community;
+mod community_client;
+mod community_mod;
+mod community_page;
+mod community_text;
 mod console;
 mod console_page;
 mod cull;
@@ -54,6 +59,7 @@ mod import_page;
 mod instance_icons;
 mod instance_mods;
 mod instances_page;
+mod java_mods;
 mod internet;
 mod jar_launch;
 mod language_page;
@@ -87,6 +93,7 @@ mod profile_heads;
 mod screenshots_page;
 mod scrollbar;
 mod servers_page;
+mod server_stats;
 #[cfg(windows)]
 mod setup_page;
 mod shell;
@@ -132,9 +139,17 @@ use theme::Theme;
 enum Page {
     Play,
     Versions,
+    /// Installed instances (all of them).
+    Instances,
     /// Mods, resource packs and modpacks (imported ones and the browser's).
     Mods,
     Servers,
+    /// Dusk Community: the moderated bulletin board (`community_page.rs`).
+    Community,
+    /// Java mod compatibility (experimental, togglable).
+    JavaMods,
+    /// Local skin library (import/save/select skins).
+    Skins,
     /// What the player wears (`wardrobe_page.rs`), with the cosmetics flag on.
     Wardrobe,
     /// Cosmetics to try on and buy (`wardrobe_page/shop.rs`), beside the Wardrobe and under the
@@ -153,9 +168,13 @@ impl Page {
         let page = match std::env::var("DUSK_LAUNCHER_PAGE").as_deref() {
             Ok("mods" | "modpacks" | "resourcepacks" | "shaders" | "datapacks") => Page::Mods,
             Ok("servers") => Page::Servers,
+            Ok("community") => Page::Community,
+            Ok("java-mods") | Ok("javamods") => Page::JavaMods,
+            Ok("skins") => Page::Skins,
             Ok("wardrobe") if dusk_cosmetics::forced() => Page::Wardrobe,
             Ok("shop") if dusk_cosmetics::forced() => Page::Shop,
             Ok("versions") => Page::Versions,
+            Ok("instances") => Page::Instances,
             Ok("settings") => Page::Settings,
             _ => Page::Play,
         };
@@ -169,10 +188,14 @@ impl Page {
 
     /// Every page, with its name and icon: the top bar shows all but Settings, which has its
     /// own button.
-    const ALL: [(Page, &'static str, &'static str); 7] = [
+    const ALL: [(Page, &'static str, &'static str); 11] = [
         (Page::Play, "Home", "home"),
+        (Page::Instances, "Instances", "box"),
         (Page::Mods, "Mods", "package"),
         (Page::Servers, "Servers", "server"),
+        (Page::Community, "Community", "message"),
+        (Page::JavaMods, "Java mods", "folder-01"),
+        (Page::Skins, "Skins", "user"),
         (Page::Wardrobe, "Wardrobe", "user"),
         (Page::Shop, "Shop", "bag"),
         (Page::Versions, "Versions", "archive"),
@@ -493,6 +516,8 @@ struct Launcher {
     client_stop_pressed: bool,
     /// The Servers page (`servers_page.rs`).
     servers: servers_page::Servers,
+    /// The Community page: server settings, session and the bulletin board (`community.rs`).
+    community: community::Community,
     /// Its Friends over the internet panel (`internet.rs`).
     internet: internet::Internet,
     /// The window's own focus, so Tab reaches the controls when nothing else has the keyboard.
@@ -535,6 +560,8 @@ struct Launcher {
     friend_code: line_edit::LineEdit,
     friend_focused: bool,
     friend_focus: FocusHandle,
+    /// The Join Code popover beside the Play row is open.
+    join_code_open: bool,
     /// The window's width at the last frame: Home's head lays out by it, as the mockup's `xl`.
     window_width: f32,
     /// The window's longer side in points, and the screen's pixels per point: the size pictures

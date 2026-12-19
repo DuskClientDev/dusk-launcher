@@ -7,6 +7,10 @@ impl Launcher {
     /// Plays the selected instance straight into a world (`--world`) or a server (`--server`):
     /// flags every Dusk release takes.
     pub(crate) fn quick_play(&mut self, flag: &'static str, value: String) {
+        if flag == "--server" {
+            let instance = self.selected_instance().map(|i| i.id.clone()).unwrap_or_default();
+            crate::server_stats::record_play(&instance, &value);
+        }
         self.quick_play = Some((flag, value));
         self.play();
         if self.starting_client.is_none() {

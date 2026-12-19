@@ -13,10 +13,11 @@ use crate::glass_ui::{self as ui, white};
 use dusk_theme::glass::{ink, radius};
 
 /// The list's entries: name and icon. The settings sections, in the mockup's order.
-const SECTIONS: [(&str, &str); 10] = [
+const SECTIONS: [(&str, &str); 11] = [
     ("General", "sliders-dusktal"),
     ("Appearance", "color-picker"),
     ("Accounts", "user"),
+    ("Skins", "user"),
     ("Updates", "refresh"),
     ("Game", "game-controller-01"),
     ("Network", "globe-02"),
@@ -28,7 +29,7 @@ const SECTIONS: [(&str, &str); 10] = [
 
 /// What the search finds in each section, in [`SECTIONS`]' order: its rows' names and words a
 /// player may look for them by. English; a query matches them and their translation.
-const INDEX: [&[&str]; 10] = [
+const INDEX: [&[&str]; 11] = [
     &["Language", "While playing"],
     &[
         "Theme",
@@ -51,13 +52,19 @@ const INDEX: [&[&str]; 10] = [
         "Sign in with Microsoft",
         "Sign out",
         "Play as",
+    ],
+    &[
         "Skin",
+        "Skins",
+        "Import skin",
+        "Skin library",
+        "PNG",
     ],
     &[
         "Install new versions automatically",
         "Delete old versions automatically",
         "Check now",
-        "Nightly",
+        "Dusk Edge",
     ],
     &[
         "Game architecture",
@@ -117,25 +124,63 @@ fn card() -> Div {
         .flex()
         .flex_col()
         .gap(px(2.))
-        .p(px(6.))
+        .p(px(8.))
+}
+
+/// A short line under a section name so the page reads as a settings dashboard.
+fn section_note(i: usize) -> &'static str {
+    match i {
+        0 => "Language and how Dusk behaves while a game is running.",
+        1 => "Theme, accent, glass, motion and the Home background.",
+        2 => "The Microsoft account used to play.",
+        3 => "Your local skin library and selected skin.",
+        4 => "How Dusk and the launcher update themselves.",
+        5 => "Game defaults, arguments and mod update behavior.",
+        6 => "Network and proxy settings.",
+        7 => "Disk space and cached data.",
+        8 => "What data Dusk collects.",
+        9 => "AI features and agent connections.",
+        10 => "Version, folders and app links.",
+        _ => "",
+    }
 }
 
 /// Section `i`'s card, under its heading: the section's icon in the accent and its name.
 fn section(i: usize) -> Div {
     let (label, icon) = SECTIONS[i];
+    let note = section_note(i);
     card().child(
         div()
             .flex()
-            .items_center()
-            .gap(px(10.))
+            .items_start()
+            .gap(px(12.))
             .px(px(14.))
-            .pt(px(12.))
-            .pb(px(4.))
-            .child(ui::icon(icon, 18., ui::color(ui::look().accent)))
+            .pt(px(14.))
+            .pb(px(8.))
             .child(
-                ui::text(17., FontWeight::SEMIBOLD, ink::FULL)
-                    .font_family(dusk_theme::glass::DISPLAY_FONT)
-                    .child(tr(label).to_string()),
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .size(px(34.))
+                    .rounded(px(10.))
+                    .bg(ui::color(ui::look().accent).opacity(0.14))
+                    .child(ui::icon(icon, 18., ui::color(ui::look().accent_soft))),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.))
+                    .min_w_0()
+                    .child(
+                        ui::text(17., FontWeight::SEMIBOLD, ink::FULL)
+                            .font_family(dusk_theme::glass::DISPLAY_FONT)
+                            .child(tr(label).to_string()),
+                    )
+                    .when(!note.is_empty(), |d| {
+                        d.child(ui::text(12.5, FontWeight::NORMAL, ink::QUIET).child(tr(note).to_string()))
+                    }),
             ),
     )
 }
@@ -280,10 +325,27 @@ impl Launcher {
         };
         let field = self.settings_search_field(&query, cx);
         let nav = if wide {
-            card()
+            let nav_w = if self.window_width >= 1100. { 236. } else { 200. };
+            div()
+                .flex()
+                .flex_col()
                 .flex_none()
-                .w(px(220.))
+                .w(px(nav_w))
+                .max_w(px(260.))
+                .min_w(px(170.))
                 .gap(px(4.))
+                .p(px(10.))
+                .rounded(px(6.))
+                .bg(white(0.03))
+                .border_1()
+                .border_color(white(ui::edge::REST))
+                .child(
+                    div()
+                        .px(px(6.))
+                        .pt(px(4.))
+                        .pb(px(2.))
+                        .child(ui::text(11.5, FontWeight::SEMIBOLD, ink::QUIET).child(tr("Sections").to_string().to_uppercase())),
+                )
                 .child(field.mb(px(6.)))
                 .when(!found, |d| {
                     d.child(
@@ -304,7 +366,7 @@ impl Launcher {
                 .gap(px(8.))
                 .child(field)
                 .child(
-                    crate::glass::plate(radius::PANEL)
+                    div()
                         .id("settings-nav-strip")
                         .flex_none()
                         .w_full()
@@ -313,25 +375,173 @@ impl Launcher {
                         .on_scroll(|_, _, cx| cx.stop_propagation())
                         .gap(px(4.))
                         .p(px(6.))
+                        .rounded(px(6.))
+                        .bg(white(0.03))
+                        .border_1()
+                        .border_color(white(ui::edge::REST))
                         .children(items),
                 )
                 .into_any_element()
         };
+        let q = query.to_lowercase();
+        let easter: Option<(&str, &str)> = if q.contains("wolfmaster") {
+            Some(("🐺 WolfMaster", "who are you aaaaaa"))
+        } else if q.contains("mrdarkmc") {
+            Some(("🦎 mrdarkmc", "I like axolotl"))
+        } else if q.contains("never gonna give you up") || q == "rick" || q == "rickroll" {
+            Some(("🎵", "Never gonna give you up, never gonna let you down."))
+        } else if q.contains("konami") || q == "up up down down left right left right ba" {
+            Some(("🎮 +30 lives", "The code was accepted. (No actual lives were granted.)"))
+        } else if q.contains("i am atomic") || q.contains("shadow garden") {
+            Some(("🌑", "I... am... Atomic."))
+        } else if (q.contains("are you sure") && q.contains("invincible")) || q.contains("omni-man") {
+            Some(("🟥", "Are you sure?"))
+        } else if q.contains("doma") || q.contains("upper moon") {
+            Some(("🌙", "The moon is beautiful tonight."))
+        } else if q.contains("open sesame") {
+            Some(("🪄", "The secret door stays closed. For now."))
+        } else if q.contains("hello there") {
+            Some(("⚔️", "General Kenobi."))
+        } else if q.contains("i have the high ground") || q.contains("high ground") {
+            Some(("🔥", "You underestimate my power."))
+        } else if q.contains("may the force") {
+            Some(("✨", "May the Force be with you."))
+        } else if q.contains("i am your father") {
+            Some(("🫢", "No... that's not true... that's impossible!"))
+        } else if q.contains("this is the way") {
+            Some(("🪖", "This is the way."))
+        } else if q.contains("one piece") || q.contains("the one piece is real") {
+            Some(("🏴‍☠️", "The One Piece is real!"))
+        } else if q.contains("gear 5") || q.contains("nika") {
+            Some(("🥁", "Drums of Liberation."))
+        } else if q.contains("dattebayo") || q.contains("naruto") {
+            Some(("🍥", "Believe it!"))
+        } else if q.contains("sasuke") {
+            Some(("⚡", "I hate a lot of things, and I don't particularly like anything."))
+        } else if q.contains("plus ultra") || q.contains("all might") {
+            Some(("💥", "Go beyond! PLUS ULTRA!"))
+        } else if q.contains("bankai") || q.contains("bleach") {
+            Some(("🗡️", "BAN— wait, this is a settings menu."))
+        } else if q.contains("domain expansion") || q.contains("jujutsu") || q.contains("gojo") {
+            Some(("🟣", "Domain Expansion: Infinite Settings."))
+        } else if q.contains("itachi") {
+            Some(("🌙", "People live their lives bound by what they accept as correct."))
+        } else if q.contains("eren") || q.contains("tatakae") {
+            Some(("🧱", "Tatakae."))
+        } else if q.contains("levi") {
+            Some(("🧹", "Clean this UI. Now."))
+        } else if q.contains("saitama") || q.contains("one punch") {
+            Some(("🥊", "OK."))
+        } else if q.contains("goku") || q.contains("kamehameha") {
+            Some(("🐉", "Kame... hame... HA!"))
+        } else if q.contains("vegeta") {
+            Some(("👑", "It's over 9000!"))
+        } else if q.contains("jojo") || q.contains("za warudo") {
+            Some(("⏱️", "ZA WARUDO! ...Time resumes."))
+        } else if q.contains("dio") {
+            Some(("🧛", "You thought it was a setting, but it was me, Dio!"))
+        } else if q.contains("muda") {
+            Some(("👊", "MUDA MUDA MUDA!"))
+        } else if q.contains("ora ora") {
+            Some(("⭐", "ORA ORA ORA!"))
+        } else if q.contains("el psy congroo") || q.contains("steins gate") {
+            Some(("📱", "El Psy Kongroo."))
+        } else if q.contains("among us") || q.contains("sus") {
+            Some(("📮", "Suspicious settings detected."))
+        } else if q.contains("creeper") {
+            Some(("💚", "Aw man."))
+        } else if q.contains("herobrine") {
+            Some(("👀", "Removed Herobrine."))
+        } else if q.contains("the cake is a lie") || q == "cake" {
+            Some(("🍰", "The cake is a lie."))
+        } else if q.contains("glados") || q.contains("portal") {
+            Some(("🤖", "For science. You monster."))
+        } else if q.contains("doom") {
+            Some(("🔫", "Rip and tear, until it is done."))
+        } else if q.contains("skyrim") || q.contains("arrow to the knee") {
+            Some(("🏹", "I used to be an adventurer like you..."))
+        } else if q.contains("fallout") || q.contains("war never changes") {
+            Some(("☢️", "War. War never changes."))
+        } else if q.contains("halo") {
+            Some(("🪖", "Wake me when you need me."))
+        } else if q.contains("metal gear") || q.contains("snake") {
+            Some(("📦", "!"))
+        } else if q.contains("zelda") || q.contains("it's dangerous to go alone") {
+            Some(("🗡️", "It's dangerous to go alone! Take this setting."))
+        } else if q.contains("pokemon") || q.contains("gotta catch") {
+            Some(("⚡", "Gotta catch 'em all!"))
+        } else if q.contains("mario") || q.contains("1up") {
+            Some(("🍄", "It's-a me, Duskio!"))
+        } else if q.contains("sonic") {
+            Some(("🦔", "You're too slow!"))
+        } else if q.contains("undertale") || q.contains("sans") {
+            Some(("💀", "heya. you wanna have a bad time?"))
+        } else if q.contains("fnaf") || q.contains("freddy") {
+            Some(("🐻", "Was that the bite of 87?"))
+        } else if q.contains("batman") {
+            Some(("🦇", "I'm Batman."))
+        } else if q.contains("spiderman") || q.contains("spider-man") {
+            Some(("🕷️", "With great power comes great responsibility."))
+        } else if q.contains("thanos") {
+            Some(("🫰", "Perfectly balanced, as all things should be."))
+        } else if q.contains("i am groot") || q.contains("groot") {
+            Some(("🌱", "I am Groot."))
+        } else if q.contains("wakanda") {
+            Some(("🐾", "Wakanda forever!"))
+        } else if q.contains("matrix") || q.contains("red pill") {
+            Some(("💊", "There is no spoon."))
+        } else if q.contains("terminator") || q.contains("i'll be back") {
+            Some(("🤖", "I'll be back."))
+        } else if q.contains("why so serious") || q.contains("joker") {
+            Some(("🃏", "Why so serious?"))
+        } else if q.contains("to infinity") {
+            Some(("🚀", "And beyond!"))
+        } else if q.contains("dune") || q.contains("spice") {
+            Some(("🏜️", "The spice must flow."))
+        } else if q.contains("hogwarts") || q.contains("harry potter") {
+            Some(("⚡", "You're a wizard, player."))
+        } else if q.contains("lotr") || q.contains("one ring") || q.contains("mordor") {
+            Some(("💍", "One does not simply change this setting."))
+        } else if q.contains("shrek") {
+            Some(("🧅", "Settings are like onions. They have layers."))
+        } else if q.contains("42") {
+            Some(("🌌", "The answer to life, the universe, and everything."))
+        } else if q.contains("xyzzy") {
+            Some(("🧙", "Nothing happens."))
+        } else if q.contains("1337") || q.contains("leet") {
+            Some(("💻", "h4x0r m0d3 4c71v473d."))
+        } else if q.contains("admin") && q.contains("password") {
+            Some(("🔐", "Nice try."))
+        } else if q.contains("sudo") {
+            Some(("🧰", "You are not in the sudoers file. This incident will be reported."))
+        } else if q.contains("bug") {
+            Some(("🪲", "It's not a bug, it's a mysterious feature."))
+        } else if q.contains("coffee") {
+            Some(("☕", "Developer fuel detected."))
+        } else if q.contains("duck") || q.contains("rubber duck") {
+            Some(("🦆", "The duck listens. The duck understands."))
+        } else if q.contains("cat") || q.contains("meow") {
+            Some(("🐱", "meow."))
+        } else {
+            None
+        };
         let sections = if found {
             sections
         } else {
+            let (icon, msg) = easter.unwrap_or(("search-01", "Try another word, or clear the search."));
+            let is_egg = easter.is_some();
             vec![card()
                 .items_center()
                 .gap(px(10.))
                 .py(px(48.))
-                .child(ui::icon("search-01", 28., white(ink::DIM)))
-                .child(ui::text(15., FontWeight::MEDIUM, ink::FULL).child(trf(
+                .child(if is_egg { ui::text(28., FontWeight::SEMIBOLD, ink::FULL).child(icon.to_string()).into_any_element() } else { ui::icon("search-01", 28., white(ink::DIM)).into_any_element() })
+                .child(ui::text(15., FontWeight::MEDIUM, ink::FULL).child(if is_egg { msg.to_string() } else { trf(
                     "Nothing in Settings matches “{query}”",
                     &[("query", &query)],
-                )))
+                ).to_string() }))
                 .child(
                     ui::text(13., FontWeight::NORMAL, ink::QUIET)
-                        .child(tr("Try another word, or clear the search.")),
+                        .child(if is_egg { tr("(easter egg)") } else { tr("Try another word, or clear the search.") }),
                 )]
         };
         let pane = div()
@@ -365,17 +575,30 @@ impl Launcher {
                 .gap(px(12.))
                 .flex_1()
                 .min_h_0()
+                .min_w_0()
+                .overflow_hidden()
                 .child(nav)
                 .child(pane)
         } else {
             div()
                 .flex()
                 .flex_col()
-                .gap(px(12.))
+                .gap(px(10.))
                 .flex_1()
                 .min_h_0()
+                .min_w_0()
+                .overflow_hidden()
                 .child(nav)
                 .child(pane)
+        };
+        let result_note = if searching {
+            if found {
+                format!("{} results", hits.len())
+            } else {
+                tr("No matches").to_string()
+            }
+        } else {
+            tr("Changes save automatically").to_string()
         };
         div()
             .flex()
@@ -386,14 +609,22 @@ impl Launcher {
                 // The dialog's head: its name, with room on the right for its close button.
                 div()
                     .flex()
+                    .flex_col()
                     .flex_none()
-                    .items_center()
-                    .h(px(64.))
+                    .justify_center()
+                    .gap(px(2.))
+                    .min_h(px(64.))
                     .pr(px(48.))
+                    .pt(px(10.))
+                    .pb(px(10.))
                     .child(
                         ui::text(22., FontWeight::SEMIBOLD, ink::FULL)
                             .font_family(dusk_theme::glass::DISPLAY_FONT)
                             .child(tr("Settings").to_string()),
+                    )
+                    .child(
+                        ui::text(13., FontWeight::NORMAL, ink::QUIET)
+                            .child(result_note),
                     ),
             )
             .child(content)
@@ -427,6 +658,7 @@ impl Launcher {
             this.go(this.behind);
             cx.notify();
         }));
+        let compact = self.window_width < 720.;
         let card = ui::dialog_plate(radius::MODAL)
             .id("settings-card")
             .occlude()
@@ -434,11 +666,12 @@ impl Launcher {
             .flex()
             .flex_col()
             .w_full()
-            .max_w(px(960.))
+            .max_w(px(1040.))
             .h_full()
-            .max_h(px(660.))
-            .px(px(18.))
-            .pb(px(16.))
+            .max_h(px(760.))
+            .min_h(px(0.))
+            .px(px(if compact { 12. } else { 18. }))
+            .pb(px(if compact { 12. } else { 16. }))
             .child(
                 div()
                     .relative()
@@ -458,7 +691,7 @@ impl Launcher {
             .flex()
             .items_center()
             .justify_center()
-            .p(px(24.))
+            .p(px(if self.window_width < 720. { 10. } else { 24. }))
             .occlude()
             .on_scroll(|_, _, cx| cx.stop_propagation())
             // Frosted glass over the page the player was on: the blurred sky laid partly over it,
@@ -592,7 +825,7 @@ impl Launcher {
             .child(tile(
                 self.dusk_mark(42.),
                 "Dusk".into(),
-                installed.unwrap_or_else(|| tr("Nightly").to_string()),
+                installed.unwrap_or_else(|| tr("Dusk Edge").to_string()),
                 div()
                     .flex()
                     .flex_col()
@@ -610,12 +843,93 @@ impl Launcher {
             ))
     }
 
+    pub(super) fn java_mods_page(&mut self, cx: &mut Context<Self>) -> Div {
+        let mut page = div().flex().flex_col().gap(px(14.)).w_full().min_w_0();
+        page = page.child(
+            div().flex().flex_col().gap(px(4.))
+                .child(
+                    div().font_family(dusk_theme::glass::DISPLAY_FONT).font_weight(FontWeight::SEMIBOLD)
+                        .text_size(px(28.)).text_color(white(ink::FULL)).child("Java mods".to_string())
+                )
+                .child(ui::text(13., FontWeight::NORMAL, ink::QUIET).child("Experimental Java mod compatibility. Toggle on to scan/import .jar mods (no effect when off)."))
+        );
+        let mut card = div().flex().flex_col().gap(px(10.)).rounded(px(16.)).bg(white(0.045)).border_1().border_color(white(ui::edge::REST)).p(px(24.));
+        card = card.child(self.java_mod_compat_row(cx));
+        page.child(card)
+    }
+
+    fn java_mod_compat_row(&mut self, cx: &mut Context<Self>) -> Div {
+        let enabled = crate::java_mods::is_enabled();
+        let inbox = crate::java_mods::inbox_dir();
+        let report = std::fs::read_to_string(crate::java_mods::report_path())
+            .ok()
+            .and_then(|s| serde_json::from_str::<crate::java_mods::ScanReport>(&s).ok());
+        let summary = report.as_ref().map(|r| r.summary.clone()).unwrap_or_else(|| {
+            if enabled { "Enabled. Drop Fabric/Forge/Quilt .jar mods into the inbox and scan.".into() }
+            else { "Off. No JVM, no jar scanning, no performance impact.".into() }
+        });
+        let mut body = div().flex().flex_col().gap(px(10.)).w_full();
+        let (status_label, status_tone) = if enabled { ("ON", ui::Tone::Live) } else { ("OFF", ui::Tone::Off) };
+        let toggle_label = if enabled { "Turn off" } else { "Turn on" };
+        let toggle_kind = if enabled { Kind::Secondary } else { Kind::Primary };
+        body = body.child(
+            div().flex().items_center().justify_between().gap(px(12.)).w_full()
+                .child(div().flex().flex_col().gap(px(4.))
+                    .child(div().flex().items_center().gap(px(8.))
+                        .child(ui::text(14., FontWeight::MEDIUM, ink::FULL).child("Java mod compatibility (experimental)"))
+                        .child(ui::dot(status_tone))
+                        .child(ui::text(12., FontWeight::SEMIBOLD, if enabled { 0.9 } else { ink::QUIET }).child(status_label)))
+                    .child(ui::text(12., FontWeight::NORMAL, ink::QUIET).child("Off by default. When off it has no effect on the client.")))
+                .child(
+                    button(if enabled { "java-mod-compat-off" } else { "java-mod-compat-on" }, toggle_label, toggle_kind, &self.theme)
+                        .on_click(cx.listener(|_, _: &ClickEvent, _, cx| {
+                            let on = crate::java_mods::is_enabled();
+                            crate::java_mods::set_enabled(!on);
+                            if !on { crate::java_mods::ensure_dirs(); }
+                            cx.notify();
+                        }))
+                )
+        );
+        body = body.child(ui::text(12., FontWeight::NORMAL, 0.62).line_height(px(18.)).child(summary));
+        let mut actions = div().flex().flex_wrap().gap(px(8.));
+        actions = actions.child(
+            button("java-mods-open", "Open inbox folder", Kind::Ghost, &self.theme)
+                .on_click(|_, _, cx| {
+                    crate::java_mods::ensure_dirs();
+                    crate::glass_toast::open(cx, &crate::java_mods::inbox_dir());
+                })
+        );
+        actions = actions.child(
+            button("java-mods-scan", "Scan inbox", Kind::Secondary, &self.theme)
+                .on_click(cx.listener(|_, _: &ClickEvent, _, cx| {
+                    let _ = crate::java_mods::scan();
+                    cx.notify();
+                }))
+        );
+        actions = actions.child(
+            button("java-mods-report", "Open report", Kind::Ghost, &self.theme)
+                .on_click(|_, _, cx| {
+                    if crate::java_mods::is_enabled() {
+                        let _ = crate::java_mods::scan();
+                    }
+                    crate::glass_toast::open(cx, &crate::java_mods::report_path());
+                })
+        );
+        if enabled {
+            body = body.child(ui::text(12., FontWeight::NORMAL, 0.55).line_height(px(18.)).child(
+                "Inbox: ".to_string() + &inbox.display().to_string() + ". This scans jars for compatibility (metadata/assets/mixins). It does NOT run Java mods yet."
+            ));
+        }
+        body.child(actions)
+    }
+
     /// The cards, one per entry of [`SECTIONS`], in its order.
     fn glass_settings_sections(&mut self, b: Built, cx: &mut Context<Self>) -> Vec<Div> {
         let t = self.theme;
         let n = 0;
         let account = section(2).child(self.glass_account(cx));
-        let updates = section(3)
+        let skins = section(3).child(self.skin_library_card(cx));
+        let updates = section(4)
             .child(self.update_tiles(b.dusk, b.dusk_action, b.launcher, b.launcher_action))
             .child(index_row(
                 0,
@@ -653,12 +967,13 @@ impl Launcher {
         let launcher = section(0)
             .child(self.language_row(cx))
             .child(self.while_playing_row(n, cx));
-        let network = section(5).child(self.proxy_row(n, cx));
-        let game = section(4)
+        let network = section(6).child(self.proxy_row(n, cx));
+        let game = section(5)
             .child(self.game_architecture_row(n, cx))
             .child(self.game_args_row(n + 1, cx))
-            .child(self.mods_auto_update_row(cx));
-        let ai = section(8)
+            .child(self.mods_auto_update_row(cx))
+            .child(self.java_mod_compat_row(cx));
+        let ai = section(9)
             .child(self.no_ai_row(n, cx))
             .children(self.agents_section(cx));
         let mono = |s: String| {
@@ -668,7 +983,7 @@ impl Launcher {
                 .child(s)
                 .into_any_element()
         };
-        let about = section(9)
+        let about = section(10)
             .child(self.version_row(&t))
             .child(self.location_row(0, cx).mb(px(0.)))
             .child(index_row(
@@ -707,11 +1022,12 @@ impl Launcher {
             launcher,
             appearance,
             account,
+            skins,
             updates,
             game,
             network,
-            section(6).child(self.glass_storage(cx)),
-            section(7).child(self.collection_section(cx)),
+            section(7).child(self.glass_storage(cx)),
+            section(8).child(self.collection_section(cx)),
             ai,
             about,
         ]
@@ -719,7 +1035,7 @@ impl Launcher {
 
     /// About's version line, with a button that copies it (for a bug report).
     fn version_row(&self, t: &Theme) -> Div {
-        let nightly = tr("Nightly").to_string();
+        let nightly = tr("Dusk Edge").to_string();
         let line = trf(
             "Launcher {launcher}, game {game}",
             &[
@@ -768,40 +1084,35 @@ pub(super) fn nav_item(
         .flex()
         .flex_none()
         .items_center()
-        .gap(px(if wide { 12. } else { 8. }))
-        .min_h(px(if wide { 40. } else { 34. }))
+        .gap(px(if wide { 10. } else { 8. }))
+        .min_h(px(if wide { 36. } else { 32. }))
         .py(px(if sub.is_some() { 6. } else { 0. }))
-        .px(px(if wide { 12. } else { 10. }))
-        .rounded(px(radius::ROW))
-        .border_1()
+        .px(px(if wide { 10. } else { 8. }))
+        .rounded(px(4.))
         .cursor_pointer()
         .font_family(dusk_theme::glass::FONT)
-        .text_size(px(14.))
-        .active(|s| s.bg(white(0.1)));
-    let d = if on {
-        d.bg(ui::color(accent).opacity(0.16))
-            .border_color(ui::color(soft).opacity(0.5))
-            .font_weight(FontWeight::MEDIUM)
-            .text_color(white(ink::FULL))
-            .child(
-                div()
-                    .absolute()
-                    .left(px(-1.))
-                    .top(px(10.))
-                    .bottom(px(10.))
-                    .w(px(3.))
-                    .rounded_full()
-                    .bg(ui::color(soft)),
-            )
-    } else {
-        d.border_color(gpui::transparent_black())
-            .text_color(white(0.7))
-            .hover(|s| s.text_color(white(ink::FULL)))
-            .child(ui::hover_edge(&id, radius::ROW, 0.06, true))
-    };
+        .text_size(px(13.5))
+        .text_color(if on { white(ink::FULL) } else { white(0.68) })
+        .when(on, |d| {
+            d.bg(ui::color(accent).opacity(0.10))
+                .font_weight(FontWeight::MEDIUM)
+                .child(
+                    div()
+                        .absolute()
+                        .left(px(0.))
+                        .top(px(8.))
+                        .bottom(px(8.))
+                        .w(px(2.))
+                        .rounded_full()
+                        .bg(ui::color(soft)),
+                )
+        })
+        .when(!on, |d| {
+            d.hover(|s| s.bg(white(0.04)).text_color(white(ink::FULL)))
+        });
     let d = d
         .child(
-            ui::icon(icon, 17., if on { ui::color(soft) } else { white(0.65) })
+            ui::icon(icon, 16., if on { ui::color(soft) } else { white(0.58) })
                 .relative()
                 .flex_none(),
         )

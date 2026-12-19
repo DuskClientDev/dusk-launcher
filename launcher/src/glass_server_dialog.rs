@@ -221,6 +221,7 @@ impl Launcher {
         let icons = c.icons.clone();
         let (mode, difficulty, max) = (c.mode, c.difficulty, c.max_players);
         let (friends_only, check, friends) = (c.friends_only, c.check_accounts, c.friends.clone());
+        let kind = c.kind;
         let creating = self.servers.creating;
         // The mockup's `clamp(1.6rem, 2.4vw, 2.1rem)`.
         let size = (self.window_width * 0.024).clamp(25.6, 33.6);
@@ -368,6 +369,30 @@ impl Launcher {
                 .child(kinds)
                 .child(detail),
         );
+
+        // Server type.
+        let kinds = div()
+            .flex()
+            .gap(px(10.))
+            .child(
+                choice(SharedString::from("create-kind-java"), matches!(kind, dusk_core::servers::ServerKind::Java), &t)
+                    .flex_1().p(px(16.))
+                    .child(choice_text(tr("Java / Dusk"), tr("Host a Dusk/Java server.").to_string()))
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        if let Some(c) = &mut this.servers.create { c.kind = dusk_core::servers::ServerKind::Java; }
+                        cx.notify();
+                    }))
+            )
+            .child(
+                choice(SharedString::from("create-kind-bedrock"), matches!(kind, dusk_core::servers::ServerKind::Bedrock), &t)
+                    .flex_1().p(px(16.))
+                    .child(choice_text(tr("Bedrock"), tr("Host a Minecraft Bedrock dedicated server (cross-platform players).").to_string()))
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        if let Some(c) = &mut this.servers.create { c.kind = dusk_core::servers::ServerKind::Bedrock; }
+                        cx.notify();
+                    }))
+            );
+        let kind_section = section(tr("Server type").into(), None, kinds);
 
         // The game mode, three cards.
         let modes = div()
@@ -557,6 +582,7 @@ impl Launcher {
                 None,
                 self.field(Field::Name, "My server", 400., cx).w_full(),
             ))
+            .child(kind_section)
             .child(world)
             .child(section(tr("Game mode").into(), None, modes))
             .child(numbers)

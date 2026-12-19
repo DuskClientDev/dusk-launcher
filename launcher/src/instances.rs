@@ -238,12 +238,24 @@ pub struct Meta {
     pub java_kept: Option<JavaGame>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MinecraftVersionMode {
+    #[default]
+    Fixed,
+    LatestRelease,
+    LatestSnapshot,
+}
+
 /// A Minecraft: Java Edition instance: the real game of one version, with the Java it runs on
 /// (`crate::java` picks one when `home` is none).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct JavaGame {
     /// The Minecraft version, as Mojang names it (`1.21.4`).
     pub minecraft: String,
+    /// How the version is chosen.
+    #[serde(default)]
+    pub version_mode: MinecraftVersionMode,
     /// A Java home to run it on instead of the automatic pick.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub home: Option<PathBuf>,
@@ -274,8 +286,26 @@ impl JavaGame {
     /// What the mod browser installs for: its Minecraft version and its loader.
     pub fn target(&self) -> crate::browser::java_instance::Target {
         crate::browser::java_instance::Target {
-            minecraft: self.minecraft.clone(),
+            minecraft: self.resolved_minecraft(),
             loader: self.loader.as_ref().map(|l| l.kind.id().to_string()),
+        }
+    }
+
+    /// Resolves the Minecraft version to launch/install.
+    /// For follow-latest modes, uses Mojang's manifest (cached/offline fallback).
+    pub fn resolved_minecraft(&self) -> String {
+        match self.version_mode {
+            MinecraftVersionMode::Fixed => self.minecraft.clone(),
+            MinecraftVersionMode::LatestRelease => crate::minecraft_versions::load()
+                .ok()
+                .map(|v| v.latest_release)
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| self.minecraft.clone()),
+            MinecraftVersionMode::LatestSnapshot => crate::minecraft_versions::load()
+                .ok()
+                .map(|v| v.latest_snapshot)
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| self.minecraft.clone()),
         }
     }
 }
@@ -371,7 +401,7 @@ impl Instance {
             Some(java) => Err(format!(
                 "{} plays Minecraft {} (Java Edition), not Dusk: Play starts it, without a \
                  Dusk version.",
-                self.name, java.minecraft
+                self.name, java.resolved_minecraft()
             )),
         }
     }

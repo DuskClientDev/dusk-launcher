@@ -307,8 +307,20 @@ fn java_runtime_with(
     {
         use std::os::unix::fs::PermissionsExt;
         for path in &executables {
-            fs::set_permissions(path, fs::Permissions::from_mode(0o755))
-                .map_err(|e| format!("{}: {e}", path.display()))?;
+            if path.exists() {
+                fs::set_permissions(path, fs::Permissions::from_mode(0o755))
+                    .map_err(|e| format!("{}: {e}", path.display()))?;
+            }
+        }
+        // Some runtimes/extractions may miss manifest executable bits; ensure bin/* is runnable.
+        let bin = home.join("bin");
+        if let Ok(entries) = fs::read_dir(&bin) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_file() {
+                    let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o755));
+                }
+            }
         }
         for (path, target) in &links {
             if !link_stays_inside(name_in(&home, path), target) {
@@ -324,6 +336,7 @@ fn java_runtime_with(
     }
     #[cfg(not(unix))]
     let _ = (executables, links);
+    fs::write(home.join(".installed"), b"").map_err(|e| format!("{}: {e}", home.display()))?;
     Ok(home)
 }
 

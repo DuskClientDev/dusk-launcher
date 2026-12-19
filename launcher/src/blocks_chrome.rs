@@ -130,7 +130,7 @@ impl Launcher {
 
     /// The sidebar, from the top of the window: the wordmark, Dusk and the imported modpacks,
     /// the player's servers, then the launcher's own update, the community links and its version.
-    pub(crate) fn sidebar(&mut self, window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
+    pub(crate) fn sidebar(&mut self, _window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
         let t = self.theme;
         let n = t.night;
         self.load_packs();
@@ -142,7 +142,54 @@ impl Launcher {
             },
         ));
         let items = self.instance_items(heading, cx);
-        let mut rows = items.len();
+        // The Dusk brand at the top of the sidebar.
+        let brand = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(10.))
+            .h(px(40.))
+            .px(px(8.))
+            .child(crate::glass_ui::icon("more-dusktal", 24., t.accent))
+            .child(
+                shell::text(theme::night::TITLE, shell::c(n.ink))
+                    .font_family(theme::DISPLAY_FONT)
+                    .child(tr("Dusk Launcher")),
+            );
+        // Full-width navigation rows (Home, Mods, Servers, Versions, and the optional pages).
+        let compact = self.window_width < 980.0;
+        let mut nav_tabs = div().flex().flex_col().gap(px(2.)).w_full().mt(px(6.));
+        for (page, label, _) in Page::in_top_bar(self.wardrobe_shown()) {
+            let icon = match page {
+                Page::Play => "home",
+                Page::Instances => "box",
+                Page::Versions => "archive",
+                Page::Mods => "package",
+                Page::Servers => "server",
+                Page::Community => "message",
+                Page::JavaMods => "folder-01",
+                Page::Skins => "user",
+                Page::Wardrobe => "user",
+                Page::Shop => "star",
+                Page::Settings => "sliders",
+            };
+            let label_text = tr(label);
+            let mut item = shell::tab_icon(
+                format!("side-nav-{label}"),
+                icon,
+                if compact { "" } else { label_text.as_ref() },
+                self.page == page,
+                &t,
+            )
+            .w_full();
+            item = if compact { item.justify_center().px(px(0.)) } else { item.justify_start() };
+            nav_tabs = nav_tabs.child(
+                item.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    this.go(page);
+                    cx.notify();
+                })),
+            );
+        }
         let list = div()
             .flex()
             .flex_col()
@@ -154,17 +201,15 @@ impl Launcher {
             .sidebar_list()
             .map(<[_]>::to_vec)
             .unwrap_or_else(|| self.side_servers.clone());
-        let mut list = list;
+        let mut slist = list;
         if !servers.is_empty() {
-            list = list.child(heading(tr("SERVERS").into()));
+            slist = slist.child(heading(tr("SERVERS").into()));
         }
-        rows += servers.len();
-        let headings = 1 + usize::from(!servers.is_empty());
         for e in servers {
             let up = self.servers.is_up(&e.dir);
             let open = self.page == Page::Servers && self.servers.open.as_ref() == Some(&e.dir);
             let dir = e.dir.clone();
-            list = list.child(
+            slist = slist.child(
                 shell::row(format!("side-server-{}", e.dir.display()), open, &t)
                     .child(
                         div()
@@ -306,6 +351,28 @@ impl Launcher {
             }
             _ => {}
         }
+        foot = foot.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(2.))
+                .pb(px(4.))
+                .child(
+                    shell::tab_icon(
+                        "side-settings",
+                        "sliders",
+                        tr("Settings"),
+                        self.page == Page::Settings,
+                        &t,
+                    )
+                    .w_full()
+                    .justify_start()
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        this.go(Page::Settings);
+                        cx.notify();
+                    })),
+                ),
+        );
         if !self.links.discord.is_empty() {
             foot = foot.child(link(
                 "discord",
@@ -326,7 +393,7 @@ impl Launcher {
             foot = foot.child(link(
                 "docs",
                 tr("Documentation"),
-                "book",
+                "book-open",
                 self.links.docs.clone(),
             ));
         }
@@ -345,22 +412,6 @@ impl Launcher {
                 .pt(px(6.))
                 .child(trf("Launcher {version}", &[("version", backend::VERSION)])),
         );
-        // Custom title bars carry the mark and name already.
-        let brand = (!titlebar::draws_brand(window)).then(|| {
-            div()
-                .flex()
-                .flex_none()
-                .items_center()
-                .gap(px(10.))
-                .h(px(theme::TOPBAR))
-                .px(px(8.))
-                .child(mark(24., &t))
-                .child(
-                    shell::text(theme::night::TITLE, shell::c(n.ink))
-                        .font_family(theme::DISPLAY_FONT)
-                        .child(tr("Dusk Launcher")),
-                )
-        });
         shell::sidebar_plate(&t)
             .id("sidebar")
             .flex()
@@ -369,10 +420,12 @@ impl Launcher {
             .w(px(theme::SIDEBAR))
             .h_full()
             .px(px(10.))
+            .pt(px(8.))
             .pb(px(12.))
             .overflow_y_scroll()
-            .children(brand)
-            .child(list)
+            .child(brand)
+            .child(nav_tabs)
+            .child(slist)
             .child(foot)
     }
 

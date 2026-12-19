@@ -67,8 +67,6 @@ pub enum Land {
     Plain,
     /// A line of light along each skyline's top (far, near).
     Neon([u32; 2]),
-    /// Grass along each skyline's top (far, near), leafy trees, and a square sun or moon.
-    Blocks { grass: [u32; 2], leaves: u32 },
     /// Spruce woods on snowy hills: snow along each skyline's top (far, near), trees capped too.
     Taiga { snow: [u32; 2] },
 }
@@ -154,6 +152,43 @@ pub const NIGHT: Night = Night {
         lit: [0x446a65, 0x77927b, 0xb38c73],
         shade: 0x07151a,
         star: 0xd5e9d8,
+        mood: Mood::Plain,
+        land: Land::Plain,
+    },
+};
+
+// The default dusk backdrop: a deep twilight indigo fading to a crimson horizon, the
+// after-sunset hour Dusk starts on when no other theme is picked.
+pub const DEFAULT_BACKDROP_NIGHT: Night = Night {
+    // Deep indigo/crimson gradient: twilight sky fading to crimson at the horizon.
+    sky: [0x0B0A20, 0x151032, 0x241342, 0x3B164B, 0x5A1A4C, 0x9E2A45],
+    page: 0x0C0A1A,
+    side: 0x0A0816,
+    card: 0x17142B,
+    card_alpha: 0.88,
+    card_hi: 0x221C3D,
+    card_hi_alpha: 0.94,
+    stroke: 0x8a6cb0,
+    stroke_alpha: 0.18,
+    rule_alpha: 0.10,
+    ink: 0xf3ecf7,
+    ink_soft: 0xc9bcd8,
+    muted: 0x9486a8,
+    accent: 0xD98E4A,
+    accent_hi: 0xffb591,
+    on_accent: 0x1a0b10,
+    success: 0x55d6a0,
+    warn: 0xf0b66a,
+    danger: 0xf07878,
+    dark: true,
+    art: SkyArt {
+        sun: [0x8E2A56, 0xD24A64, 0xFF9A8C],
+        far: 0x1C1238,
+        near: 0x0E0920,
+        cloud: [0x241845, 0x34215A, 0x4A2A6E],
+        lit: [0x5E2A68, 0x8A3773, 0xC45A7E],
+        shade: 0x0C081A,
+        star: 0xF2D7E6,
         mood: Mood::Plain,
         land: Land::Plain,
     },

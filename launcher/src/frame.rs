@@ -963,7 +963,7 @@ impl Launcher {
     /// The glass top bar, across the window above the rail and the page: the edition switch over
     /// the rail, the pages, then search (the palette), the last native build's log and the player.
     /// Launcher settings live in the rail.
-    pub(super) fn glass_topbar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    pub(super) fn glass_topbar(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let compact = self.window_width < crate::glass_home::COMPACT;
         // Near the window's smallest width (960) the page tabs need all the room: the player is
@@ -985,26 +985,6 @@ impl Launcher {
                     .child(ui::text(10., FontWeight::BOLD, ink::DIM).child("DUSK"))
                     .child(ui::text(9., FontWeight::MEDIUM, ink::DIM).text_color(white(0.28)).child(tr("LAUNCHER").to_string())),
             );
-        let mut tabs = div()
-            .flex()
-            .items_center()
-            .gap(px(if compact { 2. } else { 4. }))
-            .min_w_0();
-        for (page, label, _) in Page::in_top_bar(self.wardrobe_shown()) {
-            let mut item = ui::nav_tab(format!("nav-{label}"), tr(label), self.page == page, &t);
-            if compact {
-                item = item.px(px(8.));
-            }
-            tabs = tabs.child(
-                item.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    this.go(page);
-                    cx.notify();
-                })),
-            );
-        }
-        let performance = self.settings.performance();
-        let strip = self.nav_strip.render(tabs, &t, performance, window);
-
         let (name, how) = self.who_plays();
         let face = self.accounts.selected().map(|a| a.uuid.clone());
         let open = self.account_menu;
@@ -1173,7 +1153,6 @@ impl Launcher {
             .pr(px(MARGIN + 8.))
             .pt(px(4.))
             .child(mark)
-            .child(strip)
             .children(self.toast_in_topbar())
             .child(
                 div()

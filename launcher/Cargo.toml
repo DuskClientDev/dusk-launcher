@@ -63,6 +63,9 @@ glam = "0.30"
 dusk-mcp = { path = "../crates/dusk-mcp" }
 # Join a friend: invite codes (the game does the joining).
 dusk-friends = { path = "../crates/dusk-friends" }
+# The community bulletin board's shared protocol, validation and moderation rules (`community/`).
+# The launcher uses only the protocol crate (no database or server dependencies).
+dusk-community = { path = "../community/dusk-community" }
 # Import modpack: the porting pipeline, run on the player's own files (docs/modpacks.md).
 dusk-port-pack = { path = "../crates/dusk-port-pack" }
 # Use the game's manifest validation for native shader identities.

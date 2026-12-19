@@ -3,11 +3,9 @@
 use crate::theme::Theme;
 use gpui::{Div, TitlebarOptions, Window};
 use dusk_core::backend::Appearance;
-
 /// Whether the launcher draws its own title bar and needs the native chrome to be transparent.
 #[cfg(not(target_os = "linux"))]
 pub const DRAWN: bool = cfg!(target_os = "windows");
-
 pub fn draws_brand(window: &Window) -> bool {
     #[cfg(target_os = "linux")]
     return matches!(
@@ -20,7 +18,6 @@ pub fn draws_brand(window: &Window) -> bool {
         DRAWN
     }
 }
-
 pub fn options() -> TitlebarOptions {
     TitlebarOptions {
         title: Some("Dusk Launcher".into()),
@@ -30,7 +27,6 @@ pub fn options() -> TitlebarOptions {
         ..Default::default()
     }
 }
-
 /// Draw the macOS title bar under the native traffic lights: glass, or the side colour without
 /// it. The native title bar is transparent either way, so the bar is always drawn: without it the
 /// page would start under the traffic lights. AppKit keeps its controls and window interactions.
@@ -38,7 +34,6 @@ pub fn options() -> TitlebarOptions {
 pub fn render(theme: &Theme, _window: &Window) -> Option<Div> {
     use crate::glass::{self, Kind};
     use gpui::{div, prelude::*, px};
-
     Some(
         div()
             .relative()
@@ -51,7 +46,6 @@ pub fn render(theme: &Theme, _window: &Window) -> Option<Div> {
             .text_color(theme.muted),
     )
 }
-
 #[cfg(all(
     not(target_os = "windows"),
     not(target_os = "linux"),
@@ -60,18 +54,15 @@ pub fn render(theme: &Theme, _window: &Window) -> Option<Div> {
 pub fn render(_theme: &Theme, _window: &Window) -> Option<Div> {
     None
 }
-
 /// Draw the launcher's Linux title bar when the platform uses client-side decorations.
 #[cfg(target_os = "linux")]
 pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
     use crate::glass::{self, Kind};
-    use crate::{blocks, mark};
+    use crate::blocks;
     use gpui::{div, prelude::*, px, Decorations, FontWeight, MouseButton};
-
     if matches!(window.window_decorations(), Decorations::Server) {
         return None;
     }
-
     let controls = window.window_controls();
     let drag = div()
         .id("window-drag")
@@ -82,12 +73,10 @@ pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
         .gap(px(8.))
         .px(px(12.))
         .on_mouse_down(MouseButton::Left, |_, window, _| window.start_window_move())
-        .child(mark(16., theme))
         .child(
             blocks::pixel(13., FontWeight::MEDIUM)
                 .child(dusk_core::i18n::tr("Dusk Launcher")),
         );
-
     let mut bar = div()
         .relative()
         .flex()
@@ -121,7 +110,6 @@ pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
                 .on_click(|_, window, _| window.minimize_window()),
         );
     }
-
     if controls.maximize {
         let color = theme.ink_soft;
         let hover = theme.raised;
@@ -164,7 +152,6 @@ pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
                 .on_click(|_, window, _| window.zoom_window()),
         );
     }
-
     let close_hover = theme.page;
     let close_bg = theme.danger;
     Some(
@@ -190,22 +177,17 @@ pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
         ),
     )
 }
-
 #[cfg(target_os = "linux")]
 pub fn resize_handles(window: &Window) -> Option<Div> {
     use gpui::Decorations;
-
     if matches!(window.window_decorations(), Decorations::Server) || window.is_maximized() {
         return None;
     }
-
     Some(resize_edges())
 }
-
 #[cfg(target_os = "linux")]
 fn resize_edges() -> Div {
     use gpui::{div, prelude::*, px, CursorStyle, MouseButton, ResizeEdge};
-
     let handle = |id: &'static str, edge, cursor| {
         div()
             .id(id)
@@ -216,7 +198,6 @@ fn resize_edges() -> Div {
                 window.start_window_resize(edge)
             })
     };
-
     div()
         .absolute()
         .inset_0()
@@ -289,12 +270,10 @@ fn resize_edges() -> Div {
             .size(px(8.)),
         )
 }
-
 #[cfg(not(target_os = "linux"))]
 pub fn resize_handles(_: &Window) -> Option<Div> {
     None
 }
-
 /// macOS keeps the window's appearance on the system setting, so a launcher set to Dark still
 /// draws a light title bar on a light desktop. Pin the NSWindow's appearance to the choice
 /// instead (`theme::pinned_dark`: `System` clears the pin, handing the chrome back to the
@@ -306,7 +285,6 @@ pub fn apply_appearance(window: &Window, choice: Appearance) {
         NSAppearanceNameDarkAqua, NSView,
     };
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-
     // AppKit's name constants are extern statics: reading them is `unsafe` to rustc only.
     let name: Option<&'static NSAppearanceName> = match crate::theme::pinned_dark(choice) {
         Some(true) => Some(unsafe { NSAppearanceNameDarkAqua }),
@@ -329,10 +307,8 @@ pub fn apply_appearance(window: &Window, choice: Appearance) {
     let appearance = name.and_then(NSAppearance::appearanceNamed);
     native.setAppearance(appearance.as_deref());
 }
-
 #[cfg(not(target_os = "macos"))]
 pub fn apply_appearance(_: &Window, _: Appearance) {}
-
 #[cfg(target_os = "windows")]
 mod windows {
     use super::*;
@@ -340,20 +316,17 @@ mod windows {
     use crate::glass_ui::{color, hover_edge, white};
     use crate::{blocks, mark};
     use gpui::{div, prelude::*, px, FontWeight, Hsla, SharedString, Stateful, WindowControlArea};
-
     const HEIGHT: f32 = 32.;
     const BUTTON_WIDTH: f32 = 30.;
     const BUTTON_HEIGHT: f32 = 26.;
     const RADIUS: f32 = 8.;
     const RESIZE_INSET: f32 = 5.;
-
     #[derive(Clone, Copy)]
     enum Control {
         Minimize,
         Maximize,
         Close,
     }
-
     impl Control {
         fn area(self) -> WindowControlArea {
             match self {
@@ -362,7 +335,6 @@ mod windows {
                 Self::Close => WindowControlArea::Close,
             }
         }
-
         fn name(self) -> &'static str {
             match self {
                 Self::Minimize => "window-minimize",
@@ -371,7 +343,6 @@ mod windows {
             }
         }
     }
-
     fn control_icon(control: Control, maximized: bool, rest: Hsla, hover: Hsla) -> Div {
         let name = control.name();
         let square = move || {
@@ -415,7 +386,6 @@ mod windows {
             ),
         }
     }
-
     fn control_button(control: Control, maximized: bool) -> Stateful<Div> {
         let id: SharedString = control.name().into();
         let close = matches!(control, Control::Close);
@@ -463,7 +433,6 @@ mod windows {
             .child(control_icon(control, maximized, rest, hover).relative());
         crate::track_hover(el, id)
     }
-
     pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
         let drag = div()
             .id("window-drag")
@@ -474,7 +443,6 @@ mod windows {
             .gap(px(8.))
             .px(px(12.))
             .window_control_area(WindowControlArea::Drag)
-            .child(mark(16., theme))
             .child(
                 blocks::pixel(13., FontWeight::MEDIUM)
                     .child(dusk_core::i18n::tr("Dusk Launcher")),
@@ -513,19 +481,15 @@ mod windows {
         )
     }
 }
-
 #[cfg(target_os = "windows")]
 pub use windows::render;
-
 #[cfg(all(test, target_os = "linux", debug_assertions))]
 mod tests {
     use super::resize_edges;
     use gpui::{div, prelude::*, px, Context, IntoElement, Render, TestAppContext, Window};
-
     struct GripHost {
         flex_col: bool,
     }
-
     impl Render for GripHost {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
             let root = div()
@@ -540,14 +504,12 @@ mod tests {
             root.child(div().size_full()).child(resize_edges())
         }
     }
-
     #[gpui::test]
     async fn linux_resize_grips_cover_every_edge_and_corner_inside_window(cx: &mut TestAppContext) {
         for flex_col in [false, true] {
             let (_, window) = cx.add_window_view(|_, _| GripHost { flex_col });
             let root = window.debug_bounds("window-root").unwrap();
             assert!(root.size.width > px(16.) && root.size.height > px(16.));
-
             let top = window.debug_bounds("resize-top").unwrap();
             let bottom = window.debug_bounds("resize-bottom").unwrap();
             let left = window.debug_bounds("resize-left").unwrap();
@@ -556,7 +518,6 @@ mod tests {
             let top_right = window.debug_bounds("resize-top-right").unwrap();
             let bottom_left = window.debug_bounds("resize-bottom-left").unwrap();
             let bottom_right = window.debug_bounds("resize-bottom-right").unwrap();
-
             for (name, bounds) in [
                 ("resize-top", top),
                 ("resize-bottom", bottom),
@@ -575,41 +536,33 @@ mod tests {
                     "{name} ({bounds:?}) escaped window box ({root:?}) when flex_col={flex_col}"
                 );
             }
-
             // Full top strip between the two 8 px top corners.
             assert_eq!(top.top(), root.top());
             assert_eq!(top.left(), root.left() + px(8.));
             assert_eq!(top.right(), root.right() - px(8.));
             assert_eq!(top.size.height, px(5.));
-
             // Remaining edge strips.
             assert_eq!(bottom.bottom(), root.bottom());
             assert_eq!(bottom.left(), root.left() + px(8.));
             assert_eq!(bottom.right(), root.right() - px(8.));
             assert_eq!(bottom.size.height, px(5.));
-
             assert_eq!(left.left(), root.left());
             assert_eq!(left.top(), root.top() + px(8.));
             assert_eq!(left.bottom(), root.bottom() - px(8.));
             assert_eq!(left.size.width, px(5.));
-
             assert_eq!(right.right(), root.right());
             assert_eq!(right.top(), root.top() + px(8.));
             assert_eq!(right.bottom(), root.bottom() - px(8.));
             assert_eq!(right.size.width, px(5.));
-
             // Four 8x8 corners.
             assert_eq!(top_left.origin, root.origin);
             assert_eq!(top_left.size, gpui::size(px(8.), px(8.)));
-
             assert_eq!(top_right.top(), root.top());
             assert_eq!(top_right.right(), root.right());
             assert_eq!(top_right.size, gpui::size(px(8.), px(8.)));
-
             assert_eq!(bottom_left.left(), root.left());
             assert_eq!(bottom_left.bottom(), root.bottom());
             assert_eq!(bottom_left.size, gpui::size(px(8.), px(8.)));
-
             assert_eq!(bottom_right.right(), root.right());
             assert_eq!(bottom_right.bottom(), root.bottom());
             assert_eq!(bottom_right.size, gpui::size(px(8.), px(8.)));

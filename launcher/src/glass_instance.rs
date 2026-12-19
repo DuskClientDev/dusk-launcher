@@ -1074,7 +1074,7 @@ impl Launcher {
         let this = cx.entity().downgrade();
         let segs = ui::segments(
             "instance-channel",
-            &[(Channel::Stable, "Stable"), (Channel::Nightly, "Nightly")],
+            &[(Channel::Stable, "Stable"), (Channel::Nightly, "Dusk Edge")],
             channel,
             &t,
             move |pick, _, cx| {
@@ -1091,7 +1091,7 @@ impl Launcher {
         );
         let note = ui::text(13., FontWeight::NORMAL, ink::QUIET).child(match channel {
             Channel::Stable => tr("One build a week, fewer surprises"),
-            Channel::Nightly => tr("Every day's build: newest, may break"),
+            Channel::Nightly => tr("Dusk Edge build: newest, may break"),
         });
         let current = pin
             .as_deref()

@@ -56,9 +56,32 @@ impl Launcher {
                 &t,
             )
         };
-        let filters = div()
+        let (latest_release, latest_snapshot) = match &self.instances.versions {
+            crate::new_instance::VersionList::Ready(v) => (v.latest_release.clone(), v.latest_snapshot.clone()),
+            _ => (String::new(), String::new()),
+        };
+        let mut filters = div()
             .flex()
+            .flex_wrap()
             .gap(px(6.))
+            .child(
+                filter("mc-latest-release", "Latest release", false).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    let id = latest_release.clone();
+                    if !id.is_empty() {
+                        this.change(|j| { j.snapshots = false; j.version = Some(id); });
+                        cx.notify();
+                    }
+                })),
+            )
+            .child(
+                filter("mc-latest-snapshot", "Latest snapshot", false).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    let id = latest_snapshot.clone();
+                    if !id.is_empty() {
+                        this.change(|j| { j.snapshots = true; j.version = Some(id); });
+                        cx.notify();
+                    }
+                })),
+            )
             .child(
                 filter("mc-snapshots", "Snapshots", choice.snapshots).on_click(cx.listener(
                     |this, _: &ClickEvent, _, cx| {
@@ -70,6 +93,12 @@ impl Launcher {
             .child(filter("mc-old", "Old", choice.old).on_click(cx.listener(
                 |this, _: &ClickEvent, _, cx| {
                     this.change(|j| j.old = !j.old);
+                    cx.notify();
+                },
+            )))
+            .child(filter("mc-installed", "Installed", choice.installed_only).on_click(cx.listener(
+                |this, _: &ClickEvent, _, cx| {
+                    this.change(|j| j.installed_only = !j.installed_only);
                     cx.notify();
                 },
             )));
@@ -107,6 +136,7 @@ impl Launcher {
                 let rows: Vec<_> = versions
                     .of(choice.snapshots, choice.old)
                     .filter(|v| search.is_empty() || v.id.to_lowercase().contains(&search))
+                    .filter(|v| !choice.installed_only || crate::backend::data_dir().join("minecraft/versions").join(&v.id).join(format!("{}.json", v.id)).exists())
                     .take(ROWS)
                     .map(|v| {
                         let on = chosen.as_deref() == Some(v.id.as_str());
@@ -126,15 +156,14 @@ impl Launcher {
                                     .truncate()
                                     .child(v.id.clone()),
                             )
-                            .child(
+                            .child({
+                                let installed = crate::backend::data_dir().join("minecraft/versions").join(&v.id).join(format!("{}.json", v.id)).exists();
+                                let mut label = format!("{} · {}", tr(kind), v.released.get(..10).unwrap_or(""));
+                                if installed { label.push_str(" · Installed"); }
                                 ui::text(13., FontWeight::NORMAL, ink::QUIET)
                                     .flex_1()
-                                    .child(format!(
-                                        "{} · {}",
-                                        tr(kind),
-                                        v.released.get(..10).unwrap_or("")
-                                    )),
-                            )
+                                    .child(label)
+                            })
                             .child(tick(on, soft))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 this.change(|j| j.version = Some(id.clone()));

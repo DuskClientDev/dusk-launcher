@@ -70,32 +70,17 @@ impl Launcher {
             )
         };
         let actions_row = div()
+            .relative()
             .flex()
             .items_center()
             .gap(px(10.))
             .child(self.play_group(tag, prepared || java.is_some(), cx))
             .children(Some(mods))
             .children(self.folder_group(java.is_none(), cx))
-            .children(settings(self, cx));
+            .children(settings(self, cx))
+            .child(self.join_code_control(tag, cx));
 
-        let actions = if wide {
-            div()
-                .mt(px(28.))
-                .flex()
-                .items_center()
-                .gap(px(10.))
-                .child(actions_row)
-                .child(div().flex_1().min_w(px(22.)))
-                .child(self.glass_join_friend(tag, true, cx))
-        } else {
-            div()
-                .mt(px(28.))
-                .flex()
-                .flex_col()
-                .gap(px(12.))
-                .child(actions_row)
-                .child(self.glass_join_friend(tag, false, cx))
-        };
+        let actions = div().mt(px(28.)).child(actions_row);
 
         let masthead = self.dusk_masthead(cx);
         let notes = self.field_notes_card(tag, prepared, java.is_some(), cx);
@@ -1187,7 +1172,7 @@ impl Launcher {
             .when(!open, |d| {
                 d.child(ui::back_tint(radius::CONTROL, white(fill::SELECTED)))
             })
-            .child(ui::icon("more-dusktal", 20., white(ink::STRONG)).relative())
+            .child(ui::icon("more-dusktal", 20., ui::color(ui::look().accent_soft)).relative())
             .on_click(cx.listener(|this, event: &ClickEvent, _, cx| {
                 if !this.closed_by_this_press(event) {
                     this.home_menu = match this.home_menu {
@@ -1314,9 +1299,48 @@ impl Launcher {
         Some(wrap)
     }
 
-    /// The invite code field (`JoinFriend`): 340 wide (`wide`), else what its row leaves, with a
-    /// shorter placeholder; the icon inside on the left, Join inside on the right.
-    fn glass_join_friend(&self, tag: &str, wide: bool, cx: &mut Context<Self>) -> Div {
+    /// The Join Code button beside the Play row's icons: a toggle that opens the invite code
+    /// popover (the input and Join used to sit permanently under the actions).
+    fn join_code_control(&self, tag: &str, cx: &mut Context<Self>) -> Div {
+        let t = self.theme;
+        let open = self.join_code_open;
+        let button = ui::big_icon("home-join-code", "user-add-01", &t)
+            .tooltip(ui::tip(tr("Join a friend's world with an invite code")))
+            .when(open, |d| {
+                d.bg(white(fill::SELECTED))
+                    .border_color(white(ui::edge::STRONG))
+            })
+            .on_click(cx.listener(|this, event: &ClickEvent, window, cx| {
+                if this.closed_by_this_press(event) {
+                    return;
+                }
+                this.join_code_open = !this.join_code_open;
+                if this.join_code_open {
+                    window.focus(&this.friend_focus, cx);
+                } else {
+                    window.blur(cx);
+                }
+                cx.notify();
+            }));
+        div()
+            .relative()
+            .flex_none()
+            .child(button)
+            .children(open.then(|| {
+                deferred(
+                    div()
+                        .absolute()
+                        .top(px(TALL + 10.))
+                        .left_0()
+                        .child(self.join_code_popover(tag, cx)),
+                )
+                .with_priority(1)
+            }))
+    }
+
+    /// The invite code popover: the same field, focus and Join handler as the old inline bar,
+    /// shown only while Join Code is open.
+    fn join_code_popover(&self, tag: &str, cx: &mut Context<Self>) -> Stateful<Div> {
         let t = self.theme;
         let focused = self.friend_focused;
         let join_label = tr("Join");
@@ -1358,11 +1382,7 @@ impl Launcher {
                         focused,
                         false,
                         false,
-                        if wide {
-                            "Paste a friend's invite code"
-                        } else {
-                            "Paste an invite code"
-                        },
+                        "Paste a friend's invite code",
                     )),
             )
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -1372,8 +1392,14 @@ impl Launcher {
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 match line_edit::handle(&mut this.friend_code, ev, cx) {
                     line_edit::Key::Pass => return,
-                    line_edit::Key::Enter => this.join_friend(),
-                    line_edit::Key::Escape => window.blur(cx),
+                    line_edit::Key::Enter => {
+                        this.join_friend();
+                        this.join_code_open = false;
+                    }
+                    line_edit::Key::Escape => {
+                        this.join_code_open = false;
+                        window.blur(cx);
+                    }
                     _ => {}
                 }
                 cx.stop_propagation();
@@ -1386,26 +1412,49 @@ impl Launcher {
         let join = if can {
             join.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.join_friend();
+                this.join_code_open = false;
                 cx.notify();
             }))
         } else {
             join.opacity(0.4).cursor_default()
         };
-        let wide_w = 340. + (pr - 84.);
-        div()
-            .relative()
-            .when(wide, |d| d.flex_none().w(px(wide_w)))
-            .when(!wide, |d| d.w(px(wide_w)).max_w_full())
-            .h(px(TALL))
-            .child(field)
+        ui::popover(340.)
+            .id("join-code-menu")
+            .occlude()
+            .on_mouse_down_out(cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                this.join_code_open = false;
+                this.menu_closed_at = Some(event.position);
+                cx.notify();
+            }))
+            .gap(px(10.))
             .child(
                 div()
-                    .absolute()
-                    .left(px(16.))
-                    .top(px((TALL - 19.) / 2.))
-                    .child(ui::icon("user-add-01", 19., white(ink::NOTE))),
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        ui::text(12., FontWeight::BOLD, ink::QUIET)
+                            .child(tr("JOIN A FRIEND")),
+                    )
+                    .child(
+                        ui::text(11., FontWeight::NORMAL, ink::DIM)
+                            .child(tr("Invite code")),
+                    ),
             )
-            .child(div().absolute().right(px(8.)).top(px(8.)).child(join))
+            .child(
+                div()
+                    .relative()
+                    .h(px(TALL))
+                    .child(field)
+                    .child(
+                        div()
+                            .absolute()
+                            .left(px(16.))
+                            .top(px((TALL - 19.) / 2.))
+                            .child(ui::icon("user-add-01", 19., white(ink::NOTE))),
+                    )
+                    .child(div().absolute().right(px(8.)).top(px(8.)).child(join)),
+            )
     }
 }
 

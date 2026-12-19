@@ -111,22 +111,12 @@ impl Launcher {
 
     /// A big preview of the selected theme so the current look is unmistakable.
     pub(super) fn selected_theme_banner(&self, _cx: &mut Context<Self>) -> Div {
-        let picked = themes::theme(self.settings.theme.as_deref());
-        let (name, about, night) = match picked {
-            Some(th) => (
-                th.name,
-                th.description,
-                th.palette.copied().unwrap_or(Night {
-                    sky: th.sky,
-                    ..theme::night::NIGHT
-                }),
-            ),
-            None => (
-                "Dusk",
-                themes::DUSK_DESCRIPTION,
-                theme::night::NIGHT,
-            ),
-        };
+        let picked = themes::theme(self.settings.theme.as_deref()).unwrap_or(&themes::DUSK_DEFAULT);
+        let (name, about) = (picked.name, picked.description);
+        let night = picked.palette.copied().unwrap_or(Night {
+            sky: picked.sky,
+            ..theme::night::NIGHT
+        });
         let accent = themes::starting_accent(
             themes::theme(self.settings.theme.as_deref()).map(|t| t.id),
             &self.settings.theme_accents,
@@ -244,26 +234,22 @@ impl Launcher {
     /// field and its main button) under the appearance on screen.
     pub(super) fn launcher_theme_row(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
-        let current = themes::theme(self.settings.theme.as_deref()).map(|th| th.id);
-        let mut options: Vec<(Option<&'static str>, &'static str, &'static str, Night)> = vec![(
-            None,
-            "Dusk",
-            themes::DUSK_DESCRIPTION,
-            theme::night::NIGHT,
-        )];
-        options.extend(themes::THEMES.iter().map(|th| {
+        let current = themes::theme(self.settings.theme.as_deref())
+            .map(|th| th.id)
+            .or(Some(themes::DUSK_DEFAULT.id));
+        let options = themes::THEMES.iter().map(|th| {
             let night = th.palette.copied().unwrap_or(Night {
                 sky: th.sky,
                 ..theme::night::NIGHT
             });
             (Some(th.id), th.name, th.description, night)
-        }));
+        });
         let mut cards = div().flex().flex_wrap().gap(px(10.));
         for (id, name, about, p) in options {
             let accent = themes::starting_accent(id, &self.settings.theme_accents).rgb();
             let label = dusk_theme::glass::Glass::new(accent, 0., 0.).on_accent;
             let chosen = current == id;
-            // A strip of the theme's drift colours makes Aurora, Petal, Neon, Tide and Frost read
+            // A strip of the theme's drift colours makes Aurora, Petal, Neon and Tide read
             // differently at a glance, instead of every card being the same flat dark swatch.
             let mut mood_bar = div()
                 .absolute()
@@ -1162,8 +1148,6 @@ mod tests {
             "verdant_wilds",
             "sakura_night",
             "sunset_harbor",
-            "tempest",
-            "frostlight",
         ] {
             assert!(!unused(live, false), "{live}");
             assert!(unused(live, true), "{live} performance");

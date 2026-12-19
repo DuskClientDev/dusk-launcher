@@ -941,10 +941,22 @@ pub enum World {
     Copy(PathBuf),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ServerKind {
+    Java,
+    Bedrock,
+}
+
+impl Default for ServerKind {
+    fn default() -> Self { Self::Java }
+}
+
 /// What the Create dialog asks; [`NewServer::default`] alone makes a working server.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NewServer {
     pub name: String,
+    pub kind: ServerKind,
     pub world: World,
     pub game_mode: String,
     pub difficulty: String,
@@ -964,6 +976,7 @@ impl Default for NewServer {
     fn default() -> Self {
         Self {
             name: "My server".into(),
+            kind: ServerKind::Java,
             world: World::New {
                 seed: String::new(),
             },
@@ -1100,9 +1113,100 @@ pub fn settings_args(spec: &NewServer, panel_port: u16) -> Vec<String> {
     ]
 }
 
+fn write_server_kind(dir: &Path, kind: ServerKind) {
+    let _ = fs::write(dir.join("server.kind"), match kind { ServerKind::Java => "java", ServerKind::Bedrock => "bedrock" });
+}
+
+pub fn server_kind(dir: &Path) -> ServerKind {
+    let kind = fs::read_to_string(dir.join("server.kind")).unwrap_or_default();
+    if kind.trim() == "bedrock" || dir.join("bedrock_server").exists() { ServerKind::Bedrock } else { ServerKind::Java }
+}
+
+fn create_bedrock(spec: &NewServer, log: &dyn Fn(String)) -> Result<Entry, Problem> {
+    let name = if spec.name.trim().is_empty() { "Bedrock server".to_string() } else { spec.name.trim().to_string() };
+    let dir = new_folder(&name);
+    fs::create_dir_all(&dir).map_err(|e| Problem::plain(e.to_string()))?;
+    write_server_kind(&dir, ServerKind::Bedrock);
+    // Best-effort: download latest Bedrock server for Linux.
+    log("Downloading Minecraft Bedrock Dedicated Server (Linux)...".into());
+    let url = std::env::var("DUSK_BEDROCK_SERVER_URL").ok().filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "https://minecraft.azureedge.net/bin-linux/bedrock-server-1.21.114.1.zip".into());
+    let bytes = download_bytes(&url).map_err(|e| Problem::plain(format!("Bedrock download failed: {e}. You can set DUSK_BEDROCK_SERVER_URL to a valid bedrock-server .zip URL.")))?;
+    let zip_path = dir.join("bedrock-server.zip");
+    fs::write(&zip_path, &bytes).map_err(|e| Problem::plain(e.to_string()))?;
+    log("Extracting Bedrock server...".into());
+    extract_zip(&zip_path, &dir).map_err(Problem::plain)?;
+    let _ = fs::remove_file(&zip_path);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let p = dir.join("bedrock_server");
+        if p.exists() { let _ = fs::set_permissions(&p, fs::Permissions::from_mode(0o755)); }
+    }
+    // Basic properties
+    let props = dir.join("server.properties");
+    let mut text = fs::read_to_string(&props).unwrap_or_default();
+    let set = |t: &mut String, k: &str, v: &str| {
+        let mut out = String::new();
+        let mut found = false;
+        for line in t.lines() {
+            if line.starts_with(&format!("{k}=")) { out.push_str(&format!("{k}={v}\n")); found = true; }
+            else { out.push_str(line); out.push('\n'); }
+        }
+        if !found { out.push_str(&format!("{k}={v}\n")); }
+        *t = out;
+    };
+    set(&mut text, "server-name", &name);
+    set(&mut text, "gamemode", &spec.game_mode);
+    set(&mut text, "difficulty", &spec.difficulty);
+    set(&mut text, "max-players", &spec.max_players.clamp(1, 1000).to_string());
+    set(&mut text, "online-mode", if spec.check_accounts { "true" } else { "false" });
+    set(&mut text, "allow-cheats", "false");
+    let _ = fs::write(&props, text);
+    let _ = fs::write(dir.join(".bedrock_eula_accepted"), if spec.eula { "1" } else { "0" });
+    let entry = Entry { dir: dir.clone(), name: name.clone(), host: None };
+    add(entry.clone()).map_err(Problem::plain)?;
+    Ok(entry)
+}
+
+fn download_bytes(url: &str) -> Result<Vec<u8>, String> {
+    let resp = ureq::get(url).call().map_err(|e| e.to_string())?;
+    let mut bytes = Vec::new();
+    resp.into_reader().read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    Ok(bytes)
+}
+
+fn extract_zip(zip_path: &Path, dest: &Path) -> Result<(), String> {
+    let file = fs::File::open(zip_path).map_err(|e| e.to_string())?;
+    let mut zip = zip::ZipArchive::new(file).map_err(|e| e.to_string())?;
+    for i in 0..zip.len() {
+        let mut entry = zip.by_index(i).map_err(|e| e.to_string())?;
+        let Some(name) = entry.enclosed_name().map(|p| dest.join(p)) else { continue; };
+        let is_dir = entry.name().map(|n| n.ends_with('/')).unwrap_or(false);
+        if is_dir {
+            fs::create_dir_all(&name).map_err(|e| e.to_string())?;
+        } else {
+            if let Some(parent) = name.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+            let mut out = fs::File::create(&name).map_err(|e| e.to_string())?;
+            std::io::copy(&mut entry, &mut out).map_err(|e| e.to_string())?;
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                if let Some(mode) = entry.unix_mode() {
+                    let _ = fs::set_permissions(&name, fs::Permissions::from_mode(mode));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Creates a server: its folder, the world (a copy when asked), `init` and the settings, then adds it to
 /// the list. `tag` is the installed version whose programs and game files it uses when none are set up.
 pub fn create(spec: &NewServer, tag: Option<&str>, log: &dyn Fn(String)) -> Result<Entry, Problem> {
+    if spec.kind == ServerKind::Bedrock {
+        return create_bedrock(spec, log);
+    }
     if !spec.eula {
         return Err(Problem {
             message: "Running a server needs your agreement to the Minecraft EULA.".into(),

@@ -30,6 +30,8 @@ pub(super) struct JavaChoice {
     pub(super) version: Option<String>,
     pub(super) snapshots: bool,
     pub(super) old: bool,
+    /// Show only locally installed Minecraft versions.
+    pub(super) installed_only: bool,
     /// The loader's version; None: its newest stable one.
     pub(super) loader_version: Option<String>,
     /// The loader's versions for the chosen Minecraft version, asked of its service once.
@@ -66,6 +68,7 @@ impl Default for JavaChoice {
             version: None,
             snapshots: false,
             old: false,
+            installed_only: false,
             loader_version: None,
             loader_versions: LoaderVersions::NotAsked,
         }

@@ -196,6 +196,7 @@ impl Launcher {
             crash: None,
             client_stop_pressed: false,
             servers: servers_page::Servers::new(),
+            community: community::Community::new(),
             internet: internet::Internet::new(),
             root_focus: cx.focus_handle(),
             palette: None,
@@ -219,6 +220,7 @@ impl Launcher {
             play_when_prepared: None,
             friend_code: line_edit::LineEdit::new(String::new(), 256, 32),
             friend_focused: false,
+            join_code_open: false,
             window_width: 0.,
             window_long_side: 0.,
             scale_factor: 1.,
@@ -355,6 +357,9 @@ impl Launcher {
                 this.wardrobe_preview();
             }
             // What the game and the launcher kept, if the player allows it and there is a server.
+            if this.page == Page::Community {
+                this.community_enter();
+            }
             this.mod_preview_from_env();
             telemetry::send_in_background();
             telemetry::watch_playing(this.tx.clone());
@@ -439,6 +444,7 @@ impl Launcher {
             self.load_auth_statuses(false);
         }
         self.load_profile_heads();
+        let previous = self.page;
         // A Turn off question left open isn't still asked the next time Settings opens.
         self.storage_revoke = None;
         // A Turn off error is read on the visit it shows in: leaving Settings settles it.
@@ -467,10 +473,18 @@ impl Launcher {
                 self.mods.reset_lists();
             }
         }
+        if previous == Page::Community && page != Page::Community {
+            self.community_leave();
+        }
         self.picker.open = false;
         self.language_menu = false;
         self.mods.browse.sort_menu = false;
         self.account_menu = false;
+        if page == Page::Community && self.page == Page::Community {
+            // The first visit (or coming back through a tab): check the connection and load what
+            // the open tab shows. `community_enter` is idempotent while everything is loaded.
+            self.community_enter();
+        }
     }
 
     /// The periodic check: as at startup, the release list (which Stable reads) is refreshed with

@@ -1630,6 +1630,7 @@ dependencies = [
  "clap_complete",
  "dirs",
  "dusk-addresses",
+ "dusk-community",
  "dusk-cosmetics",
  "dusk-friends",
  "dusk-mcp",
@@ -1727,6 +1728,14 @@ name = "dusk-bench"
 version = "0.1.0"
 dependencies = [
  "dusk-system",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "dusk-community"
+version = "0.1.0"
+dependencies = [
  "serde",
  "serde_json",
 ]

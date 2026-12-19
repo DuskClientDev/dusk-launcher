@@ -154,7 +154,7 @@ pub fn label(version: &str) -> Option<String> {
     date_of(version)?;
     Some(match commit_of(version) {
         Some(commit) => format!("Nightly · {commit}"),
-        None => "Nightly".to_owned(),
+        None => "Dusk Edge".to_owned(),
     })
 }
 
@@ -725,7 +725,7 @@ mod tests {
             label("nightly-2026-10-29-4baa571").as_deref(),
             Some("Nightly · 4baa571")
         );
-        assert_eq!(label("nightly-2026-10-29").as_deref(), Some("Nightly"));
+        assert_eq!(label("nightly-2026-10-29").as_deref(), Some("Dusk Edge"));
         assert_eq!(label("v0.2.97"), None);
     }
 

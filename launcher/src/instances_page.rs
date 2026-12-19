@@ -1172,3 +1172,80 @@ mod window_tests {
         }
     }
 }
+
+impl Launcher {
+    pub(super) fn instances_page(&mut self, cx: &mut Context<Self>) -> Div {
+        use crate::glass_ui as ui;
+        use dusk_theme::glass::ink;
+        let t = self.theme;
+        let selected = self.settings.instance.clone().unwrap_or_else(|| instances::DEFAULT.to_string());
+        let mut page = div().flex().flex_col().gap(px(14.)).w_full().min_w_0();
+        page = page.child(
+            div().flex().items_center().justify_between().gap(px(12.)).w_full()
+                .child(div().flex().flex_col().gap(px(4.))
+                    .child(div().font_family(dusk_theme::glass::DISPLAY_FONT).font_weight(FontWeight::SEMIBOLD).text_size(px(28.)).text_color(ui::white(ink::FULL)).child(crate::i18n::tr("Instances").to_string()))
+                    .child(ui::text(13., FontWeight::NORMAL, ink::QUIET).child(crate::i18n::tr("All your instances. Select one or create a new one."))))
+                .child(
+                    crate::widgets::button("instances-add", "New instance", crate::widgets::Kind::Secondary, &t)
+                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            this.open_instance_dialog(None);
+                            cx.notify();
+                        }))
+                )
+        );
+        let selected_id = selected.clone();
+        let most_server = crate::server_stats::most_played_for_instance(&selected_id);
+        if let Some(server) = most_server.clone() {
+            let srv = server.clone();
+            let quick = div()
+                .flex().items_center().justify_between().gap(px(12.)).w_full()
+                .p(px(12.)).rounded(px(6.)).bg(ui::white(0.03)).border_1().border_color(ui::white(ui::edge::REST))
+                .child(div().flex().flex_col().gap(px(2.)).min_w_0().overflow_hidden()
+                    .child(ui::text(12., FontWeight::NORMAL, ink::QUIET).child(crate::i18n::tr("Most played server")))
+                    .child(ui::text(14., FontWeight::MEDIUM, ink::FULL).truncate().child(server.clone())))
+                .child(
+                    crate::widgets::button("inst-quick-server-play", "Play server", crate::widgets::Kind::Primary, &t)
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            this.quick_play("--server", srv.clone());
+                            cx.notify();
+                        }))
+                );
+            page = page.child(quick);
+        }
+
+        let mut list = div().flex().flex_col().gap(px(8.)).w_full();
+        let instances = self.instances.list.clone();
+        if instances.is_empty() {
+            list = list.child(ui::text(13., FontWeight::NORMAL, ink::QUIET).child(crate::i18n::tr("No instances yet.")));
+        } else {
+            for inst in instances {
+                let is_sel = inst.id == selected;
+                let id2 = inst.id.clone();
+                let name = inst.name.clone();
+                let kind = format!("{:?}", inst.kind);
+                let edit_inst = inst.clone();
+                let row = div().flex().items_center().justify_between().gap(px(10.)).w_full()
+                    .p(px(12.)).rounded(px(6.))
+                    .bg(if is_sel { ui::color(ui::look().accent).opacity(0.10) } else { ui::white(0.03) })
+                    .border_1().border_color(if is_sel { ui::color(ui::look().accent_soft).opacity(0.4) } else { ui::white(ui::edge::REST) })
+                    .child(div().flex().flex_col().gap(px(2.)).min_w_0().overflow_hidden()
+                        .child(ui::text(14., if is_sel { FontWeight::MEDIUM } else { FontWeight::NORMAL }, ink::FULL).truncate().child(name))
+                        .child(ui::text(12., FontWeight::NORMAL, ink::QUIET).truncate().child(kind)))
+                    .child(div().flex().items_center().gap(px(8.))
+                        .child(crate::widgets::button(SharedString::from(format!("inst-open-{}", inst.id)), "Select", crate::widgets::Kind::Ghost, &t)
+                            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                this.settings.instance = Some(id2.clone());
+                                let _ = this.settings.save();
+                                cx.notify();
+                            })))
+                        .child(crate::widgets::button(SharedString::from(format!("inst-edit-{}", inst.id)), "Edit", crate::widgets::Kind::Ghost, &t)
+                            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                this.open_instance_dialog(Some(edit_inst.clone()));
+                                cx.notify();
+                            }))));
+                list = list.child(row);
+            }
+        }
+        page.child(list)
+    }
+}

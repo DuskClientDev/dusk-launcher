@@ -122,7 +122,7 @@ impl Launcher {
         let silent = prepared && !backend::has_sounds(&tag);
         let version = java
             .as_ref()
-            .map_or_else(|| backend::game_version(&tag), |j| j.minecraft.clone());
+            .map_or_else(|| backend::game_version(&tag), |j| j.resolved_minecraft());
         let left = self.download_left();
         let steps = self.preparing.then(|| self.steps(&version, left));
 
@@ -247,7 +247,7 @@ impl Launcher {
                     div()
                         .child(trf(
                             "Minecraft {version} (Java Edition). Play downloads it from Mojang for your account the first time, with the Java it needs.",
-                            &[("version", &java.minecraft)],
+                            &[("version", &java.resolved_minecraft())],
                         ))
                         .into_any_element(),
                 ),

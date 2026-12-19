@@ -163,6 +163,48 @@ pub fn tab(id: impl Into<SharedString>, label: &str, active: bool, t: &Theme) ->
     )
 }
 
+/// A page's tab with a pixel icon before its name, for the sidebar's full-width rows.
+pub fn tab_icon(
+    id: impl Into<SharedString>,
+    icon: &'static str,
+    label: &str,
+    active: bool,
+    t: &Theme,
+) -> Stateful<Div> {
+    let id = id.into();
+    let n = t.night;
+    let has_label = !label.is_empty();
+    let d = div()
+        .id(id.clone())
+        .relative()
+        .flex()
+        .items_center()
+        .gap(px(if has_label { 10. } else { 0. }))
+        .h(px(34.))
+        .px(px(if has_label { 12. } else { 0. }))
+        .cursor_pointer();
+    let d = if active {
+        d.child(selected(1, t))
+    } else {
+        d.child(hovered(&id, 1, t))
+    };
+    let ink = c(if active { n.ink } else { n.ink_soft });
+    let row = d.child(crate::blocks::icon(icon, 16., ink).relative());
+    let row = if has_label {
+        row.child(
+            text(night::UI, ink)
+                .relative()
+                .child(label.to_string()),
+        )
+    } else {
+        row
+    };
+    keyboard(
+        track_hover(row, id),
+        t,
+    )
+}
+
 /// A square button with one icon (Settings, the sidebar's `+`), cut in one step.
 pub fn icon_button(
     id: impl Into<SharedString>,

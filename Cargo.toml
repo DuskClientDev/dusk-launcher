@@ -1,5 +1,9 @@
 [workspace]
 resolver = "2"
+members = [
+    "community/dusk-community",
+    "community/dusk-community-server",
+]
 
 [workspace.package]
 edition = "2024"

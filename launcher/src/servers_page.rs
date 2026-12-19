@@ -5,7 +5,7 @@ use super::line_edit::{self, Key, LineEdit};
 use super::*;
 use dusk_core::heads;
 use dusk_core::servers::{
-    self, Applied, Backup, Entry, Fix, NewServer, Problem, Status, World,
+    self, Applied, Backup, Entry, Fix, NewServer, Problem, ServerKind, Status, World,
 };
 use dusk_theme::glass::radius;
 use serde_json::Value;
@@ -153,6 +153,7 @@ pub(super) enum Event {
 
 /// The Create dialog's answers.
 pub(super) struct Create {
+    kind: dusk_core::servers::ServerKind,
     new_world: bool,
     copy: Option<PathBuf>,
     worlds: Vec<(String, PathBuf)>,
@@ -943,6 +944,7 @@ impl Launcher {
         self.servers.problem = None;
         self.servers.create_scroll = Scrollbar::default();
         self.servers.create = Some(Create {
+            kind: dusk_core::servers::ServerKind::Java,
             new_world: true,
             copy: worlds.first().map(|w| w.1.clone()),
             worlds,
@@ -987,6 +989,7 @@ impl Launcher {
         }
         let name = self.servers.value(Field::Name).trim().to_string();
         let spec = NewServer {
+            kind: c.kind,
             name: if !name.is_empty() {
                 name
             } else if self.servers.list.is_empty() {
@@ -1371,16 +1374,31 @@ impl Launcher {
         }
         let header = page_header(
             "Servers",
-            "Host a world for your friends on this computer. Create one, press Start, and give them \
-             the address.",
+            "Join a server or host one for your friends.",
             &t,
         );
-        let actions = div()
-            .flex()
-            .items_center()
-            .gap(px(8.))
+        let most = crate::server_stats::most_played_global().map(|(s,_)| s);
+        let join_card = {
+            let mut c = div().flex().flex_col().gap(px(8.)).p(px(14.)).rounded(px(8.)).bg(crate::glass_ui::white(0.03)).border_1().border_color(crate::glass_ui::white(crate::glass_ui::edge::REST)).min_w(px(260.));
+            c = c.child(crate::glass_ui::text(15., FontWeight::SEMIBOLD, dusk_theme::glass::ink::FULL).child("Join server"))
+                .child(crate::glass_ui::text(12., FontWeight::NORMAL, dusk_theme::glass::ink::QUIET).child("Join your most played server quickly."));
+            if let Some(server) = most.clone() {
+                let srv = server.clone();
+                c = c.child(crate::glass_ui::text(12., FontWeight::NORMAL, dusk_theme::glass::ink::QUIET).truncate().child(server));
+                c = c.child(button("server-join-most", "Join server", Kind::Primary, &t).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    this.quick_play("--server", srv.clone());
+                    cx.notify();
+                })));
+            } else {
+                c = c.child(crate::glass_ui::text(12., FontWeight::NORMAL, dusk_theme::glass::ink::QUIET).child("No server played yet. Use a server address from Play/Instances quick join first."));
+            }
+            c
+        };
+        let create_card = div().flex().flex_col().gap(px(8.)).p(px(14.)).rounded(px(8.)).bg(crate::glass_ui::white(0.03)).border_1().border_color(crate::glass_ui::white(crate::glass_ui::edge::REST)).min_w(px(260.))
+            .child(crate::glass_ui::text(15., FontWeight::SEMIBOLD, dusk_theme::glass::ink::FULL).child("Create server"))
+            .child(crate::glass_ui::text(12., FontWeight::NORMAL, dusk_theme::glass::ink::QUIET).child("Host a world for your friends on this computer."))
             .child(
-                button("server-create", "Create a server", Kind::Primary, &t).on_click(
+                button("server-create", "Create server", Kind::Secondary, &t).on_click(
                     cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.open_create(cx);
                         cx.notify();
@@ -1389,7 +1407,7 @@ impl Launcher {
             )
             .child({
                 let b = button("server-add", "Add a server folder…", Kind::Ghost, &t);
-                if self.servers.creating {
+                if self.servers.busy.is_some() {
                     disabled(b)
                 } else {
                     b.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1398,6 +1416,7 @@ impl Launcher {
                     }))
                 }
             });
+        let actions = div().flex().flex_wrap().gap(px(12.)).w_full().child(join_card).child(create_card);
         let mut page = div()
             .flex()
             .flex_col()

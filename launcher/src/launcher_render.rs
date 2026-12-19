@@ -50,6 +50,7 @@ impl Render for Launcher {
             self.bench_scroll(window);
         }
         self.servers.note_focus(window, cx);
+        self.community.note_focus(window, cx);
         self.friend_focused = self.friend_focus.is_focused(window);
         self.mods.note_focus(window);
         self.github.note_focus(window);
@@ -67,9 +68,13 @@ impl Render for Launcher {
         };
         let content = match shown {
             Page::Play => self.play_page(cx),
+            Page::Instances => self.instances_page(cx),
             Page::Versions => self.versions_page(cx),
             Page::Mods => self.mods_page(cx),
             Page::Servers => self.servers_page(cx),
+            Page::Community => self.community_page(cx),
+            Page::JavaMods => self.java_mods_page(cx),
+            Page::Skins => self.skins_page(cx),
             Page::Wardrobe => self.wardrobe_page(cx),
             Page::Shop => self.shop_page(cx),
             Page::Settings => self.settings_page(cx),
@@ -151,10 +156,7 @@ impl Render for Launcher {
         let (topbar, sidebar) = if t.glass {
             (
                 self.glass_topbar(window, cx),
-                self.glass_rail(window, cx)
-                    .ml(px(frame::MARGIN))
-                    .mb(px(frame::MARGIN))
-                    .into_any_element(),
+                self.sidebar(window, cx).into_any_element(),
             )
         } else {
             (self.topbar(cx), self.sidebar(window, cx).into_any_element())
@@ -235,6 +237,7 @@ impl Render for Launcher {
                     "escape" if this.welcome_escape() => {}
                     "escape" if this.consent_escape() => {}
                     "escape" if this.native_log_escape() => {}
+                    "escape" if this.community_escape() => {}
                     "escape" if this.servers_escape() => {}
                     "escape" if this.instance_escape() => {}
                     "escape" if this.settings_escape() => {}
@@ -282,31 +285,20 @@ impl Render for Launcher {
             // First, so it takes a wheel notch before any scroll area does.
             .child(glide::wheel())
             .child(if t.glass {
+                // Edge-to-edge: the full-height sidebar on the left, then the top bar and page.
                 div()
                     .relative()
                     .flex()
-                    .flex_col()
                     .size_full()
-                    .child(topbar)
-                    // The page keeps the collapsed rail's room; the rail opens over it, so the
-                    // page never moves or squeezes when the pointer reaches for an instance.
+                    .child(sidebar)
                     .child(
                         div()
-                            .relative()
                             .flex()
+                            .flex_col()
                             .flex_1()
-                            .min_h_0()
-                            .child(div().flex_none().w(px(frame::MARGIN + frame::RAIL)))
-                            .child(div().flex().flex_col().flex_1().min_w_0().child(page))
-                            .child(
-                                div()
-                                    .absolute()
-                                    .top_0()
-                                    .bottom_0()
-                                    .left_0()
-                                    .flex()
-                                    .child(sidebar),
-                            ),
+                            .min_w_0()
+                            .child(topbar)
+                            .child(page),
                     )
             } else {
                 div().relative().flex().size_full().child(sidebar).child(
@@ -343,6 +335,9 @@ impl Render for Launcher {
         }
         if let Some(palette) = self.palette_overlay(window, cx) {
             root = root.child(palette);
+        }
+        if let Some(overlay) = self.community_overlay(cx) {
+            root = root.child(overlay);
         }
         if self.pending_consent.is_some() {
             root = root.child(self.native_consent(cx));
