@@ -5,12 +5,6 @@ Minecraft, and starts the client or a dedicated server. Built with [GPUI Fast](h
 a fork of Zed's UI framework [GPUI](https://www.gpui.rs) that draws unchanged views from the last frame;
 it has its own Cargo workspace and is not part of the game's builds.
 
-![Play](docs/play.png)
-
-The opening, then Play ([clip](docs/opening.webm)):
-
-![Opening](docs/opening-1.png)
-
 ## What it does
 
 - **Versions**: lists the published builds of dusk-rust/dusk (the current Nightly, the last
