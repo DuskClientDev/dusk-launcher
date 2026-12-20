@@ -8079,7 +8079,7 @@ pub fn {f}("
         let defaults = Links::default();
         assert_eq!(defaults.discord, "https://discord.gg/playdusk");
         assert_eq!(defaults.sponsor, "");
-        assert_eq!(defaults.website, "https://playdusk.dev");
+        assert_eq!(defaults.website, "https://duskclientdev.github.io/dusk-launcher/");
         assert_eq!(
             Links::parse(r#"{"roadmap":"https://example.org/tasks","docs":" "}"#),
             Links {
