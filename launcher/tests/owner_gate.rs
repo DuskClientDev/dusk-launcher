@@ -1,5 +1,5 @@
 //! The owner gate from the outside: with no account that owns Minecraft: Java Edition in the
-//! launcher, neither `dusk play` nor the MCP server's play starts the game.
+//! launcher, neither `dusk-launcher play` nor the MCP server's play starts the game.
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -24,7 +24,7 @@ fn home(name: &str) -> PathBuf {
 }
 
 fn launcher(root: &Path, args: &[&str]) -> Command {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_dusk"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_dusk-launcher"));
     cmd.args(args)
         .env("DUSK_HOME", root.join("game"))
         .env("DUSK_LAUNCHER_HOME", root.join("launcher"))
@@ -50,7 +50,7 @@ fn the_cli_refuses_to_play_without_an_owner() {
     let said = text(&out);
     assert!(!out.status.success(), "{said}");
     assert!(said.contains(REFUSED), "{said}");
-    assert!(said.contains("dusk account sign-in"), "{said}");
+    assert!(said.contains("dusk-launcher account sign-in"), "{said}");
     // Nothing of the game ran, and a refusal doesn't rewrite the accounts.
     assert!(!root.join("game/sessions").exists());
     let accounts = std::fs::read_to_string(root.join("launcher/accounts.json")).unwrap();
@@ -81,7 +81,7 @@ fn prepare_download_explains_the_sign_in_requirement() {
     assert!(out.stdout.is_empty(), "{}", text(&out));
     assert_eq!(
         String::from_utf8_lossy(&out.stderr).trim(),
-        "error: Sign in with a Microsoft account that owns Minecraft: Java Edition to download 26.3 from Mojang."
+        "error: Sign in with a Microsoft account that owns Minecraft: Java Edition to download 26.4.1 from Mojang."
     );
     assert!(!root.join("launcher/minecraft").exists());
     let _ = std::fs::remove_dir_all(&root);

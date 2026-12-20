@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Saralash tugmalari",
   "dusk.extras.sort.tooltip": "Inventar, sandiqlar, bochkalar, ender sandiqlar va shulker qutilarini ijodiy yorliqlar tartibida saralaydi, steklarni birlashtiradi.",
   "dusk.extras.sort_key": "Saralash kaliti",
-  "dusk.extras.sort_key.tooltip": "Kursor ostidagi qismni tartiblaydi. Bosing, so'ng tugmani bosing; Escape uni bo'shatadi.",
   "dusk.extras.splitscreen": "Ekranni ajratish",
   "dusk.extras.splitscreen.tooltip": "Dunyoda boshqa boshqaruvchi yangi o'yinchi sifatida qo'shilishi mumkin: u so'raganda A tugmasini bosing, keyin profil va qayerda o'ynashni tanlang.",
   "dusk.extras.ui_sound_reserve": "UI tovushlari uchun kanallarni saqlang",

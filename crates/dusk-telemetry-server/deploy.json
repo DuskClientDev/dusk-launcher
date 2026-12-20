@@ -3,16 +3,22 @@
   "watchPatterns": [
     "/crates/dusk-telemetry/**",
     "/crates/dusk-addresses/**",
+    "/crates/dusk-assets/**",
     "/crates/dusk-bench/**",
     "/crates/dusk-core/**",
     "/crates/dusk-guest-stack/**",
     "/crates/dusk-hooks/**",
+    "/crates/dusk-mod-api-macros/**",
+    "/crates/dusk-mod-runtime/**",
     "/crates/dusk-perf-format/**",
     "/crates/dusk-platform/**",
+    "/crates/dusk-protocol/**",
     "/crates/dusk-simd/**",
     "/crates/dusk-system/**",
     "/crates/dusk-telemetry-server/**",
     "/crates/dusk-threads/**",
+    "/crates/dusk-world/**",
+    "/third_party/libmimalloc-sys/**",
     "/Cargo.toml"
   ],
   "healthcheckPath": "/healthz"

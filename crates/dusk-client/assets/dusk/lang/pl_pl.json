@@ -438,7 +438,6 @@
   "dusk.extras.sort": "Przyciski sortowania",
   "dusk.extras.sort.tooltip": "Sortuje ekwipunek, skrzynie, beczki, skrzynie Endu i shulkerowe skrzynie w kolejności kart trybu kreatywnego, łącząc stosy.",
   "dusk.extras.sort_key": "Klawisz sort.",
-  "dusk.extras.sort_key.tooltip": "Sortuje część pod kursorem. Kliknij, a potem naciśnij klawisz; Escape usuwa przypisanie.",
   "dusk.extras.splitscreen": "Podzielony ekran",
   "dusk.extras.splitscreen.tooltip": "W świecie może dołączyć kolejny kontroler jako nowy gracz: naciśnij A, gdy zapyta, potem wybierz profil i miejsce gry.",
   "dusk.extras.ui_sound_reserve": "Kanały dla dźwięków UI",

@@ -1,5 +1,5 @@
 //! The Wardrobe page (top bar, between Servers and Versions), in the glass look, shown when the
-//! cosmetics service has a founder set to show (`dusk_core::shop`, `watch_shop`), or with
+//! cosmetics service has a founder set to show (`dusk_launcher::shop`, `watch_shop`), or with
 //! `DUSK_COSMETICS=1`: the signed-in Microsoft account's skin wearing its items in 3D
 //! (`viewer`: drag to turn, scroll to zoom, a hovered card tries its item on), a
 //! row per slot, what the account owns for the chosen slot, the purchase history, one plain button
@@ -12,13 +12,13 @@
 //!
 //! It opens on the outfit kept on disk (`wardrobe::Saved`), so it shows offline and when the
 //! service fails; a change shows at once and waits on disk until the service takes it. The talking
-//! is `dusk_core::wardrobe`'s, on a background thread.
+//! is `dusk_launcher::wardrobe`'s, on a background thread.
 use super::*;
 use crate::glass_ui as ui;
 use gpui::RenderImage;
 use dusk_cosmetics::prefs::{self, Others, Prefs};
 use dusk_cosmetics::{Item, Slot, Texture};
-use dusk_core::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
+use dusk_launcher::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
 use dusk_theme::glass::{fill, ink, radius};
 use servers_page::Field;
 use std::collections::HashMap;
@@ -84,7 +84,12 @@ pub(super) struct Wardrobe {
 
 /// What a background trip to the service brings back.
 struct Trip {
+    /// The account it was started for: a reply for another one is not this page's.
+    uuid: String,
     saved: Saved,
+    /// The changes already waiting when it started, which its own sync takes care
+    /// of; only what was added after them must be put back.
+    started_with: Vec<Change>,
     items: HashMap<String, Arc<Item>>,
     session: Option<Arc<Session>>,
     result: Result<(), Error>,
@@ -97,7 +102,7 @@ fn dir() -> std::path::PathBuf {
 
 /// The game language whose item names the launcher's language reads.
 fn game_language() -> &'static str {
-    match dusk_core::i18n::current().code() {
+    match dusk_launcher::i18n::current().code() {
         "fr" => "fr_fr",
         "de" => "de_de",
         _ => "en_us",
@@ -110,11 +115,11 @@ fn game_language() -> &'static str {
 fn skin(account: &account::Account, resources: &std::path::Path) -> Option<(Arc<Texture>, bool)> {
     let own = account.skin.as_ref().and_then(|(url, model)| {
         let cache = backend::data_dir().join("profile-heads");
-        let png = dusk_core::heads::cached_skin(url, &cache)?;
+        let png = dusk_launcher::heads::cached_skin(url, &cache)?;
         Some((skin_texture(&png)?, model == "slim"))
     });
     own.or_else(|| {
-        let (file, slim) = dusk_core::heads::default_skin_file(resources, &account.uuid)?;
+        let (file, slim) = dusk_launcher::heads::default_skin_file(resources, &account.uuid)?;
         Some((skin_texture(&std::fs::read(file).ok()?)?, slim))
     })
 }
@@ -442,8 +447,11 @@ impl Launcher {
         });
         let task = cx.background_executor().spawn(async move {
             let service = Service::live();
+            let (uuid, started_with) = (account.uuid.clone(), saved.pending.clone());
             let mut trip = Trip {
+                uuid,
                 saved,
+                started_with,
                 items: HashMap::new(),
                 session,
                 result: Ok(()),
@@ -480,7 +488,7 @@ impl Launcher {
             .and_then(|w| w.saved.me.as_ref())
             .map(|m| &m.claim)
             .or(self.shop_kept.as_ref());
-        dusk_core::shop::in_top_bar(
+        dusk_launcher::shop::in_top_bar(
             dusk_cosmetics::forced(),
             self.shop_status.as_ref(),
             own,
@@ -536,12 +544,24 @@ impl Launcher {
         let Some(w) = self.wardrobe.as_mut() else {
             return;
         };
+        // The player switched accounts while it was away: its outfit is not this
+        // page's, and its changes were saved under its own account already.
+        if w.uuid != trip.uuid {
+            return;
+        }
         w.busy = false;
         if !trip.items.is_empty() {
             w.items = trip.items;
         }
         w.session = trip.session;
-        w.saved = trip.saved;
+        // A change made while the service was answering is not in the trip's
+        // clone; it waits for the next sync instead of being reverted.
+        let mut saved = trip.saved;
+        saved.absorb(&w.saved, &trip.started_with);
+        if let Err(e) = saved.save(&dir(), &w.uuid) {
+            eprintln!("Dusk: the outfit is not saved: {e}");
+        }
+        w.saved = saved;
         if trip.result.is_ok() {
             tell_the_game(&w.uuid, &w.saved);
         }
@@ -627,13 +647,16 @@ impl Launcher {
         }
         w.busy = true;
         let (uuid, mut saved) = (w.uuid.clone(), w.saved.clone());
+        let started_with = saved.pending.clone();
         let task = cx.background_executor().spawn(async move {
             let result = Service::live().sync(&session, &mut saved);
             if let Err(e) = saved.save(&dir(), &uuid) {
                 eprintln!("Dusk: the outfit is not saved: {e}");
             }
             Trip {
+                uuid,
                 saved,
+                started_with,
                 items: HashMap::new(),
                 session: None,
                 result,
@@ -677,8 +700,11 @@ impl Launcher {
                 Ok(()) => tr("The Founder Set is yours.").to_string(),
                 Err(e) => e.message(),
             };
+            let started_with = saved.pending.clone();
             let trip = Trip {
+                uuid,
                 saved,
+                started_with,
                 items: HashMap::new(),
                 session: None,
                 // The page itself still stands when the service refuses: say why instead.
@@ -718,7 +744,7 @@ impl Launcher {
     /// `DUSK_WARDROBE_STATE=offline|failed|empty|no_paddle` shows that state instead, and
     /// `DUSK_COSMETICS_CATALOGUE=<file>` the shop of a saved `GET /v1/catalogue`.
     pub(super) fn wardrobe_preview(&mut self) {
-        use dusk_core::wardrobe::{Claim, Entry, Me, Purchase};
+        use dusk_launcher::wardrobe::{Claim, Entry, Me, Purchase};
         let Some(dir) = std::env::var_os("DUSK_COSMETICS_LOCAL") else {
             return;
         };

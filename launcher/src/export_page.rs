@@ -1,8 +1,8 @@
 //! Export… on Home's Instance row: the selected instance as a `.mrpack` or a `.zip`, with the
 //! worlds the player switches on, written to the launcher's `exports/` folder
-//! (`dusk_core::export`).
+//! (`dusk_launcher::export`).
 use super::*;
-use dusk_core::export::{self, Format};
+use dusk_launcher::export::{self, Format};
 use std::path::PathBuf;
 
 pub(super) struct ExportPanel {
@@ -30,7 +30,7 @@ impl Launcher {
         let Some(i) = self.selected_instance() else {
             return;
         };
-        let worlds = dusk_core::worlds::list(&i.home)
+        let worlds = dusk_launcher::worlds::list(&i.home)
             .into_iter()
             .map(|w| (w.folder, w.name, false))
             .collect();

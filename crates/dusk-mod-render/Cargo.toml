@@ -12,7 +12,7 @@ name = "mod_render"
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 dusk-client-render = { path = "../dusk-client-render", default-features = false }
 dusk-mod-api = { path = "../dusk-mod-api" }
-wgpu = { version = "30.0.1", default-features = false, features = ["std"] }
+wgpu = { version = "31.0.1", default-features = false, features = ["std"] }
 glam = "0.30"
 bytemuck = { version = "1.24", features = ["derive"] }
 

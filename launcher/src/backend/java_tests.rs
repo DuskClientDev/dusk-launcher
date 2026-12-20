@@ -5,7 +5,16 @@ fn selected_jdk_reaches_external_preparers() {
     const CHILD: &str = "DUSK_LAUNCHER_JAVA_TEST";
     if let Some(root) = std::env::var_os(CHILD) {
         let root = PathBuf::from(root);
-        let home = java(25, true, &[], &root.join("missing.json"), &|_| {}).unwrap();
+        let stop = std::sync::atomic::AtomicBool::new(false);
+        let home = java(
+            25,
+            true,
+            &[],
+            &root.join("missing.json"),
+            &|_| {},
+            &prepare_job::Stop::Window(&stop),
+        )
+        .unwrap();
         assert_eq!(
             fs::canonicalize(&home).unwrap(),
             fs::canonicalize(root.join("jdk25")).unwrap()
@@ -30,7 +39,7 @@ fn selected_jdk_reaches_external_preparers() {
         return;
     }
 
-    let root = std::env::temp_dir().join(format!("dusk-java-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("dusk-launcher-java-{}", std::process::id()));
     fs::create_dir_all(&root).unwrap();
     let executable =
         |bin: &Path, name: &str| bin.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));

@@ -76,7 +76,7 @@ impl Spawner {
                     ("spawn_chance", Tag::Int(self.chance)),
                 ]),
             ),
-            ("DataVersion", Tag::Int(dusk_core::version::DATA_VERSION)),
+            ("DataVersion", Tag::Int(dusk_world::WORLD_DATA_VERSION)),
         ]))
     }
     /// The file was written.

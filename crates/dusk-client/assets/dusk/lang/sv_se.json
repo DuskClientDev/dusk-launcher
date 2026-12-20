@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Sorteringsknappar",
   "dusk.extras.sort.tooltip": "Sorterar inventering, kistor, fat, ändkistor och shulkerboxar i kreativ flikordning, slår samman stackar.",
   "dusk.extras.sort_key": "Sorteringsnyckel",
-  "dusk.extras.sort_key.tooltip": "Sorterar delen under markören. Klicka och tryck sedan på en tangent; Escape frigör det.",
   "dusk.extras.splitscreen": "Delad skärm",
   "dusk.extras.splitscreen.tooltip": "I en värld kan en annan kontroller gå med som en ny spelare: tryck på A när den frågar, välj sedan en profil och var du vill spela.",
   "dusk.extras.ui_sound_reserve": "Behåll kanaler för UI-ljud",

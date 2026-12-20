@@ -1,5 +1,5 @@
 //! Every launcher CLI command as an MCP tool, generated from the CLI's own definition (clap) so the
-//! two can't drift: the tool `mods_search` is `dusk mods search`, its arguments are the
+//! two can't drift: the tool `mods_search` is `dusk-launcher mods search`, its arguments are the
 //! command's (snake_case), and a call runs that command with `--json` as a child process and
 //! returns what it printed. A few commands keep a process or a sign-in going for the session;
 //! mcp.rs runs those itself under the same names (`play`, `server`, `account_sign_in`...).
@@ -15,6 +15,8 @@ const NOT_TOOLS: &[&str] = &[
     "agent-config",
     "no-ai",
     "native-build",
+    // It writes the player's shell profile: the player's decision.
+    "cli-path",
     // It installs a program nothing signed: the player's decision.
     "import-build",
     "developer-install",
@@ -208,7 +210,7 @@ impl Tool {
             .unwrap_or_default();
         let mut tool = json!({
             "name": self.name,
-            "description": format!("{about}. CLI: dusk {}", self.words()),
+            "description": format!("{about}. CLI: dusk-launcher {}", self.words()),
             "inputSchema": { "type": "object", "properties": props, "required": required },
         });
         if self.destructive() || self.runs_server_commands() {
@@ -289,16 +291,16 @@ impl Tool {
         Ok(words)
     }
 
-    /// Runs the command as `dusk --json ...` and returns what it printed.
+    /// Runs the command as `dusk-launcher --json ...` and returns what it printed.
     pub fn call(&self, args: &Value) -> Result<String, String> {
         let words = self.argv(args)?;
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        let out = dusk_core::process::command(exe)
+        let out = dusk_launcher::process::command(exe)
             .arg("--json")
             .args(&words)
             .stdin(std::process::Stdio::null())
             .output()
-            .map_err(|e| format!("Could not run dusk: {e}"))?;
+            .map_err(|e| format!("Could not run dusk-launcher: {e}"))?;
         let stdout = String::from_utf8_lossy(&out.stdout).trim().to_owned();
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_owned();
         let text = match (stdout.is_empty(), stderr.is_empty()) {
@@ -327,6 +329,7 @@ fn session_tool(words: &str) -> &'static str {
         "mcp" => "none: this command is the MCP server",
         "agent-config" => "none: it prints how to connect a client to `mcp`",
         "account session" => "none: the game's own session handoff",
+        "cli-path" => "none: it writes the player's shell profile",
         _ => "none: the player's switch",
     }
 }
@@ -337,12 +340,12 @@ fn session_tool(words: &str) -> &'static str {
 fn markdown() -> String {
     let mut out = String::from(
         "# Launcher commands\n\n<!-- Generated from launcher/src/cli.rs by cli_tools::markdown(); a test fails when this file is out of date. Update it with: DUSK_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference -->\n\n\
-Every command of `dusk`, and the tool `dusk mcp` offers for it. A tool's \
+Every command of `dusk-launcher`, and the tool `dusk-launcher mcp` offers for it. A tool's \
 arguments are the command's, in snake_case. A tool runs the command with `--json` and returns what it printed. \
 The tools that change the player's things for good need `confirm: true`. \
 The tools that send something or reach other people say \"only when the player asks\". \
 The game's own tools, `game_*`, are in [dusk-ctl-commands.md](dusk-ctl-commands.md). \
-For unsigned developer installations only, `DUSK_LAUNCHER_DEVELOPER_OFFLINE=1` enables account-free Play. Only the exact value `1` enables it. The installed base must have persisted developer provenance, and the selected game must advertise `--developer-single-player` through `--launch-api`; older games must be rebuilt and reinstalled. Signed releases, Nightlies and their native descendants keep the account check. This mode supplies no session, blocks normal external connections and LAN hosting, and preserves managed launch leases, instance settings and unsigned labels. It is not a sandbox for native mods. If the game says a folder isn't registered by the launcher, start it with Play from the same launcher data directory, with the intended instance and installed version (`dusk play --instance <instance> --version <tag>`).\n\n\
+For unsigned developer installations only, `DUSK_LAUNCHER_DEVELOPER_OFFLINE=1` enables account-free Play. Only the exact value `1` enables it. The installed base must have persisted developer provenance, and the selected game must advertise `--developer-single-player` through `--launch-api`; older games must be rebuilt and reinstalled. Signed releases, Nightlies and their native descendants keep the account check. This mode supplies no session, blocks normal external connections and LAN hosting, and preserves managed launch leases, instance settings and unsigned labels. It is not a sandbox for native mods. If the game says a folder isn't registered by the launcher, start it with Play from the same launcher data directory, with the intended instance and installed version (`dusk-launcher play --instance <instance> --version <tag>`).\n\n\
 With No AI on, `mcp` and `agent-config` are hidden and refuse; every other command stays. See [agent-control.md](agent-control.md#no-ai).\n\n",
     );
     let mut rows = Vec::new();
@@ -351,13 +354,13 @@ With No AI on, `mcp` and `agent-config` are hidden and refuse; every other comma
     for (words, cmd) in rows {
         let usage = cmd
             .clone()
-            .bin_name(format!("dusk {words}"))
+            .bin_name(format!("dusk-launcher {words}"))
             .render_usage()
             .to_string();
         let usage = usage
             .trim_start_matches("Usage: ")
             .replace(" [OPTIONS]", "");
-        out += &format!("## `dusk {words}`\n\n");
+        out += &format!("## `dusk-launcher {words}`\n\n");
         if let Some(about) = cmd.get_about() {
             out += &format!("{about}.\n\n");
         }
@@ -485,6 +488,7 @@ mod tests {
             "server",
             "account_sign_in",
             "account_session",
+            "cli_path",
         ] {
             assert!(!names.iter().any(|n| n == not), "{not}");
         }

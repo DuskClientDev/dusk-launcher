@@ -86,7 +86,7 @@ fn symlinked_ancestor_in_launch_roots_publishes_and_acquires() {
     let root_path = root.path().canonicalize().unwrap();
     let var_home = root_path.join("var/home");
     let player = var_home.join("player");
-    let real_data = player.join(".local/share/dusk");
+    let real_data = player.join(".local/share/dusk-launcher");
     let real_install = real_data.join("versions/game");
     let real_game = player.join(".local/share/dusk");
     for dir in [&real_install, &real_game] {
@@ -101,7 +101,7 @@ fn symlinked_ancestor_in_launch_roots_publishes_and_acquires() {
     std::os::unix::fs::symlink(&var_home, &symlink_home).unwrap();
     let aliased_game = symlink_home.join("player/.local/share/dusk");
     let aliased_executable =
-        symlink_home.join("player/.local/share/dusk/versions/game/dusk-client");
+        symlink_home.join("player/.local/share/dusk-launcher/versions/game/dusk-client");
 
     let mut command = Command::new(&aliased_executable);
     command
@@ -110,7 +110,7 @@ fn symlinked_ancestor_in_launch_roots_publishes_and_acquires() {
     let selection = crate::selection::LaunchArguments::for_command(&command).unwrap();
     let canonical_exec = aliased_executable.canonicalize().unwrap();
     let canonical_data = symlink_home
-        .join("player/.local/share/dusk")
+        .join("player/.local/share/dusk-launcher")
         .canonicalize()
         .unwrap();
     let trees =

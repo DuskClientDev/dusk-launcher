@@ -14,7 +14,6 @@ dusk-mod-surface = { path = "../dusk-mod-surface" }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
 syn = { version = "2", features = ["full"] }
-toml = "1.1"
 
 [dev-dependencies]
 tempfile = "3.27.0"

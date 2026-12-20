@@ -15,7 +15,7 @@ dusk-addresses = { path = "../dusk-addresses" }
 dusk-platform = { path = "../dusk-platform", features = ["mod-index"] }
 dusk-release-sign = { path = "../dusk-release-sign" }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query", "multipart"] }
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util", "time"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "1"
@@ -38,6 +38,14 @@ zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
+
+# Same vendored mimalloc as the game workspace (see the root Cargo.toml): the registry
+# 0.1.49 build counts bits without POPCNT under MSVC, and `dusk-threads`' heap-owner
+# report uses the vendored `mi_thread_id` export.
+[patch.crates-io]
+libmimalloc-sys = { path = "../../third_party/libmimalloc-sys" }
+# dusk-shader-api uses the game's HLSL multisampling option.
+naga = { path = "../../third_party/naga" }
 
 [profile.release]
 strip = true

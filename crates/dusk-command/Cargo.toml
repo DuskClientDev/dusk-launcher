@@ -12,6 +12,7 @@ dusk-core = { path = "../dusk-core" }
 dusk-items = { path = "../dusk-items" }
 dusk-protocol = { path = "../dusk-protocol" }
 dusk-world = { path = "../dusk-world" }
+serde_json = { version = "1.0.151", features = ["raw_value"] }
 
 [lints]
 workspace = true

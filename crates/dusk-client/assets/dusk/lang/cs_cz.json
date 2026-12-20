@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Tlačítka řazení",
   "dusk.extras.sort.tooltip": "Třídí inventář, truhly, sudy, ender truhly a shulker boxy v kreativním pořadí karet a slučuje hromádky.",
   "dusk.extras.sort_key": "Klíč řazení",
-  "dusk.extras.sort_key.tooltip": "Seřadí část pod kurzorem. Klikněte a poté stiskněte klávesu; Escape to rozváže.",
   "dusk.extras.splitscreen": "Rozdělená obrazovka",
   "dusk.extras.splitscreen.tooltip": "Ve světě se může jako nový hráč připojit další ovladač: stiskněte A, když se zeptá, pak vyberte profil a kde hrát.",
   "dusk.extras.ui_sound_reserve": "Ponechat kanály pro zvuky uživatelského rozhraní",

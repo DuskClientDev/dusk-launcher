@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Sorter knapper",
   "dusk.extras.sort.tooltip": "Sorterer inventaret, kistene, tønnene, enderkistene og shulkerboksene i kreativ fanerekkefølge, slår sammen stabler.",
   "dusk.extras.sort_key": "Sorteringsnøkkel",
-  "dusk.extras.sort_key.tooltip": "Sorterer delen under markøren. Klikk og trykk deretter på en tast; Escape frigjør det.",
   "dusk.extras.splitscreen": "Delt skjerm",
   "dusk.extras.splitscreen.tooltip": "I en verden kan en annen kontroller bli med som en ny spiller: trykk A når den spør, velg deretter en profil og hvor du vil spille.",
   "dusk.extras.ui_sound_reserve": "Behold kanaler for brukergrensesnittlyder",

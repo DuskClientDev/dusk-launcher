@@ -1,11 +1,11 @@
 //! The launcher's own update from its window (#9287). The window downloads and checks the new
 //! launcher in the background ([`backend::stage_update`]) and says "A new version is available".
 //! Update starts this launcher's file again as the installer and quits:
-//! `dusk apply-update <tag> <staged file> [--restart [-- <the window's arguments>]]`.
+//! `dusk-launcher apply-update <tag> <staged file> [--restart [-- <the window's arguments>]]`.
 //! The installer waits until the window's process has exited (its stdin is a pipe only that
 //! process holds, which closes with it). If the launcher in place is already that version or newer
 //! it changes nothing. Otherwise it checks the signed SHA-256 again and puts the new launcher in
-//! place ([`backend::place_checked`], the same code `dusk update` uses), then starts
+//! place ([`backend::place_checked`], the same code `dusk-launcher update` uses), then starts
 //! it. When that fails it starts the old one again, which says why ([`take_failure`]). A window
 //! closed with an update staged hands it over the same way without the restart ([`on_close`]), and
 //! says so while it waits, so the next start is the new launcher; a failure there is said at that
@@ -139,7 +139,7 @@ pub fn on_close() {
 
 /// Update was pressed: starts the installer for the staged update with a restart (true; the
 /// caller quits right after), or reports that none is staged (false: the file in place already is
-/// the new launcher, another window or `dusk update` put it there). `for_minimum`:
+/// the new launcher, another window or `dusk-launcher update` put it there). `for_minimum`:
 /// the restart is the one for links.json's `min_launcher` ([`MIN_RESTARTED_ENV`]).
 pub fn start_now(for_minimum: bool) -> Result<bool, String> {
     let staged = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take();
@@ -276,7 +276,7 @@ pub fn run() -> Option<i32> {
     let sha256 = std::env::var(SHA256_ENV).unwrap_or_default();
     let Some(request) = parse(args, sha256) else {
         eprintln!(
-            "usage: dusk {COMMAND} <tag> <staged file> [{RESTART} [-- <arguments>]]"
+            "usage: dusk-launcher {COMMAND} <tag> <staged file> [{RESTART} [-- <arguments>]]"
         );
         return Some(2);
     };
@@ -616,7 +616,7 @@ fn install_locked(
 }
 
 /// `installed` is the version of the launcher in place, which may have changed since this update
-/// was staged: `dusk update` or another window can have put this version there, or a
+/// was staged: `dusk-launcher update` or another window can have put this version there, or a
 /// newer one this older stage must not replace. Only what a launcher downloaded and whose signed
 /// SHA-256 still holds goes in, never a file from elsewhere.
 fn install_over(
@@ -790,7 +790,7 @@ mod tests {
     fn the_installer_reads_the_command_line_the_window_gives_it() {
         let window = os(&["--restart", "play"]);
         let cmd = installer_command(
-            Path::new("dusk"),
+            Path::new("dusk-launcher"),
             &staged(),
             true,
             false,
@@ -862,14 +862,14 @@ mod tests {
         assert_eq!(env_of(&installer(true), MIN_RESTARTED_ENV), marked);
         assert_eq!(env_of(&installer(false), MIN_RESTARTED_ENV), None);
 
-        let restart = restart_command(Path::new("dusk"), os(&["play"]), true);
+        let restart = restart_command(Path::new("dusk-launcher"), os(&["play"]), true);
         assert_eq!(env_of(&restart, MIN_RESTARTED_ENV), marked);
         assert_eq!(env_of(&restart, SHA256_ENV), Some(None));
         assert_eq!(
             restart.get_args().collect::<Vec<_>>(),
             [std::ffi::OsStr::new("play")]
         );
-        let plain = restart_command(Path::new("dusk"), os(&["play"]), false);
+        let plain = restart_command(Path::new("dusk-launcher"), os(&["play"]), false);
         assert_eq!(env_of(&plain, MIN_RESTARTED_ENV), None);
     }
 
@@ -886,7 +886,7 @@ mod tests {
     const TAG: &str = "launcher@0.2.41";
     const NEW_LAUNCHER: &[u8] = b"the new launcher";
 
-    /// A work folder under the temporary folder holding one stage: `dusk` packed in a
+    /// A work folder under the temporary folder holding one stage: `dusk-launcher` packed in a
     /// `.tar.gz` and unpacked beside it, as a window leaves it.
     fn stage(name: &str) -> (PathBuf, PathBuf, Staged) {
         let work = std::env::temp_dir().join(format!("dusk-{name}-{}", std::process::id()));
@@ -901,7 +901,7 @@ mod tests {
         header.set_size(NEW_LAUNCHER.len() as u64);
         header.set_mode(0o755);
         header.set_cksum();
-        // The platform's binary name: on Windows the archive holds `dusk.exe`.
+        // The platform's binary name: on Windows the archive holds `dusk-launcher.exe`.
         let binary = format!("top/{}", backend::LAUNCHER_BINARY);
         tar.append_data(&mut header, &binary, NEW_LAUNCHER).unwrap();
         let archive = tar.into_inner().unwrap().finish().unwrap();
@@ -1017,7 +1017,7 @@ mod tests {
         let _ = fs::remove_dir_all(work);
     }
 
-    /// Closing a window after `dusk update`: no failure and no downgrade, even when
+    /// Closing a window after `dusk-launcher update`: no failure and no downgrade, even when
     /// the stage is unusable by now. A launcher with no readable version gets the update.
     #[test]
     fn a_launcher_already_current_is_left_alone() {
@@ -1041,7 +1041,7 @@ mod tests {
     #[test]
     fn a_second_installer_waits_and_then_changes_nothing() {
         let (work, _, staged) = stage("two-installers");
-        let lock = work.join("dusk.lock");
+        let lock = work.join("dusk-launcher.lock");
         let in_place = std::sync::Arc::new(Mutex::new(OLD.map(str::to_owned)));
         let held = backend::lock_update(&lock).unwrap();
         let second = std::thread::spawn({
@@ -1081,7 +1081,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("dusk-cleanup-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let name = "dusk.exe";
+        let name = "dusk-launcher.exe";
         let lock = backend::update_lock_file(&dir.join(name));
         let aside = [
             format!("{name}.old-7-0"),
@@ -1244,7 +1244,7 @@ mod tests {
         let installer = installer_command(Path::new("i"), &staged(), true, false, os(&["play"]));
         assert_eq!(env_of(&installer, TARGET_ENV), Some(None));
         assert_eq!(env_of(&installer, SHA256_ENV), Some(Some("abc".into())));
-        let restart = restart_command(Path::new("dusk"), os(&["play"]), false);
+        let restart = restart_command(Path::new("dusk-launcher"), os(&["play"]), false);
         assert_eq!(env_of(&restart, TARGET_ENV), Some(None));
         assert_eq!(env_of(&restart, SHA256_ENV), Some(None));
         let _ = fs::remove_dir_all(work);
@@ -1385,7 +1385,7 @@ mod tests {
     #[cfg(unix)]
     fn script_target(target: &Path, rest: &str) -> Vec<u8> {
         use std::os::unix::fs::PermissionsExt;
-        let script = format!("#!/bin/sh\necho 'dusk 0.2.109-mirror.4'\n{rest}\n");
+        let script = format!("#!/bin/sh\necho 'dusk-launcher 0.2.109-mirror.4'\n{rest}\n");
         fs::write(target, &script).unwrap();
         fs::set_permissions(target, fs::Permissions::from_mode(0o755)).unwrap();
         script.into_bytes()
@@ -1469,7 +1469,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let (work, _, staged) = stage("usual-route-newer");
         let target = work.join(backend::LAUNCHER_BINARY);
-        let script = b"#!/bin/sh\necho 'dusk 0.3.0'\nexit 3\n";
+        let script = b"#!/bin/sh\necho 'dusk-launcher 0.3.0'\nexit 3\n";
         fs::write(&target, script).unwrap();
         fs::set_permissions(&target, fs::Permissions::from_mode(0o755)).unwrap();
         let placed = std::cell::Cell::new(false);
@@ -1565,7 +1565,7 @@ mod tests {
     /// a refused variable nothing starts.
     #[test]
     fn update_now_restarts_the_named_file() {
-        let target = PathBuf::from("/opt/dusk/dusk");
+        let target = PathBuf::from("/opt/dusk/dusk-launcher");
         let named = Ok(Some(target.clone()));
         assert_eq!(restart_target(&named, true), Some(target));
         assert_eq!(restart_target(&named, false), None);

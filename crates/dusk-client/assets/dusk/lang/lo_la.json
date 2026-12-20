@@ -435,7 +435,6 @@
   "dusk.extras.sort": "ປຸ່ມຈັດຮຽງ",
   "dusk.extras.sort.tooltip": "ຈັດລຽງສິນຄ້າຄົງຄັງ, ຫນ້າເອິກ, ຖັງ, ຫນ້າເອິກແລະກ່ອງ shulker ໃນຄໍາສັ່ງແຖບສ້າງສັນ, ການລວມ stacks.",
   "dusk.extras.sort_key": "ກະແຈຈັດຮຽງ",
-  "dusk.extras.sort_key.tooltip": "ຈັດຮຽງພາກສ່ວນພາຍໃຕ້ຕົວກະພິບ. ກົດ, ຈາກນັ້ນກົດປຸ່ມ; Escape unbinds ມັນ.",
   "dusk.extras.splitscreen": "ໜ້າຈໍແຍກ",
   "dusk.extras.splitscreen.tooltip": "ໃນໂລກ, ຜູ້ຄວບຄຸມອື່ນສາມາດເຂົ້າຮ່ວມເປັນຜູ້ນໃຫມ່: ກົດ A ເມື່ອມັນຖາມ, ຫຼັງຈາກນັ້ນເລືອກໂປຣໄຟລ໌ແລະບ່ອນທີ່ຈະຫຼິ້ນ.",
   "dusk.extras.ui_sound_reserve": "ຮັກສາຊ່ອງສໍາລັບສຽງ UI",

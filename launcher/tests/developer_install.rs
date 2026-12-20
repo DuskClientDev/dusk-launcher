@@ -1,5 +1,5 @@
 //! Trust status and runtime privacy follow a developer base through imported and native games.
-use dusk_core::{backend, developer_install};
+use dusk_launcher::{backend, developer_install};
 use std::fs;
 
 #[test]

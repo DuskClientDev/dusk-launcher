@@ -1,5 +1,5 @@
-//! Connecting an AI agent (docs/agent-control.md): the launcher's MCP server, `dusk
-//! mcp`, as each common client wants it configured. `dusk agent-config` prints it and
+//! Connecting an AI agent (docs/agent-control.md): the launcher's MCP server, `dusk-launcher
+//! mcp`, as each common client wants it configured. `dusk-launcher agent-config` prints it and
 //! the Settings page's "Connect an AI agent" shows it. Nothing here runs a client's command: the
 //! window runs one only when the player clicks its button, and shows it first.
 use serde_json::{json, Value};
@@ -131,7 +131,7 @@ pub fn self_test(exe: &Path) -> Result<usize, String> {
         .spawn()
         .map_err(|e| format!("Could not start {}: {e}", exe.display()))?;
     let lines = [
-        json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "dusk-test", "version": "1" } } }),
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "dusk-launcher-test", "version": "1" } } }),
         json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
         json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} }),
     ];
@@ -188,12 +188,12 @@ mod tests {
 
     #[test]
     fn configs_name_the_launcher_and_quote_its_path() {
-        let exe = Path::new("/Applications/Dusk Launcher.app/Contents/MacOS/dusk");
+        let exe = Path::new("/Applications/Dusk Launcher.app/Contents/MacOS/dusk-launcher");
         let all = clients(exe);
         let claude = &all[0];
         assert_eq!(
             claude.add_line().unwrap(),
-            "claude mcp add --scope user dusk -- '/Applications/Dusk Launcher.app/Contents/MacOS/dusk' mcp"
+            "claude mcp add --scope user dusk -- '/Applications/Dusk Launcher.app/Contents/MacOS/dusk-launcher' mcp"
         );
         let parsed: Value = serde_json::from_str(&claude.config).unwrap();
         assert_eq!(parsed["mcpServers"]["dusk"]["args"], json!(["mcp"]));

@@ -17,7 +17,7 @@ impl Fixture {
         Self(p)
     }
     fn run(&self, args: &[&str]) -> String {
-        self.run_launcher(args, "dusk")
+        self.run_launcher(args, "dusk-launcher")
     }
     fn run_launcher(&self, args: &[&str], launcher: &str) -> String {
         let mut child = Command::new(env!("CARGO_BIN_EXE_cargo-dusk-mod"))

@@ -1,5 +1,5 @@
 //! Consent revocation persists even when native package cleanup cannot complete.
-use dusk_core::backend::Settings;
+use dusk_launcher::backend::Settings;
 
 #[test]
 fn revocation_survives_reloading_settings_and_preserves_limit() {

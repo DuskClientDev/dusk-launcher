@@ -7,14 +7,13 @@
 //! player's own accent comes out as it does on the website.
 
 /// The mockup's defaults: accent, how much white the plates take, and their blur in px.
-/// Dusk default (from dusk_themes.zip): signature teal accent.
-pub const ACCENT: u32 = 0xD98E4A;
+pub const ACCENT: u32 = 0x6b4bff;
 pub const TINT: f32 = 0.06;
 pub const BLUR: f32 = 24.;
 /// Behind the scene before it is drawn.
-pub const PAGE: u32 = 0x09151b;
+pub const PAGE: u32 = 0x0a0919;
 /// The dark text on a light accent, and on the white buttons.
-pub const ON_LIGHT: u32 = 0x08160f;
+pub const ON_LIGHT: u32 = 0x100a1f;
 /// A running game or server, and a ready instance.
 pub const LIVE: u32 = 0x4ade80;
 /// Busy (pulsing) and partly-working states.

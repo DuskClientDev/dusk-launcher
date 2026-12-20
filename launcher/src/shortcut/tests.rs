@@ -24,14 +24,14 @@ fn names_fit_every_system() {
 #[test]
 fn a_linux_entry_plays_its_instance() {
     let entry = desktop_entry(
-        Path::new("/opt/My Dusk/dusk"),
+        Path::new("/opt/My Dusk/dusk-launcher"),
         "port:atm",
         "ATM",
     );
     assert!(entry.starts_with("[Desktop Entry]\nType=Application\nName=ATM\n"));
     assert!(entry
-        .contains("\nExec=\"/opt/My Dusk/dusk\" play --instance \"port:atm\"\n"));
-    assert!(entry.contains("\nTryExec=/opt/My Dusk/dusk\n"));
+        .contains("\nExec=\"/opt/My Dusk/dusk-launcher\" play --instance \"port:atm\"\n"));
+    assert!(entry.contains("\nTryExec=/opt/My Dusk/dusk-launcher\n"));
     assert!(entry.ends_with("\nX-Dusk-Instance=port:atm\n"));
     let odd = desktop_entry(Path::new("/x"), "a", "Two\nlines");
     assert!(odd.contains("Name=Two lines\n"));
@@ -40,7 +40,7 @@ fn a_linux_entry_plays_its_instance() {
 #[test]
 fn a_mac_app_runs_a_script_that_plays_its_instance() {
     let files = mac_app(
-        Path::new("/Applications/Dusk Launcher.app/Contents/MacOS/dusk"),
+        Path::new("/Applications/Dusk Launcher.app/Contents/MacOS/dusk-launcher"),
         "it's",
         "Tom & Jerry",
     );
@@ -52,7 +52,7 @@ fn a_mac_app_runs_a_script_that_plays_its_instance() {
     let (path, script, program) = &files[1];
     assert_eq!((*path, *program), ("Contents/MacOS/play", true));
     assert!(String::from_utf8(script.clone()).unwrap().ends_with(
-        "exec '/Applications/Dusk Launcher.app/Contents/MacOS/dusk' play \
+        "exec '/Applications/Dusk Launcher.app/Contents/MacOS/dusk-launcher' play \
          --instance 'it'\\''s'\n"
     ));
     assert_eq!(files[2].1, MAC_ICON);
@@ -108,13 +108,13 @@ fn read_lnk(b: &[u8]) -> (u32, String, String, Vec<String>) {
 
 #[test]
 fn a_windows_shortcut_is_a_shell_link_to_the_launcher() {
-    let exe = r"C:\Users\Zoé\AppData\Local\Dusk\dusk.exe";
+    let exe = r"C:\Users\Zoé\AppData\Local\Dusk\dusk-launcher.exe";
     let b = lnk(exe, &windows_args("port:atm"), "Play ATM in Dusk");
     let (flags, ansi, wide, strings) = read_lnk(&b);
     assert_eq!(flags, 0x02 | 0x04 | 0x10 | 0x20 | 0x40 | 0x80);
     assert_eq!(
         ansi,
-        r"C:\Users\Zo?\AppData\Local\Dusk\dusk.exe"
+        r"C:\Users\Zo?\AppData\Local\Dusk\dusk-launcher.exe"
     );
     assert_eq!(wide, exe);
     assert_eq!(
@@ -134,7 +134,7 @@ fn a_windows_shortcut_is_a_shell_link_to_the_launcher() {
 #[test]
 fn the_shell_written_link_keeps_the_instance_it_plays() {
     let root = scratch("plays");
-    let exe = root.join("Dusk Launcher").join("dusk.exe");
+    let exe = root.join("Dusk Launcher").join("dusk-launcher.exe");
     fs::create_dir_all(exe.parent().unwrap()).unwrap();
     fs::write(&exe, b"x").unwrap();
     let link = root.join("Hardcore (Dusk).lnk");
@@ -164,9 +164,9 @@ fn shortcuts_are_made_found_renamed_and_removed() {
     // A path the shell accepts on the system running the test: Windows writes its shortcuts through
     // IShellLinkW, which refuses a Unix path.
     let exe = if cfg!(windows) {
-        Path::new(r"C:\Dusk\dusk.exe")
+        Path::new(r"C:\Dusk\dusk-launcher.exe")
     } else {
-        Path::new("/opt/dusk")
+        Path::new("/opt/dusk-launcher")
     };
     for system in [System::Linux, System::Mac, System::Windows] {
         let made = make_in(

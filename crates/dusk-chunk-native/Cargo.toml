@@ -12,14 +12,14 @@ dusk-chunk-store = { path = "../dusk-chunk-store" }
 dusk-client-lib = { path = "../dusk-client-lib", default-features = false }
 dusk-core = { path = "../dusk-core" }
 dusk-threads = { path = "../dusk-threads" }
+dusk-world = { path = "../dusk-world" }
 rayon = "1.10"
+tempfile = "3"
 
 [dev-dependencies]
 dusk-assets = { path = "../dusk-assets" }
 dusk-chunk-store = { path = "../dusk-chunk-store", features = ["test-support"] }
 dusk-client-render = { path = "../dusk-client-render", features = ["test-support"] }
-dusk-world = { path = "../dusk-world" }
-tempfile = "3"
 
 [lints]
 workspace = true

@@ -1,7 +1,7 @@
-//! The Instance row's desktop shortcut (`dusk_core::shortcut`): make one that plays the
+//! The Instance row's desktop shortcut (`dusk_launcher::shortcut`): make one that plays the
 //! selected instance, or take it away.
 use super::*;
-use dusk_core::shortcut;
+use dusk_launcher::shortcut;
 
 #[derive(Default)]
 pub(super) struct Shortcuts {

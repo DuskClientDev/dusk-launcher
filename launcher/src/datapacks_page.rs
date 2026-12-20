@@ -1,10 +1,10 @@
-//! A world's data packs, opened under its row on Home (`dusk_core::datapacks`): what is
+//! A world's data packs, opened under its row on Home (`dusk_launcher::datapacks`): what is
 //! in `datapacks/`, Add (a file picker) or a zip dropped on the world, and Remove (to the trash,
 //! after a confirmation).
 use super::*;
 use gpui::ExternalPaths;
-use dusk_core::datapacks::{self, DataPack};
-use dusk_core::worlds::World;
+use dusk_launcher::datapacks::{self, DataPack};
+use dusk_launcher::worlds::World;
 use std::path::PathBuf;
 
 #[derive(Default)]

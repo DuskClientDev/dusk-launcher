@@ -561,9 +561,9 @@ mod tests {
         fs::write(&plain, program(b"plain")).unwrap();
         assert_eq!(read_program(&plain, name).unwrap(), program(b"plain"));
         // Even a marked program under another executable's name is refused.
-        let launcher = d.join("dusk");
+        let launcher = d.join("dusk-launcher");
         fs::write(&launcher, program(b"launcher")).unwrap();
-        assert!(read_program(&launcher, "dusk").is_err());
+        assert!(read_program(&launcher, "dusk-launcher").is_err());
         let empty = d.join("empty.zip");
         let mut zip = zip::ZipWriter::new(fs::File::create(&empty).unwrap());
         zip.start_file("README.md", options).unwrap();

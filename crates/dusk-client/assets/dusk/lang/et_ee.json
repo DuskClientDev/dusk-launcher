@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Sorteerimisnupud",
   "dusk.extras.sort.tooltip": "Sorteerib laoseisud, kastid, tünnid, enderkastid ja shulkeri kastid loomingulises vahekaardi järjekorras, liites virnad.",
   "dusk.extras.sort_key": "Sorteerimisvõti",
-  "dusk.extras.sort_key.tooltip": "Sorteerib kursori all oleva osa. Klõpsake, seejärel vajutage klahvi; Põgenemine seob selle lahti.",
   "dusk.extras.splitscreen": "Jagatud ekraan",
   "dusk.extras.splitscreen.tooltip": "Maailmas saab uue mängijana liituda teine kontroller: vajutage A, kui see küsib, seejärel valige profiil ja kus mängida.",
   "dusk.extras.ui_sound_reserve": "Hoidke kasutajaliidese helide jaoks kanalid alles",

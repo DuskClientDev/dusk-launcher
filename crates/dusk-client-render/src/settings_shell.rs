@@ -240,9 +240,9 @@ pub(crate) fn mark(batch: &mut HudBatch, atlas: &HudAtlas, cols: &Columns, title
     let (x, y) = (cols.side_x, cols.side_y);
     style::fill(batch, atlas, [x, y + 2.0, 6.0, 6.0], style::accent());
     let dusk = Text::literal("Dusk");
-    batch.text_styled(atlas, &dusk, x + 10.0, y, style::WHITE, true);
+    batch.text_styled(atlas, &dusk, x + 10.0, y, style::accent(), true);
     let title = Text::literal(title);
-    batch.text_styled(atlas, &title, x, y + 10.0, style::muted(), true);
+    batch.text_styled(atlas, &title, x, y + 10.0, style::WHITE, true);
 }
 
 /// A page in the page list: the open page on a plate with the accent's bar beside it, the
@@ -380,12 +380,17 @@ pub(crate) fn list<P: Copy, S: Copy>(
             continue;
         }
         let Some(setting) = line.setting else {
-            let (name, color, dy) = match line.group {
-                Some((name, _)) => (lang::get(name), style::muted(), 3.0),
-                None => (page_name(line.page), style::accent(), 4.0),
-            };
-            let name = Text::literal(name);
-            batch.text_styled(atlas, &name, cols.list_x + 2.0, y + dy, color, true);
+            match line.group {
+                Some((name, _)) => {
+                    let name = Text::literal(lang::get(name));
+                    style::fill(batch, atlas, [cols.list_x + 2.0, y + 5.0, 2.0, 6.0], style::accent());
+                    batch.text_styled(atlas, &name, cols.list_x + 8.0, y + 3.0, style::soft(), true);
+                }
+                None => {
+                    let name = Text::literal(page_name(line.page));
+                    batch.text_styled(atlas, &name, cols.list_x + 2.0, y + 4.0, style::accent(), true);
+                }
+            }
             continue;
         };
         if !after_name {

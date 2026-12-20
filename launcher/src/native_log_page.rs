@@ -8,7 +8,7 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::{ClipboardItem, ScrollHandle, SharedString};
-use dusk_core::native_mods;
+use dusk_launcher::native_mods;
 use dusk_theme::glass::{ink, radius};
 
 /// How much of the log the panel shows: its last lines. Copy log still copies all of it.
@@ -353,7 +353,7 @@ impl Launcher {
             .children(
                 self.native_step
                     .as_ref()
-                    .map(|step| quiet_note(step.clone(), &t).relative()),
+                    .map(|step| ui::tabular(quiet_note(step.clone(), &t)).relative()),
             )
             .child(body.flex_1().min_h_0().min_w_0().relative());
         Some(

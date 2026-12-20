@@ -1,5 +1,5 @@
 //! Explicit player consent for local unsigned game commands.
-use dusk_core::{
+use dusk_launcher::{
     backend, build_import, developer_install,
     i18n::{tr, trf},
 };
@@ -40,12 +40,12 @@ pub(super) fn import(
     let prepared = backend::check_prepared(&tag);
     if as_json {
         super::json(serde_json::json!({ "imported": tag, "prepared": prepared }));
-    } else if dusk_core::instances::selected().java.is_some() {
+    } else if dusk_launcher::instances::selected().java.is_some() {
         println!("{}", trf("Imported {version}.", &[("version", &tag)]));
     } else if prepared {
         println!("{}", trf("Imported {version} and selected it. It is prepared already, from another installed version.", &[("version", &tag)]));
     } else {
-        println!("{}", trf("Imported {version} and selected it. Prepare it next: dusk prepare --version {version}", &[("version", &tag)]));
+        println!("{}", trf("Imported {version} and selected it. Prepare it next: dusk-launcher prepare --version {version}", &[("version", &tag)]));
     }
     Ok(())
 }

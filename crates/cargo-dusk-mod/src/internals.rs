@@ -16,37 +16,39 @@ use toml_edit::{DocumentMut, Item, Value};
 const USAGE: &str = "usage: cargo dusk-mod internals sync | add <path>… [--kind <kind>]";
 const CATALOG: &str = "internals.json";
 
+const SYNC_SPEC: crate::cli::Spec = crate::cli::Spec {
+    command: "internals sync",
+    usage: USAGE,
+    flags: &[],
+    positionals: crate::cli::Positionals::NONE,
+    passthrough: false,
+};
+
+const ADD_SPEC: crate::cli::Spec = crate::cli::Spec {
+    command: "internals add",
+    usage: USAGE,
+    flags: &[crate::cli::Flag::value("--kind")],
+    positionals: crate::cli::Positionals::at_least(1),
+    passthrough: false,
+};
+
 pub fn run(args: &[String]) -> Result<(), String> {
     let Some((command, args)) = args.split_first() else {
         return Err(USAGE.into());
     };
-    if command == "sync" {
-        if !args.is_empty() {
-            return Err(USAGE.into());
+    match command.as_str() {
+        "sync" => {
+            SYNC_SPEC.parse(args).map_err(|e| format!("{e}\n{USAGE}"))?;
+            sync(Path::new("."))
         }
-        return sync(Path::new("."));
-    }
-    let mut paths = Vec::new();
-    let mut kind = None;
-    let mut args = args.iter();
-    while let Some(arg) = args.next() {
-        if arg == "--kind" && kind.is_none() {
-            kind = Some(
-                args.next()
-                    .filter(|k| !k.starts_with('-'))
-                    .ok_or(USAGE)?
-                    .as_str(),
-            );
-        } else if arg.starts_with('-') {
-            return Err(USAGE.into());
-        } else {
-            paths.push(arg.as_str());
+        "add" => {
+            let parsed = ADD_SPEC.parse(args).map_err(|e| format!("{e}\n{USAGE}"))?;
+            add(Path::new("."), parsed.positionals(), parsed.value("--kind"))
         }
+        other => Err(format!(
+            "unknown subcommand `{other}` for `cargo dusk-mod internals`\n{USAGE}"
+        )),
     }
-    if command != "add" || paths.is_empty() {
-        return Err(USAGE.into());
-    }
-    add(Path::new("."), &paths, kind)
 }
 
 fn add(dir: &Path, paths: &[&str], kind: Option<&str>) -> Result<(), String> {
@@ -140,7 +142,7 @@ pub(crate) fn catalog_directory(dir: &Path, manifest: &Manifest) -> Result<PathB
         return crate::sdk_fetch::build_data(dir, &native.dusk);
     }
     let launcher =
-        std::env::var_os("DUSK_LAUNCHER").unwrap_or_else(|| "dusk".into());
+        std::env::var_os("DUSK_LAUNCHER").unwrap_or_else(|| "dusk-launcher".into());
     let snapshots = dir.join("target/dusk-mod/catalog-snapshots");
     fs::create_dir_all(&snapshots).map_err(|e| e.to_string())?;
     let destination = snapshots
@@ -160,7 +162,7 @@ pub(crate) fn catalog_directory(dir: &Path, manifest: &Manifest) -> Result<PathB
         .arg(dir.canonicalize().map_err(|e| e.to_string())?)
         .stderr(std::process::Stdio::inherit())
         .output()
-        .map_err(|e| format!("Could not run dusk: {e}. Install it on PATH or set DUSK_LAUNCHER to its executable."))?;
+        .map_err(|e| format!("Could not run dusk-launcher: {e}. Install it on PATH or set DUSK_LAUNCHER to its executable."))?;
     if !output.status.success() {
         return Err("Module catalog discovery failed".into());
     }
@@ -181,12 +183,12 @@ fn sync(dir: &Path) -> Result<(), String> {
         .as_ref()
         .ok_or("internals sync needs a [native] mod")?;
     let launcher =
-        std::env::var_os("DUSK_LAUNCHER").unwrap_or_else(|| "dusk".into());
+        std::env::var_os("DUSK_LAUNCHER").unwrap_or_else(|| "dusk-launcher".into());
     let output = std::process::Command::new(launcher)
         .args(["native-build", "--sync-internals", "--trust-native-code"])
         .arg(dir.canonicalize().map_err(|e| e.to_string())?)
         .stderr(std::process::Stdio::inherit())
-        .output().map_err(|e| format!("Could not run dusk: {e}. Install it on PATH or set DUSK_LAUNCHER to its executable."))?;
+        .output().map_err(|e| format!("Could not run dusk-launcher: {e}. Install it on PATH or set DUSK_LAUNCHER to its executable."))?;
     if !output.status.success() {
         return Err("Internals discovery failed; the manifest was not changed.".into());
     }

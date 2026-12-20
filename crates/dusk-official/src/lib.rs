@@ -8,6 +8,8 @@
 //! [`register`] adds them. Nothing here depends on an engine crate.
 #![forbid(unsafe_code)]
 
+mod mod_audio;
+
 use dusk_platform::hooks::{self, Hooks};
 use dusk_platform::{mod_links, pages, settings};
 
@@ -29,16 +31,18 @@ const PARTS: [&dyn Hooks; 7] = [
     &dusk_perf_share::HOOKS,
 ];
 /// Their settings, in the player's settings files.
-const STORES: [&dyn settings::Store; 3] = [
+const STORES: [&dyn settings::Store; 4] = [
     &dusk_discord::SETTING,
     &dusk_name_tag::SETTING,
     &dusk_pregen::SETTING,
+    &mod_audio::SETTING,
 ];
 /// Their rows and pages in the options screens.
-const PAGES: [&dyn pages::Page; 3] = [
+const PAGES: [&dyn pages::Page; 4] = [
     &dusk_discord::SECTION,
     &dusk_name_tag::SECTION,
     &dusk_pregen::SECTION,
+    &mod_audio::SECTION,
 ];
 
 /// The product chooses the built-in Mods screen entries' outside links.
@@ -66,6 +70,12 @@ pub fn register() {
     dusk_game::set_icon_png(dusk_theme::ICON_PNG);
     dusk_game::set_launcher_download(dusk_addresses::LAUNCHER_DOWNLOAD);
     dusk_game::give_menu_look();
+    dusk_game::register_builtin_mod(dusk_game::BuiltinMod {
+        built: dusk_inventory::BUILT,
+        manifest_toml: dusk_inventory::MANIFEST_TOML,
+        entry: dusk_inventory::entry,
+        legacy_preferences: dusk_inventory::settings::legacy_preferences,
+    });
     let late = PARTS.into_iter().map(hooks::register);
     let late = late.chain(STORES.into_iter().map(settings::register));
     let late = late.chain(MOD_LINKS.iter().map(mod_links::register));

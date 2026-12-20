@@ -1,27 +1,27 @@
 # Windows Code Signing (SignPath Foundation)
 
-Windows 11 Smart App Control (SAC) and Microsoft Defender SmartScreen block unsigned Windows executables (`dusk-setup.exe`, `dusk.exe`, etc., see issue #10354).
+Windows 11 Smart App Control (SAC) and Microsoft Defender SmartScreen block unsigned Windows executables (`dusk-launcher-setup.exe`, `dusk-launcher.exe`, etc., see issue #10354).
 
 To sign Windows launcher releases without storing private keys in the repository or paying for a commercial certificate, `.github/workflows/launcher.yml` includes an opt-in **SignPath Foundation** integration that runs only on real `main` releases inside the protected `release` environment (after `build`, before `SHA256SUMS` and `minisign` signing).
 
 ## Maintainer Setup
 
-1. Enroll the `dusk-rust` organization and `dusk` project with [SignPath Foundation](https://signpath.org/) (free for open-source projects).
+1. Enroll the `dusk-rust` organization and `dusk-launcher` project with [SignPath Foundation](https://signpath.org/) (free for open-source projects).
 2. In SignPath, create a signing policy (default slug: `release-signing`) and an artifact configuration whose root is a `<zip-file>` (matching the `unsigned-windows` workflow artifact) with nested directives for the inner archives and installers:
-   - `dusk-windows-x64.zip` (`<zip-file>` containing `dusk.exe`)
-   - `dusk-setup.exe` (`<pe-file>`)
-   - `dusk-windows-arm64.zip` (`<zip-file>` containing `dusk.exe`) and `dusk-setup-arm64.exe` (`<pe-file>`) — configure these as optional (or wildcarded) because the `windows-arm64` build leg is `continue-on-error: true` and may be omitted on a release.
+   - `dusk-launcher-windows-x64.zip` (`<zip-file>` containing `dusk-launcher.exe`)
+   - `dusk-launcher-setup.exe` (`<pe-file>`)
+   - `dusk-launcher-windows-arm64.zip` (`<zip-file>` containing `dusk-launcher.exe`) and `dusk-launcher-setup-arm64.exe` (`<pe-file>`) — configure these as optional (or wildcarded) because the `windows-arm64` build leg is `continue-on-error: true` and may be omitted on a release.
 3. In GitHub repository settings:
    - **Variables:**
      - `SIGNPATH_ORGANIZATION_ID`: SignPath organization ID (leaving this unset disables Windows Authenticode signing cleanly; branch builds and dry runs never run SignPath).
-     - `SIGNPATH_PROJECT_SLUG` *(optional)*: defaults to `dusk`.
+     - `SIGNPATH_PROJECT_SLUG` *(optional)*: defaults to `dusk-launcher`.
      - `SIGNPATH_SIGNING_POLICY_SLUG` *(optional)*: defaults to `release-signing`.
    - **`release` environment secret:**
      - `SIGNPATH_API_TOKEN`: SignPath CI pipeline connector API token.
 
 ## Scope & Runner Requirements
 
-- **Launcher first (`#10354`):** This integration signs the Windows launcher archives and setup installers (`dusk-windows-*.zip`, `dusk-setup*.exe`). Game binary signing (`dusk-client.exe` in the game release workflow) is a separate follow-up.
+- **Launcher first (`#10354`):** This integration signs the Windows launcher archives and setup installers (`dusk-launcher-windows-*.zip`, `dusk-launcher-setup*.exe`). Game binary signing (`dusk-client.exe` in the game release workflow) is a separate follow-up.
 - **GitHub-hosted runner provenance:** SignPath Foundation enforces GitHub-hosted runner provenance for workflows that submit signing requests. On `main` launcher releases where macOS legs use self-hosted runners (`vars.MAC_RUNNER` / `ludovics-mac-mini`), maintainers should verify SignPath accepts the workflow provenance or split Windows signing into a GitHub-hosted-only workflow before setting `SIGNPATH_ORGANIZATION_ID`.
 
 ## Local Verification
@@ -29,5 +29,5 @@ To sign Windows launcher releases without storing private keys in the repository
 On Windows (with the Windows SDK `signtool.exe`):
 
 ```powershell
-signtool verify /pa /v dusk-setup.exe
+signtool verify /pa /v dusk-launcher-setup.exe
 ```

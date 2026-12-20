@@ -229,7 +229,7 @@ fn drink_consumable(
         .unwrap_or_else(|| dusk_world::consumable::Consumable {
             seconds: 1.6,
             animation: dusk_core::use_animation::UseAnimation::Drink,
-            sound: "minecraft:entity.generic.drink".into(),
+            sound: Some("minecraft:entity.generic.drink".into()),
             particles: false,
             effects: Vec::new(),
         })

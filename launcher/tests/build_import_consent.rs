@@ -4,7 +4,7 @@
 use std::{fs, path::Path, process::Command};
 
 fn run(home: &Path, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_dusk"))
+    Command::new(env!("CARGO_BIN_EXE_dusk-launcher"))
         .args(args)
         .current_dir(home)
         .env("DUSK_HOME", home.join("game"))

@@ -160,6 +160,8 @@ fn far_floating_cells_per_level() {
     let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name}"));
     let root = PathBuf::from(var("DUSK_TEST_RESOURCES"));
     let world = PathBuf::from(var("DUSK_FAR_SAVE"));
+    dusk_world::world_storage::require_anvil(&world, "run the far census")
+        .unwrap_or_else(|error| panic!("{error}"));
     let seed: i64 = var("DUSK_FAR_SEED").parse().unwrap();
     let at: Vec<i32> = var("DUSK_FAR_AT")
         .split(',')

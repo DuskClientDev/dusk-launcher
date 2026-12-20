@@ -4,7 +4,7 @@
 //! account's own player in 3D (drag to turn), with its items for a look or the pack, Buy and
 //! Gift. Nothing here asks for attention: the tab has no badge, the page never opens by itself,
 //! and a catalogue that doesn't load says so in one quiet line. Buying starts Paddle's checkout on
-//! the service and opens playdusk.dev/shop/pay in the browser (`dusk_core::shop::pay_url`);
+//! the service and opens playdusk.dev/shop/pay in the browser (`dusk_launcher::shop::pay_url`);
 //! no card is typed here. The founder set is claimed the same way, or at once where Paddle
 //! doesn't sell (`Claim::here`).
 //!
@@ -15,8 +15,8 @@ use super::*;
 use gpui::Hsla;
 use dusk_cosmetics::viewer::BodyMotion;
 use dusk_cosmetics::{Part, Pose, BODY};
-use dusk_core::shop::{self as rules, FOUNDER_SET};
-use dusk_core::wardrobe::{words, Me, Order, Player, Set};
+use dusk_launcher::shop::{self as rules, FOUNDER_SET};
+use dusk_launcher::wardrobe::{words, Me, Order, Player, Set};
 use std::collections::{BTreeMap, HashSet};
 
 mod buy;
@@ -1066,7 +1066,7 @@ impl Launcher {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dusk_core::wardrobe::Collection;
+    use dusk_launcher::wardrobe::Collection;
 
     fn set(id: &str, items: &[&str], priced: bool) -> Set {
         Set {

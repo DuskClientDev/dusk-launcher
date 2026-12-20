@@ -8,7 +8,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Dusk</string>
 	<key>CFBundleExecutable</key>
-	<string>dusk</string>
+	<string>dusk-launcher</string>
 	<key>CFBundleIconFile</key>
 	<string>dusk</string>
 	<key>CFBundleIdentifier</key>

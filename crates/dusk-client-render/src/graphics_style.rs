@@ -70,22 +70,22 @@ pub fn edge() -> u32 {
 }
 /// A group's panel, a little lighter than the plate it sits on.
 fn group_fill() -> u32 {
-    hex(b().ink, 11)
+    hex(b().ink, 14)
 }
 /// A hovered or focused row, lit on its group's panel.
 pub fn hover() -> u32 {
-    hex(b().ink, 18)
+    hex(b().accent, 18)
 }
 /// The open page in the page list.
 pub fn open() -> u32 {
-    hex(b().ink, 26)
+    hex(b().accent, 28)
 }
 /// The rule under the plate's heading, and between two rows of a group.
 pub fn head_rule() -> u32 {
-    hex(b().ink, 31)
+    hex(b().accent, 95)
 }
 pub fn row_rule() -> u32 {
-    hex(b().ink, 15)
+    hex(b().ink, 18)
 }
 /// Fields, boxes and the value stepper: sunk, see-through.
 fn well_fill() -> u32 {
@@ -178,6 +178,8 @@ pub fn ring(batch: &mut HudBatch, atlas: &HudAtlas, [x, y, w, h]: [f32; 4], colo
 pub fn panel(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
     fill(batch, atlas, rect, glass());
     ring(batch, atlas, rect, edge());
+    // Subtle accent line for a fresher Dusk look.
+    fill(batch, atlas, [rect[0] + 1.0, rect[1] + 1.0, rect[2] - 2.0, 1.0], hex(b().accent, 72));
 }
 /// A group's panel on the plate, its rows on it. Vanilla's lists have none.
 pub fn group(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
@@ -221,6 +223,7 @@ pub fn lit(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
         return vanilla::outline(batch, atlas, rect);
     }
     fill(batch, atlas, rect, hover());
+    fill(batch, atlas, [rect[0], rect[1], 2.0, rect[3]], hex(b().accent, 140));
 }
 /// The open page in the page list: a plate with the accent's bar beside it, or vanilla's
 /// selection-list entry (a grey outline round black; the focus ring makes it white).

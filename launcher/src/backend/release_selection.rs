@@ -8,7 +8,7 @@ pub(super) fn is_snapshot(tag: &str) -> bool {
 }
 
 /// The snapshot tagged `tag` (docs/release-flow.md "Snapshot"), or nothing for any other tag. No
-/// list offers a snapshot, so a developer names it (`dusk install <tag>`); it installs
+/// list offers a snapshot, so a developer names it (`dusk-launcher install <tag>`); it installs
 /// as its tag, which its SHA256SUMS.v2.sig must be signed for ([`by_name`]).
 pub(super) fn snapshot(tag: &str) -> Result<Vec<Release>, String> {
     if !is_snapshot(tag) {
@@ -37,6 +37,7 @@ pub(super) fn snapshot(tag: &str) -> Result<Vec<Release>, String> {
         asset: asset.map(|a| (a.to_owned(), 0)),
         prerelease: true,
         nightly: Some(tag.to_owned()),
+        minecraft: None,
     }])
 }
 

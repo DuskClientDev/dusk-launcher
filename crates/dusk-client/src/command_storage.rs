@@ -74,7 +74,7 @@ impl CommandStorage {
                         "data",
                         Tag::compound([("contents", Tag::Compound(contents))]),
                     ),
-                    ("DataVersion", Tag::Int(dusk_world::DATA_VERSION)),
+                    ("DataVersion", Tag::Int(dusk_world::WORLD_DATA_VERSION)),
                 ]),
             ) {
                 log::warn!("command storage {namespace} was not written: {e}");

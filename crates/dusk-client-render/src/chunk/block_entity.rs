@@ -8,8 +8,10 @@ use dusk_client_core::{
 };
 use dusk_items::{banner_layer::BannerLayer, items::ItemStack};
 mod mod_models;
+mod published_shapes;
 pub use mod_api::item::containers::{ModContainer, ModEnergyBuffer, ModFluidTanks};
 pub use mod_models::{ModBlockEntity, ModBlockEntityFields, ModRevision};
+pub use published_shapes::{MAX_BOXES, PublishedShapes, SHAPES_KEY, ShapesRefusal};
 use std::{collections::HashMap, sync::Arc};
 use {
     dusk_core::nbt::{Compound, Tag},

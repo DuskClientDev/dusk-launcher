@@ -1,7 +1,7 @@
 //! Data collection in the window: the question asked once (and again when what is collected
-//! changes), and its section in Settings. Everything goes through `dusk_core::telemetry`.
+//! changes), and its section in Settings. Everything goes through `dusk_launcher::telemetry`.
 use super::*;
-use dusk_core::telemetry;
+use dusk_launcher::telemetry;
 use dusk_telemetry::{Choices, Consent, Kind as DataKind};
 
 /// What the window keeps about data collection.

@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Botões de ordenação",
   "dusk.extras.sort.tooltip": "Ordena o inventário, baús, barris, baús do fim e shulker boxes na ordem do separador criativo, fundindo pilhas.",
   "dusk.extras.sort_key": "Tecla de ordenação",
-  "dusk.extras.sort_key.tooltip": "Ordena a parte sob o cursor. Clica e depoisprime uma tecla; Escape desassocia-a.",
   "dusk.extras.splitscreen": "Ecrã dividido",
   "dusk.extras.splitscreen.tooltip": "Num mundo, outro comando pode juntar-se como novo jogador:prime A quando for pedido, depois escolhe um perfil e onde jogar.",
   "dusk.extras.ui_sound_reserve": "Manter canais livres para sons de UI",

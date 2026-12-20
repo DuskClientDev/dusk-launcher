@@ -7,7 +7,7 @@ use dusk_protocol::{
 #[test]
 fn every_registered_engine_codec_refuses_a_hostile_oversized_body() {
     type Rejects = fn(&[u8]) -> bool;
-    let cases: [(&str, Rejects); 13] = [
+    let cases: [(&str, Rejects); 15] = [
         ("minecraft:brand", |body| {
             let mut packet = Writer::new();
             packet.string("minecraft:brand");
@@ -25,6 +25,12 @@ fn every_registered_engine_codec_refuses_a_hostile_oversized_body() {
         }),
         ("dusk:attachment_sync", |body| {
             protocol::attachment_sync::decode(body).is_err()
+        }),
+        ("dusk:head_rotation_sync", |body| {
+            protocol::head_rotation_sync::decode(body).is_err()
+        }),
+        ("dusk:general_entity", |body| {
+            protocol::general_entity::decode(body).is_err()
         }),
         ("dusk:menu_extra", |body| {
             protocol::menu_extra::decode(body).is_err()

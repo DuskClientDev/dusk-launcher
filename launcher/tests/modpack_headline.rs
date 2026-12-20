@@ -1,6 +1,6 @@
 //! The Modpacks page's headline: the same plain lines `coverage.md` opens with, in the
 //! launcher's language (English here).
-use dusk_core::{
+use dusk_launcher::{
     i18n::{self, Language},
     modpacks::Imported,
 };
@@ -82,7 +82,7 @@ fn the_headline_says_what_coverage_md_says() {
 
 #[test]
 fn row_explanations_keep_the_coverage_reports_english_and_dependency_counts() {
-    use dusk_core::modpacks::row_plain;
+    use dusk_launcher::modpacks::row_plain;
     use dusk_port_pack::inventory::Record;
     i18n::set(Language::English);
     let records: Vec<_> = [
