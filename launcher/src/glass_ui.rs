@@ -803,7 +803,7 @@ pub fn nav_tab(
                 .items_center()
                 .h(px(36.))
                 .px(px(13.))
-                .rounded(px(radius::CONTROL))
+                .rounded(px(6.))
                 .cursor_pointer()
                 .font_family(dusk_theme::glass::FONT)
                 .text_size(px(14.5))
@@ -812,7 +812,7 @@ pub fn nav_tab(
                 .text_color(white(if open { ink::FULL } else { ink::MUTED }))
                 .when(!open, |d| {
                     d.hover(|s| s.text_color(white(ink::FULL)))
-                        .child(back_tint(radius::CONTROL, white(0.04)))
+                        .child(back_tint(6., white(0.04)))
                 })
                 .child(div().relative().child(label))
                 .child(bar),
@@ -883,7 +883,7 @@ pub fn menu_row(
         .h(px(40.))
         .w_full()
         .px(px(MENU_ROW_PADDING))
-        .rounded(px(radius::CONTROL))
+        .rounded(px(6.))
         .cursor_pointer()
         .child(hover_fade(&id, layer(radius::CONTROL), move |d, a| {
             d.bg(hover_color.opacity(hover_color.a * a))
@@ -967,7 +967,7 @@ pub fn solid(
             .min_h(px(h))
             .py(px(4.))
             .px(px(16.))
-            .rounded(px(radius::CONTROL))
+            .rounded(px(6.))
             .text_center()
             .bg(paper())
             .border_1()
@@ -1041,7 +1041,7 @@ pub fn menu_item(
         .w_full()
         .px(px(12.))
         .py(px(8.))
-        .rounded(px(radius::CONTROL))
+        .rounded(px(6.))
         .when(!locked, |d| {
             d.cursor_pointer()
                 .child(hover_fade(&id, layer(radius::CONTROL), |d, a| {
@@ -1091,7 +1091,7 @@ pub fn pick_row(
         .h(px(36.))
         .w_full()
         .px(px(12.))
-        .rounded(px(radius::CONTROL))
+        .rounded(px(6.))
         .cursor_pointer()
         .child(hover_fade(&id, layer(radius::CONTROL), |d, a| {
             d.bg(white(0.07 * a))
@@ -1124,6 +1124,38 @@ pub fn quiet_icon(
     h: f32,
     t: &Theme,
 ) -> Stateful<Div> {
+    quiet_icon_r(id, name, label, h, 6., t)
+}
+
+/// A quieter, less rounded action button for dense page controls.
+pub fn quiet_flat(
+    id: impl Into<SharedString>,
+    label: impl Into<SharedString>,
+    h: f32,
+    t: &Theme,
+) -> Stateful<Div> {
+    quiet_icon_r(id, None, label, h, 6., t)
+}
+
+/// [`quiet_flat`] with a 16 px icon before its label.
+pub fn quiet_icon_flat(
+    id: impl Into<SharedString>,
+    name: Option<&'static str>,
+    label: impl Into<SharedString>,
+    h: f32,
+    t: &Theme,
+) -> Stateful<Div> {
+    quiet_icon_r(id, name, label, h, 6., t)
+}
+
+fn quiet_icon_r(
+    id: impl Into<SharedString>,
+    name: Option<&'static str>,
+    label: impl Into<SharedString>,
+    h: f32,
+    r: f32,
+    t: &Theme,
+) -> Stateful<Div> {
     let id = id.into();
     let d = div()
         .id(id.clone())
@@ -1135,7 +1167,7 @@ pub fn quiet_icon(
         .gap(px(8.))
         .h(px(h))
         .px(px(14.))
-        .rounded(px(radius::CONTROL))
+        .rounded(px(r))
         .bg(white(fill::BUTTON))
         .border_1()
         .border_color(white(edge::REST))
@@ -1145,7 +1177,7 @@ pub fn quiet_icon(
         .text_size(px(14.))
         .font_weight(FontWeight::MEDIUM)
         .text_color(white(ink::FULL))
-        .child(hover_edge(&id, radius::CONTROL, 0.06, true))
+        .child(hover_edge(&id, r, 0.06, true))
         .children(name.map(|n| icon(n, 16., white(ink::FULL)).relative()))
         .child(div().relative().child(label.into()));
     keyboard(track_hover(d, id), t)
@@ -1346,7 +1378,7 @@ pub fn button(id: SharedString, label: SharedString, kind: Kind, t: &Theme) -> S
         .gap(px(8.))
         .h(px(36.))
         .px(px(14.))
-        .rounded(px(radius::CONTROL))
+        .rounded(px(6.))
         .cursor_pointer()
         .font_family(dusk_theme::glass::FONT)
         .text_size(px(14.))
@@ -1413,12 +1445,12 @@ pub fn button(id: SharedString, label: SharedString, kind: Kind, t: &Theme) -> S
             .border_color(white(edge::REST))
             .text_color(white(ink::FULL))
             .active(|s| s.bg(white(0.18)))
-            .child(hover_edge(&id, radius::CONTROL, 0.06, true)),
+            .child(hover_edge(&id, 6., 0.06, true)),
         Kind::Ghost => d
             .text_color(white(ink::BODY))
             .hover(|s| s.text_color(white(ink::FULL)))
             .active(|s| s.bg(white(0.1)))
-            .child(hover_edge(&id, radius::CONTROL, 0.06, false)),
+            .child(hover_edge(&id, 6., 0.06, false)),
     };
     keyboard(track_hover(d.child(div().relative().child(label)), id), t)
 }
@@ -1543,13 +1575,13 @@ pub fn pill_tab(id: impl Into<SharedString>, on: bool, h: f32, t: &Theme) -> Sta
                 .gap(px(7.))
                 .h(px(h))
                 .px(px(12.))
-                .rounded(px(radius::CONTROL))
+                .rounded(px(6.))
                 .cursor_pointer()
                 .font_family(dusk_theme::glass::FONT)
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(white(if on { ink::FULL } else { ink::BODY }))
                 .when(!on, |d| {
-                    d.child(hover_edge(&id, radius::CONTROL, 0.05, false))
+                    d.child(hover_edge(&id, 6., 0.05, false))
                         .hover(|s| s.text_color(white(ink::FULL)))
                 }),
             id,
@@ -1581,7 +1613,7 @@ pub fn pill_strip(
             .absolute()
             .top(px(top))
             .h(px(h))
-            .rounded(px(radius::CONTROL))
+            .rounded(px(6.))
             .bg(grad(180., white(0.16), white(0.07)))
             .border_1()
             .border_color(white(edge::STRONG))
@@ -1734,7 +1766,7 @@ impl Render for Tip {
             .max_w(px(360.))
             .px(px(10.))
             .py(px(6.))
-            .rounded(px(radius::CONTROL))
+            .rounded(px(6.))
             .bg(rgb(look().base))
             .border_1()
             .border_color(white(0.12))

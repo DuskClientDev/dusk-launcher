@@ -55,7 +55,7 @@ impl Launcher {
             .to_lowercase();
         let field = self.field(Field::InstanceModsFilter, tr("Filter installed"), 220., cx);
         let update_all = (updates > 0 && !busy).then(|| {
-            ui::quiet(
+            ui::quiet_flat(
                 "instance-mods-update-all",
                 trf("Update all ({count})", &[("count", &updates.to_string())]),
                 36.,
@@ -68,7 +68,7 @@ impl Launcher {
         });
         let missing = self.missing_mods();
         let remove_missing = (missing > 0 && !busy).then(|| {
-            ui::quiet(
+            ui::quiet_flat(
                 "instance-mods-remove-missing",
                 trf(
                     "Remove missing ({count})",
@@ -92,7 +92,7 @@ impl Launcher {
                     .children(update_all)
                     .children(remove_missing)
                     .child(
-                        ui::quiet_icon(
+                        ui::quiet_icon_flat(
                             "instance-mods-add",
                             Some("plus-sign"),
                             tr("Find mods"),
@@ -140,7 +140,7 @@ impl Launcher {
                             .child(left.label()),
                     )
                     .children(row.map(|row| {
-                        ui::quiet(
+                        ui::quiet_flat(
                             SharedString::from(format!("left-off-{}", left.id)),
                             tr("Switch off"),
                             32.,
@@ -245,7 +245,7 @@ impl Launcher {
             let key = (e.source, e.project.clone());
             let number = self.mods.updates.get(&key)?.clone();
             let (source, id) = key;
-            let chip = ui::quiet(
+            let chip = ui::quiet_flat(
                 SharedString::from(format!("mod-update-{id}")),
                 trf("Update {version}", &[("version", &number)]),
                 32.,

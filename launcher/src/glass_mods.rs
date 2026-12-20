@@ -61,27 +61,52 @@ impl Launcher {
         .pt_0()
         .mb_0();
         let open = self.mods.kind;
-        let active = KINDS.iter().position(|(k, _, _)| *k == open).unwrap_or(0);
-        let items: Vec<_> = KINDS
-            .into_iter()
-            .map(|(kind, label, _)| {
-                small_tab(format!("mods-tab-{label}").into(), kind == open, &t)
-                    .child(tr(label).to_string())
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        this.mods_set_kind(kind);
-                        cx.notify();
-                    }))
-            })
-            .collect();
-        let tabs = ui::pill_strip(
-            "mods-kinds",
-            active,
-            32.,
-            0.,
-            div().flex().flex_none().items_center().gap(px(4.)),
-            items,
-        )
-        .flex_none();
+        let tabs = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(2.))
+            .p(px(4.))
+            .rounded(px(8.))
+            .bg(white(0.04))
+            .border_1()
+            .border_color(white(ui::edge::REST))
+            .children(KINDS.into_iter().map(|(kind, label, _)| {
+                let on = kind == open;
+                let id = SharedString::from(format!("mods-tab-{label}"));
+                crate::keyboard(
+                    crate::track_hover(
+                        div()
+                            .id(id.clone())
+                            .relative()
+                            .flex()
+                            .items_center()
+                            .h(px(32.))
+                            .px(px(12.))
+                            .rounded(px(6.))
+                            .cursor_pointer()
+                            .font_family(dusk_theme::glass::FONT)
+                            .text_size(px(13.))
+                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .text_color(white(if on { ink::FULL } else { ink::BODY }))
+                            .when(on, |d| {
+                                d.bg(white(0.10))
+                                    .border_1()
+                                    .border_color(white(ui::edge::STRONG))
+                            })
+                            .when(!on, |d| {
+                                d.hover(|s| s.bg(white(0.05)).text_color(white(ink::FULL)))
+                            })
+                            .child(tr(label).to_string())
+                            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                this.mods_set_kind(kind);
+                                cx.notify();
+                            })),
+                        id,
+                    ),
+                    &t,
+                )
+            }));
         let wide = self.window_width >= crate::glass_home::SIDE_BY_SIDE;
         let header = if wide {
             div()
