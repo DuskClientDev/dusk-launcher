@@ -77,6 +77,7 @@ impl Render for Launcher {
             Page::Skins => self.skins_page(cx),
             Page::Wardrobe => self.wardrobe_page(cx),
             Page::Shop => self.shop_page(cx),
+            Page::Music => self.music_page(cx),
             Page::Settings => self.settings_page(cx),
         };
         self.pictures.free_retired(window);

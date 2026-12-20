@@ -480,6 +480,9 @@ impl Launcher {
         self.language_menu = false;
         self.mods.browse.sort_menu = false;
         self.account_menu = false;
+        if page == Page::Music && previous != Page::Music {
+            crate::music::refresh();
+        }
         if page == Page::Community && self.page == Page::Community {
             // The first visit (or coming back through a tab): check the connection and load what
             // the open tab shows. `community_enter` is idempotent while everything is loaded.

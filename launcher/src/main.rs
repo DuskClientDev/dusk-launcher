@@ -12,6 +12,8 @@ mod launcher_messages;
 mod launcher_play;
 mod launcher_render;
 mod launcher_setup;
+mod music;
+mod music_page;
 mod widgets;
 pub(crate) use widgets::*;
 mod agents_page;
@@ -155,6 +157,8 @@ enum Page {
     /// Cosmetics to try on and buy (`wardrobe_page/shop.rs`), beside the Wardrobe and under the
     /// same rule. A plain tab: no badge, and it never opens by itself.
     Shop,
+    /// Music apps on this computer (MPRIS) and their playback controls.
+    Music,
     Settings,
 }
 
@@ -175,6 +179,7 @@ impl Page {
             Ok("shop") if dusk_cosmetics::forced() => Page::Shop,
             Ok("versions") => Page::Versions,
             Ok("instances") => Page::Instances,
+            Ok("music") => Page::Music,
             Ok("settings") => Page::Settings,
             _ => Page::Play,
         };
@@ -188,7 +193,7 @@ impl Page {
 
     /// Every page, with its name and icon: the top bar shows all but Settings, which has its
     /// own button.
-    const ALL: [(Page, &'static str, &'static str); 11] = [
+    const ALL: [(Page, &'static str, &'static str); 12] = [
         (Page::Play, "Home", "home"),
         (Page::Instances, "Instances", "box"),
         (Page::Mods, "Mods", "package"),
@@ -199,6 +204,7 @@ impl Page {
         (Page::Wardrobe, "Wardrobe", "user"),
         (Page::Shop, "Shop", "bag"),
         (Page::Versions, "Versions", "archive"),
+        (Page::Music, "Music", "notes"),
         (Page::Settings, "Settings", "sliders"),
     ];
 
@@ -206,7 +212,7 @@ impl Page {
     /// `wardrobe` (`Launcher::wardrobe_shown`).
     fn in_top_bar(wardrobe: bool) -> impl Iterator<Item = (Page, &'static str, &'static str)> {
         Self::ALL.into_iter().filter(move |(page, ..)| match page {
-            Page::Settings => false,
+            Page::Settings | Page::Music => false,
             Page::Wardrobe | Page::Shop => wardrobe,
             _ => true,
         })

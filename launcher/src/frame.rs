@@ -780,6 +780,23 @@ impl Launcher {
                     .on_click(move |_, _, cx| cx.open_url(&url)),
             );
         }
+        // Music integration (MPRIS: Spotify and other players).
+        {
+            let m = crate::music::snapshot();
+            let label: SharedString = if open {
+                let l = m.label();
+                if l.chars().count() > 28 { format!("{}…", l.chars().take(28).collect::<String>()).into() } else { l.into() }
+            } else {
+                "Music".into()
+            };
+            foot = foot.child(
+                button("rail-music".into(), "play", label, self.page == Page::Music)
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        this.go(Page::Music);
+                        cx.notify();
+                    })),
+            );
+        }
         let settings_open = self.page == Page::Settings;
         foot = foot.child(
             button(

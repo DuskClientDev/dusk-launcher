@@ -3,8 +3,8 @@
 //! text and fills at a few opacities over [`glass`](crate::glass) plates; Geist throughout.
 use crate::{hover_fade, hover_is, keyboard, note_hover, theme::Theme, track_hover, Kind};
 use gpui::{
-    canvas, div, prelude::*, px, rgb, rgba, svg, AnimationExt, AnyElement, App, ClickEvent, Div,
-    ElementId, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, TextRun, Window,
+    div, prelude::*, px, rgb, rgba, svg, AnimationExt, AnyElement, App, ClickEvent, Div,
+    ElementId, FontWeight, Hsla, SharedString, Stateful, Svg, TextRun, Window,
 };
 use dusk_core::effects::Effects;
 use dusk_theme::glass::{fill, ink, radius, Glass};
@@ -1455,113 +1455,21 @@ pub fn button(id: SharedString, label: SharedString, kind: Kind, t: &Theme) -> S
     keyboard(track_hover(d.child(div().relative().child(label)), id), t)
 }
 
-/// A pill's resting place (left, width) and the slide it plays: when it began, and from where.
-type PillState = ((f32, f32), Option<(std::time::Instant, (f32, f32))>);
-
-thread_local! {
-    /// Where each segmented control's options were last drawn, and its pill: the option's place
-    /// and width from the control's left edge; where the pill rests, and the slide it is playing
-    /// (when it started, and where it came from) while one runs.
-    static SEG_BOUNDS: RefCell<HashMap<String, Vec<(f32, f32)>>> = RefCell::new(HashMap::new());
-    static SEG_PILL: RefCell<HashMap<String, PillState>> = RefCell::new(HashMap::new());
+/// The underline under an open tab or chosen segment: a short accent bar.
+pub(crate) fn tab_bar() -> Div {
+    let look = look();
+    div()
+        .absolute()
+        .left(px(8.))
+        .right(px(8.))
+        .bottom(px(0.))
+        .h(px(2.))
+        .rounded(px(2.))
+        .bg(grad(90., color(look.accent_soft), color(look.accent)))
 }
 
-/// The pill's slide between a segmented control's options (the site's, a hair short of the
-/// card spring).
-const SEG_SLIDE: dusk_theme::Motion = dusk_theme::Motion {
-    name: "seg-slide",
-    ms: 280,
-    curve: [0.22, 0.9, 0.3, 1.12],
-};
-
-/// Where a row of options with a sliding pill starts: its options' places are kept from it.
-pub type PillOrigin = Rc<Cell<Option<gpui::Point<Pixels>>>>;
-
-/// Records the row's origin (an absolute layer filling the row).
-pub fn pill_origin(origin: &PillOrigin) -> impl IntoElement {
-    let origin = origin.clone();
-    canvas(
-        move |bounds, _, _| origin.set(Some(bounds.origin)),
-        |_, _, _, _| {},
-    )
-    .absolute()
-    .top_0()
-    .left_0()
-    .size_full()
-}
-
-/// Records option `i`'s place and width in row `id` (an absolute layer filling the option).
-pub fn pill_probe(id: impl Into<String>, i: usize, origin: PillOrigin) -> impl IntoElement {
-    let key = id.into();
-    canvas(
-        move |bounds, _, _| {
-            if let Some(o) = origin.get() {
-                let left = f32::from(bounds.origin.x - o.x);
-                let width = f32::from(bounds.size.width);
-                SEG_BOUNDS.with_borrow_mut(|all| {
-                    let row = all.entry(key.clone()).or_default();
-                    if row.len() <= i {
-                        row.resize(i + 1, (0., 0.));
-                    }
-                    row[i] = (left, width);
-                });
-            }
-        },
-        |_, _, _, _| {},
-    )
-    .absolute()
-    .top_0()
-    .left_0()
-    .size_full()
-}
-
-/// The pill of row `id`, drawn by `base` (absolute, its height set) at option `active`'s
-/// recorded place, sliding there on [`SEG_SLIDE`] when it changes. None until the row has been
-/// drawn once.
-pub fn sliding_pill(id: &str, active: usize, base: impl Fn() -> Div) -> Option<AnyElement> {
-    let at = SEG_BOUNDS.with_borrow(|all| {
-        all.get(id)
-            .and_then(|row| row.get(active).copied())
-            .filter(|&(_, w)| w > 0.)
-    })?;
-    // A new place starts a slide; while one runs the pill keeps being built on its animation
-    // (a rebuild that drops it would snap it to the end), and once it is done the pill rests.
-    // As `motion::knob` does for a switch.
-    let running = SEG_PILL.with_borrow_mut(|pills| {
-        let entry = pills.entry(id.to_string()).or_insert((at, None));
-        if entry.0 != at {
-            entry.1 = Some((std::time::Instant::now(), entry.0));
-            entry.0 = at;
-        }
-        match entry.1 {
-            Some((since, from)) if since.elapsed() < SEG_SLIDE.duration() => Some((since, from)),
-            _ => {
-                entry.1 = None;
-                None
-            }
-        }
-    });
-    Some(match running {
-        None => base().left(px(at.0)).w(px(at.1)).into_any_element(),
-        Some((since, from)) => {
-            static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
-            let start = *START.get_or_init(std::time::Instant::now);
-            let key = ElementId::named_usize(
-                format!("{id}-pill"),
-                since.saturating_duration_since(start).as_micros() as usize,
-            );
-            base()
-                .with_animation(key, crate::motion::eased(SEG_SLIDE), move |d, p| {
-                    d.left(px(from.0 + (at.0 - from.0) * p))
-                        .w(px(from.1 + (at.1 - from.1) * p))
-                })
-                .into_any_element()
-        }
-    })
-}
-
-/// A tab of a [`pill_strip`], `h` tall: one weight open or not (the pill and the ink mark the
-/// open one, so no name changes width), a faint fill under the pointer otherwise.
+/// A tab of a tab strip, `h` tall: a naked label — no plate, no pill — brightening under the
+/// pointer, with the accent bar under the open one.
 pub fn pill_tab(id: impl Into<SharedString>, on: bool, h: f32, t: &Theme) -> Stateful<Div> {
     let id = id.into();
     keyboard(
@@ -1575,72 +1483,35 @@ pub fn pill_tab(id: impl Into<SharedString>, on: bool, h: f32, t: &Theme) -> Sta
                 .gap(px(7.))
                 .h(px(h))
                 .px(px(12.))
-                .rounded(px(6.))
                 .cursor_pointer()
                 .font_family(dusk_theme::glass::FONT)
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(white(if on { ink::FULL } else { ink::BODY }))
+                .text_color(white(if on { ink::FULL } else { ink::MUTED }))
                 .when(!on, |d| {
-                    d.child(hover_edge(&id, 6., 0.05, false))
+                    d.child(back_tint(6., white(0.04)))
                         .hover(|s| s.text_color(white(ink::FULL)))
-                }),
+                })
+                .when(on, |d| d.child(tab_bar())),
             id,
         ),
         t,
     )
 }
 
-/// A row of [`pill_tab`]s (`h` tall, `top` below the row's top edge) whose open one, `active`,
-/// sits on a lit pane of glass that slides to the tab chosen. `row` lays the tabs out (its flex
-/// and padding); the strip records where each one is drawn.
+/// A row of [`pill_tab`]s: `row` lays them out, with no track or pill box around them.
 pub fn pill_strip(
-    id: &'static str,
-    active: usize,
-    h: f32,
-    top: f32,
+    _id: &'static str,
+    _active: usize,
+    _h: f32,
+    _top: f32,
     row: Div,
     tabs: impl IntoIterator<Item = Stateful<Div>>,
 ) -> Div {
-    let origin = PillOrigin::default();
-    let row = row.relative().child(pill_origin(&origin)).children(
-        tabs.into_iter()
-            .enumerate()
-            .map(|(i, tab)| tab.child(pill_probe(id, i, origin.clone()))),
-    );
-    let accent = look().accent;
-    let pill = sliding_pill(id, active, move || {
-        div()
-            .absolute()
-            .top(px(top))
-            .h(px(h))
-            .rounded(px(6.))
-            .bg(grad(180., white(0.16), white(0.07)))
-            .border_1()
-            .border_color(white(edge::STRONG))
-            .shadow(glows(vec![
-                gpui::BoxShadow {
-                    color: gpui::white().opacity(0.18),
-                    offset: gpui::point(px(0.), px(1.)),
-                    blur_radius: px(0.),
-                    spread_radius: px(0.),
-                    inset: true,
-                },
-                gpui::BoxShadow {
-                    color: color(accent).opacity(0.45),
-                    offset: gpui::point(px(0.), px(6.)),
-                    blur_radius: px(18.),
-                    spread_radius: px(-8.),
-                    inset: false,
-                },
-            ]))
-    });
-    // The pill first, so the names are drawn over it.
-    div().relative().children(pill).child(row)
+    row.relative().children(tabs)
 }
 
-/// A segmented control in the glass look (the site's): white at 4 % round at 12, 3 px around
-/// 32 px options round at 9; the chosen one's place is held by a pill in the accent's tint that
-/// slides to it when the choice changes, and the labels stay put.
+/// A segmented choice in the glass look: naked options — no track, no pill box — the chosen
+/// one bright with the accent bar under it, the others brightening under the pointer.
 pub fn segments<T: Copy + PartialEq + 'static>(
     id: &'static str,
     options: &[(T, &'static str)],
@@ -1648,24 +1519,10 @@ pub fn segments<T: Copy + PartialEq + 'static>(
     t: &Theme,
     on_pick: impl Fn(T, &mut Window, &mut App) + Clone + 'static,
 ) -> Stateful<Div> {
-    let origin = PillOrigin::default();
-    let mut seg = div()
-        .id(id)
-        .relative()
-        .flex()
-        .flex_none()
-        .gap(px(2.))
-        .p(px(3.))
-        .rounded(px(radius::LARGE))
-        .bg(white(0.04))
-        .border_1()
-        .border_color(white(edge::REST))
-        .child(pill_origin(&origin));
-    for (i, &(value, label)) in options.iter().enumerate() {
+    let mut seg = div().id(id).flex().flex_none().items_center().gap(px(2.));
+    for &(value, label) in options.iter() {
         let active = current == value;
         let pick = on_pick.clone();
-        let origin = origin.clone();
-        let key = id.to_string();
         let d = div()
             .id(SharedString::from(format!("{id}-{label}")))
             .relative()
@@ -1675,41 +1532,22 @@ pub fn segments<T: Copy + PartialEq + 'static>(
             .justify_center()
             .h(px(32.))
             .px(px(12.))
-            .rounded(px(radius::CONTROL - 1.))
             .cursor_pointer()
             .font_family(dusk_theme::glass::FONT)
             .text_size(px(13.5))
             .line_height(px(20.))
             .font_weight(FontWeight::MEDIUM)
             .text_color(white(if active { ink::FULL } else { ink::MUTED }))
-            .when(!active, |d| d.hover(|s| s.text_color(white(ink::FULL))))
+            .when(!active, |d| {
+                d.child(back_tint(6., white(0.04)))
+                    .hover(|s| s.text_color(white(ink::FULL)))
+            })
             .child(crate::tr(label))
-            .child(pill_probe(key, i, origin))
+            .when(active, |d| d.child(tab_bar()))
             .on_click(move |_: &ClickEvent, window, cx| pick(value, window, cx));
         seg = seg.child(keyboard(d, t));
     }
-    let active = options
-        .iter()
-        .position(|&(value, _)| value == current)
-        .unwrap_or(0);
-    let pill = sliding_pill(id, active, || {
-        div()
-            .absolute()
-            .top(px(3.))
-            .bottom(px(3.))
-            .rounded(px(radius::CONTROL - 1.))
-            .border_1()
-            .border_color(color(look().accent).opacity(0.6))
-            .bg(color(look().accent).opacity(0.2))
-            .shadow(glows(vec![gpui::BoxShadow {
-                color: color(look().accent).opacity(0.8),
-                offset: gpui::point(px(0.), px(4.)),
-                blur_radius: px(14.),
-                spread_radius: px(-6.),
-                inset: false,
-            }]))
-    });
-    seg.children(pill)
+    seg
 }
 
 /// A page's head (`PageHead`): its title in Bricolage, 46 px at this width

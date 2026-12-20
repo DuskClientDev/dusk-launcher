@@ -167,10 +167,11 @@ impl Launcher {
                 Page::Mods => "package",
                 Page::Servers => "server",
                 Page::Community => "message",
-                Page::JavaMods => "folder-01",
+                Page::JavaMods => "folder",
                 Page::Skins => "user",
                 Page::Wardrobe => "user",
                 Page::Shop => "star",
+                Page::Music => "notes",
                 Page::Settings => "sliders",
             };
             let label_text = tr(label);
@@ -350,6 +351,34 @@ impl Launcher {
                 )
             }
             _ => {}
+        }
+        {
+            let m = crate::music::snapshot();
+            let label = {
+                let l = m.label();
+                if l == "No music playing" {
+                    tr("Music").to_string()
+                } else if l.chars().count() > 26 {
+                    format!("{}…", l.chars().take(26).collect::<String>())
+                } else {
+                    l
+                }
+            };
+            foot = foot.child(
+                shell::tab_icon(
+                    "side-music",
+                    "notes",
+                    &label,
+                    self.page == Page::Music,
+                    &t,
+                )
+                .w_full()
+                .justify_start()
+                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    this.go(Page::Music);
+                    cx.notify();
+                })),
+            );
         }
         foot = foot.child(
             div()
