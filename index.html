@@ -450,10 +450,10 @@
             </div>
             <p class="lead">Dusk is a native Minecraft: Java Edition client and launcher built in Rust. Install versions, manage instances, add mods, and get into the game without the noise.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="./downloads/dusk-launcher-linux-x64.tar.xz" download>Download for Linux</a>
+              <a class="btn btn-primary" href="#install">Download</a>
               <a class="btn btn-secondary" href="https://github.com/DuskClientDev/dusk-launcher">View on GitHub</a>
             </div>
-            <p class="meta">Linux x64 · built with Rust</p>
+            <p class="meta">Linux · Windows · macOS · built with Rust</p>
           </div>
 
           <div class="theme-card" aria-label="Dusk theme preview">
@@ -480,8 +480,8 @@
 
         <div class="strip" aria-label="Details">
           <div class="strip-item">
-            <span class="strip-label">Platform</span>
-            <span class="strip-value">Linux x64</span>
+            <span class="strip-label">Platforms</span>
+            <span class="strip-value">Linux, Windows, macOS</span>
           </div>
           <div class="strip-item">
             <span class="strip-label">Made with</span>
@@ -530,16 +530,32 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Download &amp; install</h2>
-          <p>Get the launcher, extract it, and run it.</p>
+          <p>Pick your platform, or build from source.</p>
         </div>
         <div class="install-grid">
           <div class="panel">
-            <p class="panel-label">Download</p>
-            <h3>Linux (x64)</h3>
-            <p>Download the launcher archive, then extract and run.</p>
+            <p class="panel-label">Linux · x64</p>
+            <h3>Linux</h3>
+            <p>Download the archive, extract it, then run the launcher.</p>
             <pre>$ tar -xf dusk-launcher-linux-x64.tar.xz
 $ ./dusk</pre>
-            <p class="panel-note"><a href="./downloads/dusk-launcher-linux-x64.tar.xz" download>Download dusk-launcher-linux-x64.tar.xz</a></p>
+            <p class="panel-note"><a href="./downloads/dusk-launcher-linux-x64.tar.xz" download>Download Linux (.tar.xz)</a></p>
+          </div>
+          <div class="panel">
+            <p class="panel-label">Windows · x64</p>
+            <h3>Windows</h3>
+            <p>Download the zip, extract it, then run <span style="font-family:var(--mono); color:var(--ink);">dusk.exe</span>.</p>
+            <pre>dusk-launcher-windows-x64.zip
+Extract → run dusk.exe</pre>
+            <p class="panel-note"><a href="https://github.com/DuskClientDev/dusk-launcher/releases/latest/download/dusk-launcher-windows-x64.zip">Download Windows (.zip)</a> · <a href="https://github.com/DuskClientDev/dusk-launcher/releases">Releases</a></p>
+          </div>
+          <div class="panel">
+            <p class="panel-label">macOS · Apple Silicon</p>
+            <h3>macOS</h3>
+            <p>Download the app bundle or disk image, then open Dusk.</p>
+            <pre>dusk-macos-arm64.dmg
+Open → drag Dusk to Applications</pre>
+            <p class="panel-note"><a href="https://github.com/DuskClientDev/dusk-launcher/releases/latest/download/dusk-macos-arm64.dmg">Download macOS (.dmg)</a> · <a href="https://github.com/DuskClientDev/dusk-launcher/releases/latest/download/dusk-macos-arm64.zip">.zip</a></p>
           </div>
           <div class="panel">
             <p class="panel-label">Build from source</p>
@@ -561,7 +577,7 @@ $ ./tools/build-dusk.sh</pre>
       <p class="footer-copy">morning · Dusk · night — a quieter way to play</p>
     </div>
     <ul class="footer-links">
-      <li><a href="./downloads/dusk-launcher-linux-x64.tar.xz" download>Download</a></li>
+      <li><a href="#install">Download</a></li>
       <li><a href="https://github.com/DuskClientDev/dusk-launcher">GitHub</a></li>
       <li><a href="https://github.com/DuskClientDev/dusk-launcher/releases">Releases</a></li>
     </ul>
