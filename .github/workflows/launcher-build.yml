@@ -55,6 +55,7 @@ jobs:
             libasound2-dev \
             libfontconfig1-dev \
             libfreetype6-dev \
+            libudev-dev \
             libvulkan-dev \
             libwayland-dev \
             libx11-dev \
