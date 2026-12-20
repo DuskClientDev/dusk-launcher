@@ -8077,7 +8077,7 @@ pub fn {f}("
     #[test]
     fn links_fall_back_to_the_built_in_ones() {
         let defaults = Links::default();
-        assert_eq!(defaults.discord, "https://discord.gg/playdusk");
+        assert_eq!(defaults.discord, "https://discord.gg/5N8ukFBmwB");
         assert_eq!(defaults.sponsor, "");
         assert_eq!(defaults.website, "https://duskclientdev.github.io/dusk-launcher/");
         assert_eq!(
