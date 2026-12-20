@@ -175,45 +175,81 @@
       font-family: var(--mono);
     }
 
-    /* Pixel scene */
-    .scene-wrap {
+    /* Theme card */
+    .theme-card {
       border: 1px solid var(--line);
-      background: #0f1413;
-      overflow: hidden;
+      background: var(--panel);
       min-width: 0;
     }
-    .scene-top {
+    .theme-top {
       display: flex;
       justify-content: space-between;
       gap: 16px;
-      padding: 10px 14px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--line);
       font-family: var(--mono);
       font-size: 11px;
       color: var(--dim);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
-    .scene-top .scene-label { color: var(--muted); }
-    .scene-canvas {
+    .theme-top #theme-name { color: var(--accent); }
+    .theme-preview {
+      padding: 40px 28px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(180deg, var(--bg-soft), var(--panel));
+    }
+    .theme-slogan {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .theme-slogan em { font-style: normal; color: var(--accent); }
+    .theme-sub {
+      margin: 14px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .theme-swatches {
+      margin-top: 28px;
+      display: flex;
+      gap: 10px;
+    }
+    .theme-swatches span {
+      width: 28px;
+      height: 8px;
+      border: 1px solid var(--line);
       display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
     }
-    .scene-caption {
-      padding: 10px 14px;
+    .theme-foot {
+      padding: 12px 16px;
       border-top: 1px solid var(--line);
       font-size: 12px;
       color: var(--dim);
-      font-family: var(--mono);
       display: flex;
       justify-content: space-between;
       gap: 12px;
+      align-items: center;
       flex-wrap: wrap;
     }
-    .scene-caption span { color: var(--muted); }
+    .theme-btn {
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--line-strong);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .theme-btn:hover { color: var(--ink); }
 
     /* Info strip */
     .strip {
@@ -321,12 +357,12 @@
     pre {
       margin: 18px 0 0;
       padding: 16px;
-      background: #111514;
+      background: var(--bg-soft);
       border: 1px solid var(--line);
       font-family: var(--mono);
       font-size: 13px;
       line-height: 1.8;
-      color: #d2dbd6;
+      color: var(--ink);
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-word;
@@ -355,7 +391,7 @@
 
     @media (max-width: 900px) {
       .hero-grid { grid-template-columns: minmax(0, 1fr); }
-      .scene-wrap { max-width: 680px; }
+      .theme-card { max-width: 680px; }
       .strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
       .strip-item:nth-child(2) { border-right: 0; margin-right: 0; padding-right: 0; }
       .strip-item:nth-child(3), .strip-item:nth-child(4) { border-top: 1px solid var(--line); }
@@ -420,15 +456,24 @@
             <p class="meta">Linux x64 · built with Rust</p>
           </div>
 
-          <div class="scene-wrap" aria-label="Pixel art Dusk scene that changes with time and season">
-            <div class="scene-top">
-              <span class="scene-label">Dusk / <span id="scene-time">—</span></span>
-              <span id="scene-season">—</span>
+          <div class="theme-card" aria-label="Dusk theme preview">
+            <div class="theme-top">
+              <span>Theme</span>
+              <span id="theme-name">Dusk</span>
             </div>
-            <canvas id="dusk-scene" class="scene-canvas" width="320" height="180" role="img" aria-label="Pixel art landscape showing the time of day and season"></canvas>
-            <div class="scene-caption">
-              <span id="scene-caption">A quieter way to play.</span>
-              <span id="scene-year"></span>
+            <div class="theme-preview">
+              <p class="theme-slogan">morning · <em>Dusk</em> · night</p>
+              <p class="theme-sub">a quieter way to play</p>
+              <div class="theme-swatches" aria-hidden="true">
+                <span style="background:var(--accent)"></span>
+                <span style="background:var(--ink)"></span>
+                <span style="background:var(--green)"></span>
+                <span style="background:var(--muted)"></span>
+              </div>
+            </div>
+            <div class="theme-foot">
+              <span id="theme-note">Colors shift through the day.</span>
+              <button class="theme-btn" id="theme-next" type="button">Next theme</button>
             </div>
           </div>
         </div>
@@ -523,196 +568,59 @@ $ ./tools/build-dusk.sh</pre>
   </footer>
   <script>
     (function () {
-      var canvas = document.getElementById('dusk-scene');
-      if (!canvas) return;
-      var ctx = canvas.getContext('2d');
-      var W = canvas.width, H = canvas.height; // 320x180
+      var themes = [
+        {
+          name: 'Dusk',
+          note: 'Evening tones. The default Dusk look.',
+          vars: { '--bg':'#141816','--bg-soft':'#191f1c','--panel':'#1c2320','--ink':'#ede9df','--muted':'#a7b0a9','--dim':'#7f8a84','--line':'rgba(237,233,223,0.13)','--line-strong':'rgba(237,233,223,0.24)','--accent':'#d89261','--accent-hover':'#e4a474','--green':'#8fb09a' }
+        },
+        {
+          name: 'Night',
+          note: 'Quiet dark for late sessions.',
+          vars: { '--bg':'#101418','--bg-soft':'#151b20','--panel':'#181f25','--ink':'#e8ecef','--muted':'#9aa6b2','--dim':'#74808c','--line':'rgba(232,236,239,0.12)','--line-strong':'rgba(232,236,239,0.24)','--accent':'#8faed0','--accent-hover':'#a8c3de','--green':'#8faea0' }
+        },
+        {
+          name: 'Dawn',
+          note: 'Light and calm for the morning.',
+          vars: { '--bg':'#f3efe8','--bg-soft':'#ebe6dc','--panel':'#f8f5ef','--ink':'#252421','--muted':'#5f5d58','--dim':'#7a7772','--line':'rgba(37,36,33,0.12)','--line-strong':'rgba(37,36,33,0.22)','--accent':'#b86a3f','--accent-hover':'#a85a31','--green':'#6f8a74' }
+        },
+        {
+          name: 'Midnight',
+          note: 'Pure dark, no distractions.',
+          vars: { '--bg':'#0d0f10','--bg-soft':'#131617','--panel':'#16191a','--ink':'#eceae6','--muted':'#a0a4a2','--dim':'#777c7a','--line':'rgba(236,234,230,0.10)','--line-strong':'rgba(236,234,230,0.22)','--accent':'#d89261','--accent-hover':'#e4a474','--green':'#88a896' }
+        }
+      ];
+
+      var idx = 0;
+      var root = document.documentElement;
+      var nameEl = document.getElementById('theme-name');
+      var noteEl = document.getElementById('theme-note');
+      var btn = document.getElementById('theme-next');
+
+      function apply(i) {
+        idx = (i + themes.length) % themes.length;
+        var t = themes[idx];
+        Object.keys(t.vars).forEach(function (k) { root.style.setProperty(k, t.vars[k]); });
+        if (nameEl) nameEl.textContent = t.name;
+        if (noteEl) noteEl.textContent = t.note;
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', t.name === 'Dawn' ? 'light dark' : 'dark light');
+      }
+
+      // pick a theme based on local time, then let it cycle
+      var hour = new Date().getHours();
+      var start = (hour >= 5 && hour < 8) ? 2 : (hour >= 8 && hour < 17) ? 0 : (hour >= 17 && hour < 20) ? 0 : 1;
+      // morning->Dawn, day/dusk->Dusk, night->Night
+      apply(start);
+
+      if (btn) btn.addEventListener('click', function () { apply(idx + 1); resetTimer(); });
+
+      var timer = null;
       var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      function phaseForHour(hour) {
-        if (hour >= 5 && hour < 8) return 'morning';
-        if (hour >= 8 && hour < 17) return 'day';
-        if (hour >= 17 && hour < 20) return 'dusk';
-        return 'night';
+      function resetTimer() {
+        if (timer) clearInterval(timer);
+        if (!reduceMotion) timer = setInterval(function () { apply(idx + 1); }, 8000);
       }
-      function seasonForMonth(m) {
-        if (m <= 1 || m === 11) return 'winter';
-        if (m <= 4) return 'spring';
-        if (m <= 7) return 'summer';
-        return 'autumn';
-      }
-      function px(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(x|0,y|0,w|0,h|0); }
-      function lerp(a,b,t){
-        var ah=parseInt(a.slice(1),16), bh=parseInt(b.slice(1),16);
-        var ar=(ah>>16)&255, ag=(ah>>8)&255, ab=ah&255;
-        var br=(bh>>16)&255, bg=(bh>>8)&255, bb=bh&255;
-        var r=(ar+(br-ar)*t)|0, g=(ag+(bg-ag)*t)|0, bl=(ab+(bb-ab)*t)|0;
-        return 'rgb('+r+','+g+','+bl+')';
-      }
-
-      var palettes = {
-        morning: { sky:['#3a5f8f','#7ea7c9','#e6b07a','#f6d39a'], cloud:'#f6eadf', sun:'#ffe36a', sun2:'#ffcc4a', grass:'#6ea04f', dirt:'#7a5a3f', stone:'#8a8f93', far:'#6f8f6a' },
-        day:     { sky:['#4f8fd6','#7ec0ef','#bde3fb','#dff3ff'], cloud:'#ffffff', sun:'#ffe86b', sun2:'#ffd84a', grass:'#79b14f', dirt:'#7a5a3f', stone:'#94999d', far:'#6fa06a' },
-        dusk:    { sky:['#2a2f57','#7a4a6a','#e07a5a','#f2b06a'], cloud:'#f2b8a0', sun:'#ffb05a', sun2:'#ff8a4a', grass:'#5f8a46', dirt:'#6f523a', stone:'#7f8288', far:'#5f6f5d' },
-        night:   { sky:['#0a1324','#14213a','#1a2d4a','#22385a'], cloud:'#5f6f86', sun:'#f2f4d8', sun2:'#d9dfc0', grass:'#3f6a3a', dirt:'#5a4332', stone:'#666b72', far:'#34463a' }
-      };
-
-      function seasonMods(season, phase) {
-        var m = { grass:null, leaves:null, leaves2:null, snow:false, petals:false, fireflies:false, fallingLeaves:false };
-        if (season === 'winter') { m.grass = phase==='night' ? '#6f7f74' : '#cfd8d8'; m.leaves='#8a8f93'; m.leaves2='#7a8085'; m.snow=true; }
-        if (season === 'spring') { m.leaves='#6fae57'; m.leaves2='#d9a3b0'; m.petals=(phase==='day'||phase==='morning'); }
-        if (season === 'summer') { m.leaves='#63a34a'; m.leaves2='#4f8f3f'; m.fireflies=(phase==='night'||phase==='dusk'); }
-        if (season === 'autumn') { m.leaves='#d08a42'; m.leaves2='#b45f36'; m.fallingLeaves=true; }
-        return m;
-      }
-
-      function drawSky(p) {
-        for (var y=0;y<H;y++) {
-          var t=y/(H-1), c;
-          if (t<0.33) c=lerp(p.sky[0],p.sky[1],t/0.33);
-          else if (t<0.66) c=lerp(p.sky[1],p.sky[2],(t-0.33)/0.33);
-          else c=lerp(p.sky[2],p.sky[3],(t-0.66)/0.34);
-          px(0,y,W,1,c);
-        }
-      }
-
-      function drawStars(phase,tick){
-        if (phase!=='night' && phase!=='dusk') return;
-        var n = phase==='night'?60:18;
-        for (var i=0;i<n;i++){
-          var x=(i*37+11)%W;
-          var y=(i*17+7)%72;
-          var on = reduceMotion ? (i%4!==0) : (((i*13 + (tick/10|0))%7)!==0);
-          if(on) px(x,y,2,2, phase==='night' ? '#f4f7ff' : '#f3d7c7');
-        }
-      }
-
-      function drawSunMoon(phase,p,tick){
-        var bob = reduceMotion ? 0 : ((Math.sin(tick/40)*2)|0);
-        if (phase==='night') {
-          var mx=250, my=28+bob;
-          px(mx,my,16,16,p.sun);
-          px(mx+4,my+4,4,4,p.sun2);
-          px(mx+10,my+8,3,3,p.sun2);
-          px(mx-2,my+4,2,8,p.sun);
-          px(mx+16,my+4,2,8,p.sun);
-          px(mx+4,my-2,8,2,p.sun);
-          px(mx+4,my+16,8,2,p.sun);
-        } else {
-          var sx = phase==='morning'?56:(phase==='day'?232:252);
-          var sy = (phase==='morning'?52:(phase==='day'?26:56))+bob;
-          px(sx,sy,16,16,p.sun);
-          px(sx+3,sy+3,10,10,p.sun2);
-          px(sx+6,sy+6,4,4,'#fff7a8');
-        }
-      }
-
-      function drawCloud(x,y,c){
-        px(x,y,24,6,c); px(x+6,y-6,24,6,c); px(x+24,y,18,6,c); px(x+12,y+6,24,4,c);
-      }
-
-      function drawClouds(p,tick,phase){
-        if (phase==='night') return;
-        var drift = reduceMotion ? 0 : ((tick/6)|0);
-        var x1 = ((20 + drift) % (W+80)) - 60;
-        var x2 = ((180 + drift/2) % (W+100)) - 80;
-        drawCloud(x1, 34, p.cloud);
-        drawCloud(x2, 52, p.cloud);
-      }
-
-      function blockRect(x,y,w,h,c){ px(x,y,w,h,c); }
-
-      function drawTerrain(p, mods){
-        // far block hills
-        for (var x=0;x<W;x+=8){
-          var hh = 24 + ((Math.sin(x*0.08)*12)|0) + ((x%16===0)?8:0);
-          px(x, H-72-hh, 8, hh+72, p.far);
-        }
-        // ground layers
-        var grass = mods.grass || p.grass;
-        for (var gx=0; gx<W; gx+=8){
-          var top = H-40 - ((gx%32===0)?8:0) - ((gx%48===16)?8:0);
-          px(gx, top, 8, 8, grass);
-          px(gx, top+8, 8, 8, p.dirt);
-          px(gx, top+16, 8, H-(top+16), p.dirt);
-          // dirt texture
-          px(gx+2, top+10, 2, 2, '#5f4634');
-          px(gx+4, top+20, 2, 2, '#5a402f');
-        }
-        // a small stone patch
-        for (var sx=96; sx<136; sx+=8){ px(sx,H-32,8,8,p.stone); px(sx,H-24,8,8,p.stone); }
-      }
-
-      function drawTree(x, baseY, mods, season){
-        var trunk='#7a5438';
-        for (var ty=0; ty<32; ty+=8) px(x+8, baseY-ty-8, 8, 8, trunk);
-        var leaf = mods.leaves || '#5ea34a';
-        var leaf2 = mods.leaves2 || '#4f8e3f';
-        // leaves blob (blocky)
-        for (var ly=0; ly<4; ly++){
-          for (var lx=0; lx<5; lx++){
-            if ((ly===0 || ly===3) && (lx===0 || lx===4)) continue;
-            var c = ((lx+ly)%2===0)?leaf:leaf2;
-            px(x + (lx-1)*8, baseY-40 + ly*8, 8, 8, c);
-          }
-        }
-        if (season==='winter') {
-          // snow caps
-          px(x, baseY-40, 8, 4, '#eef4f7'); px(x+16, baseY-40, 8, 4, '#eef4f7');
-          px(x+8, baseY-48, 8, 4, '#eef4f7');
-        }
-      }
-
-      function drawParticles(mods, phase, tick){
-        if (reduceMotion) return;
-        var i,x,y;
-        if (mods.snow){
-          for(i=0;i<40;i++){ x=(i*19 + ((tick/3)|0))%W; y=(i*23 + ((tick/2)|0))%(H-10); px(x,y,2,2,'#f2f7fa'); }
-        } else if (mods.petals){
-          for(i=0;i<10;i++){ x=(i*31 + ((tick/4)|0))%W; y=40+((i*17 + ((tick/5)|0))%100); px(x,y,2,2,'#e7b7c3'); }
-        } else if (mods.fallingLeaves){
-          for(i=0;i<10;i++){ x=(i*29 + ((tick/4)|0))%W; y=36+((i*19 + ((tick/5)|0))%100); px(x,y,2,2, i%2?'#d08a42':'#b45f36'); }
-        } else if (mods.fireflies && (phase==='night'||phase==='dusk')){
-          for(i=0;i<8;i++){ x=30+((i*37 + ((Math.sin((tick+i*10)/20)*6)|0))%(W-60)); y=90+((i*11 + ((Math.cos((tick+i*12)/18)*4)|0))%50); px(x,y,2,2, ((tick+i*8)%30)<15?'#dce97a':'#8a9554'); }
-        }
-      }
-
-      function render(tick){
-        var now = new Date();
-        var phase = phaseForHour(now.getHours());
-        var season = seasonForMonth(now.getMonth());
-        var p = palettes[phase];
-        var mods = seasonMods(season, phase);
-
-        var timeLabel = document.getElementById('scene-time');
-        var seasonLabel = document.getElementById('scene-season');
-        var yearLabel = document.getElementById('scene-year');
-        var caption = document.getElementById('scene-caption');
-        if (timeLabel) timeLabel.textContent = phase;
-        if (seasonLabel) seasonLabel.textContent = season + ' / ' + now.getFullYear();
-        if (yearLabel) yearLabel.textContent = String(now.getFullYear());
-        if (caption) caption.textContent = 'morning · Dusk · night';
-
-        ctx.clearRect(0,0,W,H);
-        drawSky(p);
-        drawStars(phase,tick);
-        drawSunMoon(phase,p,tick);
-        drawClouds(p,tick,phase);
-        drawTerrain(p,mods);
-        drawTree(24, H-40, mods, season);
-        drawTree(216, H-32, mods, season);
-        drawTree(272, H-40, mods, season);
-        drawParticles(mods, phase, tick);
-
-        // front grass tufts
-        var g = mods.grass || p.grass;
-        for (var x=0;x<W;x+=8){ if (x%16===0) { px(x,H-40,2,2,g); px(x+2,H-42,2,2,g); } }
-      }
-
-      var tick=0;
-      render(tick);
-      if (!reduceMotion) setInterval(function(){ tick++; render(tick); }, 120);
-      else setInterval(function(){ render(0); }, 60000);
+      resetTimer();
     })();
   </script>
 </body>
