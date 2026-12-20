@@ -526,229 +526,163 @@ $ ./tools/build-dusk.sh</pre>
       var canvas = document.getElementById('dusk-scene');
       if (!canvas) return;
       var ctx = canvas.getContext('2d');
-      var W = canvas.width, H = canvas.height;
+      var W = canvas.width, H = canvas.height; // 320x180
       var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      function getTimePhase(hour) {
-        if (hour >= 5 && hour < 9) return 'morning';
-        if (hour >= 9 && hour < 17) return 'day';
-        if (hour >= 17 && hour < 21) return 'dusk';
+      function phaseForHour(hour) {
+        if (hour >= 5 && hour < 8) return 'morning';
+        if (hour >= 8 && hour < 17) return 'day';
+        if (hour >= 17 && hour < 20) return 'dusk';
         return 'night';
       }
-      function getSeason(month) { // 0-11
-        if (month <= 1 || month === 11) return 'winter';
-        if (month <= 4) return 'spring';
-        if (month <= 7) return 'summer';
+      function seasonForMonth(m) {
+        if (m <= 1 || m === 11) return 'winter';
+        if (m <= 4) return 'spring';
+        if (m <= 7) return 'summer';
         return 'autumn';
+      }
+      function px(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(x|0,y|0,w|0,h|0); }
+      function lerp(a,b,t){
+        var ah=parseInt(a.slice(1),16), bh=parseInt(b.slice(1),16);
+        var ar=(ah>>16)&255, ag=(ah>>8)&255, ab=ah&255;
+        var br=(bh>>16)&255, bg=(bh>>8)&255, bb=bh&255;
+        var r=(ar+(br-ar)*t)|0, g=(ag+(bg-ag)*t)|0, bl=(ab+(bb-ab)*t)|0;
+        return 'rgb('+r+','+g+','+bl+')';
       }
 
       var palettes = {
-        morning: {
-          sky: ['#24364a', '#6a7f8f', '#d7a07a', '#f2cfa0'],
-          sun: '#ffd89a', sunGlow: '#ffbe7a',
-          far: '#5a6a72', near: '#3f4f52', ground: '#4f5a45', ground2: '#44503d',
-          tree: '#3a4a3a', tree2: '#2f3f32'
-        },
-        day: {
-          sky: ['#4f86b8', '#7ab0d8', '#b7d9ef', '#d9edf8'],
-          sun: '#ffe68a', sunGlow: '#fff2b8',
-          far: '#6a8a8a', near: '#55756a', ground: '#6a8458', ground2: '#5d764d',
-          tree: '#4d6a45', tree2: '#3f5a3a'
-        },
-        dusk: {
-          sky: ['#1f2740', '#5a4260', '#d06a5a', '#f2a06a'],
-          sun: '#ffb06a', sunGlow: '#ff7a58',
-          far: '#4a3f52', near: '#3a3444', ground: '#4a463d', ground2: '#3f3b35',
-          tree: '#3a3538', tree2: '#2f2c31'
-        },
-        night: {
-          sky: ['#0b1220', '#162036', '#1e2c42', '#24344a'],
-          sun: '#d8e6ff', sunGlow: '#9fb6d8',
-          far: '#1d2a36', near: '#18232c', ground: '#1f2a24', ground2: '#192320',
-          tree: '#16211d', tree2: '#111a17'
-        }
+        morning: { sky:['#3a5f8f','#7ea7c9','#e6b07a','#f6d39a'], cloud:'#f6eadf', sun:'#ffe36a', sun2:'#ffcc4a', grass:'#6ea04f', dirt:'#7a5a3f', stone:'#8a8f93', far:'#6f8f6a' },
+        day:     { sky:['#4f8fd6','#7ec0ef','#bde3fb','#dff3ff'], cloud:'#ffffff', sun:'#ffe86b', sun2:'#ffd84a', grass:'#79b14f', dirt:'#7a5a3f', stone:'#94999d', far:'#6fa06a' },
+        dusk:    { sky:['#2a2f57','#7a4a6a','#e07a5a','#f2b06a'], cloud:'#f2b8a0', sun:'#ffb05a', sun2:'#ff8a4a', grass:'#5f8a46', dirt:'#6f523a', stone:'#7f8288', far:'#5f6f5d' },
+        night:   { sky:['#0a1324','#14213a','#1a2d4a','#22385a'], cloud:'#5f6f86', sun:'#f2f4d8', sun2:'#d9dfc0', grass:'#3f6a3a', dirt:'#5a4332', stone:'#666b72', far:'#34463a' }
       };
 
-      function seasonTints(season, phase) {
-        var t = { leaf: null, ground: null, skyExtra: null, particles: null };
-        if (season === 'winter') {
-          t.ground = phase === 'night' ? '#3a4448' : '#9aa7ad';
-          t.ground2 = phase === 'night' ? '#2f393d' : '#87949a';
-          t.tree = phase === 'night' ? '#2a3438' : '#6f7a7a';
-          t.tree2 = phase === 'night' ? '#20292d' : '#5f6a6a';
-          t.particles = 'snow';
-        } else if (season === 'spring') {
-          t.leaf = '#7fa36a';
-          t.leaf2 = '#d79a9a'; // blossoms
-          t.particles = 'petal';
-        } else if (season === 'summer') {
-          t.leaf = '#5f8f55';
-          t.leaf2 = '#4f7f48';
-          t.particles = 'firefly';
-        } else if (season === 'autumn') {
-          t.leaf = '#c47a4a';
-          t.leaf2 = '#a85e3a';
-          t.particles = 'leaf';
-        }
-        return t;
-      }
-
-      function lerpColor(a, b, t) {
-        var ah = parseInt(a.slice(1), 16), bh = parseInt(b.slice(1), 16);
-        var ar = (ah>>16)&255, ag=(ah>>8)&255, ab=ah&255;
-        var br = (bh>>16)&255, bg=(bh>>8)&255, bb=bh&255;
-        var rr = Math.round(ar + (br-ar)*t);
-        var rg = Math.round(ag + (bg-ag)*t);
-        var rb = Math.round(ab + (bb-ab)*t);
-        return 'rgb(' + rr + ',' + rg + ',' + rb + ')';
+      function seasonMods(season, phase) {
+        var m = { grass:null, leaves:null, leaves2:null, snow:false, petals:false, fireflies:false, fallingLeaves:false };
+        if (season === 'winter') { m.grass = phase==='night' ? '#6f7f74' : '#cfd8d8'; m.leaves='#8a8f93'; m.leaves2='#7a8085'; m.snow=true; }
+        if (season === 'spring') { m.leaves='#6fae57'; m.leaves2='#d9a3b0'; m.petals=(phase==='day'||phase==='morning'); }
+        if (season === 'summer') { m.leaves='#63a34a'; m.leaves2='#4f8f3f'; m.fireflies=(phase==='night'||phase==='dusk'); }
+        if (season === 'autumn') { m.leaves='#d08a42'; m.leaves2='#b45f36'; m.fallingLeaves=true; }
+        return m;
       }
 
       function drawSky(p) {
-        var bands = p.sky;
-        for (var y = 0; y < H; y++) {
-          var t = y / (H - 1);
-          var color;
-          if (t < 0.33) color = lerpColor(bands[0], bands[1], t/0.33);
-          else if (t < 0.66) color = lerpColor(bands[1], bands[2], (t-0.33)/0.33);
-          else color = lerpColor(bands[2], bands[3], (t-0.66)/0.34);
-          ctx.fillStyle = color;
-          ctx.fillRect(0, y, W, 1);
+        for (var y=0;y<H;y++) {
+          var t=y/(H-1), c;
+          if (t<0.33) c=lerp(p.sky[0],p.sky[1],t/0.33);
+          else if (t<0.66) c=lerp(p.sky[1],p.sky[2],(t-0.33)/0.33);
+          else c=lerp(p.sky[2],p.sky[3],(t-0.66)/0.34);
+          px(0,y,W,1,c);
         }
       }
 
-      function px(x,y,w,h,c) { ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
-
-      function drawStars(phase, tick) {
-        if (phase !== 'night' && phase !== 'dusk') return;
-        var count = phase === 'night' ? 70 : 20;
-        for (var i = 0; i < count; i++) {
-          var sx = (i * 37) % W;
-          var sy = (i * 19) % 70;
-          var tw = ((i * 13 + Math.floor(tick/18)) % 5) === 0 ? 1 : 0;
-          var c = phase === 'night' ? (tw ? '#ffffff' : '#b9c9dd') : '#e7c8b8';
-          px(sx, sy, 1, 1, c);
-          if (i % 9 === 0) px(sx+1, sy, 1, 1, c);
+      function drawStars(phase,tick){
+        if (phase!=='night' && phase!=='dusk') return;
+        var n = phase==='night'?60:18;
+        for (var i=0;i<n;i++){
+          var x=(i*37+11)%W;
+          var y=(i*17+7)%72;
+          var on = reduceMotion ? (i%4!==0) : (((i*13 + (tick/10|0))%7)!==0);
+          if(on) px(x,y,2,2, phase==='night' ? '#f4f7ff' : '#f3d7c7');
         }
       }
 
-      function drawSunMoon(phase, p, tick) {
-        var bob = reduceMotion ? 0 : Math.round(Math.sin(tick/60) * 2);
-        if (phase === 'night') {
-          var mx = 246, my = 34 + bob;
-          px(mx, my, 10, 10, p.sun);
-          px(mx+2, my-1, 6, 1, p.sun);
-          px(mx+2, my+10, 6, 1, p.sun);
-          px(mx-1, my+2, 1, 6, p.sun);
-          px(mx+10, my+2, 1, 6, p.sun);
-          px(mx+3, my+2, 4, 3, p.sunGlow); // crater glow
-          px(mx+2, my+3, 2, 2, '#c5d3ea');
+      function drawSunMoon(phase,p,tick){
+        var bob = reduceMotion ? 0 : ((Math.sin(tick/40)*2)|0);
+        if (phase==='night') {
+          var mx=250, my=28+bob;
+          px(mx,my,16,16,p.sun);
+          px(mx+4,my+4,4,4,p.sun2);
+          px(mx+10,my+8,3,3,p.sun2);
+          px(mx-2,my+4,2,8,p.sun);
+          px(mx+16,my+4,2,8,p.sun);
+          px(mx+4,my-2,8,2,p.sun);
+          px(mx+4,my+16,8,2,p.sun);
         } else {
-          var sx = phase === 'morning' ? 70 : (phase === 'day' ? 220 : 250);
-          var sy = (phase === 'morning' ? 52 : (phase === 'day' ? 28 : 58)) + bob;
-          px(sx-2, sy+3, 16, 6, p.sunGlow);
-          px(sx+1, sy, 10, 12, p.sunGlow);
-          px(sx+2, sy+2, 8, 8, p.sun);
+          var sx = phase==='morning'?56:(phase==='day'?232:252);
+          var sy = (phase==='morning'?52:(phase==='day'?26:56))+bob;
+          px(sx,sy,16,16,p.sun);
+          px(sx+3,sy+3,10,10,p.sun2);
+          px(sx+6,sy+6,4,4,'#fff7a8');
         }
       }
 
-      function drawMountains(p) {
-        // far hills
-        for (var x = 0; x < W; x++) {
-          var h = 26 + Math.floor(10*Math.sin(x*0.04) + 6*Math.sin(x*0.11 + 1));
-          px(x, H-70-h, 1, h+70, p.far);
+      function drawCloud(x,y,c){
+        px(x,y,24,6,c); px(x+6,y-6,24,6,c); px(x+24,y,18,6,c); px(x+12,y+6,24,4,c);
+      }
+
+      function drawClouds(p,tick,phase){
+        if (phase==='night') return;
+        var drift = reduceMotion ? 0 : ((tick/6)|0);
+        var x1 = ((20 + drift) % (W+80)) - 60;
+        var x2 = ((180 + drift/2) % (W+100)) - 80;
+        drawCloud(x1, 34, p.cloud);
+        drawCloud(x2, 52, p.cloud);
+      }
+
+      function blockRect(x,y,w,h,c){ px(x,y,w,h,c); }
+
+      function drawTerrain(p, mods){
+        // far block hills
+        for (var x=0;x<W;x+=8){
+          var hh = 24 + ((Math.sin(x*0.08)*12)|0) + ((x%16===0)?8:0);
+          px(x, H-72-hh, 8, hh+72, p.far);
         }
-        // near hills
-        for (var x2 = 0; x2 < W; x2++) {
-          var h2 = 18 + Math.floor(8*Math.sin(x2*0.05 + 0.6) + 5*Math.sin(x2*0.13));
-          px(x2, H-52-h2, 1, h2+52, p.near);
+        // ground layers
+        var grass = mods.grass || p.grass;
+        for (var gx=0; gx<W; gx+=8){
+          var top = H-40 - ((gx%32===0)?8:0) - ((gx%48===16)?8:0);
+          px(gx, top, 8, 8, grass);
+          px(gx, top+8, 8, 8, p.dirt);
+          px(gx, top+16, 8, H-(top+16), p.dirt);
+          // dirt texture
+          px(gx+2, top+10, 2, 2, '#5f4634');
+          px(gx+4, top+20, 2, 2, '#5a402f');
+        }
+        // a small stone patch
+        for (var sx=96; sx<136; sx+=8){ px(sx,H-32,8,8,p.stone); px(sx,H-24,8,8,p.stone); }
+      }
+
+      function drawTree(x, baseY, mods, season){
+        var trunk='#7a5438';
+        for (var ty=0; ty<32; ty+=8) px(x+8, baseY-ty-8, 8, 8, trunk);
+        var leaf = mods.leaves || '#5ea34a';
+        var leaf2 = mods.leaves2 || '#4f8e3f';
+        // leaves blob (blocky)
+        for (var ly=0; ly<4; ly++){
+          for (var lx=0; lx<5; lx++){
+            if ((ly===0 || ly===3) && (lx===0 || lx===4)) continue;
+            var c = ((lx+ly)%2===0)?leaf:leaf2;
+            px(x + (lx-1)*8, baseY-40 + ly*8, 8, 8, c);
+          }
+        }
+        if (season==='winter') {
+          // snow caps
+          px(x, baseY-40, 8, 4, '#eef4f7'); px(x+16, baseY-40, 8, 4, '#eef4f7');
+          px(x+8, baseY-48, 8, 4, '#eef4f7');
         }
       }
 
-      function drawGround(p, tint) {
-        var g1 = tint.ground || p.ground;
-        var g2 = tint.ground2 || p.ground2;
-        px(0, H-38, W, 38, g1);
-        px(0, H-38, W, 4, g2);
-        // small texture
-        for (var i=0;i<120;i++) {
-          var gx = (i*29)%W;
-          var gy = H-30 + ((i*7)%24);
-          px(gx, gy, 2, 1, g2);
-        }
-      }
-
-      function drawTree(x, baseY, trunk, leaf, leaf2, season) {
-        px(x+2, baseY-10, 3, 10, trunk);
-        if (season === 'winter') {
-          px(x, baseY-14, 7, 2, leaf);
-          px(x+1, baseY-18, 5, 4, leaf);
-          px(x+2, baseY-22, 3, 4, leaf);
-          px(x+3, baseY-26, 1, 4, leaf);
-        } else {
-          px(x-2, baseY-16, 11, 6, leaf);
-          px(x-1, baseY-20, 9, 5, leaf);
-          px(x+1, baseY-24, 5, 4, leaf2 || leaf);
-          px(x+2, baseY-27, 3, 3, leaf2 || leaf);
-        }
-      }
-
-      function drawHouse(phase) {
-        var x = 150, y = H-38;
-        // body
-        px(x, y-16, 26, 16, '#6a5a4f');
-        px(x, y-16, 26, 1, '#7a685c');
-        // roof
-        for (var r=0;r<8;r++) { px(x-2+r, y-16-r, 30-r*2, 1, '#5a4740'); }
-        // door
-        px(x+11, y-9, 4, 9, '#3f342f');
-        // windows
-        var lit = (phase === 'night' || phase === 'dusk') ? '#f2c06a' : '#b7c8d2';
-        px(x+4, y-11, 4, 4, lit);
-        px(x+18, y-11, 4, 4, lit);
-        px(x+5, y-11, 1, 4, '#6a5a4f');
-        px(x+4, y-9, 4, 1, '#6a5a4f');
-        px(x+19, y-11, 1, 4, '#6a5a4f');
-        px(x+18, y-9, 4, 1, '#6a5a4f');
-      }
-
-      function drawParticles(season, phase, tick) {
+      function drawParticles(mods, phase, tick){
         if (reduceMotion) return;
-        var i, x, y;
-        if (season === 'winter') {
-          for (i=0;i<35;i++) {
-            x = (i*23 + Math.floor(tick/6)) % W;
-            y = (i*17 + Math.floor(tick/3)) % (H-20);
-            px(x, y, 1, 1, '#eef4f7');
-          }
-        } else if (season === 'spring' && (phase === 'day' || phase === 'morning')) {
-          for (i=0;i<14;i++) {
-            x = (i*41 + Math.floor(tick/5)) % W;
-            y = 30 + ((i*19 + Math.floor(tick/7)) % 90);
-            px(x, y, 1, 1, '#e9bcc2');
-          }
-        } else if (season === 'autumn') {
-          for (i=0;i<12;i++) {
-            x = (i*37 + Math.floor(tick/5)) % W;
-            y = 30 + ((i*23 + Math.floor(tick/6)) % 100);
-            px(x, y, 1, 1, (i%2===0)?'#d28a52':'#b86a42');
-            px(x+1, y, 1, 1, (i%2===0)?'#c47a4a':'#a85e3a');
-          }
-        } else if (season === 'summer' && (phase === 'night' || phase === 'dusk')) {
-          for (i=0;i<10;i++) {
-            x = 20 + ((i*31 + Math.floor(Math.sin((tick+i*20)/25)*8)) % (W-40));
-            y = 80 + ((i*13 + Math.floor(Math.cos((tick+i*15)/20)*6)) % 55);
-            var glow = ((tick + i*9) % 40) < 20;
-            px(x, y, 1, 1, glow ? '#d7e68a' : '#7f8a5a');
-          }
+        var i,x,y;
+        if (mods.snow){
+          for(i=0;i<40;i++){ x=(i*19 + ((tick/3)|0))%W; y=(i*23 + ((tick/2)|0))%(H-10); px(x,y,2,2,'#f2f7fa'); }
+        } else if (mods.petals){
+          for(i=0;i<10;i++){ x=(i*31 + ((tick/4)|0))%W; y=40+((i*17 + ((tick/5)|0))%100); px(x,y,2,2,'#e7b7c3'); }
+        } else if (mods.fallingLeaves){
+          for(i=0;i<10;i++){ x=(i*29 + ((tick/4)|0))%W; y=36+((i*19 + ((tick/5)|0))%100); px(x,y,2,2, i%2?'#d08a42':'#b45f36'); }
+        } else if (mods.fireflies && (phase==='night'||phase==='dusk')){
+          for(i=0;i<8;i++){ x=30+((i*37 + ((Math.sin((tick+i*10)/20)*6)|0))%(W-60)); y=90+((i*11 + ((Math.cos((tick+i*12)/18)*4)|0))%50); px(x,y,2,2, ((tick+i*8)%30)<15?'#dce97a':'#8a9554'); }
         }
       }
 
-      function render(tick) {
+      function render(tick){
         var now = new Date();
-        var phase = getTimePhase(now.getHours());
-        var season = getSeason(now.getMonth());
+        var phase = phaseForHour(now.getHours());
+        var season = seasonForMonth(now.getMonth());
         var p = palettes[phase];
-        var tint = seasonTints(season, phase);
+        var mods = seasonMods(season, phase);
 
         var timeLabel = document.getElementById('scene-time');
         var seasonLabel = document.getElementById('scene-season');
@@ -756,44 +690,29 @@ $ ./tools/build-dusk.sh</pre>
         var caption = document.getElementById('scene-caption');
         if (timeLabel) timeLabel.textContent = phase;
         if (seasonLabel) seasonLabel.textContent = season + ' / ' + now.getFullYear();
-        if (yearLabel) yearLabel.textContent = now.getFullYear();
+        if (yearLabel) yearLabel.textContent = String(now.getFullYear());
         if (caption) caption.textContent = 'morning · Dusk · night';
 
         ctx.clearRect(0,0,W,H);
         drawSky(p);
-        drawStars(phase, tick);
-        drawSunMoon(phase, p, tick);
-        drawMountains(p);
-        drawGround(p, tint);
+        drawStars(phase,tick);
+        drawSunMoon(phase,p,tick);
+        drawClouds(p,tick,phase);
+        drawTerrain(p,mods);
+        drawTree(24, H-40, mods, season);
+        drawTree(216, H-32, mods, season);
+        drawTree(272, H-40, mods, season);
+        drawParticles(mods, phase, tick);
 
-        var trunk = '#5a4638';
-        var leaf = tint.leaf || p.tree;
-        var leaf2 = tint.leaf2 || p.tree2;
-        if (season === 'winter') { leaf = tint.tree; leaf2 = tint.tree2; }
-
-        drawTree(30, H-38, trunk, leaf, leaf2, season);
-        drawTree(72, H-34, trunk, leaf, leaf2, season);
-        drawTree(270, H-36, trunk, leaf, leaf2, season);
-        drawTree(300, H-40, trunk, leaf, leaf2, season);
-        drawHouse(phase);
-        drawParticles(season, phase, tick);
-
-        // subtle foreground grass pixels
-        var grass = (season === 'winter') ? (tint.ground2 || p.ground2) : (p.tree2);
-        for (var gx=0; gx<W; gx+=8) {
-          px(gx + (gx%16===0?2:0), H-38, 1, 2, grass);
-          px(gx+1 + (gx%16===0?2:0), H-39, 1, 1, grass);
-        }
+        // front grass tufts
+        var g = mods.grass || p.grass;
+        for (var x=0;x<W;x+=8){ if (x%16===0) { px(x,H-40,2,2,g); px(x+2,H-42,2,2,g); } }
       }
 
-      var tick = 0;
+      var tick=0;
       render(tick);
-      if (!reduceMotion) {
-        setInterval(function(){ tick++; render(tick); }, 120);
-      } else {
-        // still update when time changes across phases
-        setInterval(function(){ render(0); }, 60000);
-      }
+      if (!reduceMotion) setInterval(function(){ tick++; render(tick); }, 120);
+      else setInterval(function(){ render(0); }, 60000);
     })();
   </script>
 </body>
