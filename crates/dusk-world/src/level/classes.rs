@@ -292,6 +292,8 @@ classes! {
     Slime = "SlimeBlock" => "dusk:class/slime",
     HeavyCore = "HeavyCoreBlock" => "dusk:class/heavy_core",
     CryingObsidian = "CryingObsidianBlock" => "dusk:class/crying_obsidian",
+    Icicle = "IcicleBlock" => "dusk:class/icicle",
+    AbstractCrystalCluster = "AbstractCrystalClusterBlock" => "dusk:class/abstract_crystal_cluster",
 }
 
 /// Java interfaces Dusk's port consults through `instanceof`.

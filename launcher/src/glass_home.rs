@@ -20,6 +20,14 @@ pub(super) const SIDE_BY_SIDE: f32 = 1200.;
 /// Under this window width the top bar's tabs tighten and Settings' sections go above the page.
 pub(super) const COMPACT: f32 = 1180.;
 
+/// Why Home's version chip carries the Outdated warning treatment.
+enum OutdatedChip {
+    /// Known earlier Minecraft version (e.g. `"26.3"`).
+    Minecraft(String),
+    /// Retained listed legacy release without Minecraft metadata in a grouped catalog.
+    Legacy,
+}
+
 /// The Version menu's state (Home's picker).
 #[derive(Default)]
 pub(super) struct PickerState {
@@ -37,9 +45,8 @@ pub(super) enum HomeMenu {
 }
 
 impl Launcher {
-    /// The head: what Home shows above its tabs. Restyled as a "dusk" hero: a quiet
-    /// editorial masthead (MORNING / DUSK / NIGHT), the instance name, a field-notes card,
-    /// and the play actions.
+    /// The head: what Home shows above its tabs. `tag`: the Dusk version it plays (empty for a
+    /// Java instance); `prepared`: whether that version's files are ready.
     pub(super) fn glass_home_head(
         &mut self,
         tag: &str,
@@ -47,6 +54,10 @@ impl Launcher {
         cx: &mut Context<Self>,
     ) -> Div {
         let java = self.selected_instance().and_then(|i| i.java.clone());
+        // The invite code stays on the actions' row at every width (unlike the mockup's
+        // `xl:flex-row`, which moves it under them): on the right, 340 wide from 1280 px; under
+        // that it takes what is left, and the puzzle (the Mods tab below does the same) gives
+        // way to it.
         let wide = self.window_width >= WIDE;
         let mods = ui::big_icon("home-mods", "puzzle", &self.theme)
             .tooltip(ui::tip(tr("Mods in this instance")))
@@ -54,8 +65,10 @@ impl Launcher {
                 this.home_tab = home_tabs::HomeTab::Mods;
                 cx.notify();
             }));
+        // Instance settings: the sheet down the right side.
         let settings = |this: &mut Self, cx: &mut Context<Self>| {
             let instance = this.selected_instance().cloned()?;
+            // Memory is set only for Java instances.
             let tip = match instance.java {
                 Some(_) => "Edit this instance: its name, version, memory and more",
                 None => "Edit this instance: its name, icon, version and more",
@@ -69,224 +82,64 @@ impl Launcher {
                     })),
             )
         };
-        let actions_row = div()
-            .flex()
-            .items_center()
-            .gap(px(10.))
-            .child(self.play_group(tag, prepared || java.is_some(), cx))
-            .children(Some(mods))
-            .children(self.folder_group(java.is_none(), cx))
-            .children(settings(self, cx));
-
         let actions = if wide {
             div()
-                .mt(px(28.))
+                .mt(px(32.))
                 .flex()
+                // One line, unlike the mockup's `flex-wrap`: at 1280 px the folder's ⋯ would wrap the
+                // row away from under the pointer, which hides it again.
                 .items_center()
                 .gap(px(10.))
-                .child(actions_row)
+                .child(self.play_group(tag, prepared || java.is_some(), cx))
+                .children(self.version_chip(cx))
+                .children(Some(mods))
+                .children(self.folder_group(java.is_none(), cx))
+                .children(settings(self, cx))
                 .child(div().flex_1().min_w(px(22.)))
                 .child(self.glass_join_friend(tag, true, cx))
         } else {
             div()
-                .mt(px(28.))
+                .mt(px(32.))
                 .flex()
                 .flex_col()
                 .gap(px(12.))
-                .child(actions_row)
-                .child(self.glass_join_friend(tag, false, cx))
-        };
-
-        let masthead = self.dusk_masthead(cx);
-        let notes = self.field_notes_card(tag, prepared, java.is_some(), cx);
-
-        let hero = if wide {
-            div()
-                .flex()
-                .items_start()
-                .gap(px(28.))
                 .child(
                     div()
-                        .flex_1()
-                        .min_w_0()
                         .flex()
-                        .flex_col()
-                        .child(self.home_title(cx))
-                        .child(motion::enter(
-                            ElementId::named_usize("home-status", self.switches),
-                            2,
-                            self.played_text(cx),
-                        ))
-                        .child(motion::enter(
-                            ElementId::named_usize("home-actions", self.switches),
-                            3,
-                            actions,
-                        )),
+                        .items_center()
+                        .gap(px(10.))
+                        .child(self.play_group(tag, prepared || java.is_some(), cx))
+                        .children(self.version_chip(cx))
+                        .children(self.folder_group(java.is_none(), cx))
+                        .children(settings(self, cx)),
                 )
-                .child(div().w(px(320.)).flex_none().mt(px(18.)).child(notes))
-        } else {
-            div()
-                .flex()
-                .flex_col()
-                .gap(px(18.))
-                .child(self.home_title(cx))
-                .child(motion::enter(
-                    ElementId::named_usize("home-status", self.switches),
-                    2,
-                    self.played_text(cx),
-                ))
-                .child(notes)
-                .child(motion::enter(
-                    ElementId::named_usize("home-actions", self.switches),
-                    3,
-                    actions,
-                ))
+                .child(self.glass_join_friend(tag, false, cx))
         };
-
         div()
             .flex()
             .flex_col()
             .min_w_0()
-            .pt(px(40. - crate::glass::CONTENT_INSET))
-            .child(motion::enter(
-                ElementId::named_usize("home-mast", self.switches),
-                0,
-                masthead,
-            ))
+            .pt(px(64. - crate::glass::CONTENT_INSET))
             .child(motion::enter(
                 ElementId::named_usize("home-title", self.switches),
                 1,
-                hero,
+                self.home_title(cx),
+            ))
+            .child(motion::enter(
+                ElementId::named_usize("home-status", self.switches),
+                2,
+                self.played_text(cx),
+            ))
+            .child(motion::enter(
+                ElementId::named_usize("home-actions", self.switches),
+                3,
+                actions,
             ))
             .children(self.prepare_notice(cx).map(|notice| notice.mt(px(12.))))
             .children(
                 self.client_error
                     .clone()
-                    .map(|error| play_notice(error).mt(px(12.))),
-            )
-    }
-
-    /// A small "MORNING / DUSK / NIGHT" masthead to give the home screen a dusk identity.
-    fn dusk_masthead(&self, _cx: &mut Context<Self>) -> Div {
-        let dim = white(0.28);
-        let accent = ui::color(ui::look().accent);
-        let warm = gpui::rgb(0xd8b07a);
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(12.))
-            .mb(px(22.))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(18.))
-                    .child(ui::text(11., FontWeight::BOLD, ink::QUIET).text_color(dim).child(tr("MORNING").to_string()))
-                    .child(div().h(px(1.)).w(px(36.)).bg(accent.opacity(0.35)))
-                    .child(
-                        ui::text(20., FontWeight::BOLD, ink::FULL)
-                            .text_color(accent)
-                            .child("DUSK"),
-                    )
-                    .child(div().h(px(1.)).w(px(36.)).bg(accent.opacity(0.35)))
-                    .child(ui::text(11., FontWeight::BOLD, ink::QUIET).text_color(dim).child(tr("NIGHT").to_string())),
-            )
-            .child(
-                ui::text(13., FontWeight::SEMIBOLD, ink::NOTE)
-                    .text_color(warm.opacity(0.85))
-                    .child(tr("A QUIETER WAY TO PLAY").to_string()),
-            )
-            .child(
-                div()
-                    .mt(px(4.))
-                    .h(px(1.))
-                    .w(px(220.))
-                    .bg(gpui::linear_gradient(
-                        90.,
-                        gpui::linear_color_stop(accent.opacity(0.35), 0.),
-                        gpui::linear_color_stop(accent.opacity(0.0), 1.),
-                    )),
-            )
-    }
-
-    /// A small "FIELD NOTES" card echoing the mockup, but filled with real instance info.
-    fn field_notes_card(&self, tag: &str, prepared: bool, java: bool, _cx: &mut Context<Self>) -> Div {
-        let instance = self.selected_instance();
-        let name = instance.map(|i| i.name.clone()).unwrap_or_else(|| tr("Instance").to_string());
-        let version = if java {
-            instance
-                .and_then(|i| i.java.as_ref())
-                .map(|j| j.minecraft.clone())
-                .unwrap_or_else(|| tr("Java Edition").to_string())
-        } else if tag.is_empty() {
-            tr("No version selected").to_string()
-        } else {
-            self.version_label(tag)
-        };
-        let status = if java {
-            tr("Ready to launch").to_string()
-        } else if prepared {
-            tr("Ready to play").to_string()
-        } else {
-            tr("Needs preparing").to_string()
-        };
-        let kind = if java { tr("Java Edition") } else { tr("Dusk") }.to_string();
-        let worlds = self
-            .selected_instance()
-            .map(|i| dusk_core::worlds::list(&i.home).len())
-            .unwrap_or(0);
-        let accent = ui::color(ui::look().accent);
-
-        let note = |label: String, value: String| {
-            div()
-                .flex()
-                .flex_col()
-                .gap(px(3.))
-                .child(
-                    ui::text(10., FontWeight::BOLD, ink::DIM)
-                        .text_color(accent.opacity(0.75))
-                        .child(label.to_uppercase()),
-                )
-                .child(ui::text(13., FontWeight::MEDIUM, ink::SOFT).child(value))
-        };
-
-        crate::glass::plate(radius::PANEL)
-            .flex()
-            .flex_col()
-            .gap(px(14.))
-            .p(px(18.))
-            .border_1()
-            .border_color(accent.opacity(0.18))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(
-                        ui::text(12., FontWeight::BOLD, ink::QUIET)
-                            .text_color(white(0.82))
-                            .child(tr("FIELD NOTES").to_string()),
-                    )
-                    .child(
-                        div()
-                            .px(px(8.))
-                            .py(px(3.))
-                            .rounded(px(999.))
-                            .bg(accent.opacity(0.14))
-                            .border_1()
-                            .border_color(accent.opacity(0.28))
-                            .child(ui::text(10., FontWeight::SEMIBOLD, ink::STRONG).text_color(accent).child(kind)),
-                    ),
-            )
-            .child(note(tr("World").to_string(), name))
-            .child(note(tr("Build").to_string(), version))
-            .child(note(tr("Status").to_string(), status))
-            .child(
-                div()
-                    .flex()
-                    .gap(px(16.))
-                    .child(div().flex_1().child(note(tr("Mode").to_string(), if java { tr("Offline / Local").to_string() } else { tr("Dusk client").to_string() })))
-                    .child(div().flex_1().child(note(tr("Worlds").to_string(), worlds.to_string()))),
+                    .map(|error| play_notice(error, &self.theme).mt(px(12.))),
             )
     }
 
@@ -405,7 +258,6 @@ impl Launcher {
             44.,
             FontWeight::SEMIBOLD,
         );
-        let version = self.version_chip(cx);
         let whats_new = self.whats_new_link(cx);
         div()
             .mt(px(16.))
@@ -448,7 +300,6 @@ impl Launcher {
                     .flex_none()
                     .items_center()
                     .gap(px(8.))
-                    .children(version)
                     .children(whats_new),
             )
     }
@@ -475,7 +326,7 @@ impl Launcher {
                 ),
                 // Signed out, the button says "Sign in to play": the line says the same.
                 None if self.owner == Some(false)
-                    && !dusk_core::developer_offline::selected() =>
+                    && !dusk_launcher::developer_offline::selected() =>
                 {
                     tr("You haven't played this one yet. Sign in to start.").into()
                 }
@@ -502,28 +353,34 @@ impl Launcher {
                 }
             })
         });
-        let official = self.official_players.map(|count| {
-            link(
-                "official-players",
-                format!(
-                    "· {}",
-                    trf(
-                        "{count} on the official SMP",
-                        &[("count", &thousands(count))]
-                    )
-                ),
-            )
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.go(Page::Servers);
-                cx.notify();
-            }))
-        });
+        // The top-bar SMP pill already shows the live count when an official server is configured.
+        let official = self
+            .official_smp_address()
+            .is_none()
+            .then_some(self.official_players)
+            .flatten()
+            .map(|count| {
+                link(
+                    "official-players",
+                    format!(
+                        "· {}",
+                        trf(
+                            "{count} on the official SMP",
+                            &[("count", &thousands(count))]
+                        )
+                    ),
+                )
+                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    this.go(Page::Servers);
+                    cx.notify();
+                }))
+            });
         // A local unsigned developer base is said as such, with its trust warning.
         let developer = self
             .selected_instance()
             .and_then(|i| self.version_of(i))
             .and_then(|tag| {
-                dusk_core::developer_install::instance_status(tag, backend::is_prepared(tag))
+                dusk_launcher::developer_install::instance_status(tag, backend::is_prepared(tag))
             });
         // A soft dark scrim keeps the line readable over the brightest sky (a low sun, snow).
         ui::tabular(ui::text(15., FontWeight::NORMAL, ink::STRONG))
@@ -580,7 +437,7 @@ impl Launcher {
             .is_some_and(|i| i.follows_dusk());
         let stable = self
             .selected_instance()
-            .is_some_and(|i| i.channel == dusk_core::instances::Channel::Stable);
+            .is_some_and(|i| i.channel == dusk_launcher::instances::Channel::Stable);
         // A Stable instance follows the newest stable build, not each Nightly.
         let stable_update = self.stable_update(tag);
         let update = if stable {
@@ -621,14 +478,13 @@ impl Launcher {
             mod_state,
             Some(native_status::State::NotBuilt | native_status::State::Outdated)
         );
+        let waiting_for_update = stable && update.is_some() && self.stable_update_waits();
         let busy: Option<(SharedString, Option<f32>)> =
             match (installing, self.preparing, is_selected_starting) {
                 (Some(p), _, _) => Some((tr("Updating").into(), Some(p))),
                 (_, _, _) if own.is_some() => Some((tr("Installing").into(), own.flatten())),
                 // A Stable update never replaces another download: it waits, and says so.
-                _ if stable && update.is_some() && self.stable_update_waits() => {
-                    Some((tr("Waiting for another download").into(), None))
-                }
+                _ if waiting_for_update => Some((tr("Waiting for another download").into(), None)),
                 (_, true, _) => Some((
                     tr("Preparing").into(),
                     home::download_progress().map(|(d, n)| d as f32 / n.max(1) as f32),
@@ -716,7 +572,14 @@ impl Launcher {
         let stop_pre_launch = (is_selected_starting || (other_is_starting && other_without_home))
             && self.pre_launch_stoppable();
         let stop_other = other_is_running && other_without_home && busy.is_none();
-        let more = if building || stop_pre_launch || stop_other {
+        let prepare_stop = prepare_stop(
+            self.prepare_job.is_some(),
+            installing,
+            own,
+            waiting_for_update || building || stop_pre_launch,
+        );
+        let stop_prepare = prepare_stop == Some(PrepareStop::Inline);
+        let more = if building || stop_pre_launch || stop_other || stop_prepare {
             div()
                 .id("play-cancel")
                 .occlude()
@@ -732,6 +595,8 @@ impl Launcher {
                 .child(ui::icon("stop", 18., glyph))
                 .tooltip(ui::tip(if building {
                     tr("Stop the build")
+                } else if stop_prepare {
+                    tr("Cancel preparation")
                 } else {
                     tr("Stop")
                 }))
@@ -742,6 +607,8 @@ impl Launcher {
                         if !this.native_stopping {
                             this.stop_native_build();
                         }
+                    } else if stop_prepare {
+                        this.cancel_preparation();
                     } else if stop_pre_launch {
                         this.stop_pre_launch();
                     } else {
@@ -868,7 +735,7 @@ impl Launcher {
                 )
             }
             None => {
-                let owner = if dusk_core::developer_offline::selected() {
+                let owner = if dusk_launcher::developer_offline::selected() {
                     Some(true)
                 } else {
                     self.owner
@@ -1024,6 +891,20 @@ impl Launcher {
         // which presses nothing, doesn't.
         let more = keyboard(more, &t);
         let mut wrap = div().relative().child(group.child(more));
+        // Don't attach the preparation's Stop to an unrelated download's
+        // progress, or replace a build's own Stop.
+        if prepare_stop == Some(PrepareStop::Separate) {
+            let cancel = hero_button("cancel-prepare", "stop", tr("Cancel preparation").into())
+                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    this.cancel_preparation();
+                    cx.notify();
+                }));
+            wrap = wrap
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .child(keyboard(cancel, &t));
+        }
         if open {
             let locked = any_game_active || !busy_none || self.pending_build_import.is_some();
             let mut items: Vec<(&'static str, SharedString, String, bool, PlayItem)> = Vec::new();
@@ -1141,19 +1022,155 @@ impl Launcher {
         )
     }
 
-    /// What the instance plays, at the title's right: "Latest version", "Nov 11 update",
-    /// "26.3 · Fabric 0.17". Its versions are in instance settings, which a click opens on
-    /// Installation.
+    /// A Dusk instance's Minecraft version label (`"26.4 · Latest"` or `"26.3 · Dec 13"`) and,
+    /// when it plays an outdated build (an earlier Minecraft version or a listed legacy untagged
+    /// release in a grouped catalog), the warning reason.
+    fn minecraft_chip(
+        &self,
+        instance: &dusk_launcher::instances::Instance,
+    ) -> Option<(String, Option<OutdatedChip>)> {
+        if instance.java.is_some() {
+            return None;
+        }
+        let Load::Ready(releases) = &self.releases else {
+            return None;
+        };
+        let newest = releases
+            .iter()
+            .find(|r| r.nightly.is_some() && !r.prerelease);
+        let tag = instance
+            .version
+            .as_deref()
+            .or_else(|| self.version_of(instance).map(String::as_str))
+            .or_else(|| newest.map(|r| r.tag.as_str()))?;
+        let grouped = dusk_launcher::version_groups::groups(releases);
+        let build = releases.iter().find(|r| r.tag == tag);
+        if let Some(minecraft) = self.minecraft_of_tag(tag) {
+            let when = match build {
+                Some(build) if newest.is_some_and(|n| n.tag == build.tag) => {
+                    tr("Latest").to_string()
+                }
+                Some(build) => glass_versions::published(&build.date, ""),
+                None => dusk_launcher::nightly::published(tag)
+                    .map(|(date, _)| glass_versions::published(&date, ""))
+                    .unwrap_or_else(|| self.version_label(tag)),
+            };
+            let outdated = grouped
+                .as_ref()
+                .filter(|g| g.current.minecraft != minecraft)
+                .map(|_| OutdatedChip::Minecraft(minecraft.to_owned()));
+            return Some((format!("{minecraft} · {when}"), outdated));
+        }
+        if grouped.is_some() && build.is_some() {
+            return Some((self.sheet_version(instance), Some(OutdatedChip::Legacy)));
+        }
+        None
+    }
+
+    /// What the instance plays, beside Play: "26.4 · Latest", "26.3 · Dec 6" (the Minecraft version
+    /// and, unless it is the newest build, the day its build came out), else "Latest version",
+    /// "Nov 11 update" or "26.3 · Fabric 0.17". When pinned to an outdated Minecraft version, styles
+    /// the button with a clear warning accent and an `Outdated` badge so players never forget.
     fn version_chip(&self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
         let instance = self.selected_instance()?.clone();
-        let label = self.sheet_version(&instance);
-        Some(
+        let (label, outdated_chip) = match self.minecraft_chip(&instance) {
+            Some((label, outdated)) => (label, outdated),
+            None => (self.sheet_version(&instance), None),
+        };
+        let button = if let Some(outdated_reason) = outdated_chip {
+            let tip = match outdated_reason {
+                OutdatedChip::Minecraft(mc_ver) => trf(
+                    "Minecraft {version} is outdated and no longer supported. Change the version in instance settings.",
+                    &[("version", &mc_ver)],
+                ),
+                OutdatedChip::Legacy => format!(
+                    "{} — {}",
+                    tr("Outdated · Unsupported"),
+                    tr("Change the version in instance settings"),
+                ),
+            };
+            let id = SharedString::from("home-version");
+            let warn = ui::warn();
+            let danger = ui::danger();
+            track_hover(
+                div()
+                    .id(id.clone())
+                    .relative()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .gap(px(9.))
+                    .h(px(TALL))
+                    .pl(px(14.))
+                    .pr(px(14.))
+                    .rounded(px(radius::CONTROL))
+                    .overflow_hidden()
+                    .bg(danger.opacity(0.20))
+                    .border_1()
+                    .border_color(warn.opacity(0.85))
+                    .cursor_pointer()
+                    .font_family(dusk_theme::glass::FONT)
+                    .text_size(px(14.))
+                    .line_height(px(20.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(white(ink::FULL))
+                    .active(|s| s.bg(danger.opacity(0.30)))
+                    .shadow(ui::glows(vec![
+                        gpui::BoxShadow {
+                            color: warn.opacity(0.22),
+                            offset: gpui::point(px(0.), px(1.)),
+                            blur_radius: px(0.),
+                            spread_radius: px(0.),
+                            inset: true,
+                        },
+                        gpui::BoxShadow {
+                            color: warn.opacity(0.42),
+                            offset: gpui::point(px(0.), px(4.)),
+                            blur_radius: px(18.),
+                            spread_radius: px(-6.),
+                            inset: false,
+                        },
+                    ]))
+                    .child(ui::hover_edge(&id, radius::CONTROL, 0.06, true))
+                    .child(ui::sheen(&id))
+                    .child(ui::icon("information-circle", 18., warn).relative())
+                    .child(div().relative().child(label))
+                    .child(div().relative().child(glass_versions::outdated_tag()))
+                    .tooltip(ui::tip(tip)),
+                id,
+            )
+        } else {
+            // Picking the Minecraft version matters now (#23669): an accent edge with a soft glow,
+            // and Play's sheen under the pointer, so it reads as the next thing to look at after Play.
+            let accent = ui::color(self.look.accent);
             hero_button("home-version", "package-01", label.into())
+                .h(px(TALL))
+                .overflow_hidden()
+                .border_color(accent.opacity(0.8))
+                .shadow(ui::glows(vec![
+                    gpui::BoxShadow {
+                        color: white(0.14),
+                        offset: gpui::point(px(0.), px(1.)),
+                        blur_radius: px(0.),
+                        spread_radius: px(0.),
+                        inset: true,
+                    },
+                    gpui::BoxShadow {
+                        color: accent.opacity(0.35),
+                        offset: gpui::point(px(0.), px(4.)),
+                        blur_radius: px(18.),
+                        spread_radius: px(-6.),
+                        inset: false,
+                    },
+                ]))
+                .child(ui::sheen(&SharedString::from("home-version")))
                 .tooltip(ui::tip(tr("Change the version in instance settings")))
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    this.open_instance_sheet(instance.clone(), glass_sheet::SheetTab::Installation);
-                    cx.notify();
-                })),
+        };
+        Some(
+            button.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                this.open_instance_sheet(instance.clone(), glass_sheet::SheetTab::Installation);
+                cx.notify();
+            })),
         )
     }
 
@@ -1409,7 +1426,8 @@ impl Launcher {
     }
 }
 
-pub(super) fn play_notice(message: String) -> Div {
+pub(super) fn play_notice(message: String, t: &Theme) -> Div {
+    let copied = message.clone();
     crate::glass::plate(radius::PANEL)
         .flex()
         .flex_col()
@@ -1428,6 +1446,20 @@ pub(super) fn play_notice(message: String) -> Div {
                         .debug_selector(|| "home-play-notice-message".into())
                         .child(message),
                 ),
+        )
+        .child(
+            div().flex().child(
+                ui::button(
+                    notice_copy_id(&copied).into(),
+                    tr("Copy error").to_string().into(),
+                    crate::Kind::Ghost,
+                    t,
+                )
+                .debug_selector(|| "home-play-notice-copy".into())
+                .on_click(move |_, _, cx| {
+                    copy_to_clipboard(cx, gpui::ClipboardItem::new_string(copied.clone()));
+                }),
+            ),
         )
 }
 
@@ -1483,10 +1515,10 @@ fn hero_button(id: &'static str, icon: &'static str, label: SharedString) -> Sta
 }
 
 fn edition_pick(
-    list: &[dusk_core::instances::Instance],
+    list: &[dusk_launcher::instances::Instance],
     java: bool,
-) -> Option<&dusk_core::instances::Instance> {
-    use dusk_core::instances::Kind;
+) -> Option<&dusk_launcher::instances::Instance> {
+    use dusk_launcher::instances::Kind;
     list.iter()
         .filter(|i| matches!(i.kind, Kind::Default | Kind::Own) && i.java.is_some() == java)
         .rev()
@@ -1539,7 +1571,26 @@ enum PlayItem {
 
 /// The command that plays instance `id` without the window, as its desktop shortcut runs it.
 fn launch_command(id: &str) -> String {
-    format!("dusk play --instance {id}")
+    format!("dusk-launcher play --instance {id}")
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PrepareStop {
+    Inline,
+    Separate,
+}
+
+fn prepare_stop(
+    active: bool,
+    updating: Option<f32>,
+    installing: Option<Option<f32>>,
+    occupied: bool,
+) -> Option<PrepareStop> {
+    active.then_some(if updating.is_some() || installing.is_some() || occupied {
+        PrepareStop::Separate
+    } else {
+        PrepareStop::Inline
+    })
 }
 
 fn play_busy_caption(label: &str, progress: Option<f32>) -> String {
@@ -1566,6 +1617,11 @@ mod tests {
             fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
                 div().w(px(300.)).child(play_notice(
                     "Could not read the instance settings. Check the file permissions and retry saving your settings.".into(),
+                    &Theme::for_appearance(
+                        backend::Appearance::Dark,
+                        dusk_launcher::themes::Accent::VIOLET,
+                        gpui::WindowAppearance::Dark,
+                    ),
                 ))
             }
         }
@@ -1574,6 +1630,44 @@ mod tests {
         let message = window.debug_bounds("home-play-notice-message").unwrap();
         assert!(message.right() <= px(300.));
         assert!(message.size.height > px(20.), "the error wraps");
+    }
+
+    #[cfg(debug_assertions)]
+    #[gpui::test]
+    async fn play_notice_offers_a_copy_error_button(cx: &mut gpui::TestAppContext) {
+        struct ErrorNotice;
+
+        impl Render for ErrorNotice {
+            fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+                div().w(px(300.)).child(play_notice(
+                    "Could not read the instance settings.".into(),
+                    &Theme::for_appearance(
+                        backend::Appearance::Dark,
+                        dusk_launcher::themes::Accent::VIOLET,
+                        gpui::WindowAppearance::Dark,
+                    ),
+                ))
+            }
+        }
+
+        let (_, window) = cx.add_window_view(|_, _| ErrorNotice);
+        let copy = window.debug_bounds("home-play-notice-copy").unwrap();
+        assert!(copy.size.width > px(0.) && copy.size.height > px(0.));
+    }
+
+    #[test]
+    fn an_unrelated_install_keeps_its_progress_and_prepare_gets_its_own_stop() {
+        use PrepareStop::{Inline, Separate};
+        for (update, install) in [
+            (Some(0.5), None),
+            (None, Some(None)),
+            (None, Some(Some(0.2))),
+        ] {
+            assert_eq!(prepare_stop(true, update, install, false), Some(Separate));
+            assert_eq!(prepare_stop(false, update, install, false), None);
+        }
+        assert_eq!(prepare_stop(true, None, None, true), Some(Separate));
+        assert_eq!(prepare_stop(true, None, None, false), Some(Inline));
     }
 
     #[test]
@@ -1598,7 +1692,7 @@ mod tests {
 
     #[test]
     fn an_edition_tab_goes_to_that_editions_instance_played_last() {
-        use dusk_core::instances::{Instance, JavaGame, Kind};
+        use dusk_launcher::instances::{Instance, JavaGame, Kind};
         use std::time::{SystemTime, UNIX_EPOCH};
         let at = |secs: u64| Some(UNIX_EPOCH + Duration::from_secs(secs));
         let one = |id: &str, kind: Kind, java: bool, last: Option<SystemTime>| Instance {

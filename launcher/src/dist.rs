@@ -120,7 +120,7 @@ pub(crate) fn open(url: &str) -> Result<Option<ureq::Response>, String> {
 fn agent(url: &str, https_only: bool) -> ureq::Agent {
     crate::proxy::agent(
         ureq::AgentBuilder::new()
-            .user_agent(&format!("dusk/{}", backend::VERSION))
+            .user_agent(&format!("dusk-launcher/{}", backend::VERSION))
             .https_only(https_only)
             .timeout_connect(std::time::Duration::from_secs(15))
             .timeout_read(std::time::Duration::from_secs(20)),
@@ -228,7 +228,7 @@ fn snapshot_in(dir: &Path) -> Result<Snapshot, String> {
     dist_store::snapshot(dir, &Anchor::built_in())
 }
 
-/// `dusk dist-reset`: removes the list records and a roles checkpoint that no longer
+/// `dusk-launcher dist-reset`: removes the list records and a roles checkpoint that no longer
 /// verifies; a readable checkpoint stays, so the next refresh walks on from it. Nothing is
 /// downloaded again before that refresh brings a list.
 pub fn reset() -> Result<(), String> {

@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Boutons de tri",
   "dusk.extras.sort.tooltip": "Trie l'inventaire, les coffres, les tonneaux, les coffres de l'Ender et les boîtes de Shulker selon l'ordre des onglets du mode créatif, en fusionnant les piles.",
   "dusk.extras.sort_key": "Touche de tri",
-  "dusk.extras.sort_key.tooltip": "Trie la zone sous le curseur. Cliquez, puis appuyez sur une touche ; Échap retire l'assignation.",
   "dusk.extras.splitscreen": "Écran partagé",
   "dusk.extras.splitscreen.tooltip": "Dans un monde, une autre manette peut rejoindre en tant que nouveau joueur : appuyez sur A quand c'est demandé, puis choisissez un profil et où jouer.",
   "dusk.extras.ui_sound_reserve": "Canaux pour sons UI",

@@ -77,7 +77,9 @@ fn uses_registered_payload_codec(channel: &str, play: bool, clientbound: bool) -
         }
         "dusk:lod" => play || clientbound,
         crate::attachment_sync::CHANNEL
+        | crate::general_entity::CHANNEL
         | crate::anvil_cost::CHANNEL
+        | crate::head_rotation_sync::CHANNEL
         | crate::map_custom_data::CHANNEL
         | crate::passage_sync::CHANNEL
         | "dusk:recipe_content"
@@ -86,6 +88,7 @@ fn uses_registered_payload_codec(channel: &str, play: bool, clientbound: bool) -
         crate::menu_extra::CHANNEL => !play || clientbound,
         "dusk:recipe_transfer" => play,
         crate::passage_sync::CROSS_CHANNEL => play && !clientbound,
+        crate::player_displacement::CHANNEL => play,
         crate::custom_book::CHANNEL => play || clientbound,
         // Configuration both ways (the capability), play clientbound only.
         crate::viewed_levels::CHANNEL => !play || clientbound,
@@ -231,11 +234,14 @@ mod tests {
             ("dusk:quiet_commands", [false, true, true, false]),
             ("dusk:mod_list", [true, false, false, false]),
             ("dusk:attachment_sync", [false, false, false, true]),
+            ("dusk:head_rotation_sync", [false, false, false, true]),
+            ("dusk:general_entity", [false, false, false, true]),
             ("dusk:menu_extra", [true, true, false, true]),
             ("dusk:anvil_cost", [false, false, false, true]),
             ("dusk:map_custom_data", [false, false, false, true]),
             ("dusk:passage_sync", [false, false, false, true]),
             ("dusk:passage_cross", [false, false, true, false]),
+            ("dusk:player_displacement", [false, false, true, true]),
             ("dusk:lod", [false, true, true, true]),
             ("dusk:block_registry", [true, true, false, false]),
             ("dusk:recipe_content", [false, false, false, true]),

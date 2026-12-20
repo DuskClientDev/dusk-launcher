@@ -6,9 +6,9 @@ use crate::glass_ui::{self as ui, white};
 use glass_instance::{
     choice, choice_text, letter_tile, list_box, list_choice, loaders, section, tick, tile_image,
 };
-use dusk_core::instances::{self, Instance, Plays, Unkept};
-use dusk_core::loaders::Loader;
-use dusk_core::minecraft_versions::Kind as VersionKind;
+use dusk_launcher::instances::{self, Instance, Plays, Unkept};
+use dusk_launcher::loaders::Loader;
+use dusk_launcher::minecraft_versions::Kind as VersionKind;
 use dusk_theme::glass::{fill, ink, radius};
 use new_instance::{NewKind, VersionList};
 use servers_page::Field;

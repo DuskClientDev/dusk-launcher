@@ -5,9 +5,9 @@
 //! appearance only: the light look keeps `instance_dialog`.
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use dusk_core::instances::{self, Channel, Icon, Instance};
-use dusk_core::loaders::Kind as Loader;
-use dusk_core::nightly::{latest_for, stable_builds, StableBuild};
+use dusk_launcher::instances::{self, Channel, Icon, Instance};
+use dusk_launcher::loaders::Kind as Loader;
+use dusk_launcher::nightly::{latest_for, stable_builds, StableBuild};
 use dusk_theme::glass::{fill, ink, radius};
 use new_instance::{NewKind, VersionList};
 use servers_page::Field;
@@ -273,7 +273,7 @@ impl Launcher {
     }
 
     /// The installed version an unpinned draft plays today.
-    fn followed_version(&self, channel: Channel) -> Option<String> {
+    pub(super) fn followed_version(&self, channel: Channel) -> Option<String> {
         latest_for(channel, &self.installed, self.settings.selected.as_deref())
     }
 
@@ -324,7 +324,7 @@ impl Launcher {
         self.selected_instance()
             .filter(|i| i.channel == Channel::Stable && i.follows_dusk() && !tag.is_empty())?;
         match &self.releases {
-            Load::Ready(list) => dusk_core::nightly::stable_offer(
+            Load::Ready(list) => dusk_launcher::nightly::stable_offer(
                 list,
                 &self.installed,
                 self.stable_failed.as_ref(),
@@ -759,7 +759,7 @@ impl Launcher {
     /// "Imported · 2026-10-30", a developer build's name, or the tag. Players who don't know what
     /// a nightly is see the day it came out, not the channel's jargon.
     pub(super) fn version_label(&self, tag: &str) -> String {
-        if let Some(developer) = dusk_core::developer_install::label(tag) {
+        if let Some(developer) = dusk_launcher::developer_install::label(tag) {
             return developer;
         }
         // A game built with mods reads as what it was built on: "Nov 13 update, with your mods".
@@ -772,7 +772,7 @@ impl Launcher {
                 None => tr("A build with your mods").to_string(),
             };
         }
-        match dusk_core::nightly::date_of(tag) {
+        match dusk_launcher::nightly::date_of(tag) {
             Some(_) => self.version_name(tag),
             None => build_import::label(tag).unwrap_or_else(|| tag.to_string()),
         }
@@ -1031,184 +1031,6 @@ impl Launcher {
             .child(buttons.flex_none())
     }
 
-    /// Dusk's version: the channel (Stable or Nightly), then a dropdown of its builds, newest
-    /// first, under "Latest" (which follows each new one). Any other pick is kept, and installed
-    /// on Create when it isn't yet.
-    pub(super) fn dusk_versions(&mut self, cx: &mut Context<Self>) -> Div {
-        let t = self.theme;
-        let soft = self.look.accent_soft;
-        let Some(d) = self.instances.dialog.as_ref() else {
-            return div();
-        };
-        let (channel, pin) = (d.channel, d.pin.clone());
-        let open = self.version_menu;
-        let stable = self.stable_builds();
-        let all = self.dusk_choices();
-        let nightly = |tag: &String| dusk_core::nightly::date_of(tag).is_some();
-        let builds: Vec<String> = match channel {
-            Channel::Stable => stable.iter().map(|b| b.tag.clone()).collect(),
-            Channel::Nightly => all.iter().filter(|t| nightly(t)).cloned().collect(),
-        };
-        // Developer and imported builds, and a kept one this channel doesn't list.
-        let mut others: Vec<String> = all
-            .into_iter()
-            .filter(|t| !nightly(t) && !builds.contains(t))
-            .collect();
-        if let Some(p) = pin
-            .as_ref()
-            .filter(|p| !builds.contains(p) && !others.contains(p))
-        {
-            others.push(p.clone());
-        }
-        let name = |tag: &str| match stable
-            .iter()
-            .find(|b| b.tag == tag && channel == Channel::Stable)
-            .and_then(|b| b.week.as_deref())
-        {
-            Some(week) => trf(
-                "Week of {date}",
-                &[("date", &glass_versions::published(week, ""))],
-            ),
-            None => self.version_label(tag),
-        };
-        let this = cx.entity().downgrade();
-        let segs = ui::segments(
-            "instance-channel",
-            &[(Channel::Stable, "Stable"), (Channel::Nightly, "Nightly")],
-            channel,
-            &t,
-            move |pick, _, cx| {
-                let _ = this.update(cx, |this, cx| {
-                    if let Some(d) = this.instances.dialog.as_mut().filter(|d| d.channel != pick) {
-                        // A kept build of the other channel would be odd: follow its latest.
-                        d.channel = pick;
-                        d.pin = None;
-                    }
-                    this.version_menu = false;
-                    cx.notify();
-                });
-            },
-        );
-        let note = ui::text(13., FontWeight::NORMAL, ink::QUIET).child(match channel {
-            Channel::Stable => tr("One build a week, fewer surprises"),
-            Channel::Nightly => tr("Every day's build: newest, may break"),
-        });
-        let current = pin
-            .as_deref()
-            .map_or_else(|| tr("Latest").to_string(), name);
-        let button = keyboard(
-            div()
-                .id("dusk-version-menu")
-                .flex()
-                .items_center()
-                .justify_between()
-                .gap(px(12.))
-                .h(px(44.))
-                .px(px(14.))
-                .rounded(px(radius::CONTROL))
-                .border_1()
-                .border_color(white(ui::edge::REST))
-                .bg(white(if open { fill::ACTIVE } else { 0.06 }))
-                .cursor_pointer()
-                .relative()
-                .when(!open, |d| {
-                    d.child(ui::back_edge(radius::CONTROL, 0.06, true))
-                })
-                .child(
-                    ui::text(14., FontWeight::MEDIUM, ink::FULL)
-                        .min_w_0()
-                        .truncate()
-                        .child(trf("Game version: {label}", &[("label", &current)])),
-                )
-                .child(ui::icon("arrow-down-01", 16., white(ink::NOTE)))
-                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                    this.version_menu = !this.version_menu;
-                    cx.notify();
-                })),
-            &t,
-        );
-        let row = |id: String, on: bool, title: String, note: String, pick: Option<String>| {
-            list_choice(id, on, &t)
-                .py(px(10.))
-                .child(choice_text(title, note).flex_1())
-                .child(tick(on, soft))
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    if let Some(d) = &mut this.instances.dialog {
-                        d.pin = pick.clone();
-                    }
-                    this.version_menu = false;
-                    cx.notify();
-                }))
-        };
-        let details = self.followed_version(channel).map_or_else(
-            || tr("No version installed").to_string(),
-            |tag| {
-                trf(
-                    "Now {version}. Moves to each new one.",
-                    &[("version", &name(&tag))],
-                )
-            },
-        );
-        let mut rows = vec![row(
-            "dusk-version-latest".into(),
-            pin.is_none(),
-            tr("Latest").to_string(),
-            details,
-            None,
-        )];
-        for tag in &builds {
-            rows.push(row(
-                format!("dusk-version-{tag}"),
-                pin.as_ref() == Some(tag),
-                name(tag),
-                dusk_core::nightly::commit_of(tag)
-                    .unwrap_or_default()
-                    .to_string(),
-                Some(tag.clone()),
-            ));
-        }
-        let mut list = list_box("dusk-versions", 260.).children(rows);
-        if !others.is_empty() {
-            list = list.child(
-                ui::text(12., FontWeight::MEDIUM, ink::QUIET)
-                    .px(px(16.))
-                    .pt(px(10.))
-                    .pb(px(4.))
-                    .child(tr("Other builds")),
-            );
-            for tag in &others {
-                list = list.child(row(
-                    format!("dusk-version-{tag}"),
-                    pin.as_ref() == Some(tag),
-                    self.version_label(tag),
-                    String::new(),
-                    Some(tag.clone()),
-                ));
-            }
-        }
-        if builds.is_empty() && others.is_empty() {
-            let empty = match &self.releases {
-                Load::Loading => tr("Loading releases…"),
-                _ => tr("No version installed"),
-            };
-            list = list.child(
-                ui::text(13., FontWeight::NORMAL, ink::QUIET)
-                    .px(px(16.))
-                    .py(px(10.))
-                    .child(empty),
-            );
-        }
-        let body = div()
-            .flex()
-            .flex_col()
-            .gap(px(8.))
-            .child(div().flex().child(segs))
-            .child(note)
-            .child(div().mt(px(6.)).child(button))
-            .children(open.then_some(list));
-        section(tr("Version").into(), None, body)
-    }
-
     /// Empty, or a copy of the selected instance.
     fn start_from(&mut self, copy: bool, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
@@ -1441,6 +1263,7 @@ mod tests {
             asset: asset.then(|| ("dusk.tar.gz".into(), 1)),
             prerelease: false,
             nightly: nightly.then(|| "nightly".into()),
+            minecraft: None,
         }
     }
 

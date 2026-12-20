@@ -1,6 +1,6 @@
 //! A native build started from the launcher's window whose base version isn't prepared runs the
 //! window's own Prepare for that version first, then builds (#18659). The command line keeps
-//! its hint to run `dusk prepare` ([`crate::backend::prepare_hint`]).
+//! its hint to run `dusk-launcher prepare` ([`crate::backend::prepare_hint`]).
 
 use crate::backend::NotReady;
 use crate::i18n::trf;
@@ -51,6 +51,21 @@ pub struct Waiting {
     pub needs: String,
     /// The preparation running now was started by this build (its Stop stops it too).
     pub started: bool,
+}
+
+impl Waiting {
+    /// Whether this build started `base`'s preparation or needs `base`'s prepared files.
+    pub fn depends_on(&self, base: &str) -> bool {
+        self.started || self.needs == base
+    }
+}
+
+/// A build can be waiting its turn behind an unrelated preparation. Only
+/// cancel one that started this preparation or needs the same files.
+pub fn cancel_for(waiting: &mut Option<Waiting>, base: &str) -> bool {
+    waiting
+        .take_if(|request| request.depends_on(base))
+        .is_some()
 }
 
 /// What the window is doing when a waiting build looks again.
@@ -181,6 +196,19 @@ mod tests {
     }
 
     #[test]
+    fn cancelling_a_preparation_drops_its_build_even_if_the_files_are_ready() {
+        let prepared = Cell::new(true);
+        let mut pending = Some(waiting());
+        assert!(!cancel_for(&mut pending, "v2"));
+        assert_eq!(
+            next(pending.as_ref().unwrap(), &now(), disk(&prepared)),
+            Next::Build
+        );
+        assert!(cancel_for(&mut pending, "v1"));
+        assert!(pending.is_none());
+    }
+
+    #[test]
     fn a_ready_base_builds_whatever_else_runs() {
         let prepared = Cell::new(true);
         let busy = Now {
@@ -284,12 +312,12 @@ mod tests {
         assert_eq!(
             failed().said(crate::native_mods::Caller::CommandLine),
             format!(
-                "v0 is not prepared yet. Prepare it first: `dusk prepare --version v0` uses your own Minecraft {v}, or downloads it from Mojang for the signed-in account that owns it."
+                "v0 is not prepared yet. Prepare it first: `dusk-launcher prepare --version v0` uses your own Minecraft {v}, or downloads it from Mojang for the signed-in account that owns it."
             )
         );
         assert_eq!(String::from(failed()), crate::backend::prepare_hint("v0"));
         // The window never names a command.
         let window = failed().said(crate::native_mods::Caller::Window);
-        assert!(!window.contains("dusk"), "{window}");
+        assert!(!window.contains("dusk-launcher"), "{window}");
     }
 }

@@ -8,7 +8,6 @@ description = "The client's input layer: key bindings and their names, mouse, co
 
 [dependencies]
 dusk-mod-api-macros = { path = "../dusk-mod-api-macros" }
-dusk-engine-slots = { path = "../dusk-engine-slots" }
 dusk-client-core = { path = "../dusk-client-core" }
 dusk-hooks = { path = "../dusk-hooks" }
 dusk-threads = { path = "../dusk-threads" }

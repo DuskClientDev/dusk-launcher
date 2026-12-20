@@ -4,7 +4,7 @@
 //! Nothing here runs in a release build, and nothing is written to the player's data.
 use super::*;
 use build_mode::ModKind;
-use dusk_core::native_mods::{
+use dusk_launcher::native_mods::{
     self as nm,
     fit::{self, Age, Verdict},
     sdk_cache::Refusal as Sdk,
@@ -32,7 +32,7 @@ const MADE_FOR: &str = "the Nov 10 update";
 
 /// The compiler's download, as the build card and the trust question say it.
 fn compiler_bytes() -> u64 {
-    dusk_core::rust_toolchain::host().map_or(0, |host| host.download_bytes())
+    dusk_launcher::rust_toolchain::host().map_or(0, |host| host.download_bytes())
 }
 
 fn misfits(count: usize) -> Vec<Misfit> {
@@ -67,6 +67,8 @@ fn row(name: &str, kind: ModKind, error: Option<&str>) -> ModRow {
         native: None,
         internals: Vec::new(),
         kind: Some((kind, name.into())),
+        required_by: Vec::new(),
+        missing_deps: Vec::new(),
     }
 }
 
@@ -251,6 +253,25 @@ impl Launcher {
                 ));
                 self.native_done = step("done").map(|step| step.label());
             }
+            // The same wait, before preparation starts and during Home's download preview.
+            ("step", "wait" | "prepare") => {
+                let needs = "nightly-2026-11-13".to_owned();
+                if self.preparing {
+                    self.prepare_job =
+                        Some(backend::prepare_job::Preparation::preview(needs.clone()));
+                }
+                self.wait_for_prepare(nm::prepare_first::Waiting {
+                    snapshot: nm::prepare_first::Snapshot::of(
+                        &instances::selected(),
+                        None,
+                        needs.clone(),
+                        false,
+                        true,
+                    ),
+                    needs,
+                    started: false,
+                });
+            }
             ("step", "start") => {
                 self.native_step = Some(tr("Starting the build").into());
                 self.first_build = Some(compiler_bytes());
@@ -419,7 +440,11 @@ impl Launcher {
             ("trust", _) => {
                 // Every switched-on native mod, as the real request names them.
                 self.pending_consent = Some(PendingConsent::Build(
-                    vec!["fast-ore".into(), "greeter".into(), "hitbox-plus".into()],
+                    vec![
+                        native_consent::NamedMod::new("fast-ore", "fast-ore"),
+                        native_consent::NamedMod::new("greeter", "greeter"),
+                        native_consent::NamedMod::new("hitbox-plus", "hitbox-plus"),
+                    ],
                     self.mods.home(),
                 ));
             }

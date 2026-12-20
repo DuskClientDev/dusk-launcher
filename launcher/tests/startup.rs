@@ -28,7 +28,7 @@ fn fixture() -> PathBuf {
 fn launch(root: &Path) -> Child {
     let inherited_path = std::env::var_os("PATH").unwrap();
     let paths = std::iter::once(root.join("probes")).chain(std::env::split_paths(&inherited_path));
-    dusk_core::process::command(env!("CARGO_BIN_EXE_dusk"))
+    dusk_launcher::process::command(env!("CARGO_BIN_EXE_dusk-launcher"))
         .current_dir(root)
         .env("PATH", std::env::join_paths(paths).unwrap())
         .env("DUSK_HOME", root.join("game"))
@@ -130,7 +130,7 @@ fn one_mib_entry_stack(source: &Path, directory: &Path) -> PathBuf {
 fn cli_settings_work_with_one_mib_process_stack() {
     let home = tempfile::tempdir().unwrap();
     let root = home.path();
-    let executable = one_mib_entry_stack(Path::new(env!("CARGO_BIN_EXE_dusk")), root);
+    let executable = one_mib_entry_stack(Path::new(env!("CARGO_BIN_EXE_dusk-launcher")), root);
     fs::create_dir(root.join("launcher")).unwrap();
     fs::write(
         root.join("launcher/settings.json"),
@@ -138,7 +138,7 @@ fn cli_settings_work_with_one_mib_process_stack() {
     )
     .unwrap();
     let run = |args: &[&str]| {
-        dusk_core::process::command(&executable)
+        dusk_launcher::process::command(&executable)
             .args(args)
             .current_dir(root)
             .env("DUSK_HOME", root.join("game"))

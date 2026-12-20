@@ -38,6 +38,7 @@ pub(super) fn play_session(version: ServerVersion) -> dusk_protocol::Result<Sess
             &login::LoginFinished {
                 profile,
                 session: 0,
+                options: 0,
             },
             &mut success,
         );

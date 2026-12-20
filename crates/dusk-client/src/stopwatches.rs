@@ -71,7 +71,7 @@ impl Stopwatches {
             &file(root),
             Tag::compound([
                 ("data", Tag::compound([("stopwatches", Tag::Compound(map))])),
-                ("DataVersion", Tag::Int(dusk_world::DATA_VERSION)),
+                ("DataVersion", Tag::Int(dusk_world::WORLD_DATA_VERSION)),
             ]),
         ) {
             log::warn!("Dusk: the stopwatches are not saved: {e}");

@@ -1,5 +1,5 @@
 //! Servers page text helpers: byte sizes, uptime and a backup's date and kind for people.
-use dusk_core::servers::Backup;
+use dusk_launcher::servers::Backup;
 
 pub(super) fn bytes(n: u64) -> String {
     match n {

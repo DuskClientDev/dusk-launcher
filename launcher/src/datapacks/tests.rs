@@ -3,7 +3,7 @@ use std::io::Write;
 
 fn scratch(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
-        "dusk-datapacks-{name}-{}",
+        "dusk-launcher-datapacks-{name}-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&root);
@@ -99,6 +99,62 @@ fn lists_adds_and_removes_as_the_game_reads_them() {
         .unwrap()
         .contains("folder pack"));
     assert_eq!(find(&world, "Trades").unwrap().file, "Trades.zip");
+    fs::remove_dir_all(&root).unwrap();
+}
+
+/// When the selection lists cannot be written, the add fails and the pack it
+/// copied is taken back out: the game must not turn on a pack whose add was
+/// reported as failed.
+#[cfg(unix)]
+#[test]
+fn a_failed_add_takes_the_pack_back_out() {
+    use std::os::unix::fs::PermissionsExt;
+    // Root ignores the read-only mode below, so the write would succeed and
+    // this case would test nothing (pattern as in data_location tests).
+    unsafe extern "C" {
+        fn geteuid() -> u32;
+    }
+    if unsafe { geteuid() } == 0 {
+        eprintln!(
+            "SKIP a_failed_add_takes_the_pack_back_out: root bypasses chmod;              run as an unprivileged user"
+        );
+        return;
+    }
+    let root = scratch("add-cleanup");
+    let world = root.join("saves/My World");
+    zip_file(
+        &world.join("datapacks/Kept.zip"),
+        &[
+            ("pack.mcmeta", META),
+            ("data/k/function/a.mcfunction", "say hi"),
+        ],
+    );
+    fs::write(
+        world.join("datapacks.json"),
+        r#"{"enabled":[],"disabled":["file/Gone.zip"]}"#,
+    )
+    .unwrap();
+    let drops = root.join("drops");
+    zip_file(
+        &drops.join("Gone.zip"),
+        &[
+            ("pack.mcmeta", META),
+            ("data/g/function/a.mcfunction", "say hi"),
+        ],
+    );
+    let settings = world.join("datapacks.json");
+    fs::set_permissions(&settings, fs::Permissions::from_mode(0o444)).unwrap();
+    let result = add(&world, &drops.join("Gone.zip"));
+    fs::set_permissions(&settings, fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(
+        result.is_err(),
+        "the selection cannot be written: {result:?}"
+    );
+    assert!(
+        !world.join("datapacks/Gone.zip").exists(),
+        "the copied pack is gone again"
+    );
+    assert!(world.join("datapacks/Kept.zip").is_file(), "others stay");
     fs::remove_dir_all(&root).unwrap();
 }
 

@@ -20,7 +20,7 @@ pub const ENTRY: &str = "DUSK_RUNTIME_ENTRY";
 // Keep the scanner's wire bytes contiguous even when release optimization lowers
 // comparisons to several immediate constants (notably on Apple Silicon).
 #[used]
-pub static CAPABILITY: [u8; 23] = *b"dusk-private-holder-v2;";
+pub static CAPABILITY: [u8; 26] = *b"dusk-private-holder-v2;";
 static LAUNCHER_DOWNLOAD: OnceLock<&'static str> = OnceLock::new();
 /// The page where a player gets the newest launcher, named when the game refuses a folder the
 /// launcher never registered. The product gives it (docs/layers.md#built-in-addresses); without

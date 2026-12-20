@@ -371,15 +371,15 @@ mod tests {
 
     #[test]
     fn storage_refusals_name_the_folder() {
-        let data = Path::new("/home/player/.local/share/dusk");
+        let data = Path::new("/home/player/.local/share/dusk-launcher");
         let game = Path::new("/mnt/nfs/survival");
         assert_eq!(
             unsupported_text(Some(data), data, false),
-            "Dusk can't use /home/player/.local/share/dusk: its file system isn't supported. Move the launcher's data to a local drive in Settings > About > Data folder."
+            "Dusk can't use /home/player/.local/share/dusk-launcher: its file system isn't supported. Move the launcher's data to a local drive in Settings > About > Data folder."
         );
         assert_eq!(
             unsupported_text(Some(data), data, true),
-            "Dusk can't use /home/player/.local/share/dusk: its file system isn't supported. Set DUSK_LAUNCHER_HOME to a folder on a local drive."
+            "Dusk can't use /home/player/.local/share/dusk-launcher: its file system isn't supported. Set DUSK_LAUNCHER_HOME to a folder on a local drive."
         );
         // An instance on NFS, with the data folder local: the instance is named, not the data.
         assert_eq!(
@@ -394,13 +394,13 @@ mod tests {
         // Without an environment override, point the player to the in-place Settings action.
         assert_eq!(
             unexpected_text(data, data, true, false),
-            "/home/player/.local/share/dusk is a link. In Settings > About > Data folder, choose Use real folder. Your files stay in place."
+            "/home/player/.local/share/dusk-launcher is a link. In Settings > About > Data folder, choose Use real folder. Your files stay in place."
         );
         assert_eq!(
             unexpected_text(data, data, true, true),
-            "/home/player/.local/share/dusk is a link. Set DUSK_LAUNCHER_HOME to the real folder."
+            "/home/player/.local/share/dusk-launcher is a link. Set DUSK_LAUNCHER_HOME to the real folder."
         );
-        let generic = "Refusing native cache cleanup at an unexpected file or link: /home/player/.local/share/dusk";
+        let generic = "Refusing native cache cleanup at an unexpected file or link: /home/player/.local/share/dusk-launcher";
         assert_eq!(unexpected_text(data, data, false, false), generic);
         let inner = data.join("native");
         assert!(unexpected_text(&inner, data, true, false).starts_with("Refusing native cache"));
@@ -408,18 +408,18 @@ mod tests {
         let game = Path::new("/home/player/games/survival");
         assert_eq!(
             unwritable("Permission denied", Some(game), data),
-            "Permission denied. Make sure your account can write to /home/player/games/survival and /home/player/.local/share/dusk, then try again."
+            "Permission denied. Make sure your account can write to /home/player/games/survival and /home/player/.local/share/dusk-launcher, then try again."
         );
         assert_eq!(
             unwritable("Permission denied", None, data),
-            "Permission denied. Make sure your account can write to /home/player/.local/share/dusk, then try again."
+            "Permission denied. Make sure your account can write to /home/player/.local/share/dusk-launcher, then try again."
         );
     }
 
     #[test]
     fn a_file_at_the_data_path_is_not_called_a_link() {
         let root = tempfile::tempdir().unwrap();
-        let data = root.path().join("dusk");
+        let data = root.path().join("dusk-launcher");
         std::fs::write(&data, b"").unwrap();
         assert!(
             unexpected_entry(&data, &data).starts_with("Refusing native cache cleanup"),

@@ -304,7 +304,7 @@ pub fn signed_digest(
         }
         Some(Channel::Snapshot) => {
             return Err(format!(
-                "{tag} is a snapshot build: only `dusk install {tag}` installs it."
+                "{tag} is a snapshot build: only `dusk-launcher install {tag}` installs it."
             ));
         }
         None => {}

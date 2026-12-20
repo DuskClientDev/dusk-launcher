@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Kārtošanas pogas",
   "dusk.extras.sort.tooltip": "Sakārto inventāru, lādes, mucas, ender lādes un shulker kastes radošā ciļņu secībā, apvienojot skursteņus.",
   "dusk.extras.sort_key": "Kārtošanas atslēga",
-  "dusk.extras.sort_key.tooltip": "Sakārto daļu zem kursora. Noklikšķiniet, pēc tam nospiediet taustiņu; Bēgšana to atraisa.",
   "dusk.extras.splitscreen": "Sadalīts ekrāns",
   "dusk.extras.splitscreen.tooltip": "Pasaulē cits kontrolieris var pievienoties kā jauns spēlētājs: nospiediet A, kad tas jautā, pēc tam izvēlieties profilu un vietu, kur spēlēt.",
   "dusk.extras.ui_sound_reserve": "Saglabājiet kanālus lietotāja interfeisa skaņām",

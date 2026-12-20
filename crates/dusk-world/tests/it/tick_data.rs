@@ -4,7 +4,7 @@ use dusk_core::{
 };
 use {
     dusk_core::nbt::{NamedTag, Tag},
-    dusk_world::{DATA_VERSION, chunk::ChunkData, tick_data, tick_data::TickKind},
+    dusk_world::{WORLD_DATA_VERSION, chunk::ChunkData, tick_data, tick_data::TickKind},
 };
 
 fn saved(pos: BlockPos) -> SavedTick {
@@ -19,7 +19,7 @@ fn root() -> NamedTag {
     NamedTag {
         name: "".into(),
         tag: Tag::compound([
-            ("DataVersion", Tag::Int(DATA_VERSION)),
+            ("DataVersion", Tag::Int(WORLD_DATA_VERSION)),
             ("xPos", Tag::Int(-1)),
             ("zPos", Tag::Int(-1)),
             ("sections", Tag::List(vec![])),

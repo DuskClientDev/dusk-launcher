@@ -1,10 +1,10 @@
 //! The Servers page: create a server in one dialog, then start, stop and watch it, give friends its
 //! address, manage who may join, change its settings, back it up and update it, all with buttons. Every
-//! action runs `dusk-server` or calls the running server's control API (`dusk_core::servers`).
+//! action runs `dusk-server` or calls the running server's control API (`dusk_launcher::servers`).
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
-use dusk_core::heads;
-use dusk_core::servers::{
+use dusk_launcher::heads;
+use dusk_launcher::servers::{
     self, Applied, Backup, Entry, Fix, NewServer, Problem, Status, World,
 };
 use dusk_theme::glass::radius;
@@ -901,7 +901,7 @@ impl Launcher {
             Vec::new()
         };
         let details = if glass {
-            dusk_core::worlds::list(&backend::game_home())
+            dusk_launcher::worlds::list(&backend::game_home())
                 .into_iter()
                 .map(|w| {
                     let line = format!("Dusk · {} · {}", tr(w.mode), bytes(w.size));
@@ -1293,7 +1293,10 @@ impl Launcher {
 
     /// A player's face, from the default skin their UUID picks (the server knows no other).
     pub(super) fn head(&mut self, uuid: &str, size: f32) -> Div {
-        let resources = servers::game_files(&servers::runtime_root(), "26.3");
+        let resources = servers::game_files(
+            &servers::runtime_root(),
+            dusk_platform::version::VERSION_ID,
+        );
         let face = self
             .servers
             .faces
@@ -1412,12 +1415,34 @@ impl Launcher {
         {
             page = page.child(self.problem_notice(p, cx));
         }
+        // The banner, with a "Hide" once it has been on screen a while: hiding it hides the
+        // sidebar's card too, for good. Nothing at all once hidden.
+        let partner = (!self.settings.partner_hidden).then(|| {
+            let mut slot = div().relative().w(px(600.)).child(super::partner::banner(
+                "partner-servers",
+                600.,
+                &t,
+            ));
+            if self.settings.partner_seen_secs >= super::partner::SEEN_BEFORE_HIDE {
+                slot = slot.child(
+                    super::partner::hide_button("partner-servers-hide", &t).on_click(cx.listener(
+                        |this, _: &ClickEvent, _, cx| {
+                            this.settings.partner_hidden = true;
+                            this.save_settings();
+                            cx.notify();
+                        },
+                    )),
+                );
+            }
+            slot
+        });
         if self.servers.list.is_empty() {
             return page
                 .child(centered(
                     tr("No server yet. Create one: it takes a few seconds, and with the defaults (accept Minecraft's terms, press Create) you get a friends-only survival world."),
                     &t,
-                ));
+                ))
+                .children(partner);
         }
         let mut list = div().flex().flex_col().border_t_1().border_color(t.rule);
         for (i, e) in self.servers.list.clone().into_iter().enumerate() {
@@ -1463,7 +1488,7 @@ impl Launcher {
                 &t,
             ));
         }
-        page.child(list)
+        page.child(list).children(partner)
     }
 
     fn add_server_folder(&mut self, cx: &mut Context<Self>) {

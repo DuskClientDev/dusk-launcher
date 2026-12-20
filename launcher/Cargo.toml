@@ -1,5 +1,5 @@
 [package]
-name = "dusk"
+name = "dusk-launcher"
 version = "0.2.0"
 edition = "2021"
 license = "LGPL-3.0-or-later"
@@ -53,13 +53,13 @@ clap_complete = "4"
 dusk-server-launch = { path = "../crates/dusk-server-launch" }
 dusk-theme = { path = "../crates/dusk-theme" }
 # The sunset scene, painted skies, rain and frosted glass (`scenery/`).
-dusk-scenery = { path = "scenery" }
+dusk-launcher-scenery = { path = "scenery" }
 # The engine, through the platform's public API (docs/layers.md): the pinned version, No AI, the preparer,
 # level.dat and servers.dat (the worlds and server lists of instances), and the official server's SRV record.
 dusk-platform = { path = "../crates/dusk-platform", features = ["prepare", "protocol", "world", "mod-build", "mod-index", "mod-prebuilt", "mod-runtime-process"] }
 dusk-cosmetics = { path = "../crates/dusk-cosmetics" }
 glam = "0.30"
-# `dusk mcp`: the Model Context Protocol, shared with dusk-ctl and dusk-server.
+# `dusk-launcher mcp`: the Model Context Protocol, shared with dusk-ctl and dusk-server.
 dusk-mcp = { path = "../crates/dusk-mcp" }
 # Join a friend: invite codes (the game does the joining).
 dusk-friends = { path = "../crates/dusk-friends" }
@@ -97,6 +97,9 @@ libc = "0.2"
 wgpu = { version = "=30.0.1", default-features = false, features = ["std", "vulkan", "gles"] }
 oo7 = { version = "0.6", default-features = false, features = ["async-std", "native_crypto"] }
 futures-lite = "2"
+# Steam's Game Mode: gamescope's monitor and its width, read before GPUI starts (`gamescope`). The
+# x11rb GPUI itself uses.
+x11rb = { version = "0.13", default-features = false, features = ["randr"] }
 [target.'cfg(target_os = "macos")'.dependencies]
 keyring = { version = "3", features = ["apple-native"] }
 # Decode Keychain OSStatus errors without matching localized error strings (account.rs).
@@ -133,6 +136,12 @@ syn = "2"
 # NoopTextSystem shapes deterministically (glass_server_dialog.rs's foot tests).
 gpui = { package = "gpui-fast", version = "0.1.13", features = ["test-support"] }
 
+# Same vendored mimalloc as the game workspace (see the root Cargo.toml): the registry
+# 0.1.49 build counts bits without POPCNT under MSVC, and `dusk-threads`' heap-owner
+# report uses the vendored `mi_thread_id` export.
+[patch.crates-io]
+libmimalloc-sys = { path = "../third_party/libmimalloc-sys" }
+
 [profile.release]
 strip = true
 
@@ -143,8 +152,5 @@ debug = "line-tables-only"
 
 # The scenery's pixel loops (blurring a sky, baking the frosted plates) are optimised in debug
 # builds too: unoptimised, one Blur step took 0.7-1 s and one Glass step 70 ms.
-[profile.dev.package.dusk-scenery]
+[profile.dev.package.dusk-launcher-scenery]
 opt-level = 3
-
-[lib]
-name = "dusk_core"

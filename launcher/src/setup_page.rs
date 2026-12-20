@@ -1,6 +1,6 @@
-//! The Windows setup window: `dusk-setup.exe` installs, `dusk.exe
+//! The Windows setup window: `dusk-launcher-setup.exe` installs, `dusk-launcher.exe
 //! uninstall` removes. The launcher's own sky and plates (docs/design-system.md, "Night"); the
-//! work is `dusk_core::installer`, on a thread, reported over a channel.
+//! work is `dusk_launcher::installer`, on a thread, reported over a channel.
 use crate::scene;
 use crate::shell::{c, text};
 use crate::sky::Sky;
@@ -12,10 +12,10 @@ use gpui::{
     div, prelude::*, px, size, App, Bounds, ClickEvent, Context, Div, PathPromptOptions, Render,
     Task, Window, WindowBounds, WindowOptions,
 };
-use dusk_core::backend::{self, Settings};
-use dusk_core::data_location::Roots;
-use dusk_core::i18n::{self, tr};
-use dusk_core::installer::{self, Mode, Options, Step};
+use dusk_launcher::backend::{self, Settings};
+use dusk_launcher::data_location::Roots;
+use dusk_launcher::i18n::{self, tr};
+use dusk_launcher::installer::{self, Mode, Options, Step};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
@@ -59,7 +59,7 @@ pub fn open(mode: Mode, cx: &mut App) {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             window_min_size: Some(size(px(760.), px(520.))),
             titlebar: Some(titlebar::options()),
-            app_id: Some("dusk".into()),
+            app_id: Some("dusk-launcher".into()),
             ..Default::default()
         },
         |window, cx| cx.new(|cx| Setup::new(mode, window, cx)),
@@ -91,6 +91,7 @@ fn setup_data_roots() -> Roots {
 
 impl Setup {
     fn new(mode: Mode, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        crate::startup::after_first_frame(window, crate::startup::cleanup_updates);
         let settings = Settings::load();
         i18n::set(settings.language());
         titlebar::apply_appearance(window, settings.appearance);
@@ -455,10 +456,13 @@ impl Render for Setup {
         glass_ui::set_on(t.glass);
         glass_ui::set_light(!t.dark);
         glass_ui::set_look(t.look);
-        crate::glass::begin_build(window);
+        // Defer atlas frees until a frame actually painted content, not a cached-layer replay.
+        let painted = crate::glass::begin_build(window);
         crate::glass::set_look(t.look);
         crate::glass::set_light(!t.dark);
-        self.sky.free_replaced(window);
+        if painted {
+            self.sky.free_replaced(window);
+        }
         // The launcher's own backdrop: the redesign's scene in the dark look, tinted by the
         // player's accent as the launcher tints it, and the dawn sky in the light one (the
         // redesign has no light scene yet). The setup therefore looks like the client it
@@ -494,6 +498,8 @@ impl Render for Setup {
             .size_full()
             .bg(t.side)
             .child(sky)
+            // Acknowledge content paints (including non-glass themes) so atlas frees are gated.
+            .child(crate::glass::content_paint_ack())
             .children(titlebar::render(&t, window))
             .child(
                 div()
@@ -518,7 +524,7 @@ mod data_folder_tests {
         const CHILD: &str = "DUSK_SETUP_DATA_TEST_CHILD";
         const LOCATION_FILE: &str = "DUSK_LAUNCHER_LOCATION_FILE";
         if env::var_os(CHILD).is_some() {
-            let roots = dusk_core::data_location::configured_roots()
+            let roots = dusk_launcher::data_location::configured_roots()
                 .unwrap()
                 .unwrap();
             assert_ne!(roots.launcher, roots.build);

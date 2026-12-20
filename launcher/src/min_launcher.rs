@@ -145,7 +145,7 @@ mod tests {
         assert!(!installs_now("0.2.79", min, game));
     }
 
-    /// A distribution's package (`/usr/bin/dusk`) is updated by its package manager.
+    /// A distribution's package (`/usr/bin/dusk-launcher`) is updated by its package manager.
     #[test]
     fn a_package_owned_launcher_does_not_restart_for_the_minimum() {
         let package = Now {

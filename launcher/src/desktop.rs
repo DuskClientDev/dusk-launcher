@@ -1,10 +1,10 @@
 //! Linux: the launcher puts itself in the applications menu. It writes
-//! `applications/dusk.desktop` (pointing at wherever the binary is now) and Dusk's
+//! `applications/dusk-launcher.desktop` (pointing at wherever the binary is now) and Dusk's
 //! icon into the `hicolor` theme, under `$XDG_DATA_HOME` (`~/.local/share` by default), so no root
 //! is needed; `dusk.desktop` (hidden from menus) gives the game's window its icon on Wayland.
 //! A release build writes it when it starts only if there is no entry yet or the one there starts
 //! a program that is gone ([`repair`]), so a development or test build never takes over a working
-//! entry. Turning the Settings switch on (or `dusk desktop-entry`) points it at this
+//! entry. Turning the Settings switch on (or `dusk-launcher desktop-entry`) points it at this
 //! binary whatever is there ([`install`]); the switch off and `desktop-entry --remove` take it all
 //! away again.
 use std::ffi::OsStr;
@@ -52,7 +52,7 @@ const ICONS: [(&str, &[u8]); 9] = [
     ),
 ];
 
-const LAUNCHER_ENTRY: &str = "dusk.desktop";
+const LAUNCHER_ENTRY: &str = "dusk-launcher.desktop";
 const GAME_ENTRY: &str = "dusk.desktop";
 const GAME_ENTRY_TEXT: &str = include_str!("../../packaging/linux/dusk.desktop");
 
@@ -107,7 +107,7 @@ pub fn launcher_entry(exe: &Path) -> String {
          Icon=dusk\n\
          Terminal=false\n\
          Categories=Game;\n\
-         StartupWMClass=dusk\n",
+         StartupWMClass=dusk-launcher\n",
         exec_value(exe),
         exe.display(),
         minecraft = dusk_platform::version::VANILLA_VERSION,
@@ -280,7 +280,7 @@ fn target_from(exe: &Path, appimage: Option<&Path>) -> PathBuf {
 }
 
 /// Registers the launcher whatever entry is there: for the player turning it on (the Settings
-/// switch, `dusk desktop-entry`).
+/// switch, `dusk-launcher desktop-entry`).
 pub fn install(exe: &Path) -> Result<bool, String> {
     let data = data_home().ok_or("No home folder to put the menu entry in.")?;
     install_in(&data, &target(exe)).map_err(|e| format!("{}: {e}", data.display()))
@@ -312,9 +312,9 @@ mod tests {
 
     #[test]
     fn exec_paths_are_quoted() {
-        let entry = launcher_entry(Path::new("/home/a b/Dusk \"x\"/dusk"));
-        assert!(entry.contains("Exec=\"/home/a b/Dusk \\\"x\\\"/dusk\"\n"));
-        assert!(entry.contains("TryExec=/home/a b/Dusk \"x\"/dusk\n"));
+        let entry = launcher_entry(Path::new("/home/a b/Dusk \"x\"/dusk-launcher"));
+        assert!(entry.contains("Exec=\"/home/a b/Dusk \\\"x\\\"/dusk-launcher\"\n"));
+        assert!(entry.contains("TryExec=/home/a b/Dusk \"x\"/dusk-launcher\n"));
         assert!(entry.contains("Icon=dusk\n"));
 
         let percent = launcher_entry(Path::new("/home/u/Downloads/Dusk%20Launcher.AppImage"));
@@ -361,16 +361,16 @@ mod tests {
     fn installs_follows_a_moved_binary_and_removes() {
         let data = std::env::temp_dir().join(format!("dusk-desktop-{}", std::process::id()));
         let _ = fs::remove_dir_all(&data);
-        assert!(install_in(&data, Path::new("/opt/a/dusk")).unwrap());
-        assert!(!install_in(&data, Path::new("/opt/a/dusk")).unwrap());
+        assert!(install_in(&data, Path::new("/opt/a/dusk-launcher")).unwrap());
+        assert!(!install_in(&data, Path::new("/opt/a/dusk-launcher")).unwrap());
         let png = data.join("icons/hicolor/48x48/apps/dusk.png");
         assert!(fs::read(&png).unwrap().starts_with(b"\x89PNG"));
         assert!(data
             .join("icons/hicolor/scalable/apps/dusk.svg")
             .exists());
-        assert!(install_in(&data, Path::new("/opt/b/dusk")).unwrap());
+        assert!(install_in(&data, Path::new("/opt/b/dusk-launcher")).unwrap());
         let entry = fs::read_to_string(data.join("applications").join(LAUNCHER_ENTRY)).unwrap();
-        assert!(entry.contains("Exec=\"/opt/b/dusk\""));
+        assert!(entry.contains("Exec=\"/opt/b/dusk-launcher\""));
         remove_in(&data).unwrap();
         assert!(!data.join("applications").join(LAUNCHER_ENTRY).exists());
         assert!(!png.exists());
@@ -380,15 +380,15 @@ mod tests {
 
     #[test]
     fn the_target_is_try_exec_else_the_first_word_of_exec() {
-        let ours = launcher_entry(Path::new("/opt/a b/dusk \"x\"/dusk"));
+        let ours = launcher_entry(Path::new("/opt/a b/dusk \"x\"/dusk-launcher"));
         assert_eq!(
             entry_target(&ours).as_deref(),
-            Some("/opt/a b/dusk \"x\"/dusk")
+            Some("/opt/a b/dusk \"x\"/dusk-launcher")
         );
         let without_try = ours.replace("TryExec=", "X-Old=");
         assert_eq!(
             entry_target(&without_try).as_deref(),
-            Some("/opt/a b/dusk \"x\"/dusk")
+            Some("/opt/a b/dusk \"x\"/dusk-launcher")
         );
         let wrapper = "[Desktop Entry]\nExec=flatpak run dev.dusk.Launcher %U\n";
         assert_eq!(entry_target(wrapper).as_deref(), Some("flatpak"));
@@ -409,7 +409,7 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         let (data, bin) = (root.join("data"), root.join("bin"));
         fs::create_dir_all(&bin).unwrap();
-        let installed = bin.join("dusk");
+        let installed = bin.join("dusk-launcher");
         fs::write(&installed, b"").unwrap();
         let entry = data.join("applications").join(LAUNCHER_ENTRY);
         let path = Some(bin.as_os_str());
@@ -420,7 +420,7 @@ mod tests {
         // Ours works: a build elsewhere leaves it alone.
         assert!(!needs_repair_in(&data, path));
         // So does one another launcher wrote, found on PATH or by its path.
-        fs::write(&entry, "[Desktop Entry]\nExec=dusk %U\n").unwrap();
+        fs::write(&entry, "[Desktop Entry]\nExec=dusk-launcher %U\n").unwrap();
         assert!(!needs_repair_in(&data, path));
         assert!(needs_repair_in(&data, None));
         // The program is gone (a deleted target/ folder, a moved binary): write it again.
@@ -437,7 +437,7 @@ mod tests {
     /// when the launcher exits.
     #[test]
     fn an_appimage_entry_starts_the_appimage() {
-        let exe = Path::new("/tmp/.mount_Dusk123/usr/bin/dusk");
+        let exe = Path::new("/tmp/.mount_Dusk123/usr/bin/dusk-launcher");
         let appimage = Path::new("/home/a b/Dusk.AppImage");
         assert_eq!(target_from(exe, Some(appimage)), appimage);
         assert_eq!(target_from(exe, None), exe);

@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Raða hnappa",
   "dusk.extras.sort.tooltip": "Raðar birgðum, kistum, tunnum, endakistum og shulkerboxum í skapandi flipa röð, sameinar stafla.",
   "dusk.extras.sort_key": "Flokkunarlykill",
-  "dusk.extras.sort_key.tooltip": "Raðar hlutanum undir bendilinn. Smelltu og ýttu síðan á takka; Escape losar það.",
   "dusk.extras.splitscreen": "Skiptiskjár",
   "dusk.extras.splitscreen.tooltip": "Í heimi getur annar stjórnandi tekið þátt sem nýr leikmaður: ýttu á A þegar hann spyr, veldu síðan prófíl og hvar á að spila.",
   "dusk.extras.ui_sound_reserve": "Haltu rásum fyrir HÍ hljóð",

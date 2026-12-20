@@ -1,24 +1,24 @@
-//! `dusk mcp`: the Model Context Protocol over stdin and stdout (JSON-RPC 2.0, one
+//! `dusk-launcher mcp`: the Model Context Protocol over stdin and stdout (JSON-RPC 2.0, one
 //! message per line), so AI agents can install, prepare and run Dusk. Every tool goes through
 //! `backend`. A server started here lives as long as the session. The running game's own tools
 //! come from its `dusk-ctl` as `game_*` (game_tools.rs).
 use crate::cli_tools;
 use crate::game_tools::{self, GameTools};
-use dusk_core::account::{self, Accounts, SignIn, SignInState};
-use dusk_core::backend::{self, Job, Logged};
-use dusk_core::instances;
-use dusk_core::jars::{self, Permission};
+use dusk_launcher::account::{self, Accounts, SignIn, SignInState};
+use dusk_launcher::backend::{self, Job, Logged};
+use dusk_launcher::instances;
+use dusk_launcher::jars::{self, Permission};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::time::Duration;
 
 /// What an agent reads before its first call.
-const INSTRUCTIONS: &str = concat!("Manage Dusk, a Rust reimplementation of Minecraft Java Edition: install versions, prepare them from the player's own Minecraft, start the client or a dedicated server. Every tool is a dusk CLI command of the same name (mods_search is dusk mods search). Once play started the game, or the player turned on Agent Control in a game they started, the game_* tools play it: game_state, game_ui (every widget of the open screen), game_click, game_goto, game_screenshot... ", dusk_mcp::untrusted_rule!());
+const INSTRUCTIONS: &str = concat!("Manage Dusk, a Rust reimplementation of Minecraft Java Edition: install versions, prepare them from the player's own Minecraft, start the client or a dedicated server. Every tool is a dusk-launcher CLI command of the same name (mods_search is dusk-launcher mods search). Once play started the game, or the player turned on Agent Control in a game they started, the game_* tools play it: game_state, game_ui (every widget of the open screen), game_click, game_goto, game_screenshot... ", dusk_mcp::untrusted_rule!());
 
 /// The revisions this server advertises: `dusk_mcp` serves them (`2026-07-28` stateless,
 /// `2025-06-18` for the clients that still open with `initialize`).
 fn server() -> dusk_mcp::Server<'static> {
-    dusk_mcp::Server::new("dusk", backend::VERSION, INSTRUCTIONS)
+    dusk_mcp::Server::new("dusk-launcher", backend::VERSION, INSTRUCTIONS)
 }
 
 struct Session {
@@ -36,7 +36,7 @@ fn session_tools() -> Value {
     let none = json!({ "type": "object", "properties": {} });
     let jar_downloads = json!({ "type": "boolean", "description": "Explicit consent to download missing original Java asset/data jars from Modrinth for this launch. Default: false; verified cached jars work offline." });
     json!([
-        { "name": "play", "description": "Start the Dusk client (a game window on the player's screen) under agent control: the game_* tools then play it. Returns once it has started; game_wait_ready waits for the world. CLI: dusk play",
+        { "name": "play", "description": "Start the Dusk client (a game window on the player's screen) under agent control: the game_* tools then play it. Returns once it has started; game_wait_ready waits for the world. CLI: dusk-launcher play",
           "inputSchema": { "type": "object", "properties": { "version": version,
             "allow_jar_downloads": jar_downloads,
             "instance": { "type": "string", "description": "The instance to play, by name or id (instance_list). Default: the selected one." },
@@ -47,7 +47,7 @@ fn session_tools() -> Value {
             "offscreen": { "type": "boolean", "description": "Render without showing a window (game_screenshot still works)." },
             "arg": { "type": "array", "items": { "type": "string" }, "description": "Extra game arguments, passed through as-is (for example \"--server-thread\"). They decide what the game joins, reads, writes and deletes (--server, --session-file, --smoke-report): needs confirm, only when the player asks." },
             "confirm": { "type": "boolean", "description": "true once the player agreed to the extra game arguments in arg." } } } },
-        { "name": "server", "description": "Start a Dusk dedicated server. It runs until server_stop or the end of this MCP session. Requires agreeing to the Minecraft EULA. CLI: dusk server",
+        { "name": "server", "description": "Start a Dusk dedicated server. It runs until server_stop or the end of this MCP session. Requires agreeing to the Minecraft EULA. CLI: dusk-launcher server",
           "inputSchema": { "type": "object", "properties": { "version": version, "allow_jar_downloads": jar_downloads, "dir": { "type": "string", "description": "The server's folder. Default: the launcher's server folder." }, "accept_eula": { "type": "boolean", "description": "Agree to the Minecraft EULA (https://aka.ms/MinecraftEULA) on the player's behalf. Only with their consent." } } } },
         { "name": "server_command", "description": "Send a console command to the server started with server (for example \"list\" or \"say hello\"), and return the lines it printed in reply. A console command runs at full permission, so it needs confirm: true, once the player agreed to this command.",
           "annotations": { "destructiveHint": true },
@@ -55,8 +55,8 @@ fn session_tools() -> Value {
         { "name": "server_log", "description": "The most recent lines of the server's console.",
           "inputSchema": { "type": "object", "properties": { "lines": { "type": "integer", "minimum": 1, "maximum": 2000, "description": "How many lines (default 50)." } } } },
         { "name": "server_stop", "description": "Stop the server started with server cleanly (it saves the world), killing it if it does not stop within 30 seconds.", "inputSchema": none },
-        { "name": "account_list", "description": "The Microsoft accounts signed in to the launcher (names and UUIDs, never tokens), which one the game plays as (none = the first), and how a sign-in started with account_sign_in is going. CLI: dusk account list", "inputSchema": none },
-        { "name": "account_sign_in", "description": "Start signing in a Microsoft account: returns a link and a code the player enters in their browser. The sign-in finishes in the background; check it with account_list. Only when the player asks to sign in. CLI: dusk account sign-in", "inputSchema": none },
+        { "name": "account_list", "description": "The Microsoft accounts signed in to the launcher (names and UUIDs, never tokens), which one the game plays as (none = the first), and how a sign-in started with account_sign_in is going. CLI: dusk-launcher account list", "inputSchema": none },
+        { "name": "account_sign_in", "description": "Start signing in a Microsoft account: returns a link and a code the player enters in their browser. The sign-in finishes in the background; check it with account_list. Only when the player asks to sign in. CLI: dusk-launcher account sign-in", "inputSchema": none },
     ])
 }
 
@@ -129,7 +129,7 @@ impl Session {
                 }
                 let instance = instances::for_launch(arg_str(args, "instance"))?;
                 let tag = instance.resolve_version(arg_str(args, "version"))?;
-                let mut cmd = backend::client(&tag)?;
+                let (mut cmd, recheck) = backend::client_with_recheck(&tag)?;
                 instances::apply(&mut cmd, &instance)?;
                 cmd.args(game_tools::control_args());
                 if let Some(world) = arg_str(args, "world") {
@@ -144,8 +144,8 @@ impl Session {
                     backend::join_friend(&mut cmd, code)?;
                 }
                 if let Some(server) = arg_str(args, "server") {
-                    let list = dusk_core::server_list::List::load(&instance.home);
-                    let ip = dusk_core::server_list::find(&list, server)
+                    let list = dusk_launcher::server_list::List::load(&instance.home);
+                    let ip = dusk_launcher::server_list::find(&list, server)
                         .map_or_else(|_| server.to_string(), |(_, s)| s.ip);
                     cmd.arg("--server").arg(ip);
                 }
@@ -159,6 +159,13 @@ impl Session {
                 )
                 .map_err(|error| error.to_string())?;
                 let client = Logged::start(Job::Client, cmd)?;
+                // The game started on a kept ownership answer: ask again beside it, as CLI
+                // Play does (`attached_with_recheck`), so a "no" blocks the next Play.
+                if let Some(uuid) = recheck {
+                    std::thread::spawn(move || {
+                        let _ = account::session::recheck_with_progress(&uuid, &|_| {});
+                    });
+                }
                 // Started once its control socket answers, as dusk-ctl launch waits.
                 let deadline = std::time::Instant::now() + Duration::from_secs(120);
                 while !game_tools::listening() {
@@ -551,7 +558,7 @@ mod tests {
         );
         assert_eq!(
             reply["result"]["_meta"][dusk_mcp::SERVER_INFO_KEY]["name"],
-            "dusk"
+            "dusk-launcher"
         );
     }
 }

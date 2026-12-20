@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packages the macOS launcher: Dusk.app (the binary, Info.plist, the icon), signed, then the
-# two release assets, dusk-macos-ARCH.zip (what the launcher updates itself from;
-# older launchers find the binary inside it) and dusk-macos-ARCH.dmg (the installer:
+# two release assets, dusk-launcher-macos-ARCH.zip (what the launcher updates itself from;
+# older launchers find the binary inside it) and dusk-launcher-macos-ARCH.dmg (the installer:
 # the app and an Applications link over a background, to drag one onto the other). ARCH is the
 # binary's: arm64 (Apple Silicon, the default) or x64 (Intel).
 #
@@ -26,14 +26,14 @@ case "$arch" in
 esac
 # The asset names say which Macs the binary runs on: it must be built for that processor.
 [[ "$(lipo -archs "$binary")" == "$cpu" ]] || { echo "$binary is $(lipo -archs "$binary"), not $cpu" >&2; exit 1; }
-zip=dusk-macos-$arch.zip
-dmg=$out/dusk-macos-$arch.dmg
+zip=dusk-launcher-macos-$arch.zip
+dmg=$out/dusk-launcher-macos-$arch.dmg
 app=$out/Dusk.app
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$binary" "$app/Contents/MacOS/dusk"
-chmod 755 "$app/Contents/MacOS/dusk"
+cp "$binary" "$app/Contents/MacOS/dusk-launcher"
+chmod 755 "$app/Contents/MacOS/dusk-launcher"
 cp "$here/../icons/dusk.icns" "$app/Contents/Resources/dusk.icns"
 sed "s/@VERSION@/$version/g" "$here/Info.plist" > "$app/Contents/Info.plist"
 printf 'APPL????' > "$app/Contents/PkgInfo"
@@ -53,7 +53,7 @@ codesign --verify --strict --verbose=2 "$app"
 if [[ "$cpu" == arm64 && "$(sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ]]; then
   echo "an arm64 app on an Intel Mac: not started"
 else
-  "$app/Contents/MacOS/dusk" --version
+  "$app/Contents/MacOS/dusk-launcher" --version
 fi
 notarize=$([[ "$identity" != "-" && -n "${MACOS_NOTARY_PROFILE:-}" ]] && echo yes || true)
 # The app first, so the zip and the .dmg both carry it stapled.

@@ -57,7 +57,7 @@ pub(super) fn agent(url: &str) -> ureq::Agent {
     dusk_port_pack::net::keep(slot, spec.as_deref(), |proxy| {
         let builder = ureq::AgentBuilder::new()
             .user_agent(&format!(
-                "{} dusk/{} (github.com/{})",
+                "{} dusk-launcher/{} (github.com/{})",
                 crate::backend::REPO,
                 crate::backend::VERSION,
                 crate::backend::REPO

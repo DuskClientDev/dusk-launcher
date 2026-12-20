@@ -5,12 +5,14 @@ use crate::i18n::trf;
 use crate::{account, mojang, sources};
 use dusk_platform::{prepare, prepared_files};
 use std::fs;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
+pub mod prepare_job;
 mod prepare_store;
 use prepare_store::{prepare_minecraft_dir, OwnerDownload, PrepareMinecraft};
 
@@ -57,12 +59,16 @@ pub struct Release {
     /// signature are there, while `tag` is the version it installs as (`nightly-2026-10-28-0c02067`).
     /// None for a release.
     pub nightly: Option<String>,
+    /// The Minecraft version the build plays, as the signed list names it (`dist::Tag::minecraft`);
+    /// None when the list doesn't say. The Versions page groups builds by it.
+    pub minecraft: Option<String>,
 }
 
 pub mod api_fallback;
 mod look_settings;
 mod play_log;
 mod play_step_log;
+mod process_output;
 mod release_assets;
 mod release_notes;
 pub use play_step_log::{format_play_duration, play_step, PlayStepFailure, PlayStepTimer};
@@ -101,7 +107,7 @@ const fn platform_assets(os: &str, arch: &str) -> Option<(&'static str, &'static
 /// Both follow this launcher's own architecture. An x64 launcher on a Windows ARM64 PC (under
 /// emulation) keeps updating itself, installing games and building native mods as x64, so a player
 /// whose emulated setup works is never moved to an ARM64 build by an update. The ARM64 launcher is
-/// what `dusk-setup-arm64.exe` installs.
+/// what `dusk-launcher-setup-arm64.exe` installs.
 const OWN_ASSETS: Option<(&str, &str)> =
     platform_assets(std::env::consts::OS, std::env::consts::ARCH);
 /// The game build this launcher installs, None where Dusk has none.
@@ -456,14 +462,14 @@ const fn game_fallback_for(os: &str, arch: &str) -> Option<&'static str> {
 /// one file. A launcher running from one updates by replacing that file ([`appimage_path`]), so it
 /// needs this archive rather than the platform's `.tar.gz`.
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub const LAUNCHER_APPIMAGE_ASSET: Option<&str> = Some("dusk-linux-x86_64.AppImage");
+pub const LAUNCHER_APPIMAGE_ASSET: Option<&str> = Some("dusk-launcher-linux-x86_64.AppImage");
 #[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
 pub const LAUNCHER_APPIMAGE_ASSET: Option<&str> = None;
 
 pub(crate) const LAUNCHER_BINARY: &str = if cfg!(windows) {
-    "dusk.exe"
+    "dusk-launcher.exe"
 } else {
-    "dusk"
+    "dusk-launcher"
 };
 
 pub(crate) const CLIENT: &str = if cfg!(windows) {
@@ -477,7 +483,7 @@ pub(crate) const CLIENT: &str = if cfg!(windows) {
 pub(crate) fn agent(url: &str) -> ureq::Agent {
     crate::proxy::agent(
         ureq::AgentBuilder::new()
-            .user_agent(&format!("dusk/{VERSION}"))
+            .user_agent(&format!("dusk-launcher/{VERSION}"))
             .https_only(!crate::proxy::loopback(url))
             // A loopback agent must not follow redirects itself: `https_only` is off for its
             // plain-http hop, so ureq would follow on to a plain-http remote address unchecked.
@@ -772,6 +778,7 @@ pub(crate) fn parse_releases(
             }),
             prerelease: false,
             nightly: None,
+            minecraft: t.minecraft.clone(),
         })
         .collect();
     // Stable: tags that compare equal keep the list's order.
@@ -862,13 +869,12 @@ pub fn installable_updates(releases: &[Release]) -> Vec<Release> {
 /// How often a launcher left open looks for new releases: they come out several times a day.
 pub const CHECK_EVERY: std::time::Duration = std::time::Duration::from_secs(30 * 60);
 
-/// The community and website links and the official server's address, from
+/// The community, sponsor and website links and the official server's address, from
 /// `launcher/links.json` on main, so they can change without a launcher release. An empty address
 /// hides its button (an empty `official_server`: no official server offered).
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Links {
     pub discord: String,
-    #[serde(default)]
     pub sponsor: String,
     pub website: String,
     /// A roadmap page (empty: no button).
@@ -924,7 +930,11 @@ impl Links {
                         || url.is_empty()
                         || crate::browser::details::https(url).is_some()
                     {
-                        *slot = url.to_string();
+                        *slot = if key == "official_server" {
+                            url.to_string()
+                        } else {
+                            migrated_link(url)
+                        };
                     }
                 }
             }
@@ -942,6 +952,17 @@ impl Links {
             }
         }
         links
+    }
+}
+
+/// Moves a link off the pre-GitHub host: the signed list still carries the docs
+/// address in its old form ([`GITLAB_REPO_PREFIX`]), and until it is republished
+/// every launcher reading it would open the old host. Other projects' addresses
+/// on that host are untouched.
+fn migrated_link(url: &str) -> String {
+    match url.strip_prefix(dusk_addresses::GITLAB_REPO_PREFIX) {
+        Some(rest) => format!("{}{rest}", dusk_addresses::GITHUB_REPO_PREFIX),
+        None => url.to_string(),
     }
 }
 
@@ -973,7 +994,7 @@ pub fn data_dir() -> PathBuf {
     }
     dirs::data_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("dusk")
+        .join("dusk-launcher")
 }
 
 /// A canonical path without Windows' verbatim prefix: `canonicalize` gives `\\?\C:\...` there,
@@ -1064,7 +1085,7 @@ fn short_path(path: &Path) -> Option<PathBuf> {
     (got != 0 && got < need).then(|| PathBuf::from(std::ffi::OsString::from_wide(&buf[..got])))
 }
 
-fn versions_dir() -> PathBuf {
+pub(crate) fn versions_dir() -> PathBuf {
     data_dir().join("versions")
 }
 
@@ -1308,6 +1329,13 @@ fn pinned_file(
 /// Downloads one build the operation's list offers (or a snapshot named by its tag, signed for
 /// it by the current release keys), checks it and unpacks it; `progress` gets the fraction done.
 pub fn install(release: &Release, progress: impl Fn(f32)) -> Result<(), String> {
+    crate::launcher_log::info("Install: resolving the game build");
+    let result = install_release(release, progress);
+    crate::launcher_log::outcome("Install game build", result.is_ok());
+    result
+}
+
+fn install_release(release: &Release, progress: impl Fn(f32)) -> Result<(), String> {
     let tag = release.tag.as_str();
     let settings = Settings::load();
     let assets = game_assets_for(
@@ -1366,7 +1394,7 @@ fn listed_asset<'a>(
 }
 
 mod developer_play;
-pub use developer_play::client_as;
+pub use developer_play::{client_as, client_as_with_recheck};
 
 /// Downloads `release`'s archive for this platform, checks it against `sha256` (its signed
 /// checksum), and unpacks it as the installed version `tag`.
@@ -1458,6 +1486,15 @@ pub fn prepared_in(tag: &str) -> String {
     crate::native_mods::about(tag).map_or_else(|| tag.to_owned(), |about| about.base)
 }
 
+/// The version `prepare --version <tag>` prepares, and the native build it prepares it for when
+/// they differ: a native build reads its base's prepared files ([prepared_in]), so preparing the
+/// build prepares the base, and the command names both.
+pub fn prepare_target(tag: &str) -> (String, Option<String>) {
+    let prepared = prepared_in(tag);
+    let native = (prepared != tag).then(|| tag.to_owned());
+    (prepared, native)
+}
+
 fn resources_at(dir: &Path) -> PathBuf {
     dir.join(".local/dusk-client").join(game_version_at(dir))
 }
@@ -1540,6 +1577,28 @@ fn checked_prepared(
     prepared
 }
 
+/// Marks `tag`'s prepared resources (its base's, for a native build) as needing a new
+/// preparation: the game refused them, though they looked whole here. Without the manifest
+/// [`is_prepared`] says no and the preparer redoes every step instead of keeping earlier output.
+pub fn unprepare(tag: &str) -> Result<(), String> {
+    let manifest = resources(tag).join(RESOURCES_MANIFEST);
+    let removed = match fs::remove_file(&manifest) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            Err(format!("{}: {e}", manifest.display()))
+        }
+        _ => Ok(()),
+    };
+    forget_prepared();
+    removed
+}
+
+/// Whether a game that ended with `summary` (its crash report's error) stopped because its
+/// prepared resources are missing, damaged or from another version: every such refusal of the
+/// game names the preparer, which the launcher runs itself.
+pub fn crash_needs_prepare(summary: &str) -> bool {
+    summary.contains("dusk-prepare")
+}
+
 /// Drops what [`is_prepared`] remembers: a preparation, install or removal changed the disk.
 pub fn forget_prepared() {
     lock_prepared(&PREPARED).0.clear();
@@ -1549,7 +1608,7 @@ pub fn forget_prepared() {
 /// document and no top-level table a killed preparation or an interrupted
 /// copy left empty. Such a folder used to count as prepared, so Play started
 /// the game on it and the loader crashed on the empty file.
-fn prepared_at(resources: &Path) -> bool {
+pub(crate) fn prepared_at(resources: &Path) -> bool {
     if read_json(&resources.join(RESOURCES_MANIFEST)).is_none() {
         return false;
     }
@@ -1802,10 +1861,18 @@ pub(crate) fn copy_dir_except(from: &Path, to: &Path, skip: Option<&Path>) -> st
 fn reuse_prepared(versions: &Path, tag: &str) -> Option<String> {
     let target = versions.join(tag);
     let to = resources_at(&target);
+    let version = game_version_at(&target);
+    // The staging folders killed copies left beside it, from earlier starts: removed, so they
+    // neither pile up nor make the next copy start beside one. A copy still running is left be.
+    let copying = sweep_copy_partials(to.parent().unwrap_or(&to), &version, process_alive);
+    // A native build reads its base's prepared files (`resources`): its own folder is never
+    // opened, so copying into it would only repeat every start until one copy finishes.
+    if crate::native_mods::is_native(tag) || copying {
+        return None;
+    }
     if to.join(RESOURCES_MANIFEST).exists() {
         return None;
     }
-    let version = game_version_at(&target);
     for other in installed_in(versions).into_iter().filter(|t| t != tag) {
         let source = versions.join(&other);
         if game_version_at(&source) != version {
@@ -1827,6 +1894,56 @@ fn reuse_prepared(versions: &Path, tag: &str) -> Option<String> {
         static COPIES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let n = COPIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let partial = to.with_file_name(format!(".{version}.partial-{}-{n}", std::process::id()));
+        let lock = partial.with_file_name(format!(
+            "{}.lock",
+            partial.file_name().unwrap_or_default().to_string_lossy()
+        ));
+        if let Some(parent) = to.parent() {
+            if fs::create_dir_all(parent).is_err() {
+                return None;
+            }
+        }
+        // Held for the copy's lifetime, so a sweep tells this copy from a killed one by its
+        // lock, not by its pid (which another process may reuse). Skip the copy if the lock
+        // cannot be taken rather than proceeding unlocked.
+        let Ok(held) = fs::OpenOptions::new()
+            .create(true)
+            .write(true)
+            .truncate(false)
+            .open(&lock)
+        else {
+            return None;
+        };
+        if held.try_lock().is_err() {
+            return None;
+        }
+        // Removed however this copy ends, a panic included: a failed copy never stays behind.
+        struct RemoveOnDrop {
+            partial: PathBuf,
+            lock: PathBuf,
+            held: Option<fs::File>,
+        }
+        impl Drop for RemoveOnDrop {
+            fn drop(&mut self) {
+                let _ = fs::remove_dir_all(&self.partial);
+                #[cfg(unix)]
+                {
+                    let _ = fs::remove_file(&self.lock);
+                    self.held.take();
+                }
+                #[cfg(not(unix))]
+                {
+                    // Closed first: Windows refuses to remove a file still open.
+                    self.held.take();
+                    let _ = fs::remove_file(&self.lock);
+                }
+            }
+        }
+        let _staged = RemoveOnDrop {
+            partial: partial.clone(),
+            lock,
+            held: Some(held),
+        };
         let _ = fs::remove_dir_all(&partial);
         // Without the data file: it names its own root, so the copy could not use it.
         let data_file = from.join(prepared_files::FILE_NAME);
@@ -1837,7 +1954,6 @@ fn reuse_prepared(versions: &Path, tag: &str) -> Option<String> {
             let _ = fs::remove_dir_all(&to);
             fs::rename(&partial, &to).map(|_| true)
         });
-        let _ = fs::remove_dir_all(&partial);
         match copied {
             Ok(true) => return Some(other),
             Ok(false) => return None,
@@ -1845,6 +1961,68 @@ fn reuse_prepared(versions: &Path, tag: &str) -> Option<String> {
         }
     }
     None
+}
+
+/// Removes the staging folders a killed copy of `version`'s resources left beside it
+/// (`.<version>.partial-<pid>-<n>` and any orphaned `.lock` files), whose copy is gone. Returns
+/// whether a copy of a running process is there, which this start leaves alone.
+fn sweep_copy_partials(parent: &Path, version: &str, alive: impl Fn(u32) -> bool) -> bool {
+    let prefix = format!(".{version}.partial-");
+    let mut partials = std::collections::BTreeSet::new();
+    for entry in fs::read_dir(parent).into_iter().flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with(&prefix) {
+            continue;
+        }
+        let stem = name.strip_suffix(".lock").unwrap_or(&name);
+        partials.insert(stem.to_owned());
+    }
+    let mut running = false;
+    for name in partials {
+        let rest = &name[prefix.len()..];
+        let partial = parent.join(&name);
+        let lock = parent.join(format!("{name}.lock"));
+        // A copy holds its lock file while it runs; a killed copy's is free. One from an older
+        // launcher has none, and its pid is all there is to go on.
+        match fs::File::open(&lock) {
+            Ok(file) => {
+                if file.try_lock().is_err() {
+                    running = true;
+                    continue;
+                }
+                // Keep the lock held while removing the staging folder so a new copy with a
+                // recycled pid and counter cannot recreate it in the gap.
+                let _ = fs::remove_dir_all(&partial);
+                #[cfg(unix)]
+                {
+                    let _ = fs::remove_file(&lock);
+                    drop(file);
+                }
+                #[cfg(not(unix))]
+                {
+                    // Closed first: Windows refuses to remove a file still open.
+                    drop(file);
+                    let _ = fs::remove_file(&lock);
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                let copying = rest
+                    .split('-')
+                    .next()
+                    .and_then(|pid| pid.parse::<u32>().ok())
+                    .is_some_and(&alive);
+                if copying {
+                    running = true;
+                } else {
+                    let _ = fs::remove_dir_all(&partial);
+                }
+            }
+            Err(_) => {
+                running = true;
+            }
+        }
+    }
+    running
 }
 
 /// What an install does once its folder is in place (an imported build's too, `build_import`):
@@ -2061,9 +2239,10 @@ fn refill_own_store(tag: &str) {
     else {
         return;
     };
-    let fetch = crate::downloads::install_metadata;
+    let cancel = AtomicBool::new(false);
+    let fetch = |url: &str| crate::downloads::install_metadata_with(url, &cancel);
     if let Err(e) =
-        download_for_owner(&pins, &own, &fetch, &|line| eprintln!("{line}")).into_result()
+        download_for_owner(&pins, &own, &fetch, &cancel, &|line| eprintln!("{line}")).into_result()
     {
         eprintln!("{tag}: the missing assets were not downloaded: {e}");
     }
@@ -2167,31 +2346,17 @@ pub fn default_minecraft_dir() -> Option<PathBuf> {
         .find(|dir| dir.is_dir())
 }
 
-fn found(program: &str, arg: &str) -> bool {
-    crate::process::command(program)
-        .arg(arg)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok()
-}
-
-fn python() -> Option<&'static str> {
+fn python(stop: &prepare_job::Stop<'_>) -> Option<&'static str> {
     let candidates: &[&'static str] = if cfg!(windows) {
         &["py", "python"]
     } else {
         &["python3", "python"]
     };
-    candidates.iter().copied().find(|p| found(p, "--version"))
-}
-
-/// How a version's resources are prepared.
-pub enum Preparer {
-    /// dusk-prepare, linked into the launcher: the version ships the same preparer sources.
-    InProcess(prepare::Options),
-    /// The version's own preparer: its dusk-prepare binary when its sources differ from the
-    /// launcher's (a newer or older release), or the Python script of versions made before it.
-    Process(Command),
+    candidates.iter().copied().find(|p| {
+        let mut cmd = crate::process::command(p);
+        cmd.arg("--version");
+        prepare_job::execute(cmd, Some(&mut |_, _| {}), stop).is_ok()
+    })
 }
 
 /// The version's dusk-prepare binary, when it ships one.
@@ -2211,11 +2376,13 @@ fn download_for_owner(
     pins: &sources::Pins,
     dir: &Path,
     fetch: sources::Fetch,
+    cancel: &AtomicBool,
     log: &dyn Fn(String),
 ) -> OwnerDownload {
     let mut accounts = account::Accounts::load();
-    // Any account that owns the game may download it (`launch`), not only the one that plays.
-    let pass = account::launch(
+    // Any account that owns the game may download it, not only the one that plays; a kept
+    // trusted answer lets Play start but does not authorize a download, so ask afresh.
+    let pass = account::launch_fresh(
         &account::Endpoints::live(),
         account::client_id().as_deref(),
         account::store(),
@@ -2225,7 +2392,8 @@ fn download_for_owner(
         log(format!("Dusk: the accounts are not saved: {e}"));
     }
     let verified = matches!(pass, Ok(account::Launch { owner: Some(_), .. }));
-    match download_for(pins, dir, pass, !accounts.accounts.is_empty(), fetch, log) {
+    let signed_in = !accounts.accounts.is_empty();
+    match download_for(pins, dir, pass, signed_in, fetch, cancel, log) {
         Ok(()) => OwnerDownload::Ok,
         Err(e) if verified => OwnerDownload::Failed(e),
         Err(e) => OwnerDownload::Unavailable(e),
@@ -2243,7 +2411,7 @@ pub fn download_version_for_owner(
     let dir = data_dir().join("minecraft");
     let fetch = crate::downloads::install_metadata;
     let pins = sources::Pins::for_version(id, manifest_sha1);
-    download_for_owner(&pins, &dir, &fetch, log)
+    download_for_owner(&pins, &dir, &fetch, &mojang::CANCEL, log)
         .into_result()
         .map_err(|e| e.trim_start_matches("\n  • ").to_string())?;
     Ok(dir)
@@ -2352,6 +2520,7 @@ fn download_for(
     pass: Result<account::Launch, account::NoOwner>,
     signed_in: bool,
     fetch: sources::Fetch,
+    cancel: &AtomicBool,
     log: &dyn Fn(String),
 ) -> Result<(), String> {
     let v = &pins.version;
@@ -2369,9 +2538,9 @@ fn download_for(
                 sources::Os::MacOs => "osx",
                 sources::Os::Windows => "windows",
             };
-            mojang::download_http(pins, dir, os, mojang::JOBS, fetch, &mojang::CANCEL, log).map_err(|e| {
-                format!("\n  • Dusk tried to download {v} from Mojang for {name}, but: {e}")
-            })
+             mojang::download_http(pins, dir, os, mojang::JOBS, fetch, cancel, log).map_err(|e| {
+                 format!("\n  • Dusk tried to download {v} from Mojang for {name}, but: {e}")
+             })
         }
         // An owner by its last answer, who can't be asked now.
         Ok(pass) => Err(format!(
@@ -2409,13 +2578,12 @@ fn java(
     games: &[PathBuf],
     manifest: &Path,
     log: &dyn Fn(String),
+    stop: &prepare_job::Stop<'_>,
 ) -> Result<PathBuf, String> {
-    let find = if compiler {
-        prepare::java::find
-    } else {
-        prepare::java::find_runtime
+    let find = |homes: &[PathBuf]| {
+        prepare::java::find_with_probe(major, homes, compiler, &|cmd| prepare_job::probe(cmd, stop))
     };
-    if let Ok(jdk) = find(major, &[]) {
+    if let Ok(jdk) = find(&[]) {
         return Ok(jdk.home());
     }
     let mut runtimes: Vec<PathBuf> = Vec::new();
@@ -2427,10 +2595,13 @@ fn java(
             runtimes.push(home);
         }
     }
-    let missing = match find(major, &runtimes) {
+    let missing = match find(&runtimes) {
         Ok(jdk) => return Ok(jdk.home()),
         Err(e) => e,
     };
+    if stop.requested() {
+        return Err(prepare_job::cancelled());
+    }
     let component = read_json(manifest)
         .and_then(|json| json["javaVersion"]["component"].as_str().map(String::from))
         .ok_or_else(|| missing.clone())?;
@@ -2441,15 +2612,16 @@ fn java(
             "{missing}\n  • Minecraft's own Java from Mojang needs glibc ({GLIBC_LOADER} is missing; on NixOS, enable programs.nix-ld), so install compatible Java instead."
         ));
     }
-    let fetch = crate::downloads::install_metadata;
+    let cancel = stop.downloads();
+    let fetch = |url: &str| crate::downloads::install_metadata_with(url, cancel);
     let runtime = data_dir().join("minecraft").join("runtime");
-    let home = mojang::java_runtime_http(&component, &runtime, mojang::JOBS, &fetch, &mojang::CANCEL, log)
+    let home = mojang::java_runtime_http(&component, &runtime, mojang::JOBS, &fetch, cancel, log)
         .map_err(|e| {
         format!("{missing}\n  • Dusk also tried to download Minecraft's own Java from Mojang, but: {e}")
     })?;
     // On macOS the download's Java home is inside its jre.bundle (#17894).
     let home = prepare::java::runtime_home(&home).unwrap_or(home);
-    find(major, &[home]).map(|jdk| jdk.home())
+    find(&[home]).map(|jdk| jdk.home())
 }
 
 /// The dynamic loader glibc programs on x86-64 Linux start through.
@@ -2550,12 +2722,13 @@ pub fn prepare_offers_mojang() -> bool {
 /// Java (and Python, for versions before dusk-prepare). Also returns the Minecraft folder
 /// to prepare from: `minecraft`, or the files another launcher keeps, linked into the official
 /// launcher's layout (sources.rs).
-pub fn preparer(
+fn preparer(
     tag: &str,
     minecraft: &Path,
     from: MinecraftFrom,
     log: &dyn Fn(String),
-) -> Result<(Preparer, PathBuf), String> {
+    stop: &prepare_job::Stop<'_>,
+) -> Result<(Command, PathBuf), String> {
     set_prepare_step(PrepareStep::Files);
     // Deleted while the window was open: never the folder's OS error from the steps below.
     if !is_installed(tag) {
@@ -2570,6 +2743,7 @@ pub fn preparer(
     let pins = read_json(&dir.join("research-lock.json"))
         .and_then(|lock| sources::Pins::read(&lock))
         .ok_or("The version's research-lock.json doesn't pin the Minecraft files")?;
+    let cancel = stop.downloads();
     let minecraft = {
         let own = data_dir().join("minecraft");
         let mut known = vec![("Dusk's own download", own.clone())];
@@ -2578,7 +2752,7 @@ pub fn preparer(
                 .map(|f| sources::known_folders(sources::Os::current(), &f))
                 .unwrap_or_default(),
         );
-        let fetch = crate::downloads::install_metadata;
+        let fetch = |url: &str| crate::downloads::install_metadata_with(url, cancel);
         let linked = data_dir().join(sources::LINKED);
         // Reused game files need only the assets: a folder missing libraries still has them.
         // Otherwise a library this version already imported needn't be in the folder.
@@ -2596,7 +2770,7 @@ pub fn preparer(
                 from,
             },
             &fetch,
-            &download_for_owner,
+            &|pins, dir, fetch, log| download_for_owner(pins, dir, fetch, cancel, log),
             log,
         )?
     };
@@ -2607,7 +2781,7 @@ pub fn preparer(
     let binary = preparer_binary(&dir);
     let python = match binary {
         Some(_) => None,
-        None => Some(python().ok_or(
+        None => Some(python(stop).ok_or(
             "This version prepares with Python: Python 3.10 or newer is needed. Install it, or pick a newer version.",
         )?),
     };
@@ -2635,6 +2809,7 @@ pub fn preparer(
         &games,
         &manifest,
         log,
+        stop,
     )?;
     let jar = data_dir()
         .join("server-jars")
@@ -2668,23 +2843,19 @@ pub fn preparer(
             "Checking and downloading the {version} server jar from Mojang"
         ));
         let http = crate::downloads::shared()?.session();
-        crate::downloads::run(http.download(&artifact, &mojang::CANCEL))?;
+        crate::downloads::run(http.download(&artifact, cancel))?;
     }
 
     if let Some(binary) = binary {
         if prepare::sources_sha256(&dir.join(PREPARER_CRATE)).as_deref()
             == Some(prepare::SOURCES_SHA256)
         {
-            let options = prepare::Options {
-                root: dir,
-                import: !reused,
-                minecraft_dir: Some(minecraft.clone()),
-                server_jar: (!reused).then_some(jar),
-                java_home: Some(java_home.clone()),
-                inputs: Default::default(),
-                output: None,
-            };
-            return Ok((Preparer::InProcess(options), minecraft));
+            let mut cmd = prepare_job::linked(&dir, &minecraft)?;
+            cmd.arg(java_home);
+            if !reused {
+                cmd.arg(jar);
+            }
+            return Ok((cmd, minecraft));
         }
         let mut cmd = Command::new(binary);
         with_java(&mut cmd, &java_home);
@@ -2693,7 +2864,7 @@ pub fn preparer(
             cmd.args(["--prepare", "--server-jar"]).arg(&jar);
         }
         cmd.arg("--minecraft-dir").arg(&minecraft);
-        return Ok((Preparer::Process(cmd), minecraft));
+        return Ok((cmd, minecraft));
     }
     let mut cmd = Command::new(python.unwrap());
     with_java(&mut cmd, &java_home);
@@ -2703,7 +2874,7 @@ pub fn preparer(
         cmd.args(["--prepare", "--server-jar"]).arg(&jar);
     }
     cmd.arg("--minecraft-dir").arg(&minecraft);
-    Ok((Preparer::Process(cmd), minecraft))
+    Ok((cmd, minecraft))
 }
 
 /// Copies the pinned version's sounds from the player's own launcher install into the version's
@@ -2711,57 +2882,72 @@ pub fn preparer(
 /// install without them is a line in the log, never a failed preparation. The version's own
 /// preparer does it when it is not the launcher's and knows how; versions from before it read
 /// the sounds where the launcher's preparer puts them.
-pub fn sounds(tag: &str, minecraft: &Path, log: &dyn Fn(String)) {
+fn sounds(tag: &str, minecraft: &Path, log: &dyn Fn(String), stop: &prepare_job::Stop<'_>) {
     let dir = version_dir(tag);
     let own = prepare::sources_sha256(&dir.join(PREPARER_CRATE)).as_deref()
         == Some(prepare::SOURCES_SHA256);
     let binary = preparer_binary(&dir).filter(|binary| {
-        !own && crate::process::command(binary)
-            .arg("--help")
-            .output()
-            .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("dusk-prepare sounds"))
+        if own {
+            return false;
+        }
+        let mut cmd = crate::process::command(binary);
+        cmd.arg("--help");
+        let mut supported = false;
+        let mut check = |stderr: bool, line: String| {
+            supported |= !stderr && line.contains("dusk-prepare sounds");
+        };
+        prepare_job::execute(cmd, Some(&mut check), stop).is_ok() && supported
     });
+    if stop.requested() {
+        return;
+    }
     set_prepare_step(PrepareStep::Sounds);
     log("Copying the sounds from your Minecraft install".into());
-    let result = match binary {
-        Some(binary) => crate::process::command(binary)
-            .current_dir(&dir)
-            .arg("sounds")
-            .arg("--root")
-            .arg(&dir)
-            .arg("--minecraft-dir")
-            .arg(minecraft)
-            .output()
-            .map_err(|e| e.to_string())
-            .and_then(|o| {
-                let text = |b: &[u8]| String::from_utf8_lossy(b).trim().to_string();
-                for line in text(&o.stdout).lines() {
-                    log(line.to_string());
-                }
-                match o.status.success() {
-                    true => Ok(()),
-                    false => Err(text(&o.stderr).trim_start_matches("error: ").to_string()),
-                }
-            }),
-        None => std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            prepare::sounds(&dir, Some(minecraft), &|line| log(line.to_string()))
-        }))
-        .unwrap_or_else(|_| Err("The sound copy stopped unexpectedly".into()))
-        .map(|_| ()),
+    let command = match binary {
+        Some(binary) => {
+            let mut cmd = crate::process::command(binary);
+            cmd.current_dir(&dir)
+                .arg("sounds")
+                .arg("--root")
+                .arg(&dir)
+                .arg("--minecraft-dir")
+                .arg(minecraft);
+            Ok(cmd)
+        }
+        None => prepare_job::linked(&dir, minecraft),
     };
+    let result = command.and_then(|cmd| run_sounds(cmd, log, stop));
     if let Err(e) = result {
-        log(format!("No sound (the game will be silent): {e}"));
+        if !stop.requested() {
+            log(format!("No sound (the game will be silent): {e}"));
+        }
     }
 }
 
-/// Runs `Preparer::InProcess` on this thread, each progress line to `log`. A panic is an
-/// error like any other, so the window never waits on a preparation that died.
-pub fn prepare_in_process(options: &prepare::Options, log: &dyn Fn(String)) -> Result<(), String> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        prepare::prepare(options, &|line| log(line.to_string()))
-    }))
-    .unwrap_or_else(|_| Err("The preparation stopped unexpectedly".into()))
-    .map(|_| ())
+fn run_sounds(
+    cmd: Command,
+    log: &dyn Fn(String),
+    stop: &prepare_job::Stop<'_>,
+) -> Result<(), String> {
+    let mut errors = Vec::new();
+    let mut error_bytes = 0usize;
+    let mut read = |stderr, line: String| {
+        if stderr {
+            if error_bytes < 64 * 1024 {
+                error_bytes += line.len() + 1;
+                errors.push(line);
+            }
+        } else {
+            log(line);
+        }
+    };
+    let status = prepare_job::execute(cmd, Some(&mut read), stop)?;
+    if status.success() {
+        Ok(())
+    } else {
+        let text = errors.join("\n");
+        Err(text.trim().trim_start_matches("error: ").to_string())
+    }
 }
 
 /// Where the game keeps saves and options.txt: `DUSK_HOME`, else `dusk` in the platform's
@@ -3223,21 +3409,33 @@ pub fn switch_from_auto(home: &Path, api: &str) -> Result<bool, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => return Err(format!("{}: {e}", path.display())),
     };
+    // The effective value is the last line's (as `configured_api` and the game read it):
+    // an earlier manual choice a later `auto` overrode does not block the switch.
+    let mut effective: Option<String> = None;
+    for line in text.lines() {
+        if let Some((key, value)) = line.split_once(':') {
+            if key.trim() == "graphicsApi" {
+                effective = Some(value.trim().to_owned());
+            }
+        }
+    }
+    if effective.is_some_and(|v| !v.eq_ignore_ascii_case("auto")) {
+        return Ok(false);
+    }
     let mut lines: Vec<String> = Vec::new();
-    let mut found = false;
+    let mut placed = false;
     for line in text.lines() {
         match line.split_once(':') {
-            Some((key, value)) if key.trim() == "graphicsApi" => {
-                if !value.trim().eq_ignore_ascii_case("auto") {
-                    return Ok(false);
+            Some((key, _)) if key.trim() == "graphicsApi" => {
+                if !placed {
+                    lines.push(format!("graphicsApi:{api}"));
+                    placed = true;
                 }
-                found = true;
-                lines.push(format!("graphicsApi:{api}"));
             }
             _ => lines.push(line.to_owned()),
         }
     }
-    if !found {
+    if !placed {
         lines.push(format!("graphicsApi:{api}"));
     }
     fs::create_dir_all(home).map_err(|e| format!("{}: {e}", home.display()))?;
@@ -3251,6 +3449,13 @@ fn tail_of(file: &Path, lines: usize) -> Result<String, String> {
     let text = String::from_utf8_lossy(&bytes);
     let all: Vec<&str> = text.lines().collect();
     Ok(all[all.len().saturating_sub(lines)..].join("\n") + "\n")
+}
+
+/// `logs --launcher`: the local launcher log only, never included in a game bug report.
+pub fn read_launcher_log(lines: usize) -> Result<(PathBuf, String), String> {
+    let path = crate::launcher_log::path();
+    let text = tail_of(&path, lines.max(1))?;
+    Ok((path, text))
 }
 
 /// `logs`: the end of the game's latest.log, or with `crash` its newest crash report. The path
@@ -3415,8 +3620,151 @@ pub fn server_command(tag: &str, folder: &Path) -> Result<Command, String> {
 }
 
 pub fn eula_agreed(folder: &Path) -> bool {
-    fs::read_to_string(folder.join("eula.txt"))
-        .is_ok_and(|s| s.lines().any(|l| l.trim() == "eula=true"))
+    // Java properties, as the game reads it (ISO-8859-1 bytes): logical lines joined
+    // over continuations, comments skipped, the last occurrence wins, keys and values
+    // unescaped, trailing value space kept. A malformed escape refuses the whole file,
+    // as the game's loader error does.
+    let Ok(bytes) = fs::read(folder.join("eula.txt")) else {
+        return false;
+    };
+    let text: Vec<char> = bytes.iter().map(|&b| char::from(b)).collect();
+    fn unescape(chars: &[char]) -> Option<String> {
+        let mut out = String::new();
+        let mut i = 0;
+        while i < chars.len() {
+            let c = chars[i];
+            i += 1;
+            if c != '\\' {
+                out.push(c);
+                continue;
+            }
+            let next = *chars.get(i)?;
+            i += 1;
+            if next == 'u' {
+                if i + 4 > chars.len() {
+                    return None;
+                }
+                let mut value = 0u32;
+                for &h in &chars[i..i + 4] {
+                    value = value * 16 + h.to_digit(16)?;
+                }
+                i += 4;
+                out.push(char::from_u32(value)?);
+            } else {
+                out.push(match next {
+                    't' => '\t',
+                    'r' => '\r',
+                    'n' => '\n',
+                    'f' => '\u{c}',
+                    other => other,
+                });
+            }
+        }
+        Some(out)
+    }
+    let mut agreed = false;
+    let mut logical: Vec<char> = Vec::new();
+    let mut continuing = false;
+    let mut physical: Vec<char> = Vec::new();
+    let mut entries: Vec<Vec<char>> = Vec::new();
+    let mut skip_lf = false;
+    for &c in text.iter().chain(std::iter::once(&'\n')) {
+        if skip_lf {
+            skip_lf = false;
+            if c == '\n' {
+                continue;
+            }
+        }
+        if c == '\r' {
+            skip_lf = true;
+        }
+        if c == '\n' || c == '\r' {
+            // A comment physical line is dropped whole: like Java's reader, it never
+            // continues onto the next line, so `# ...\\` cannot swallow the next entry.
+            if !continuing
+                && physical
+                    .iter()
+                    .find(|c| !matches!(c, ' ' | '\t' | '\u{c}'))
+                    .is_some_and(|c| matches!(c, '#' | '!'))
+            {
+                physical.clear();
+                continue;
+            }
+            // A continued segment's leading whitespace goes, its trailing backslash too.
+            let mut piece: Vec<char> = if continuing {
+                physical
+                    .iter()
+                    .skip_while(|c| matches!(c, ' ' | '\t' | '\u{c}'))
+                    .copied()
+                    .collect()
+            } else {
+                std::mem::take(&mut physical)
+            };
+            let trailing = piece.iter().rev().take_while(|&&b| b == '\\').count();
+            if trailing % 2 == 1 {
+                piece.pop();
+                logical.extend(piece);
+                continuing = true;
+            } else {
+                logical.extend(piece);
+                entries.push(std::mem::take(&mut logical));
+                continuing = false;
+            }
+            physical.clear();
+        } else {
+            physical.push(c);
+        }
+    }
+    if continuing && !logical.is_empty() {
+        entries.push(logical);
+    }
+    for line in &entries {
+        let mut start = 0;
+        while start < line.len() && matches!(line[start], ' ' | '\t' | '\u{c}') {
+            start += 1;
+        }
+        if start >= line.len() || matches!(line[start], '#' | '!') {
+            continue;
+        }
+        let mut key_len = start;
+        let mut value_start = line.len();
+        let mut has_sep = false;
+        let mut preceding_backslash = false;
+        while key_len < line.len() {
+            let c = line[key_len];
+            if (c == '=' || c == ':') && !preceding_backslash {
+                value_start = key_len + 1;
+                has_sep = true;
+                break;
+            } else if matches!(c, ' ' | '\t' | '\u{c}') && !preceding_backslash {
+                value_start = key_len + 1;
+                break;
+            }
+            preceding_backslash = c == '\\' && !preceding_backslash;
+            key_len += 1;
+        }
+        while value_start < line.len() {
+            let c = line[value_start];
+            if !matches!(c, ' ' | '\t' | '\u{c}') {
+                if !has_sep && (c == '=' || c == ':') {
+                    has_sep = true;
+                } else {
+                    break;
+                }
+            }
+            value_start += 1;
+        }
+        let (Some(key), Some(value)) = (
+            unescape(&line[start..key_len]),
+            unescape(&line[value_start..]),
+        ) else {
+            return false;
+        };
+        if key == "eula" {
+            agreed = value.eq_ignore_ascii_case("true");
+        }
+    }
+    agreed
 }
 
 /// Writes eula.txt as vanilla's server expects it, once the player agreed in the launcher.
@@ -3459,7 +3807,7 @@ pub fn no_version_installed() -> String {
     format!(
         "{} {}",
         tr("No version is installed yet."),
-        tr("Run `dusk install latest` to get one.")
+        tr("Run `dusk-launcher install latest` to get one.")
     )
 }
 
@@ -3468,6 +3816,16 @@ pub fn no_version_installed() -> String {
 pub fn remove_version(tag: &str) -> Result<(), String> {
     remove(tag)?;
     crate::storage::eviction::request_cleanup();
+    // The version is gone either way: a failed selection refresh must not
+    // report the completed removal as a failure (a stale pick naming the tag
+    // resolves through the installed fallbacks).
+    if let Err(e) = refresh_selection_after_removal(tag) {
+        eprintln!("Removed {tag}, but the selection could not be refreshed: {e}");
+    }
+    Ok(())
+}
+
+fn refresh_selection_after_removal(tag: &str) -> Result<(), String> {
     let mut settings = Settings::load_checked()?;
     if [settings.selected.as_deref(), settings.following.as_deref()].contains(&Some(tag)) {
         let newest =
@@ -3641,7 +3999,7 @@ impl From<NotReady> for String {
 /// build) is not prepared. The window prepares it instead (#18659).
 pub fn prepare_hint(tag: &str) -> String {
     format!(
-        "{tag} is not prepared yet. Prepare it first: `dusk prepare --version {tag}` \
+        "{tag} is not prepared yet. Prepare it first: `dusk-launcher prepare --version {tag}` \
          uses your own Minecraft {v}, or downloads it from Mojang for the signed-in account \
          that owns it.",
         v = game_version(tag)
@@ -3681,8 +4039,13 @@ pub fn client(tag: &str) -> Result<Command, String> {
     client_as(tag, None)
 }
 
+/// [`client`] with the account to recheck once the game runs ([`client_as_with_recheck`]).
+pub fn client_with_recheck(tag: &str) -> Result<(Command, Option<String>), String> {
+    client_as_with_recheck(tag, None)
+}
+
 /// What the command line adds to a refusal to play for want of an account.
-pub const SIGN_IN_HINT: &str = "Sign in with `dusk account sign-in`.";
+pub const SIGN_IN_HINT: &str = "Sign in with `dusk-launcher account sign-in`.";
 
 /// Start the game straight into a friend's world: `--server friend:CODE`.
 pub fn join_friend(cmd: &mut Command, code: &str) -> Result<(), String> {
@@ -3998,7 +4361,7 @@ pub fn nightly_downgrade(
         .iter()
         .filter(|v| crate::nightly::date_of(v).is_some())
         .filter(|v| compare_catalog_versions(&release.tag, v, releases).is_lt())
-        .max_by(|a, b| compare_versions(a, b))?;
+        .max_by(|a, b| compare_catalog_versions(a, b, releases))?;
     Some(crate::i18n::trf(
         "{tag} is older than {newest}, which is installed: installing it as a rollback. The selection \
          only moves to it when you pick it.",
@@ -4066,10 +4429,10 @@ pub fn self_update_allowed() -> bool {
     !cfg!(debug_assertions) && std::env::var_os("DUSK_LAUNCHER_NO_SELF_UPDATE").is_none()
 }
 
-/// The version in `dusk --version`'s output (`dusk 0.1.5`).
+/// The version in `dusk-launcher --version`'s output (`dusk-launcher 0.1.5`).
 fn parse_version_output(out: &str) -> Option<&str> {
     out.trim()
-        .strip_prefix("dusk ")
+        .strip_prefix("dusk-launcher ")
         .map(str::trim)
         .filter(|v| !v.is_empty())
 }
@@ -4340,7 +4703,7 @@ pub(crate) fn remove_replaced_once(dir: &Path, name: &str, own_pid: u32, lock: &
 }
 
 /// The app bundle the launcher runs from (`…/Dusk.app` for `…/Dusk.app/Contents/MacOS/
-/// dusk`), or None for a bare binary, as launchers before the .app shipped.
+/// dusk-launcher`), or None for a bare binary, as launchers before the .app shipped.
 pub fn app_bundle(exe: &Path) -> Option<&Path> {
     let macos = exe.parent()?;
     let contents = macos.parent()?;
@@ -4374,7 +4737,7 @@ fn replace_bundle(new: &Path, app: &Path) -> Result<(), String> {
 }
 
 /// Retired macOS launchers are removed only once their executable is no longer in use.
-/// Run for every entry point (GUI, CLI and MCP), before a command can return or exec.
+/// The GUI runs this on a worker after its first frame; CLI and MCP run it before their command.
 pub fn cleanup_launcher_updates() {
     #[cfg(target_os = "macos")]
     if let Some(app) = app_bundle(exe_path()) {
@@ -4758,7 +5121,7 @@ fn fill_stage(
 /// What takes this launcher's place from the unpacked archive `unpacked`. A launcher inside
 /// Dusk.app replaces the whole bundle (its Info.plist, icon and signature belong with the
 /// binary); a bare binary, as older launchers are, only the binary, which the macOS archive also
-/// holds (Dusk.app/Contents/MacOS/dusk).
+/// holds (Dusk.app/Contents/MacOS/dusk-launcher).
 fn launcher_in(unpacked: &Path) -> Result<PathBuf, String> {
     if app_bundle(exe_path()).is_some() {
         if let Some(new) = find_app(unpacked) {
@@ -4880,6 +5243,7 @@ pub fn restart() -> String {
 /// [`restart`], marked as the restart for links.json's `min_launcher` when `for_minimum`
 /// (`update_handoff::MIN_RESTARTED_ENV`).
 pub fn restart_with(for_minimum: bool) -> String {
+    prepare_job::stop_on_quit();
     let target = update_target();
     let mut cmd = restart_command(&target, std::env::args_os().skip(1), for_minimum);
     #[cfg(unix)]
@@ -4951,7 +5315,6 @@ pub fn spawn(job: Job, cmd: Command, tx: Sender<Msg>) -> Result<Running, String>
     let direct = job == Job::Client && crate::refusals::runs_dusk_directly(&cmd);
     let mut child = play_log::spawn(&mut cmd)?;
     let stdin = child.stdin.take();
-    let mut readers = Vec::new();
     let out = child
         .stdout
         .take()
@@ -4960,46 +5323,14 @@ pub fn spawn(job: Job, cmd: Command, tx: Sender<Msg>) -> Result<Running, String>
         .stderr
         .take()
         .map(|o| Box::new(o) as Box<dyn Read + Send>);
-    for stream in [out, err].into_iter().flatten() {
-        let tx = tx.clone();
-        readers.push(std::thread::spawn(move || {
-            for line in BufReader::new(stream).lines().map_while(Result::ok) {
-                let _ = tx.send(Msg::Line(job, line));
-            }
-        }));
-    }
+    let streams: Vec<Box<dyn Read + Send>> = [out, err].into_iter().flatten().collect();
     let child = Arc::new(Mutex::new(child));
-    let waited = child.clone();
     let leases_refused = Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let refused = leases_refused.clone();
-    std::thread::spawn(move || {
-        for r in readers {
-            let _ = r.join();
-        }
-        let status = loop {
-            if let Some(s) = waited
-                .lock()
-                .unwrap_or_else(|e| e.into_inner())
-                .try_wait()
-                .transpose()
-            {
-                break s;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(100));
-        };
-        let result = match status {
-            Ok(s) if s.success() => Ok(()),
-            Ok(s) => {
-                let exit = crate::refusals::exit_error(direct, s);
-                // Ordered before the send: the window reads it when the exit arrives.
-                refused.store(exit.leases_refused, std::sync::atomic::Ordering::SeqCst);
-                Err(exit.text)
-            }
-            Err(e) => Err(e.to_string()),
-        };
-        drop(runtime);
-        let _ = tx.send(Msg::Exit(job, result));
-    });
+    process_output::monitor_process(
+        child.clone(),
+        streams,
+        process_output::MonitorConfig::new(job, direct, leases_refused.clone(), Some(runtime), tx),
+    );
     Ok(Running {
         child,
         stdin,
@@ -5069,6 +5400,10 @@ mod tests {
                         size: a["size"].as_u64().unwrap_or(0),
                     })
                     .collect(),
+                minecraft: r["minecraft"]
+                    .as_str()
+                    .or_else(|| r["minecraft_version"].as_str())
+                    .map(str::to_owned),
             })
             .collect();
         dusk_release_sign::dist::Releases {
@@ -5133,7 +5468,7 @@ mod tests {
         use dusk_release_sign::{sha256_hex, sums_file};
         const TAG: &str = "launcher@0.3.0";
         let keys = crate::dist::tests::Keys::new();
-        let asset = "dusk-linux-x86_64.tar.gz";
+        let asset = "dusk-launcher-linux-x86_64.tar.gz";
         let sums = sums_file(&[(asset.into(), sha256_hex(b"launcher"))]);
         let other = sums_file(&[(asset.into(), sha256_hex(b"other"))]);
         let serve = |sums: &str, signature: String| {
@@ -5196,6 +5531,7 @@ mod tests {
                 sha256: "a".repeat(64),
                 size: 7,
             }],
+            minecraft: None,
         };
         let bases = [crate::dist::tests::serve(vec![(
             "nightly-2026-12-06-11cd443/SHA256SUMS".into(),
@@ -5386,6 +5722,34 @@ mod tests {
         assert!(nightly_downgrade(&releases[0], &releases, &[earlier.into()]).is_none());
     }
 
+    #[test]
+    fn the_downgrade_warning_names_the_catalog_newest_installed_build() {
+        let asset = "dusk-linux-x86_64.tar.gz";
+        let tag = |tag: &str, title: &str| serde_json::json!({"tag_name": tag, "name": title, "assets": [{"name": asset, "size": 1}]});
+        let list = listed(&serde_json::json!([
+            tag("nightly", "Nightly 2026-12-06 · bbbbbbb"),
+            tag("nightly-2026-12-06-ccccccc", "Nightly 2026-12-06 · ccccccc"),
+            tag("nightly-2026-12-06-aaaaaaa", "Nightly 2026-12-06 · aaaaaaa"),
+        ]));
+        let releases = game_releases_with(&list, Some(asset), None);
+        // Installing the oldest build of the day while the catalog-newest
+        // (listed first) and a middle build are installed: the warning names
+        // the catalog-newest, not the last same-day build in the list.
+        let warning = nightly_downgrade(
+            &releases[2],
+            &releases,
+            &[
+                "nightly-2026-12-06-bbbbbbb".into(),
+                "nightly-2026-12-06-ccccccc".into(),
+            ],
+        )
+        .unwrap();
+        assert!(
+            warning.contains("older than nightly-2026-12-06-bbbbbbb"),
+            "{warning}"
+        );
+    }
+
     use std::cmp::Ordering::*;
     use std::ffi::OsStr;
 
@@ -5516,6 +5880,56 @@ mod tests {
         assert_eq!(installed_in(&versions), ["v0.2.0"]);
     }
 
+    /// The removal is irreversible, so it stands when the selection refresh
+    /// after it cannot load the settings: the call still succeeds and the
+    /// folder is gone (a stale pick resolves through the installed fallbacks).
+    #[test]
+    fn a_version_is_removed_even_when_the_selection_refresh_fails() {
+        let Some(root) = std::env::var_os("REMOVE_SETTINGS_FAIL_ROOT") else {
+            let root = tempfile::tempdir().unwrap();
+            assert!(Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--include-ignored",
+                    "--exact",
+                    "backend::tests::a_version_is_removed_even_when_the_selection_refresh_fails"
+                ])
+                .env("REMOVE_SETTINGS_FAIL_ROOT", root.path())
+                .env("DUSK_LAUNCHER_HOME", root.path())
+                .env("DUSK_HOME", root.path().join("home"))
+                .env("XDG_DATA_HOME", root.path().join("xdg-data"))
+                .env("XDG_CONFIG_HOME", root.path().join("xdg-config"))
+                .env("DUSK_LAUNCHER_TRASH", root.path().join("trash"))
+                .env("DUSK_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
+                .env("DUSK_LAUNCHER_DESKTOP", root.path().join("desktop"))
+                .env("DUSK_LAUNCHER_NO_SELF_UPDATE", "1")
+                .env("DUSK_NO_AUDIO", "1")
+                .status()
+                .unwrap()
+                .success());
+            return;
+        };
+        let root = PathBuf::from(root);
+        let versions = root.join("versions");
+        let dir = versions.join("v0.1.0");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(COMPLETE), b"").unwrap();
+        let newer = versions.join("v0.2.0");
+        fs::create_dir(&newer).unwrap();
+        fs::write(newer.join(COMPLETE), b"").unwrap();
+        // Following the removed tag is what the refresh rewrites; the default
+        // instance resolves through the newer installed build meanwhile.
+        let settings = Settings {
+            following: Some("v0.1.0".into()),
+            ..Settings::default()
+        };
+        settings.save().unwrap();
+        // The refresh's save writes `settings.{pid}.tmp` first: a directory
+        // there makes it fail after the version is already removed.
+        fs::create_dir(root.join(format!("settings.{}.tmp", std::process::id()))).unwrap();
+        remove_version("v0.1.0").unwrap();
+        assert!(!dir.exists(), "the version folder is removed");
+    }
+
     /// [#18393](https://github.com/dusk-rust/dusk/issues/18393): the proof is the check that
     /// nothing runs from the version, so a version somebody still runs is refused whole — the
     /// completion marker stays and the folder stays listed — and the same call removes it once
@@ -5641,8 +6055,8 @@ mod tests {
     fn a_canonical_windows_path_loses_only_a_drives_verbatim_prefix() {
         let plain = |p: &str| plain(PathBuf::from(p));
         assert_eq!(
-            plain(r"\\?\C:\Users\me\AppData\Roaming\dusk\native"),
-            PathBuf::from(r"C:\Users\me\AppData\Roaming\dusk\native")
+            plain(r"\\?\C:\Users\me\AppData\Roaming\dusk-launcher\native"),
+            PathBuf::from(r"C:\Users\me\AppData\Roaming\dusk-launcher\native")
         );
         // A share has no drive form to fall back to; other paths have no prefix.
         assert_eq!(
@@ -5650,8 +6064,8 @@ mod tests {
             PathBuf::from(r"\\?\UNC\server\share\native")
         );
         assert_eq!(
-            plain("/home/me/.local/share/dusk/native"),
-            PathBuf::from("/home/me/.local/share/dusk/native")
+            plain("/home/me/.local/share/dusk-launcher/native"),
+            PathBuf::from("/home/me/.local/share/dusk-launcher/native")
         );
     }
 
@@ -5661,14 +6075,14 @@ mod tests {
     #[test]
     fn the_build_dir_is_a_path_the_tools_can_read() {
         assert!(ascii(Path::new(
-            r"C:\Users\me\AppData\Roaming\dusk"
+            r"C:\Users\me\AppData\Roaming\dusk-launcher"
         )));
         assert!(!ascii(Path::new(
-            r"C:\Users\Кириченко Павло\AppData\Roaming\dusk"
+            r"C:\Users\Кириченко Павло\AppData\Roaming\dusk-launcher"
         )));
-        assert!(!ascii(Path::new("/høme/me/dusk")));
+        assert!(!ascii(Path::new("/høme/me/dusk-launcher")));
         // A space splits windres' include folders, which matters on Windows only.
-        let spaced = Path::new(r"C:\Users\Jane Doe\AppData\Roaming\dusk");
+        let spaced = Path::new(r"C:\Users\Jane Doe\AppData\Roaming\dusk-launcher");
         assert!(ascii(spaced));
         assert_eq!(tool_safe(spaced), !cfg!(windows));
         let built = build_dir();
@@ -5705,12 +6119,14 @@ mod tests {
             Err("no network in tests".into())
         };
         let log = |_: String| {};
+        let cancel = AtomicBool::new(false);
         let refused = download_for(
             &pins,
             &dir,
             Err(account::NoOwner::default()),
             false,
             &fetch,
+            &cancel,
             &log,
         )
         .unwrap_err();
@@ -5732,7 +6148,7 @@ mod tests {
             (no_owner(), false),
             (no_owner(), true),
         ] {
-            assert!(download_for(&pins, &dir, pass, signed_in, &fetch, &log).is_err());
+            assert!(download_for(&pins, &dir, pass, signed_in, &fetch, &cancel, &log).is_err());
         }
         assert!(asked.lock().unwrap().is_empty());
         assert!(!dir.exists());
@@ -5751,7 +6167,7 @@ mod tests {
             owner: Some((owner, secrets)),
             ..Default::default()
         });
-        assert!(download_for(&pins, &dir, pass, true, &fetch, &log).is_err());
+        assert!(download_for(&pins, &dir, pass, true, &fetch, &cancel, &log).is_err());
         assert!(!asked.lock().unwrap().is_empty());
         let _ = fs::remove_dir_all(&dir);
 
@@ -5764,7 +6180,7 @@ mod tests {
         .unwrap();
         asked.lock().unwrap().clear();
         for (pass, signed_in) in [(Err(account::NoOwner::default()), true), (no_owner(), true)] {
-            assert!(download_for(&pins, &dir, pass, signed_in, &fetch, &log).is_err());
+            assert!(download_for(&pins, &dir, pass, signed_in, &fetch, &cancel, &log).is_err());
         }
         assert!(asked.lock().unwrap().is_empty());
         let _ = fs::remove_dir_all(&dir);
@@ -5802,7 +6218,7 @@ mod tests {
             &backend[start..start + backend[start + 1..].find("\n}\n").unwrap()]
         };
         assert!(body("download_for").contains("mojang::download_http("));
-        assert!(body("download_for_owner").contains("account::launch("));
+        assert!(body("download_for_owner").contains("account::launch_fresh("));
         assert!(!body("download_for_owner").contains("launch_for_game("));
         // `download_for` is defined once and called once, by `download_for_owner`.
         assert_eq!(backend.matches("download_for(").count(), 2);
@@ -5931,6 +6347,12 @@ pub fn {f}("
             "preparing the build prepares its base"
         );
         assert_eq!(prepared_in(&base), base);
+        // What `prepare --version` resolves to: the base it prepares, and the build it names.
+        assert_eq!(
+            prepare_target(&native),
+            (base.clone(), Some(native.clone()))
+        );
+        assert_eq!(prepare_target(&base), (base.clone(), None));
         assert!(crate::native_mods::resource_dependents(&base));
         assert!(remove_version(&base).is_err());
         assert!(base_dir.join(COMPLETE).exists());
@@ -5971,25 +6393,25 @@ pub fn {f}("
             platform_assets("macos", "aarch64"),
             Some((
                 "dusk-macos-arm64.zip",
-                "dusk-macos-arm64.zip"
+                "dusk-launcher-macos-arm64.zip"
             ))
         );
         assert_eq!(
             platform_assets("macos", "x86_64"),
-            Some(("dusk-macos-x64.zip", "dusk-macos-x64.zip"))
+            Some(("dusk-macos-x64.zip", "dusk-launcher-macos-x64.zip"))
         );
         assert_eq!(
             platform_assets("windows", "x86_64"),
             Some((
                 "dusk-windows-x64.zip",
-                "dusk-windows-x64.zip"
+                "dusk-launcher-windows-x64.zip"
             ))
         );
         assert_eq!(
             platform_assets("windows", "aarch64"),
             Some((
                 "dusk-windows-arm64.zip",
-                "dusk-windows-arm64.zip"
+                "dusk-launcher-windows-arm64.zip"
             ))
         );
         assert_eq!(platform_assets("linux", "aarch64"), None);
@@ -6328,8 +6750,8 @@ pub fn {f}("
     #[test]
     fn an_arm64_launcher_skips_a_release_without_its_zip() {
         let (arm, x64) = (
-            "dusk-windows-arm64.zip",
-            "dusk-windows-x64.zip",
+            "dusk-launcher-windows-arm64.zip",
+            "dusk-launcher-windows-x64.zip",
         );
         let asset = |name: &str| serde_json::json!({"name": name, "browser_download_url": format!("https://example.test/{name}"), "size": 1});
         let list = serde_json::json!([
@@ -6472,6 +6894,27 @@ pub fn {f}("
         assert_eq!(
             fs::read_to_string(home.join(GRAPHICS_FILE)).unwrap(),
             "sky:false\ngraphicsApi:dx12\nfog:true\n"
+        );
+        // Duplicate lines: the last one is the effective value, as everywhere else.
+        fs::write(
+            home.join(GRAPHICS_FILE),
+            "graphicsApi:vulkan\ngraphicsApi:auto\n",
+        )
+        .unwrap();
+        assert_eq!(switch_from_auto(&home, "dx12"), Ok(true));
+        assert_eq!(
+            fs::read_to_string(home.join(GRAPHICS_FILE)).unwrap(),
+            "graphicsApi:dx12\n"
+        );
+        fs::write(
+            home.join(GRAPHICS_FILE),
+            "graphicsApi:auto\ngraphicsApi:vulkan\n",
+        )
+        .unwrap();
+        assert_eq!(switch_from_auto(&home, "dx12"), Ok(false));
+        assert_eq!(
+            fs::read_to_string(home.join(GRAPHICS_FILE)).unwrap(),
+            "graphicsApi:auto\ngraphicsApi:vulkan\n"
         );
         let _ = fs::remove_dir_all(&home);
     }
@@ -6816,7 +7259,7 @@ pub fn {f}("
         assert_eq!(launcher_version("launcher-vx"), None);
         let list = serde_json::json!([
             {"tag_name": "v2026.10.12", "assets": [{"name": "dusk-linux-x86_64.tar.gz", "browser_download_url": "u", "size": 1}]},
-            {"tag_name": "launcher-v9.0.0", "assets": [{"name": "dusk-linux-x86_64.tar.gz", "browser_download_url": "u", "size": 1}]},
+            {"tag_name": "launcher-v9.0.0", "assets": [{"name": "dusk-launcher-linux-x86_64.tar.gz", "browser_download_url": "u", "size": 1}]},
             {"tag_name": "v2026.10.13", "assets": []},
             {"tag_name": "launcher-v0.0.1", "draft": true, "assets": []},
         ]);
@@ -6955,13 +7398,13 @@ pub fn {f}("
     }
 
     #[test]
-    fn an_unknown_appearance_keeps_the_theme_and_the_rest() {
+    fn an_old_appearance_moves_to_a_theme_and_an_unknown_one_keeps_the_rest() {
         assert_eq!(Settings::parse("{}").appearance, Appearance::Dark);
         assert_eq!(Settings::parse("{}").theme, None);
-        // Light, alone or under a theme, is saved back as dark, keeping the theme.
+        // Light, alone or under a theme, opens on Taiga and keeps the rest.
         for text in [
             r#"{"appearance": "light", "game_args": "--x"}"#,
-            r#"{"appearance": "light", "theme": "ember_cabin", "game_args": "--x"}"#,
+            r#"{"appearance": "light", "theme": "deep_ocean", "game_args": "--x"}"#,
         ] {
             let light = Settings::parse(text);
             assert_eq!(
@@ -6970,17 +7413,17 @@ pub fn {f}("
                     light.theme.as_deref(),
                     light.game_args.as_str()
                 ),
-                (Appearance::Dark, if text.contains("ember_cabin") { Some("ember_cabin") } else { None }, "--x"),
+                (Appearance::Dark, Some("taiga"), "--x"),
                 "{text}"
             );
         }
         // Dark and the system's keep the saved theme's look.
-        for (appearance, want) in [("dark", Appearance::Dark), ("system", Appearance::System)] {
+        for appearance in ["dark", "system"] {
             let text = format!(r#"{{"appearance": "{appearance}", "theme": "nord"}}"#);
             let kept = Settings::parse(&text);
             assert_eq!(
                 (kept.appearance, kept.theme.as_deref()),
-                (want, Some("nord"))
+                (Appearance::Dark, Some("nord"))
             );
         }
         let future =
@@ -7036,11 +7479,12 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+            minecraft: None,
         };
         assert!(launcher_update(&[r(own_tag())]).is_none());
         assert_eq!(launcher_version(&own_tag()), Some(VERSION));
         assert_eq!(
-            parse_version_output(&format!("dusk {VERSION}\n")),
+            parse_version_output(&format!("dusk-launcher {VERSION}\n")),
             Some(VERSION)
         );
     }
@@ -7056,6 +7500,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: Some("nightly".into()),
+            minecraft: None,
         };
         let installed = [
             "v0.2.81".to_owned(),
@@ -7116,6 +7561,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+            minecraft: None,
         };
         let mut list = vec![
             r("launcher-v0.16.0"),
@@ -7161,7 +7607,7 @@ pub fn {f}("
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         assert_eq!(
             launcher_asset_running_from(true),
-            Some("dusk-linux-x86_64.AppImage")
+            Some("dusk-launcher-linux-x86_64.AppImage")
         );
     }
 
@@ -7174,7 +7620,7 @@ pub fn {f}("
         let inside = |dir: &str| in_temp_folder(Path::new(dir), temp);
         assert!(inside("/tmp/t"));
         assert!(inside(
-            "/tmp/t/Temp12_dusk-windows-x64.zip/inner"
+            "/tmp/t/Temp12_dusk-launcher-windows-x64.zip/inner"
         ));
         assert!(inside("/tmp/t/7zO8A1B2C3D"));
         assert!(!inside("/tmp/tools"));
@@ -7266,8 +7712,8 @@ pub fn {f}("
         fs::write(theirs.join("download.zip"), b"their download").unwrap();
         fs::write(mine.join("download.zip"), b"mine").unwrap();
 
-        remove_stage(&work, &work.join("unpacked").join("dusk"));
-        remove_stage(&work, &mine.join("..").join("dusk"));
+        remove_stage(&work, &work.join("unpacked").join("dusk-launcher"));
+        remove_stage(&work, &mine.join("..").join("dusk-launcher"));
         remove_stage(&work, &work);
         assert!(mine.exists() && theirs.exists());
 
@@ -7385,7 +7831,7 @@ pub fn {f}("
     fn only_an_appimage_file_counts() {
         use std::ffi::OsStr;
         let mount = OsStr::new("/tmp/.mount_Dusk123");
-        let exe = Path::new("/tmp/.mount_Dusk123/usr/bin/dusk");
+        let exe = Path::new("/tmp/.mount_Dusk123/usr/bin/dusk-launcher");
         assert_eq!(appimage_path_in(None, Some(mount), exe), None);
         assert_eq!(
             appimage_path_in(Some(OsStr::new("Dusk.AppImage")), Some(mount), exe),
@@ -7407,7 +7853,7 @@ pub fn {f}("
             Some(file.clone())
         );
         // Inherited from another AppImage: this launcher is installed elsewhere.
-        let elsewhere = Path::new("/home/a/.local/bin/dusk");
+        let elsewhere = Path::new("/home/a/.local/bin/dusk-launcher");
         assert_eq!(
             appimage_path_in(Some(file.as_os_str()), Some(mount), elsewhere),
             None
@@ -7474,6 +7920,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+            minecraft: None,
         };
         let releases = [r("v2026.10.13"), r("v2026.10.12")];
         assert_eq!(
@@ -7909,6 +8356,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+            minecraft: None,
         };
         assert!(
             launcher_update_from(std::slice::from_ref(&release), "launcher@0.2.80-rc.1").is_some()
@@ -7949,16 +8397,16 @@ pub fn {f}("
     fn a_failed_put_back_says_where_the_old_launcher_is() {
         let e = not_put_back(
             std::io::Error::other("rename failed"),
-            Path::new("/l/dusk.exe.old-7-0"),
-            Path::new("/l/dusk.exe"),
+            Path::new("/l/dusk-launcher.exe.old-7-0"),
+            Path::new("/l/dusk-launcher.exe"),
             &std::io::Error::other("denied"),
         )
         .to_string();
         for part in [
             "rename failed",
             "denied",
-            "dusk.exe.old-7-0",
-            "rename it to /l/dusk.exe",
+            "dusk-launcher.exe.old-7-0",
+            "rename it to /l/dusk-launcher.exe",
         ] {
             assert!(e.contains(part), "{e}");
         }
@@ -7968,7 +8416,7 @@ pub fn {f}("
     fn links_fall_back_to_the_built_in_ones() {
         let defaults = Links::default();
         assert_eq!(defaults.discord, "https://discord.gg/playdusk");
-        assert_eq!(defaults.sponsor, "");
+        assert_eq!(defaults.sponsor, "https://opencollective.com/duskrust");
         assert_eq!(defaults.website, "https://playdusk.dev");
         assert_eq!(
             Links::parse(r#"{"roadmap":"https://example.org/tasks","docs":" "}"#),
@@ -7977,6 +8425,30 @@ pub fn {f}("
                 docs: String::new(),
                 ..defaults.clone()
             }
+        );
+        // The signed list still carries the pre-GitHub docs address; it moves to the
+        // GitHub spelling (any other project's address on the old host is untouched).
+        let stale = format!(
+            "{}{}",
+            dusk_addresses::GITLAB_REPO_PREFIX,
+            "blob/main/docs/modding/src/introduction.md"
+        );
+        assert_eq!(
+            Links::parse(&format!(r#"{{"docs":"{stale}"}}"#)).docs,
+            format!(
+                "{}{}",
+                dusk_addresses::GITHUB_REPO_PREFIX,
+                "blob/main/docs/modding/src/introduction.md"
+            )
+        );
+        let other = format!(
+            "{}blob/main/README.md",
+            dusk_addresses::GITLAB_REPO_PREFIX
+                .replace("dusk-rust/dusk", "someone-else/project")
+        );
+        assert_eq!(
+            Links::parse(&format!(r#"{{"docs":"{other}"}}"#)).docs,
+            other
         );
         // The file on main says the same thing as the defaults.
         assert_eq!(Links::parse(include_str!("../links.json")), defaults);
@@ -8039,7 +8511,7 @@ pub fn {f}("
     fn a_drawn_page_asks_the_disk_once_and_the_launch_check_asks_again() {
         use std::time::{Duration, Instant};
         let dir =
-            std::env::temp_dir().join(format!("dusk-cached-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-cached-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join(RESOURCES_MANIFEST), "{}").unwrap();
@@ -8108,7 +8580,7 @@ pub fn {f}("
     #[test]
     fn a_prepared_folder_with_an_empty_table_is_not_prepared() {
         let dir =
-            std::env::temp_dir().join(format!("dusk-empty-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-empty-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         assert!(!prepared_at(&dir), "no manifest is not prepared");
@@ -8133,7 +8605,7 @@ pub fn {f}("
     fn a_prepared_version_gets_a_data_file_that_holds_its_files() {
         use dusk_platform::prepared_files::FILE_NAME;
         let resources =
-            std::env::temp_dir().join(format!("dusk-data-file-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-data-file-{}", std::process::id()));
         let _ = fs::remove_dir_all(&resources);
         let recipe = resources.join("data/minecraft/recipe/stick.json");
         fs::create_dir_all(recipe.parent().unwrap()).unwrap();
@@ -8159,7 +8631,7 @@ pub fn {f}("
     #[test]
     fn a_new_version_reuses_resources_prepared_by_a_compatible_one() {
         let versions =
-            std::env::temp_dir().join(format!("dusk-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&versions);
         let oracle = "mods/dusk/src/test/java/dev/dusklab/parity/VanillaHeightmapOracle.java";
         let camera = "mods/dusk/src/test/java/dev/dusklab/parity/VanillaCameraOracle.java";
@@ -8279,7 +8751,7 @@ pub fn {f}("
     #[test]
     fn prepared_resources_follow_the_preparers_output_version() {
         let versions = std::env::temp_dir().join(format!(
-            "dusk-output-test-{}",
+            "dusk-launcher-output-test-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&versions);
@@ -8373,9 +8845,239 @@ pub fn {f}("
     }
 
     #[test]
+    fn an_interrupted_copy_is_swept_and_the_next_one_completes() {
+        let versions = std::env::temp_dir().join(format!(
+            "dusk-launcher-sweep-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&versions);
+        let write = |tag: &str, path: &str, text: &str| {
+            let path = versions.join(tag).join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        let release = |tag: &str| {
+            write(tag, COMPLETE, "");
+            let lock = serde_json::json!({
+                "minecraft": {"version": "26.3", "client_sha1": "c", "server_sha1": "s"}
+            });
+            write(tag, "research-lock.json", &lock.to_string());
+        };
+        let oracle = "mods/dusk/src/test/java/dev/dusklab/parity/VanillaHeightmapOracle.java";
+        release("v1");
+        write("v1", oracle, "heightmap");
+        write(
+            "v1",
+            &format!(".local/dusk-client/26.3/{RESOURCES_MANIFEST}"),
+            r#"{"schema": 7}"#,
+        );
+        write(
+            "v1",
+            ".local/dusk-client/26.3/worldgen/biomes.json",
+            "{}",
+        );
+        release("v2");
+        write("v2", oracle, "heightmap");
+        // Copies killed before they renamed their folder, from earlier starts.
+        let parent = versions.join("v2/.local/dusk-client");
+        fs::create_dir_all(&parent).unwrap();
+        // A copy of a running process is left alone.
+        let live = parent.join(format!(".26.3.partial-{}-9", std::process::id()));
+        fs::create_dir_all(&live).unwrap();
+        assert!(sweep_copy_partials(&parent, "26.3", process_alive));
+        assert!(live.exists());
+        fs::remove_dir_all(&live).unwrap();
+        for partial in [
+            format!(".26.3.partial-{}-0", u32::MAX),
+            format!(".26.3.partial-{}-1", u32::MAX - 1),
+        ] {
+            fs::create_dir_all(parent.join(&partial)).unwrap();
+            fs::write(parent.join(&partial).join("half"), b"half").unwrap();
+        }
+        assert_eq!(reuse_prepared(&versions, "v2"), Some("v1".into()));
+        assert!(resources_at(&versions.join("v2"))
+            .join("worldgen/biomes.json")
+            .is_file());
+        let left: Vec<_> = fs::read_dir(&parent)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .collect();
+        assert_eq!(left, ["26.3"]);
+        // One left beside an already prepared version goes too, and nothing is copied again.
+        fs::create_dir_all(parent.join(format!(".26.3.partial-{}-0", u32::MAX))).unwrap();
+        assert_eq!(reuse_prepared(&versions, "v2"), None);
+        assert_eq!(fs::read_dir(&parent).unwrap().count(), 1);
+        let _ = fs::remove_dir_all(&versions);
+    }
+
+    #[test]
+    fn a_native_build_never_copies_resources_into_its_own_folder() {
+        let versions = std::env::temp_dir().join(format!(
+            "dusk-launcher-native-copy-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&versions);
+        let write = |tag: &str, path: &str, text: &str| {
+            let path = versions.join(tag).join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        let lock = serde_json::json!({
+            "minecraft": {"version": "26.3", "client_sha1": "c", "server_sha1": "s"}
+        });
+        for tag in ["v1", "native-test"] {
+            write(tag, COMPLETE, "");
+            write(tag, "research-lock.json", &lock.to_string());
+            // A donor the preparer sources match, or it is rejected for another reason and the
+            // test can't tell the native guard from that.
+            write(
+                tag,
+                "mods/dusk/src/test/java/dev/dusklab/parity/VanillaHeightmapOracle.java",
+                "",
+            );
+        }
+        write(
+            "v1",
+            &format!(".local/dusk-client/26.3/{RESOURCES_MANIFEST}"),
+            r#"{"schema": 7}"#,
+        );
+        write(
+            "v1",
+            ".local/dusk-client/26.3/worldgen/biomes.json",
+            "{}",
+        );
+        // A native build reads its base's files: its own folder is neither filled nor kept.
+        let parent = versions.join("native-test/.local/dusk-client");
+        fs::create_dir_all(parent.join(format!(".26.3.partial-{}-0", u32::MAX))).unwrap();
+        assert_eq!(reuse_prepared(&versions, "native-test"), None);
+        assert!(!parent.join("26.3").exists());
+        assert_eq!(fs::read_dir(&parent).unwrap().count(), 0);
+        assert!(resources_at(&versions.join("v1"))
+            .join("worldgen/biomes.json")
+            .is_file());
+        // The control: the same donor is compatible with an ordinary version, so the None above
+        // is the native guard, not a rejected donor.
+        write("ordinary", COMPLETE, "");
+        write("ordinary", "research-lock.json", &lock.to_string());
+        write(
+            "ordinary",
+            "mods/dusk/src/test/java/dev/dusklab/parity/VanillaHeightmapOracle.java",
+            "",
+        );
+        assert_eq!(reuse_prepared(&versions, "ordinary"), Some("v1".into()));
+        assert!(resources_at(&versions.join("ordinary"))
+            .join("worldgen/biomes.json")
+            .is_file());
+        let _ = fs::remove_dir_all(&versions);
+    }
+
+    #[test]
+    fn a_recycled_pid_does_not_block_resource_reuse() {
+        let versions = std::env::temp_dir().join(format!(
+            "dusk-launcher-copy-lock-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&versions);
+        let parent = versions.join("v2/.local/dusk-client");
+        fs::create_dir_all(&parent).unwrap();
+        let lock_of = |partial: &Path| {
+            partial.with_file_name(format!(
+                "{}.lock",
+                partial.file_name().unwrap().to_string_lossy()
+            ))
+        };
+        // A killed copy leaves its folder behind, and a live process may have reused its pid.
+        let stale = parent.join(format!(".26.3.partial-{}-0", std::process::id()));
+        fs::create_dir_all(&stale).unwrap();
+        fs::write(stale.join("half"), b"half").unwrap();
+        // Its lock is free, so it is not a running copy: swept despite the live pid.
+        fs::File::create(lock_of(&stale)).unwrap();
+        assert!(!sweep_copy_partials(&parent, "26.3", process_alive));
+        assert!(!stale.exists());
+        assert!(!lock_of(&stale).exists());
+        // A copy that is really running holds its lock.
+        let running = parent.join(format!(".26.3.partial-{}-1", std::process::id()));
+        fs::create_dir_all(&running).unwrap();
+        let lock = fs::File::create(lock_of(&running)).unwrap();
+        lock.try_lock().unwrap();
+        assert!(sweep_copy_partials(&parent, "26.3", process_alive));
+        assert!(running.exists());
+        drop(lock);
+        assert!(!sweep_copy_partials(&parent, "26.3", process_alive));
+        assert!(!running.exists());
+        assert!(!lock_of(&running).exists());
+        // An orphaned lock whose staging folder was never created is swept once unlocked, and
+        // treated as a live copy while held.
+        let orphan_lock = parent.join(format!(".26.3.partial-{}-2.lock", std::process::id()));
+        let held_orphan = fs::File::create(&orphan_lock).unwrap();
+        held_orphan.try_lock().unwrap();
+        assert!(sweep_copy_partials(&parent, "26.3", process_alive));
+        assert!(orphan_lock.exists());
+        drop(held_orphan);
+        assert!(!sweep_copy_partials(&parent, "26.3", process_alive));
+        assert!(!orphan_lock.exists());
+        let _ = fs::remove_dir_all(&versions);
+    }
+
+    #[test]
+    fn reuse_prepared_creates_missing_parent_before_locking() {
+        let versions = std::env::temp_dir().join(format!(
+            "dusk-launcher-missing-parent-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&versions);
+        let write = |tag: &str, path: &str, text: &str| {
+            let path = versions.join(tag).join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        let lock = serde_json::json!({
+            "minecraft": {"version": "26.3", "client_sha1": "c", "server_sha1": "s"}
+        });
+        let oracle = "mods/dusk/src/test/java/dev/dusklab/parity/VanillaHeightmapOracle.java";
+        for tag in ["v1", "fresh"] {
+            write(tag, COMPLETE, "");
+            write(tag, "research-lock.json", &lock.to_string());
+            write(tag, oracle, "heightmap");
+        }
+        write(
+            "v1",
+            &format!(".local/dusk-client/26.3/{RESOURCES_MANIFEST}"),
+            r#"{"schema": 7}"#,
+        );
+        write(
+            "v1",
+            ".local/dusk-client/26.3/worldgen/biomes.json",
+            "{}",
+        );
+        // Fresh target has no `.local/dusk-client` parent yet.
+        let parent = versions.join("fresh/.local/dusk-client");
+        assert!(!parent.exists());
+        assert_eq!(reuse_prepared(&versions, "fresh"), Some("v1".into()));
+        assert!(resources_at(&versions.join("fresh"))
+            .join("worldgen/biomes.json")
+            .is_file());
+        let left: Vec<_> = fs::read_dir(&parent)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .collect();
+        assert_eq!(left, ["26.3"]);
+        // When the parent cannot be created (blocked by a file), the copy is skipped rather than
+        // proceeding unlocked.
+        write("blocked", COMPLETE, "");
+        write("blocked", "research-lock.json", &lock.to_string());
+        write("blocked", oracle, "heightmap");
+        write("blocked", ".local", "not a dir");
+        assert_eq!(reuse_prepared(&versions, "blocked"), None);
+        let _ = fs::remove_dir_all(&versions);
+    }
+
+    #[test]
     fn prepared_versions_get_the_run_time_reports_without_preparing_again() {
         let versions = std::env::temp_dir().join(format!(
-            "dusk-reports-test-{}",
+            "dusk-launcher-reports-test-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&versions);
@@ -8434,7 +9136,7 @@ pub fn {f}("
     #[test]
     fn prepared_versions_get_what_the_asset_store_adds_without_preparing_again() {
         let dir = std::env::temp_dir().join(format!(
-            "dusk-packs-test-{}",
+            "dusk-launcher-packs-test-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -8639,14 +9341,14 @@ pub fn {f}("
 
     #[test]
     fn finds_the_app_bundle_around_the_binary() {
-        let exe = Path::new("/Applications/Dusk.app/Contents/MacOS/dusk");
+        let exe = Path::new("/Applications/Dusk.app/Contents/MacOS/dusk-launcher");
         assert_eq!(
             app_bundle(exe),
             Some(Path::new("/Applications/Dusk.app"))
         );
-        assert_eq!(app_bundle(Path::new("/Users/me/dusk")), None);
+        assert_eq!(app_bundle(Path::new("/Users/me/dusk-launcher")), None);
         assert_eq!(
-            app_bundle(Path::new("/x/Contents/MacOS/dusk")),
+            app_bundle(Path::new("/x/Contents/MacOS/dusk-launcher")),
             None
         );
         let work = std::env::temp_dir().join(format!("dusk-find-app-{}", std::process::id()));
@@ -8668,7 +9370,7 @@ pub fn {f}("
             let app = dir.join("Dusk.app");
             fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
             fs::create_dir_all(app.join("Contents/Resources")).unwrap();
-            let bin = app.join("Contents/MacOS/dusk");
+            let bin = app.join("Contents/MacOS/dusk-launcher");
             // This test binary, not a system one: an ad-hoc re-signed arm64e system binary is killed on
             // GitHub's macOS 15 runners.
             fs::copy(std::env::current_exe().unwrap(), &bin).unwrap();
@@ -8677,7 +9379,7 @@ pub fn {f}("
             fs::write(
                 app.join("Contents/Info.plist"),
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict>\
-                 <key>CFBundleExecutable</key><string>dusk</string>\
+                 <key>CFBundleExecutable</key><string>dusk-launcher</string>\
                  <key>CFBundleIdentifier</key><string>dev.dusk.test</string>\
                  <key>CFBundlePackageType</key><string>APPL</string></dict></plist>\n",
             )
@@ -8705,7 +9407,7 @@ pub fn {f}("
         replace_bundle(&new, &installed).unwrap();
         let version = fs::read_to_string(installed.join("Contents/Resources/version")).unwrap();
         assert_eq!(version, "2.0.0");
-        let bin = installed.join("Contents/MacOS/dusk");
+        let bin = installed.join("Contents/MacOS/dusk-launcher");
         assert!(
             // Lists no test and runs none.
             Command::new(&bin)
@@ -8748,7 +9450,7 @@ pub fn {f}("
     #[test]
     fn launcher_versions_read_from_the_binary() {
         assert_eq!(
-            parse_version_output("dusk 0.1.5\n"),
+            parse_version_output("dusk-launcher 0.1.5\n"),
             Some("0.1.5")
         );
         assert_eq!(parse_version_output("something else"), None);
@@ -8759,7 +9461,7 @@ pub fn {f}("
             None
         );
         assert_eq!(
-            installed_launcher_version(Path::new("/nonexistent/dusk")),
+            installed_launcher_version(Path::new("/nonexistent/dusk-launcher")),
             None
         );
     }
@@ -8771,10 +9473,10 @@ pub fn {f}("
     fn a_replaced_binary_is_replaced_again_at_its_path() {
         use std::os::unix::fs::PermissionsExt;
         let dir =
-            std::env::temp_dir().join(format!("dusk-replace-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-replace-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("dusk");
+        let exe = dir.join("dusk-launcher");
         fs::write(&exe, "old").unwrap();
         // Another update swaps the file under the running launcher.
         fs::write(dir.join("other"), "other update").unwrap();
@@ -8804,7 +9506,7 @@ pub fn {f}("
             .map(|e| e.file_name().to_string_lossy().into_owned())
             .collect();
         names.sort();
-        assert_eq!(names, ["dusk", "new"]);
+        assert_eq!(names, ["dusk-launcher", "new"]);
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -8814,11 +9516,11 @@ pub fn {f}("
     #[test]
     fn a_link_where_the_copy_goes_is_not_followed() {
         let dir =
-            std::env::temp_dir().join(format!("dusk-link-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-link-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("elsewhere"), "kept").unwrap();
-        let link = dir.join(format!(".{}", copy_name("dusk")));
+        let link = dir.join(format!(".{}", copy_name("dusk-launcher")));
         std::os::unix::fs::symlink(dir.join("elsewhere"), &link).unwrap();
         fs::write(dir.join("new"), "new").unwrap();
         let refused = copy_to_new(&dir.join("new"), &link).unwrap_err();
@@ -8836,13 +9538,13 @@ pub fn {f}("
         use std::os::unix::fs::PermissionsExt;
         use std::time::{Duration, Instant};
         let dir =
-            std::env::temp_dir().join(format!("dusk-grace-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-grace-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let script = dir.join("dusk");
+        let script = dir.join("dusk-launcher");
         let run = |holds: &str| {
             let body = format!(
-                "#!/bin/sh\necho 'dusk 0.2.109-mirror.4'\nsleep {holds} &\nexit 0\n"
+                "#!/bin/sh\necho 'dusk-launcher 0.2.109-mirror.4'\nsleep {holds} &\nexit 0\n"
             );
             fs::write(&script, body).unwrap();
             fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
@@ -8870,12 +9572,12 @@ pub fn {f}("
     #[test]
     fn a_left_over_copy_does_not_stop_the_next_update() {
         let dir =
-            std::env::temp_dir().join(format!("dusk-leftover-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-leftover-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let exe = dir.join("dusk");
+        let exe = dir.join("dusk-launcher");
         fs::write(&exe, "old").unwrap();
-        let name = format!("dusk.update-{}", std::process::id());
+        let name = format!("dusk-launcher.update-{}", std::process::id());
         let left = dir.join(if cfg!(unix) { format!(".{name}") } else { name });
         fs::write(&left, "left over").unwrap();
         fs::write(dir.join("new"), "new").unwrap();
@@ -8940,6 +9642,7 @@ pub fn {f}("
                 asset: Some(("fixture".into(), 1)),
                 prerelease: false,
                 nightly: None,
+                minecraft: None,
             };
             install_tag_with(
                 tag,
@@ -9110,7 +9813,7 @@ pub fn {f}("
     #[test]
     fn crash_reports_are_found_and_summarised() {
         let dir =
-            std::env::temp_dir().join(format!("dusk-crash-{}", std::process::id()));
+            std::env::temp_dir().join(format!("dusk-launcher-crash-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let start = std::time::SystemTime::now() - std::time::Duration::from_secs(2);
         assert!(crash_report_in_since(&dir, start).is_none());
@@ -9129,6 +9832,9 @@ pub fn {f}("
             Some("panicked at src/game.rs:10:5: boom")
         );
         assert_eq!(crash_summary("no report"), None);
+        let stale = "Description: Dusk crashed\n\nresources do not match Dusk's pinned data version\nPrepare resources with the launcher, or: dusk-prepare --prepare\n\n\tat main\n";
+        assert!(crash_needs_prepare(&crash_summary(stale).unwrap()));
+        assert!(!crash_needs_prepare("panicked at src/game.rs:10:5: boom"));
         let log = dir.join("latest.log");
         fs::write(&log, "a\nb\nc\n").unwrap();
         assert_eq!(tail_of(&log, 2).unwrap(), "b\nc\n");
@@ -9212,6 +9918,7 @@ pub fn {f}("
             scratch.path(),
             MinecraftFrom::Install,
             &|_| {},
+            &prepare_job::Stop::Window(&std::sync::atomic::AtomicBool::new(false)),
         )
         .err()
         .unwrap();
@@ -9300,6 +10007,61 @@ pub fn {f}("
     }
 
     #[test]
+    fn eula_agreed_follows_java_properties_semantics() {
+        let dir = std::env::temp_dir().join(format!("dusk-eula-parse-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let check = |text: &[u8]| {
+            fs::write(dir.join("eula.txt"), text).unwrap();
+            eula_agreed(&dir)
+        };
+        assert!(check(b"eula=true\n"));
+        assert!(check(b"eula = true\n"));
+        assert!(check(b"eula:true\n"));
+        assert!(check(b"eula TRUE\n"));
+        assert!(check(b"# comment\neula=true\n"));
+        // A comment ending in a backslash does not continue: the next line still counts.
+        assert!(check(b"# comment\\\neula=true\n"), "comment continuation");
+        assert!(
+            check(b"! comment\\\neula=true\n"),
+            "bang comment continuation"
+        );
+        assert!(
+            !check(b"eula=true\neula=false\n"),
+            "the last occurrence wins"
+        );
+        assert!(!check(b"eula=false\n"));
+        assert!(!check(b"#eula=true\n"));
+        assert!(!check(b"eula=yes\n"));
+        assert!(!check(b"other=true\n"));
+        // A continued line joins: the eula on the next physical line is part of `other`.
+        assert!(!check(b"other=x\\\neula:true\n"));
+        assert!(
+            check(b"eula=tr\\\n u\\\n e\n"),
+            "multi-segment continuation"
+        );
+        // CRLF line endings: a continuation before CRLF still joins, and plain CRLF
+        // entries parse like LF ones.
+        assert!(
+            !check(b"other=x\\\r\neula:true\r\n"),
+            "CRLF continuation joins"
+        );
+        assert!(check(b"eula=true\r\n"), "CRLF entry");
+        assert!(check(b"# comment\\\r\neula=true\r\n"), "CRLF comment");
+        // A bare key overrides with an empty value.
+        assert!(!check(b"eula:true\neula\n"));
+        assert!(check(b"eula\neula=true\n"));
+        // Escaped keys decode before comparing.
+        assert!(!check(b"eula:true\neul\\u0061=false\n"));
+        // Trailing space is part of the value.
+        assert!(!check(b"eula:true \n"));
+        assert!(check(b"eula:true\n"));
+        // Latin-1 bytes the UTF-8 reader refused are fine here.
+        assert!(check(b"eula=true\n# caf\xe9\n"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn agreeing_to_the_eula_never_writes_into_an_instance() {
         let root =
             std::env::temp_dir().join(format!("dusk-eula-instance-{}", std::process::id()));
@@ -9352,4 +10114,4 @@ pub fn {f}("
 }
 
 mod messages;
-pub use messages::Msg;
+pub use messages::{Msg, PlayFound};

@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 
 fn scratch(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
-        "dusk-export-{name}-{}",
+        "dusk-launcher-export-{name}-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&root);
@@ -163,6 +163,27 @@ fn served(e: &Entry) -> Option<FileRef> {
         sha1: Some("ab".repeat(20)),
         primary: true,
     })
+}
+
+/// A world the game has open is not exported half-written: the export refuses
+/// while its lock is held and writes nothing, then succeeds once released.
+#[test]
+fn a_world_open_in_the_game_is_not_exported() {
+    let home = home("open-world");
+    let out = home.join("out/Open.zip");
+    {
+        let _game = crate::worlds::lock_world(&home.join("saves/Base")).unwrap();
+        let error = export(&home, "Open", Format::Zip, &["Base".into()], &[], &out).unwrap_err();
+        assert!(error.contains("open in the game"), "{error}");
+        assert!(!out.exists(), "no zip is written");
+        assert!(
+            !out.with_extension("part").exists(),
+            "no staging file either"
+        );
+    }
+    export(&home, "Open", Format::Zip, &["Base".into()], &[], &out).unwrap();
+    assert!(out.is_file());
+    fs::remove_dir_all(&home).unwrap();
 }
 
 #[test]

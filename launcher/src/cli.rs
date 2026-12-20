@@ -1,19 +1,19 @@
-//! `dusk <subcommand>`: the same steps as the window, from a terminal. Every
+//! `dusk-launcher <subcommand>`: the same steps as the window, from a terminal. Every
 //! command goes through `backend`; this file only parses arguments and prints.
 mod progress;
 use progress::{native_progress, progress};
 
 use clap::{Parser, Subcommand};
-use dusk_core::account::{self, Accounts};
-use dusk_core::backend::{self, Release};
-use dusk_core::github_mods;
-use dusk_core::i18n::{tr, trf};
-use dusk_core::instances;
-use dusk_core::loaders;
-use dusk_core::native_mods;
-use dusk_core::other_launchers;
-use dusk_core::server_list;
-use dusk_core::storage::{Category, Storage};
+use dusk_launcher::account::{self, Accounts};
+use dusk_launcher::backend::{self, Release};
+use dusk_launcher::github_mods;
+use dusk_launcher::i18n::{tr, trf};
+use dusk_launcher::instances;
+use dusk_launcher::loaders;
+use dusk_launcher::native_mods;
+use dusk_launcher::other_launchers;
+use dusk_launcher::server_list;
+use dusk_launcher::storage::{Category, Storage};
 #[derive(Clone, Debug)]
 enum ClearStorage {
     All,
@@ -36,7 +36,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 #[derive(Parser)]
 #[command(
-    name = "dusk",
+    name = "dusk-launcher",
     version = backend::VERSION,
     about = "Installs, prepares and starts Dusk. Without a subcommand, opens the window."
 )]
@@ -446,7 +446,7 @@ enum PackKindArg {
     Shader,
 }
 
-impl From<PackKindArg> for dusk_core::packs::Kind {
+impl From<PackKindArg> for dusk_launcher::packs::Kind {
     fn from(k: PackKindArg) -> Self {
         match k {
             PackKindArg::Resource => Self::Resource,
@@ -683,8 +683,8 @@ enum SourceArg {
 }
 
 impl SourceArg {
-    fn get(self) -> Result<Box<dyn dusk_core::browser::Source>, String> {
-        use dusk_core::browser::{self, SourceId};
+    fn get(self) -> Result<Box<dyn dusk_launcher::browser::Source>, String> {
+        use dusk_launcher::browser::{self, SourceId};
         let id = match self {
             SourceArg::Modrinth => SourceId::Modrinth,
             SourceArg::Curseforge => SourceId::CurseForge,
@@ -707,7 +707,7 @@ enum Cmd {
     /// Download and install a release (a tag such as v2026.10.13, or "latest")
     Install { tag: String },
     /// Install a local unsigned developer build from a trusted checkout
-    #[command(about = tr("Install a local unsigned developer build from a trusted checkout"), after_help = tr("Example: dusk developer-install CHECKOUT --program CHECKOUT/target/debug/dusk-client --trust-unsigned\nThis executes the checkout's build code and an unsigned game with your rights. Trust both before continuing."), long_about = tr("Install a local unsigned developer build. This runs the checkout's build code through cargo run -p xtask -- package. Commit tracked changes and build the game program with cargo build -p dusk-game first. Build dusk-ctl, dusk-prepare and dusk-server beside the game, generate dusk-wasm-std.wasm beside it with cargo run --locked -p cargo-dusk-mod -- wasm-std PATH, and compile exporters into the checkout's exporters folder. Native builds use the saved local source commit, including unpublished commits. Select this base explicitly; automatic updates never replace it."))]
+    #[command(about = tr("Install a local unsigned developer build from a trusted checkout"), after_help = tr("Example: dusk-launcher developer-install CHECKOUT --program CHECKOUT/target/debug/dusk-client --trust-unsigned\nThis executes the checkout's build code and an unsigned game with your rights. Trust both before continuing."), long_about = tr("Install a local unsigned developer build. This runs the checkout's build code through cargo run -p xtask -- package. Commit tracked changes and build the game program with cargo build -p dusk-game first. Build dusk-ctl, dusk-prepare and dusk-server beside the game, generate dusk-wasm-std.wasm beside it with cargo run --locked -p cargo-dusk-mod -- wasm-std PATH, and compile exporters into the checkout's exporters folder. Native builds use the saved local source commit, including unpublished commits. Select this base explicitly; automatic updates never replace it."))]
     DeveloperInstall(developer_builds::DeveloperInstall),
     /// Remove an installed version
     Remove { tag: String },
@@ -869,6 +869,10 @@ enum Cmd {
         /// build stops and names the worlds, leaving the instance as it is
         #[arg(long, conflicts_with = "server_output")]
         back_up_worlds: bool,
+        #[arg(long, conflicts_with_all = ["sync_internals", "catalog"], help = tr("Write Cargo's HTML build timing report and print its retained path (registry builds)"))]
+        timings: bool,
+        #[arg(short = 'v', long, conflicts_with_all = ["sync_internals", "catalog"], help = tr("Stream filtered compiler and Cargo diagnostics live to stderr"))]
+        verbose: bool,
     },
     /// Show a release's patch notes (default: the newest)
     Notes { tag: Option<String> },
@@ -915,15 +919,18 @@ enum Cmd {
     },
     /// Delete a log shared with share-log: the "<id>:<token>" it printed
     UnshareLog { shared: String },
-    /// Print the end of the game's log (logs/latest.log in the game folder), or its newest crash
-    /// report
+    /// Print the end of the game's log (logs/latest.log in the game folder), its newest crash
+    /// report, or the launcher's local log
     Logs {
-        /// How many lines of latest.log
+        /// How many lines of the log
         #[arg(long, default_value_t = 100)]
         lines: usize,
         /// The newest crash report instead
         #[arg(long)]
         crash: bool,
+        /// The scrubbed launcher log instead
+        #[arg(long, conflicts_with = "crash")]
+        launcher: bool,
     },
     /// Look for a newer Dusk release and launcher, and install them
     Update {
@@ -938,6 +945,13 @@ enum Cmd {
     /// $XDG_DATA_HOME), or take it out with --remove
     DesktopEntry {
         /// Remove the entry and the icon, and stop adding them back
+        #[arg(long)]
+        remove: bool,
+    },
+    /// macOS: put the launcher's command line tool on your PATH (a link in ~/.local/bin and
+    /// one line in your shell's startup file), or take it off with --remove
+    CliPath {
+        /// Remove the link and the PATH line, and stop adding them back
         #[arg(long)]
         remove: bool,
     },
@@ -1113,7 +1127,7 @@ fn set_setting(s: &mut backend::Settings, key: &str, value: &str) -> Result<(), 
                 .ok_or_else(|| format!("{value}: say stay, minimize or hide"))?
         }
         "accent" => {
-            use dusk_core::themes::Accent;
+            use dusk_launcher::themes::Accent;
             s.accent = Accent::parse(value).ok_or_else(|| {
                 let names: Vec<_> = Accent::ALL.iter().map(|a| a.name()).collect();
                 format!(
@@ -1125,18 +1139,21 @@ fn set_setting(s: &mut backend::Settings, key: &str, value: &str) -> Result<(), 
         "background" => {
             s.background = match value.trim() {
                 "default" | "" => None,
-                file => Some(dusk_core::themes::keep_background(
+                file => Some(dusk_launcher::themes::keep_background(
                     &backend::data_dir(),
                     std::path::Path::new(file),
                 )?),
             }
         }
         "language" => {
-            use dusk_core::i18n::Language;
+            use dusk_launcher::i18n::Language;
             s.language = match value.trim() {
                 "system" | "default" => None,
                 code => Some(Language::parse(code).ok_or_else(|| {
-                    format!("{value}: say system, en, fr, ru, de, zh, es, uk, pl or pt-br")
+                    trf(
+                        "{value}: say system or a language code such as en, fr or de",
+                        &[("value", value)],
+                    )
                 })?),
             }
         }
@@ -1157,13 +1174,34 @@ fn set_setting(s: &mut backend::Settings, key: &str, value: &str) -> Result<(), 
         "proxy" => {
             if value == "default" || value.is_empty() {
                 s.proxy = None;
-            } else if let Some(why) = dusk_core::proxy::refuse(value) {
+            } else if let Some(why) = dusk_launcher::proxy::refuse(value) {
                 return Err(why);
             } else {
                 s.proxy = Some(value.trim().to_string());
             }
         }
         _ => return Err(format!("No setting {key}.")),
+    }
+    Ok(())
+}
+
+fn reject_native_build_json_diagnostics(
+    as_json: bool,
+    timings: bool,
+    verbose: bool,
+) -> Result<(), String> {
+    if as_json && (timings || verbose) {
+        return Err(tr("--timings and --verbose cannot be used with --json.").into());
+    }
+    Ok(())
+}
+
+fn validate_cli(cli: &Cli) -> Result<(), String> {
+    if let Some(Cmd::NativeBuild {
+        timings, verbose, ..
+    }) = &cli.command
+    {
+        reject_native_build_json_diagnostics(cli.json, *timings, *verbose)?;
     }
     Ok(())
 }
@@ -1179,13 +1217,40 @@ pub fn run() -> Option<i32> {
             definition = definition.mut_subcommand(name, |c| c.hide(true));
         }
     }
-    let cli = Cli::from_arg_matches(&definition.get_matches()).unwrap_or_else(|e| e.exit());
+    let cli = definition
+        .try_get_matches()
+        .and_then(|matches| Cli::from_arg_matches(&matches))
+        .unwrap_or_else(|e| {
+            crate::startup::cleanup_updates();
+            e.exit()
+        });
+    if let Err(e) = validate_cli(&cli) {
+        crate::startup::cleanup_updates();
+        eprintln!("error: {e}");
+        return Some(1);
+    }
     let command = cli.command?;
+    // A command may return or exec before background work finishes; only the GUI defers this.
+    crate::startup::cleanup_updates();
+    // Never log arguments (paths, credentials, etc.) or account activity.
+    let step = match command {
+        Cmd::Install { .. } => Some("CLI install"),
+        Cmd::ImportBuild { .. } => Some("CLI import build"),
+        Cmd::Remove { .. } => Some("CLI remove"),
+        Cmd::Prepare { .. } => Some("CLI prepare"),
+        Cmd::Play { .. } => Some("CLI play"),
+        Cmd::Update { .. } => Some("CLI update"),
+        _ => None,
+    };
+    if let Some(step) = step {
+        dusk_launcher::launcher_log::start();
+        dusk_launcher::launcher_log::info(step);
+    }
     // The one-time native-consent migration, before any command can install or build a
     // native mod: mods turned on now are grandfathered, later arrivals are not.
     // Best effort here: a build or a pack install runs the migration again and refuses to
     // proceed when its save fails, so nothing builds on an unpersisted migration.
-    let _ = dusk_core::native_status::migrate_native_consents_on_disk();
+    let _ = dusk_launcher::native_status::migrate_native_consents_on_disk();
     let result = instances::absorb_held_selection().and_then(|()| match command {
         Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => Err(dusk_platform::no_ai::REFUSAL.into()),
         Cmd::Mcp => crate::mcp::serve().map(|()| 0),
@@ -1197,6 +1262,9 @@ pub fn run() -> Option<i32> {
             result
         }
     });
+    if let Some(step) = step {
+        dusk_launcher::launcher_log::outcome(step, matches!(result, Ok(0)));
+    }
     Some(match result {
         Ok(code) => code,
         Err(e) => {
@@ -1212,16 +1280,38 @@ fn json(value: serde_json::Value) {
 
 /// Runs a game process in this terminal and reports how it ended.
 fn attached(cmd: Command) -> Result<i32, String> {
+    attached_with_recheck(cmd, None)
+}
+
+/// [`attached`], rechecking `recheck`'s ownership on a thread once the game spawned (the
+/// thread runs beside the wait): a game that played on its kept answer is asked about again
+/// while it runs, and a start that never spawned asks nothing.
+fn attached_with_recheck(cmd: Command, recheck: Option<String>) -> Result<i32, String> {
     let (mut cmd, mut runtime) = backend::prepare_command(cmd)?;
     if let Some(warning) = runtime.warning.take() {
         eprintln!("warning: {warning}");
     }
-    let status = backend::spawn_attached(&mut cmd)
-        .and_then(|mut child| child.wait())
+    let mut child = backend::spawn_attached(&mut cmd)
         .map_err(|e| format!("Could not start {:?}: {e}", cmd.get_program()))?;
+    let recheck_thread = recheck.map(|uuid| {
+        std::thread::spawn(move || {
+            let _ = account::session::recheck_with_progress(&uuid, &|_| {});
+        })
+    });
+    let status = child
+        .wait()
+        .map_err(|e| format!("Could not start {:?}: {e}", cmd.get_program()));
+    // Joined before returning: a game that exits at once must not let this
+    // process end before the recheck has saved its answer (a fresh "no"
+    // blocks the next Play); a long game leaves the thread long done, so
+    // the join is immediate then.
+    if let Some(thread) = recheck_thread {
+        let _ = thread.join();
+    }
+    let status = status?;
     #[cfg(unix)]
     {
-        dusk_core::process::supervisor::exit_code(status).map_err(|error| error.to_string())
+        dusk_launcher::process::supervisor::exit_code(status).map_err(|error| error.to_string())
     }
     #[cfg(not(unix))]
     {
@@ -1249,7 +1339,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             clap_complete::generate(
                 shell,
                 &mut self::command(),
-                "dusk",
+                "dusk-launcher",
                 &mut std::io::stdout(),
             );
         }
@@ -1275,7 +1365,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     "prepared, no sounds (prepare again)"
                 };
                 let label =
-                    dusk_core::developer_install::label(tag).unwrap_or_else(|| tag.clone());
+                    dusk_launcher::developer_install::label(tag).unwrap_or_else(|| tag.clone());
                 println!("{mark} {label}  {state}");
             }
         }
@@ -1308,7 +1398,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 );
             } else {
                 println!(
-                    "Installed {tag}. Prepare it next: dusk prepare --version {tag}"
+                    "Installed {tag}. Prepare it next: dusk-launcher prepare --version {tag}"
                 );
             }
         }
@@ -1345,7 +1435,10 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             profile,
             mixins_from_source,
             back_up_worlds,
+            timings,
+            verbose,
         } => {
+            reject_native_build_json_diagnostics(as_json, timings, verbose)?;
             native_permission(trust_native_code)?;
             native_mods::mixins_from_source(mixins_from_source);
             // One refreshed snapshot of the lists for the whole command, as the app's builds.
@@ -1366,6 +1459,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 );
                 return Ok(0);
             }
+            let diagnostics = native_mods::Diagnostics { timings, verbose };
             let progress = native_progress(std::io::stderr().is_terminal());
             let steps = |step| {
                 if let Some(label) = progress(step) {
@@ -1388,7 +1482,10 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     &folder,
                     &output,
                     profile,
-                    allow_jar_downloads,
+                    native_mods::ServerExport {
+                        allow_jar_downloads,
+                        diagnostics,
+                    },
                     steps,
                     registry_consent,
                 )?;
@@ -1430,6 +1527,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let asked = native_mods::Asked {
                 caller: native_mods::Caller::CommandLine,
                 back_up: back_up_worlds,
+                diagnostics,
             };
             // The installed mods are staged once this build has its turn: never before a wait.
             let built = match folder {
@@ -1502,28 +1600,27 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             } else {
                 backend::MinecraftFrom::Install
             };
-            let tag = backend::prepared_in(&tag);
-            let (preparer, minecraft) =
-                backend::preparer(&tag, &minecraft, from, &|line| eprintln!("{line}"))?;
-            backend::sounds(&tag, &minecraft, &|line| println!("{line}"));
-            match preparer {
-                backend::Preparer::Process(cmd) => {
-                    let code = attached(cmd)?;
-                    if code != 0 {
-                        return Ok(code);
-                    }
-                }
-                backend::Preparer::InProcess(options) => {
-                    backend::prepare_in_process(&options, &|line| println!("{line}"))?
-                }
+            let (tag, native) = backend::prepare_target(&tag);
+            let code = backend::prepare_job::attached(&tag, &minecraft, from)?;
+            if code != 0 {
+                return Ok(code);
             }
             if !backend::check_prepared(&tag) {
                 return Err(trf(
                     "The preparation of {version} ended, but its files are still not ready, so the game can't start.",
-                    &[("version", &tag)],
+                    &[("version", native.as_deref().unwrap_or(tag.as_str()))],
                 ));
             }
-            println!("{tag} is prepared.");
+            match &native {
+                Some(build) => println!(
+                    "{}",
+                    trf(
+                        "{build} is prepared: it reads the prepared files of {tag}.",
+                        &[("build", build.as_str()), ("tag", tag.as_str())],
+                    )
+                ),
+                None => println!("{tag} is prepared."),
+            }
         }
         Cmd::Play {
             allow_jar_downloads,
@@ -1564,7 +1661,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 cmd.envs(vars.iter().map(|(k, v)| (k, v)));
                 let started = std::time::Instant::now();
                 let played =
-                    dusk_core::launch::wrap(cmd, &instance.launch).and_then(attached);
+                    dusk_launcher::launch::wrap(cmd, &instance.launch).and_then(attached);
                 if let Err(e) = instances::record_play(&instance.id, started.elapsed()) {
                     eprintln!("Play time not saved: {e}");
                 }
@@ -1577,14 +1674,14 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     Accounts::load()
                         .find(&who)
                         .ok_or_else(|| {
-                            format!("No signed-in account {who}. See `dusk account`.")
+                            format!("No signed-in account {who}. See `dusk-launcher account`.")
                         })?
                         .uuid
                         .clone(),
                 ),
                 None => None,
             };
-            let mut cmd = backend::client_as(
+            let (mut cmd, recheck) = backend::client_as_with_recheck(
                 &instance.resolve_version(version.as_deref())?,
                 who.as_deref(),
             )?;
@@ -1607,13 +1704,14 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let started = std::time::Instant::now();
             let vars = instance.vars(cmd.get_program());
             cmd.envs(vars.iter().map(|(k, v)| (k, v)));
-            dusk_core::jars::prepare_launch(
+            dusk_launcher::jars::prepare_launch(
                 &mut cmd,
                 &instance.launch,
-                dusk_core::jars::Permission::headless(allow_jar_downloads),
+                dusk_launcher::jars::Permission::headless(allow_jar_downloads),
             )
             .map_err(|error| error.to_string())?;
-            let played = dusk_core::launch::wrap(cmd, &instance.launch).and_then(attached);
+            let played = dusk_launcher::launch::wrap(cmd, &instance.launch)
+                .and_then(|cmd| attached_with_recheck(cmd, recheck));
             if let Err(e) = instances::record_play(&instance.id, started.elapsed()) {
                 eprintln!("Play time not saved: {e}");
             }
@@ -1630,10 +1728,10 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let dir = backend::server_dir(dir);
             // The server inherits this terminal, so typed lines reach its console.
             let mut cmd = backend::server(&tag, &dir, accept_eula)?;
-            dusk_core::jars::prepare_launch(
+            dusk_launcher::jars::prepare_launch(
                 &mut cmd,
                 &Default::default(),
-                dusk_core::jars::Permission::headless(allow_jar_downloads),
+                dusk_launcher::jars::Permission::headless(allow_jar_downloads),
             )
             .map_err(|error| error.to_string())?;
             return attached(cmd);
@@ -1674,6 +1772,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     ("Roadmap", &links.roadmap),
                     ("Documentation", &links.docs),
                     ("Discord", &links.discord),
+                    ("Sponsor", &links.sponsor),
                 ] {
                     println!("{name:<8} {}", if url.is_empty() { "(none)" } else { url });
                 }
@@ -1693,7 +1792,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             }
         }
         Cmd::AgentConfig { test: true, .. } => {
-            let tools = dusk_core::agents::self_test(&backend::update_target())?;
+            let tools = dusk_launcher::agents::self_test(&backend::update_target())?;
             if as_json {
                 json(serde_json::json!({ "answered": true, "tools": tools }));
             } else {
@@ -1701,7 +1800,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             }
         }
         Cmd::AgentConfig { client, .. } => {
-            use dusk_core::agents;
+            use dusk_launcher::agents;
             let exe = &backend::update_target();
             if as_json {
                 let mut all = agents::json(exe);
@@ -1742,7 +1841,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 } else {
                     set_setting(&mut settings, &key, &value)?;
                     settings.save()?;
-                    dusk_core::proxy::announce(settings.proxy.clone());
+                    dusk_launcher::proxy::announce(settings.proxy.clone());
                 }
             }
             let all = settings_json(&settings);
@@ -1773,7 +1872,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             }
         }
         Cmd::ShareLog { instance } => {
-            use dusk_core::game_log;
+            use dusk_launcher::game_log;
             let i = match instance {
                 Some(name) => instances::find(&name)?,
                 None => instances::selected(),
@@ -1791,7 +1890,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             } else {
                 println!("{}", shared.url);
                 println!(
-                    "Delete it: dusk unshare-log {}:{}",
+                    "Delete it: dusk-launcher unshare-log {}:{}",
                     shared.id, shared.token
                 );
             }
@@ -1800,15 +1899,23 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let (id, token) = shared
                 .split_once(':')
                 .ok_or("Give the \"<id>:<token>\" share-log printed.")?;
-            dusk_core::game_log::unshare(&dusk_core::game_log::Shared {
+            dusk_launcher::game_log::unshare(&dusk_launcher::game_log::Shared {
                 url: String::new(),
                 id: id.into(),
                 token: token.into(),
             })?;
             println!("Deleted the shared log {id}.");
         }
-        Cmd::Logs { lines, crash } => {
-            let (path, text) = backend::read_logs(lines, crash)?;
+        Cmd::Logs {
+            lines,
+            crash,
+            launcher,
+        } => {
+            let (path, text) = if launcher {
+                backend::read_launcher_log(lines)?
+            } else {
+                backend::read_logs(lines, crash)?
+            };
             if as_json {
                 json(serde_json::json!({ "path": path, "text": text }));
             } else {
@@ -1821,16 +1928,16 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 "Dropping Dusk's saved update lists: the launcher accepts the lists its hosts \
                 serve now, even ones older than those it had."
             );
-            dusk_core::dist::reset()?;
-            dusk_core::dist::refresh()?;
-            dusk_core::dist::snapshot()?.releases()?;
+            dusk_launcher::dist::reset()?;
+            dusk_launcher::dist::refresh()?;
+            dusk_launcher::dist::snapshot()?.releases()?;
             println!("Dusk's update lists were fetched again.");
         }
         Cmd::BugReport { text, log } => {
             if let Some(note) = old_launcher_note() {
                 eprintln!("{note}");
             }
-            let path = dusk_core::bug_report::write(&text, log)?;
+            let path = dusk_launcher::bug_report::write(&text, log)?;
             if as_json {
                 json(serde_json::json!({ "path": path }));
             } else {
@@ -1845,11 +1952,32 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             settings.desktop_entry = Some(!remove);
             settings.save()?;
             if remove {
-                dusk_core::desktop::remove()?;
+                dusk_launcher::desktop::remove()?;
                 println!("Removed Dusk from the applications menu.");
             } else {
-                dusk_core::desktop::install(backend::exe_path())?;
+                dusk_launcher::desktop::install(backend::exe_path())?;
                 println!("Dusk is in the applications menu.");
+            }
+        }
+        Cmd::CliPath { remove } => {
+            let mut settings = backend::Settings::load();
+            settings.cli_path = Some(!remove);
+            settings.save()?;
+            if remove {
+                dusk_launcher::cli_path::remove()?;
+                println!("{}", tr("Removed Dusk's command line tool."));
+            } else {
+                let installed = dusk_launcher::cli_path::install(backend::exe_path())?;
+                println!(
+                    "{}",
+                    trf(
+                        "Linked {path}.",
+                        &[("path", &installed.link.display().to_string())]
+                    )
+                );
+                if installed.startup.is_some() {
+                    println!("{}", tr("Open a new Terminal to use it."));
+                }
             }
         }
         Cmd::Worlds { action } => worlds(
@@ -1882,7 +2010,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
     Ok(0)
 }
 fn java(action: JavaCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::java;
+    use dusk_launcher::java;
     match action {
         JavaCmd::List => {
             let mut all = java::mojang_runtimes(&java::runtimes_dir());
@@ -1918,7 +2046,7 @@ fn java(action: JavaCmd, as_json: bool) -> Result<(), String> {
     Ok(())
 }
 fn rust(action: RustCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::rust_toolchain as rust;
+    use dusk_launcher::rust_toolchain as rust;
     match action {
         RustCmd::Status => {
             let installed = rust::installed();
@@ -1936,7 +2064,7 @@ fn rust(action: RustCmd, as_json: bool) -> Result<(), String> {
                 match (&installed, &version) {
                     (Some(t), Some(v)) => println!("{v} in {}", t.dir.display()),
                     _ => println!(
-                        "Rust {} is not installed (`dusk rust install`).",
+                        "Rust {} is not installed (`dusk-launcher rust install`).",
                         rust::VERSION
                     ),
                 }
@@ -2009,7 +2137,7 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
         accounts
             .find(who)
             .cloned()
-            .ok_or_else(|| format!("No signed-in account {who}. See `dusk account`."))
+            .ok_or_else(|| format!("No signed-in account {who}. See `dusk-launcher account`."))
     };
     match action {
         AccountCmd::List => {
@@ -2026,7 +2154,7 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             } else if accounts.accounts.is_empty() {
                 println!(
                     "No Microsoft account signed in. Play needs one that owns Minecraft: Java \
-                     Edition: dusk account sign-in"
+                     Edition: dusk-launcher account sign-in"
                 );
             } else {
                 for a in &accounts.accounts {
@@ -2103,17 +2231,26 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             }
         }
         AccountCmd::SignIn { target: None } => {
-            let client_id = account::client_id().ok_or(account::NOT_CONFIGURED)?;
-            let ep = account::Endpoints::live();
-            let code = account::device_code(&ep, &client_id)?;
-            eprintln!(
-                "To sign in, open {} in a browser and enter the code {}",
-                code.verification_uri, code.user_code
-            );
-            let ms = account::wait_for_sign_in(&ep, &client_id, &code, &|| false)?;
-            let (signed_in, secrets) = account::finish_sign_in(&ep, ms)?;
-            accounts.add(account::store(), signed_in.clone(), &secrets)?;
-            accounts.save()?;
+            // Through `SignIn` like the targeted path: it reloads the accounts
+            // under the account lock when the browser approves, so accounts
+            // signed in/out or selected meanwhile (GUI, another CLI) survive.
+            // Adding to the copy loaded at entry here would save it stale.
+            let sign_in = account::SignIn::start();
+            let mut shown = false;
+            let signed_in = loop {
+                match sign_in.state() {
+                    account::SignInState::Code(code) if !shown => {
+                        shown = true;
+                        eprintln!(
+                            "To sign in, open {} in a browser and enter the code {}",
+                            code.verification_uri, code.user_code
+                        );
+                    }
+                    account::SignInState::Done(result) => break result?,
+                    _ => {}
+                }
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            };
             println!("Signed in as {}.", signed_in.name);
             if let Some(said) = account::no_keychain() {
                 eprintln!("{said}");
@@ -2136,13 +2273,13 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
 }
 /// What a bug report says first when a newer launcher is out (#18631).
 fn old_launcher_note() -> Option<String> {
-    use dusk_core::bug_report;
+    use dusk_launcher::bug_report;
     bug_report::old_launcher_note(backend::VERSION, bug_report::newer_launcher().as_deref())
 }
 
 /// `data`: the same consent as Settings → Data collection.
 fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::telemetry;
+    use dusk_launcher::telemetry;
     let review =
         |item: &dusk_telemetry::Item, yes: bool, note: Option<String>| -> Result<bool, String> {
             println!(
@@ -2219,13 +2356,13 @@ fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
     Ok(())
 }
 fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::servers::{self, NewServer, World};
+    use dusk_launcher::servers::{self, NewServer, World};
     let find = |which: &str| {
         servers::list()
             .into_iter()
             .find(|e| e.name == which || e.dir == std::path::Path::new(which))
             .ok_or_else(|| {
-                format!("No server called {which}: `dusk servers` lists them")
+                format!("No server called {which}: `dusk-launcher servers` lists them")
             })
     };
     match action {
@@ -2243,7 +2380,7 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
                         .collect(),
                 ));
             } else if list.is_empty() {
-                println!("No server yet: dusk servers create --accept-eula");
+                println!("No server yet: dusk-launcher servers create --accept-eula");
             }
             for e in list.iter().filter(|_| !as_json) {
                 println!(
@@ -2326,8 +2463,8 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
 /// Installs the native mods of `found` (a GitHub link, resolved) into the game folder `home`: the
 /// warning and the exact source link first, and nothing downloaded without `trust`.
 fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::browser::{dusk, installed, java_instance, Kind, Query, SourceId};
-    use dusk_core::modpacks;
+    use dusk_launcher::browser::{dusk, installed, java_instance, Kind, Query, SourceId};
+    use dusk_launcher::modpacks;
     // What the browser installs goes into an instance's game folder; Java mods' checks are kept
     // in the default one, shared by all.
     let instance = match &action {
@@ -2357,7 +2494,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
     // What is found, installed and updated is for the game this instance plays.
     let _game = instance
         .as_ref()
-        .map(|i| dusk_core::game_shader_api::for_home(&i.home));
+        .map(|i| dusk_launcher::game_shader_api::for_home(&i.home));
     let entry_json = |e: &installed::Entry| serde_json::to_value(e).unwrap_or_default();
     let line = |label: &str, f: f32| progress(label.to_string())(f);
     // Search is read-only and looks at the default home: a malformed
@@ -2383,10 +2520,10 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                 json(list.iter().map(entry_json).collect());
             } else if list.is_empty() && github_mods::origins(&home).is_empty() {
                 println!(
-                    "Nothing installed from the browser yet: dusk mods search <text>"
+                    "Nothing installed from the browser yet: dusk-launcher mods search <text>"
                 );
             }
-            for o in dusk_core::github_mods::origins(&home)
+            for o in dusk_launcher::github_mods::origins(&home)
                 .iter()
                 .filter(|_| !as_json && java.is_none())
             {
@@ -2443,11 +2580,15 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                 }
                 return Ok(());
             }
-            let query = Query {
+            let mut query = Query {
                 everything,
                 ..Query::new(&text.join(" "), kind)
             };
-            let found = source.get()?.search(&query)?;
+            let source = source.get()?;
+            if let Some(i) = &instance {
+                query.for_instance(source.id(), i);
+            }
+            let found = source.search(&query)?;
             let datapack = kind == Kind::DataPack;
             if as_json {
                 json(found.iter().map(|p| {
@@ -2456,17 +2597,21 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                         "id": p.id, "slug": p.slug, "title": p.title, "summary": p.summary,
                         "author": p.author, "downloads": p.downloads, "page": p.page,
                         "license": p.license, "support": support.label(), "reason": support.reason(),
+                        "built_for": p.built_for,
                         "about": if p.source == SourceId::Dusk { dusk::trust_and_capabilities(&p.id, instance.as_ref()) } else { Vec::new() },
                     })
                 }).collect());
             } else {
                 if datapack && !found.is_empty() {
-                    println!("{}\n", dusk_core::browser::datapack_support());
+                    println!("{}\n", dusk_launcher::browser::datapack_support());
                 }
                 for p in &found {
                     let support = p.support();
                     if p.source == SourceId::Dusk {
                         println!("{}  ({})  {}\n  {}", p.title, p.slug, p.author, p.summary);
+                        if let Some(target) = &p.built_for {
+                            println!("  {target}");
+                        }
                         for line in dusk::trust_and_capabilities(&p.id, instance.as_ref()) {
                             println!("  {line}");
                         }
@@ -2489,9 +2634,9 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                         p.summary
                     );
                     if unchecked {
-                        println!("  dusk mods check {}", p.slug);
+                        println!("  dusk-launcher mods check {}", p.slug);
                     } else if datapack {
-                        println!("  dusk mods install {} --world <world>", p.slug);
+                        println!("  dusk-launcher mods install {} --world <world>", p.slug);
                     } else if let Some(why) = support.reason() {
                         println!("  {why}");
                     }
@@ -2508,7 +2653,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
             if p.kind != Kind::Mod {
                 return Err(format!("{} isn't a Java mod.", p.title));
             }
-            let (version, c) = dusk_core::browser::java::check_project(
+            let (version, c) = dusk_launcher::browser::java::check_project(
                 &home,
                 &*source,
                 &p,
@@ -2548,7 +2693,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
             let source = source.get()?;
             let p = source.project(&project)?;
             if let Some(world) = world {
-                let world = dusk_core::worlds::find(&home, &world)?;
+                let world = dusk_launcher::worlds::find(&home, &world)?;
                 let done = installed::install_datapack(
                     &*source,
                     &p,
@@ -2602,7 +2747,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                             )
                         );
                     }
-                    println!("Play it: dusk modpack play {}", pack.id);
+                    println!("Play it: dusk-launcher modpack play {}", pack.id);
                 }
                 return Ok(());
             }
@@ -2621,7 +2766,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                     .map(|t| backend::resources(&t));
                 let pack = modpacks::import_and_port(&file, resources.as_deref(), log)?;
                 println!("{} ({})", modpacks::outcome(&pack), pack.summary());
-                println!("Play it: dusk modpack play {}", pack.slug);
+                println!("Play it: dusk-launcher modpack play {}", pack.slug);
                 return Ok(());
             }
             let done = match &java {
@@ -2655,7 +2800,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                 });
             }
             for e in chosen {
-                let Some(source) = dusk_core::browser::source(e.source) else {
+                let Some(source) = dusk_launcher::browser::source(e.source) else {
                     println!("{}: {} isn't available here.", e.title, e.source.label());
                     continue;
                 };
@@ -2715,7 +2860,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
             if origins.is_empty() {
                 return Err(match id {
                     Some(i) => format!("{i} wasn't installed from GitHub."),
-                    None => "No native mod was installed from GitHub: dusk mods add-github <url>".into(),
+                    None => "No native mod was installed from GitHub: dusk-launcher mods add-github <url>".into(),
                 });
             }
             for o in origins {
@@ -2776,7 +2921,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                     return Err(format!("{} was taken down: {}", e.title, r.reason));
                 }
             }
-            dusk_core::browser::java::set_enabled(&home, id, on)?;
+            dusk_launcher::browser::java::set_enabled(&home, id, on)?;
             println!("{} is {}.", e.title, if on { "on" } else { "off" });
         }
     }
@@ -2784,7 +2929,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
 }
 /// The other launchers' instances in `folder`, else in their default folders.
 fn other_instances(folder: Option<&Path>) -> Result<Vec<other_launchers::Found>, String> {
-    use dusk_core::sources::{Folders, Os};
+    use dusk_launcher::sources::{Folders, Os};
     Ok(match folder {
         Some(dir) if !dir.is_dir() => return Err(format!("{} isn't a folder.", dir.display())),
         Some(dir) => other_launchers::in_folder(dir, None),
@@ -2796,7 +2941,7 @@ fn other_instances(folder: Option<&Path>) -> Result<Vec<other_launchers::Found>,
 }
 /// Where `instance others` looked when it found nothing, and what it looks for.
 fn no_other_instances(folder: Option<&Path>) -> String {
-    use dusk_core::sources::{Folders, Os};
+    use dusk_launcher::sources::{Folders, Os};
     match folder {
         Some(dir) => format!(
             "No other launcher's instance found in {}. Name a launcher's own folder (the \
@@ -2837,7 +2982,7 @@ fn other_json(f: &other_launchers::Found) -> serde_json::Value {
 /// Runs the instance's post-exit command in this terminal, if it has one, and waits for it.
 fn after_exit(instance: &instances::Instance, vars: &[(&'static str, std::ffi::OsString)]) {
     let Some(mut cmd) =
-        dusk_core::launch::after_exit(&instance.launch, &instance.home, vars)
+        dusk_launcher::launch::after_exit(&instance.launch, &instance.home, vars)
     else {
         return;
     };
@@ -2868,47 +3013,9 @@ fn parse_window(text: &str) -> Result<Option<(u32, u32)>, String> {
 
 fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
     use instances::Icon;
-    let value = |i: &instances::Instance, selected: bool| {
-        serde_json::json!({
-            "id": i.id, "name": i.name, "kind": format!("{:?}", i.kind).to_lowercase(),
-            "home": i.home, "icon": i.icon, "group": i.group, "selected": selected,
-            "version": i.version, "version_label": i.version.as_deref().and_then(dusk_core::developer_install::label), "java": i.java, "played_secs": i.played.as_secs(),
-            "last_played_ms": i.last_played.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64),
-        })
-    };
+    let value = instance_json;
     let line = |i: &instances::Instance, selected: bool| {
-        let mark = if selected { "*" } else { " " };
-        let group = i
-            .group
-            .as_ref()
-            .map(|g| format!("  [{g}]"))
-            .unwrap_or_default();
-        let pinned = match (&i.java, &i.version) {
-            (Some(java), _) => match &java.loader {
-                Some(l) => format!(
-                    "  Minecraft {} (Java Edition) with {} {}",
-                    java.minecraft,
-                    l.kind.name(),
-                    l.version
-                ),
-                None => format!("  Minecraft {} (Java Edition)", java.minecraft),
-            },
-            (None, Some(v)) => format!(
-                "  {}",
-                dusk_core::developer_install::label(v).unwrap_or_else(|| v.clone())
-            ),
-            (None, None) => String::new(),
-        };
-        let played = match i.last_played {
-            Some(_) => format!("  {} played", instances::play_time(i.played)),
-            None => String::new(),
-        };
-        println!(
-            "{mark} {} ({}){pinned}{group}{played}\n    {}",
-            i.name,
-            i.id,
-            i.home.display()
-        );
+        println!("{}", instance_line(i, selected));
     };
     let changed = |i: instances::Instance| {
         let selected = i.id == instances::selected().id;
@@ -2940,7 +3047,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             loader_version,
             ..
         } => {
-            let versions = dusk_core::minecraft_versions::load()?;
+            let versions = dusk_launcher::minecraft_versions::load()?;
             let id = &versions.find(&version)?.id;
             // The loader first: a version it doesn't have makes no instance.
             let loader = loader
@@ -2986,7 +3093,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             })?)
         }
         InstanceCmd::Versions { snapshots, old } => {
-            let versions = dusk_core::minecraft_versions::load()?;
+            let versions = dusk_launcher::minecraft_versions::load()?;
             let shown: Vec<_> = versions.of(snapshots, old).collect();
             if as_json {
                 json(serde_json::json!(shown));
@@ -3058,7 +3165,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             dedicated_gpu,
             post_exit,
         } => {
-            use dusk_core::launch;
+            use dusk_launcher::launch;
             let env = env.as_deref().map(launch::parse_env).transpose()?;
             let [gamemode, mangohud, dedicated_gpu] =
                 [gamemode, mangohud, dedicated_gpu].map(|v| v.as_deref().map(on_off));
@@ -3145,7 +3252,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             }
         }
         InstanceCmd::Shortcut { instance, remove } => {
-            use dusk_core::shortcut;
+            use dusk_launcher::shortcut;
             let i = match instance {
                 Some(name) => instances::find(&name)?,
                 None => instances::selected(),
@@ -3195,7 +3302,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                 [] => {
                     return Err(format!(
                         "No other launcher has an instance called {name}: \
-                         dusk instance others"
+                         dusk-launcher instance others"
                     ));
                 }
                 _ => {
@@ -3226,12 +3333,12 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             file, java: true, ..
         } => {
             let i =
-                dusk_core::instances_mrpack::import(&file, &|line, _| eprintln!("{line}"))?;
+                dusk_launcher::instances_mrpack::import(&file, &|line, _| eprintln!("{line}"))?;
             if as_json {
                 json(value(&i, false));
             } else {
                 println!(
-                    "Made the Java instance {} in {}: dusk play --instance \"{}\"",
+                    "Made the Java instance {} in {}: dusk-launcher play --instance \"{}\"",
                     i.name,
                     i.home.display(),
                     i.name
@@ -3239,8 +3346,8 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             }
         }
         InstanceCmd::Import { file, instance, .. } => {
-            use dusk_core::import::{self, Dropped};
-            use dusk_core::modpacks;
+            use dusk_launcher::import::{self, Dropped};
+            use dusk_launcher::modpacks;
             match import::what(&file)? {
                 Dropped::Instance => {
                     let i = import::import_instance(&file, &|line, _| eprintln!("{line}"))?;
@@ -3248,18 +3355,19 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                         json(value(&i, false));
                     } else {
                         println!(
-                            "Made the instance {} in {}: dusk instance select \"{}\"",
+                            "Made the instance {} in {}: dusk-launcher instance select \"{}\"",
                             i.name,
                             i.home.display(),
                             i.name
                         );
+                        println!("{}", instance_line(&i, false));
                     }
                 }
                 Dropped::Modpack => {
                     let pack = modpacks::import(&file, &|line: String| eprintln!("{line}"))?;
                     println!("{} ({})", modpacks::outcome(&pack), pack.summary());
                     println!(
-                        "Port and play it: dusk modpack port {}",
+                        "Port and play it: dusk-launcher modpack port {}",
                         pack.slug
                     );
                 }
@@ -3269,7 +3377,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                 // trust a program for the player.
                 Dropped::Build => {
                     return Err(trf(
-                        "{file} is an unsigned game build: if you trust it, import it with dusk import-build --trust-unsigned.",
+                        "{file} is an unsigned game build: if you trust it, import it with dusk-launcher import-build --trust-unsigned.",
                         &[("file", &file.display().to_string())],
                     ));
                 }
@@ -3278,15 +3386,15 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                         Some(name) => instances::find(&name)?,
                         None => instances::selected(),
                     };
-                    let p = dusk_core::packs::add(&i.home, &file)?;
+                    let p = dusk_launcher::packs::add(&i.home, &file)?;
                     println!(
-                        "Added {} to {}: turn it on with dusk packs on",
+                        "Added {} to {}: turn it on with dusk-launcher packs on",
                         p.title, i.name
                     );
                 }
                 Dropped::DataPack => {
                     return Err(format!(
-                        "{} is a data pack: put it into a world with dusk worlds \
+                        "{} is a data pack: put it into a world with dusk-launcher worlds \
                          datapack-add <world> <file>",
                         file.display()
                     ));
@@ -3299,7 +3407,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             world,
             out,
         } => {
-            use dusk_core::export::{self, Format};
+            use dusk_launcher::export::{self, Format};
             let i = match instance {
                 Some(name) => instances::find(&name)?,
                 None => instances::selected(),
@@ -3310,7 +3418,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             };
             let worlds = world
                 .iter()
-                .map(|w| dusk_core::worlds::find(&i.home, w).map(|w| w.folder))
+                .map(|w| dusk_launcher::worlds::find(&i.home, w).map(|w| w.folder))
                 .collect::<Result<Vec<_>, _>>()?;
             let linked = match format {
                 Format::Mrpack => export::linkable(&i.home, &export::from_modrinth),
@@ -3349,7 +3457,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
 }
 
 fn game_packs(action: PacksCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::packs::{self, Kind};
+    use dusk_launcher::packs::{self, Kind};
     let home = |instance: Option<String>| -> Result<PathBuf, String> {
         Ok(match instance {
             Some(name) => instances::find(&name)?.home,
@@ -3421,11 +3529,11 @@ fn game_packs(action: PacksCmd, as_json: bool) -> Result<(), String> {
 
 fn set_pack(
     home: &std::path::Path,
-    kind: dusk_core::packs::Kind,
+    kind: dusk_launcher::packs::Kind,
     query: &str,
     on: bool,
 ) -> Result<(), String> {
-    use dusk_core::packs;
+    use dusk_launcher::packs;
     let pack = packs::find(home, kind, query)?;
     packs::set_enabled(home, &pack, on)?;
     println!("{} is {}.", pack.title, if on { "on" } else { "off" });
@@ -3433,7 +3541,7 @@ fn set_pack(
 }
 
 fn screenshots(action: ScreenshotsCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::screenshots;
+    use dusk_launcher::screenshots;
     let home = |instance: Option<String>| -> Result<PathBuf, String> {
         Ok(match instance {
             Some(name) => instances::find(&name)?.home,
@@ -3525,8 +3633,8 @@ fn multiplayer(action: MultiplayerCmd, as_json: bool) -> Result<(), String> {
 }
 
 fn worlds(action: WorldsCmd, as_json: bool) -> Result<(), String> {
-    use dusk_core::datapacks;
-    use dusk_core::worlds::{self, World};
+    use dusk_launcher::datapacks;
+    use dusk_launcher::worlds::{self, World};
     let home = |instance: Option<String>| -> Result<PathBuf, String> {
         Ok(match instance {
             Some(name) => instances::find(&name)?.home,
@@ -3628,8 +3736,8 @@ fn worlds(action: WorldsCmd, as_json: bool) -> Result<(), String> {
 }
 
 fn modpack(action: ModpackCmd, as_json: bool) -> Result<i32, String> {
-    use dusk_core::browser::dusk;
-    use dusk_core::modpacks::{self, Imported};
+    use dusk_launcher::browser::dusk;
+    use dusk_launcher::modpacks::{self, Imported};
     use dusk_port_pack::report::Status;
     let log = &|line: String| eprintln!("{line}");
     let work = |pack: &str| {
@@ -3677,7 +3785,7 @@ fn modpack(action: ModpackCmd, as_json: bool) -> Result<i32, String> {
             let packs = modpacks::list();
             let registry = dusk::pack::list();
             if packs.is_empty() && registry.is_empty() && !as_json {
-                println!("No modpack imported yet: dusk modpack import <pack>");
+                println!("No modpack imported yet: dusk-launcher modpack import <pack>");
             }
             packs.iter().for_each(show);
             for p in &registry {
@@ -3727,15 +3835,15 @@ fn modpack(action: ModpackCmd, as_json: bool) -> Result<i32, String> {
                 Err(e) => return Err(format!("{}: {e}", registry.display())),
             };
             let tag = instances::pack_for_launch(&work)?.resolve_version(version.as_deref())?;
-            let mut cmd = backend::client(&tag)?;
+            let (mut cmd, recheck) = backend::client_with_recheck(&tag)?;
             modpacks::apply_profile(&mut cmd, &work)?;
-            dusk_core::jars::prepare_launch(
+            dusk_launcher::jars::prepare_launch(
                 &mut cmd,
                 &Default::default(),
-                dusk_core::jars::Permission::headless(allow_jar_downloads),
+                dusk_launcher::jars::Permission::headless(allow_jar_downloads),
             )
             .map_err(|error| error.to_string())?;
-            return attached(cmd);
+            return attached_with_recheck(cmd, recheck);
         }
         ModpackCmd::Remove { pack } => modpacks::remove(&work(&pack)?)?,
     }
@@ -3752,7 +3860,7 @@ mod tests {
     #[test]
     fn export_help_discloses_saved_server_addresses() {
         for flag in ["-h", "--help"] {
-            let help = Cli::try_parse_from(["dusk", "instance", "export", flag])
+            let help = Cli::try_parse_from(["dusk-launcher", "instance", "export", flag])
                 .err()
                 .expect("the help flag should display help");
             assert_eq!(help.kind(), clap::error::ErrorKind::DisplayHelp);
@@ -3770,12 +3878,12 @@ mod tests {
     #[test]
     fn documented_headless_hosting_commands_parse() {
         let commands: &[&[&str]] = &[
-            &["dusk", "install", "latest"],
-            &["dusk", "account", "sign-in"],
-            &["dusk", "prepare", "--download"],
-            &["dusk", "servers", "set-up"],
+            &["dusk-launcher", "install", "latest"],
+            &["dusk-launcher", "account", "sign-in"],
+            &["dusk-launcher", "prepare", "--download"],
+            &["dusk-launcher", "servers", "set-up"],
             &[
-                "dusk",
+                "dusk-launcher",
                 "servers",
                 "create",
                 "--name",
@@ -3785,7 +3893,7 @@ mod tests {
                 "--accept-eula",
             ],
             &[
-                "dusk",
+                "dusk-launcher",
                 "servers",
                 "run",
                 "My server",
@@ -3905,18 +4013,18 @@ mod tests {
             clap_complete::Shell::PowerShell,
         ] {
             let shell_name = shell.to_string();
-            let args = ["dusk", "completions", shell_name.as_str()].map(str::to_owned);
+            let args = ["dusk-launcher", "completions", shell_name.as_str()].map(str::to_owned);
             let cli = Cli::try_parse_from(args).unwrap();
             assert!(matches!(cli.command, Some(Cmd::Completions { .. })));
             let mut output = Vec::new();
-            clap_complete::generate(shell, &mut command(), "dusk", &mut output);
+            clap_complete::generate(shell, &mut command(), "dusk-launcher", &mut output);
             let script = String::from_utf8(output).unwrap();
-            assert!(script.contains("dusk"));
+            assert!(script.contains("dusk-launcher"));
             assert!(script.contains("versions"));
             assert!(script.contains("multiplayer"));
         }
-        assert!(Cli::try_parse_from(["dusk", "completions"]).is_err());
-        assert!(Cli::try_parse_from(["dusk", "completions", "unknown"]).is_err());
+        assert!(Cli::try_parse_from(["dusk-launcher", "completions"]).is_err());
+        assert!(Cli::try_parse_from(["dusk-launcher", "completions", "unknown"]).is_err());
     }
 
     #[test]
@@ -3929,7 +4037,7 @@ mod tests {
         }
         assert_eq!(
             set_setting(&mut settings, "language", "xx").unwrap_err(),
-            "xx: say system, en, fr, ru, de, zh, es, uk, pl or pt-br"
+            "xx: say system or a language code such as en, fr or de"
         );
         set_setting(&mut settings, "language", "system").unwrap();
         assert_eq!(settings.language, None);
@@ -4019,8 +4127,8 @@ mod tests {
         std::fs::write(&store, b"{broken").unwrap();
         assert!(instances::absorb_held_selection().is_ok());
         for argv in [
-            vec!["dusk", "play"],
-            vec!["dusk", "play", "--instance", "Dusk"],
+            vec!["dusk-launcher", "play"],
+            vec!["dusk-launcher", "play", "--instance", "Dusk"],
         ] {
             let command = Cli::try_parse_from(argv).unwrap().command.unwrap();
             assert!(execute(command, false)
@@ -4086,7 +4194,7 @@ mod tests {
         .unwrap();
         assert_eq!(instances::for_launch(None).unwrap().id, id);
         std::fs::write(manifest, b"{broken").unwrap();
-        let command = Cli::try_parse_from(["dusk", "play", "--world", "Family"])
+        let command = Cli::try_parse_from(["dusk-launcher", "play", "--world", "Family"])
             .unwrap()
             .command
             .unwrap();
@@ -4095,7 +4203,7 @@ mod tests {
 
     #[test]
     fn play_takes_an_account_for_one_launch() {
-        let cli = Cli::try_parse_from(["dusk", "play", "--account", "Alex"]).unwrap();
+        let cli = Cli::try_parse_from(["dusk-launcher", "play", "--account", "Alex"]).unwrap();
         match cli.command {
             Some(Cmd::Play { account, .. }) => assert_eq!(account.as_deref(), Some("Alex")),
             _ => panic!("not play"),
@@ -4105,7 +4213,7 @@ mod tests {
     #[test]
     fn play_takes_extra_arguments_that_start_with_hyphens() {
         let cli = Cli::try_parse_from([
-            "dusk",
+            "dusk-launcher",
             "play",
             "--arg",
             "--server-thread",
@@ -4122,7 +4230,7 @@ mod tests {
     #[test]
     fn game_args_takes_one_line_that_starts_with_hyphens() {
         let cli = Cli::try_parse_from([
-            "dusk",
+            "dusk-launcher",
             "game-args",
             "--server-thread --render-distance 40",
         ])
@@ -4150,7 +4258,7 @@ mod tests {
     #[test]
     fn mods_commands_name_their_instance() {
         let parse = |args: &[&str]| {
-            let cli = Cli::try_parse_from([&["dusk", "mods"], args].concat()).unwrap();
+            let cli = Cli::try_parse_from([&["dusk-launcher", "mods"], args].concat()).unwrap();
             match cli.command {
                 Some(Cmd::Mods { action }) => action,
                 _ => panic!("expected mods"),
@@ -4204,7 +4312,7 @@ mod tests {
             Some(ModsCmd::Search { instance: Some(i), .. }) if i == "A"
         ));
         assert!(
-            Cli::try_parse_from(["dusk", "mods", "check", "x", "--instance", "A"])
+            Cli::try_parse_from(["dusk-launcher", "mods", "check", "x", "--instance", "A"])
                 .is_err()
         );
     }
@@ -4214,7 +4322,7 @@ mod tests {
         let parse = |args: &[&str]| {
             Cli::try_parse_from(
                 [
-                    &["dusk", "native-build", "--sync-internals"],
+                    &["dusk-launcher", "native-build", "--sync-internals"],
                     args,
                 ]
                 .concat(),
@@ -4243,7 +4351,7 @@ mod tests {
         let parse = |args: &[&str]| {
             Cli::try_parse_from(
                 [
-                    &["dusk", "native-build", "--trust-native-code"],
+                    &["dusk-launcher", "native-build", "--trust-native-code"],
                     args,
                 ]
                 .concat(),
@@ -4369,6 +4477,103 @@ mod tests {
         }
         assert_eq!(native_mods::base_for(None, &[], false), None);
     }
+
+    #[test]
+    fn native_build_timings_and_verbose_parse_and_refuse_json_modes() {
+        let parse = |args: &[&str]| -> Result<Cli, String> {
+            let cli = Cli::try_parse_from(args).map_err(|e| e.to_string())?;
+            validate_cli(&cli)?;
+            Ok(cli)
+        };
+        assert!(matches!(
+            parse(&["dusk-launcher", "native-build", "--timings", "--verbose"])
+                .unwrap()
+                .command,
+            Some(Cmd::NativeBuild {
+                timings: true,
+                verbose: true,
+                ..
+            })
+        ));
+        assert!(matches!(
+            parse(&[
+                "dusk-launcher",
+                "native-build",
+                "mods",
+                "--server-output",
+                "engine-out",
+                "--timings",
+                "-v",
+            ])
+            .unwrap()
+            .command,
+            Some(Cmd::NativeBuild {
+                timings: true,
+                verbose: true,
+                server_output: Some(_),
+                ..
+            })
+        ));
+        for conflicting in [
+            &["dusk-launcher", "--json", "native-build", "--timings"][..],
+            &["dusk-launcher", "native-build", "--json", "--timings"][..],
+            &["dusk-launcher", "--json", "native-build", "--verbose"][..],
+            &["dusk-launcher", "native-build", "--json", "-v"][..],
+            &[
+                "dusk-launcher",
+                "native-build",
+                "--sync-internals",
+                "mod",
+                "--timings",
+            ][..],
+            &[
+                "dusk-launcher",
+                "native-build",
+                "--sync-internals",
+                "mod",
+                "--verbose",
+            ][..],
+            &[
+                "dusk-launcher",
+                "native-build",
+                "--sync-internals",
+                "mod",
+                "-v",
+            ][..],
+            &[
+                "dusk-launcher",
+                "native-build",
+                "--catalog",
+                "--catalog-output",
+                "out",
+                "mod",
+                "--timings",
+            ][..],
+            &[
+                "dusk-launcher",
+                "native-build",
+                "--catalog",
+                "--catalog-output",
+                "out",
+                "mod",
+                "--verbose",
+            ][..],
+            &[
+                "dusk-launcher",
+                "native-build",
+                "--catalog",
+                "--catalog-output",
+                "out",
+                "mod",
+                "-v",
+            ][..],
+        ] {
+            assert!(
+                parse(conflicting).is_err(),
+                "expected conflict for {conflicting:?}"
+            );
+        }
+    }
 }
 
 #[cfg(test)]
@@ -4380,6 +4585,9 @@ mod native_permission_impl;
 use native_permission_impl::{github_native, native_permission, registry_consent};
 
 mod developer_builds;
+
+mod instance_output;
+use instance_output::{instance_json, instance_line};
 
 mod settings_output;
 use settings_output::settings_json;

@@ -1,5 +1,5 @@
 //! A shortcut on the desktop that plays one instance: it runs
-//! `dusk play --instance <id>`, so the game starts without the launcher's window.
+//! `dusk-launcher play --instance <id>`, so the game starts without the launcher's window.
 //!
 //! - Linux: `<name> (Dusk).desktop` on the desktop (executable, and marked trusted with `gio`
 //!   where it exists, so GNOME starts it), and the same entry in the applications menu

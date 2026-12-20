@@ -2,7 +2,7 @@
 //! in view (`cull.rs`).
 use crate::cull::Cull;
 use crate::markdown::Notes;
-use dusk_core::backend::Release;
+use dusk_launcher::backend::Release;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;

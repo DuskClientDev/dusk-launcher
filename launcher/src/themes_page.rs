@@ -1,13 +1,13 @@
-//! Settings' accent colour and Home background rows (`dusk_core::themes`).
+//! Settings' accent colour and Home background rows (`dusk_launcher::themes`).
 use super::*;
 use crate::glass_ui as ui;
 use crate::servers_page::Field;
-use crate::theme::{night, Night};
+use crate::theme::Night;
 use gpui::{
     canvas, fill, point, size, Bounds, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
     Pixels, Point,
 };
-use dusk_core::themes::{self, Accent};
+use dusk_launcher::themes::{self, Accent};
 use std::path::PathBuf;
 
 /// Settings' two sliders of the glass look (the mockup's `Slider`).
@@ -46,16 +46,6 @@ pub(super) struct LookSliders {
 const TRACK: f32 = 208.;
 /// The knob's diameter, in points; its centre runs from `THUMB / 2` to `TRACK - THUMB / 2`.
 const THUMB: f32 = 18.;
-
-/// The handful of colours a theme's motion adds: shown as a strip in its Appearance card so the
-/// remade palettes read differently even in Settings.
-fn mood_colours(mood: night::Mood) -> Vec<u32> {
-    match mood {
-        night::Mood::Plain => Vec::new(),
-        night::Mood::Water(c) | night::Mood::Leaves(c) | night::Mood::Aurora(c) => c.to_vec(),
-        night::Mood::Petals(c) | night::Mood::Neon(c) | night::Mood::Snow(c) => c.to_vec(),
-    }
-}
 
 /// The value fraction (0 to 1) for a point `across` points into a track `width` wide: the inverse
 /// of [`thumb_centre`], so a press on the knob's drawn centre keeps its value.
@@ -109,137 +99,6 @@ impl Launcher {
         self.restyle = true;
     }
 
-    /// A big preview of the selected theme so the current look is unmistakable.
-    pub(super) fn selected_theme_banner(&self, _cx: &mut Context<Self>) -> Div {
-        let picked = themes::theme(self.settings.theme.as_deref());
-        let (name, about, night) = match picked {
-            Some(th) => (
-                th.name,
-                th.description,
-                th.palette.copied().unwrap_or(Night {
-                    sky: th.sky,
-                    ..theme::night::NIGHT
-                }),
-            ),
-            None => (
-                "Dusk",
-                themes::DUSK_DESCRIPTION,
-                theme::night::NIGHT,
-            ),
-        };
-        let accent = themes::starting_accent(
-            themes::theme(self.settings.theme.as_deref()).map(|t| t.id),
-            &self.settings.theme_accents,
-        )
-        .rgb();
-        let label = dusk_theme::glass::Glass::new(accent, 0., 0.).on_accent;
-        let mood = mood_colours(night.art.mood);
-        let mut mood_strip = div().absolute().bottom_0().left_0().right_0().h(px(8.)).flex();
-        for c in &mood {
-            mood_strip = mood_strip.child(div().flex_1().bg(gpui::rgb(*c)));
-        }
-        if mood.is_empty() {
-            mood_strip = mood_strip
-                .child(div().flex_1().bg(gpui::rgb(night.art.sun[1])))
-                .child(div().flex_1().bg(gpui::rgb(accent)))
-                .child(div().flex_1().bg(gpui::rgb(night.art.far)));
-        }
-
-        div()
-            .relative()
-            .overflow_hidden()
-            .w_full()
-            .h(px(132.))
-            .rounded(px(16.))
-            .border_1()
-            .border_color(gpui::rgba((night.stroke << 8) | 0x55))
-            .bg(gpui::linear_gradient(
-                90.,
-                gpui::linear_color_stop(gpui::rgb(night.sky[0]), 0.),
-                gpui::linear_color_stop(gpui::rgb(night.sky[5]), 1.),
-            ))
-            .child(
-                div()
-                    .absolute()
-                    .top(px(16.))
-                    .right(px(26.))
-                    .size(px(34.))
-                    .rounded_full()
-                    .bg(gpui::rgb(night.art.sun[1]))
-                    .shadow(vec![gpui::BoxShadow {
-                        color: gpui::rgba((night.art.sun[0] << 8) | 0x66).into(),
-                        offset: point(px(0.), px(0.)),
-                        blur_radius: px(24.),
-                        spread_radius: px(4.),
-                        inset: false,
-                    }]),
-            )
-            .child(
-                div()
-                    .absolute()
-                    .bottom(px(8.))
-                    .left(px(0.))
-                    .right(px(0.))
-                    .h(px(46.))
-                    .bg(gpui::rgb(night.art.far)),
-            )
-            .child(
-                div()
-                    .absolute()
-                    .bottom(px(8.))
-                    .left(px(0.))
-                    .right(px(0.))
-                    .h(px(28.))
-                    .bg(gpui::rgb(night.art.near)),
-            )
-            .child(mood_strip)
-            .child(
-                div()
-                    .absolute()
-                    .top(px(18.))
-                    .left(px(20.))
-                    .flex()
-                    .flex_col()
-                    .gap(px(6.))
-                    .child(
-                        div()
-                            .text_size(px(11.))
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(gpui::rgb(night.accent_hi))
-                            .child("CURRENT THEME"),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(28.))
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(gpui::rgb(night.ink))
-                            .child(name.to_string()),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(13.))
-                            .text_color(gpui::rgba((night.ink << 8) | 0xbb))
-                            .child(tr(about)),
-                    )
-                    .child(
-                        div()
-                            .mt(px(6.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .w(px(84.))
-                            .h(px(30.))
-                            .rounded(px(8.))
-                            .bg(gpui::rgb(accent))
-                            .text_color(gpui::rgb(label))
-                            .text_size(px(13.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(tr("Play")),
-                    ),
-            )
-    }
-
-
     /// Settings' launcher theme: a card for each, drawn in its own colours (a text sample, a
     /// field and its main button) under the appearance on screen.
     pub(super) fn launcher_theme_row(&mut self, cx: &mut Context<Self>) -> Div {
@@ -263,62 +122,16 @@ impl Launcher {
             let accent = themes::starting_accent(id, &self.settings.theme_accents).rgb();
             let label = dusk_theme::glass::Glass::new(accent, 0., 0.).on_accent;
             let chosen = current == id;
-            // A strip of the theme's drift colours makes Aurora, Petal, Neon, Tide and Frost read
-            // differently at a glance, instead of every card being the same flat dark swatch.
-            let mut mood_bar = div()
-                .absolute()
-                .bottom_0()
-                .left_0()
-                .right_0()
-                .h(px(5.))
-                .flex();
-            for colour in mood_colours(p.art.mood) {
-                mood_bar = mood_bar.child(div().flex_1().bg(gpui::rgb(colour)));
-            }
             let preview = div()
-                .relative()
-                .overflow_hidden()
                 .flex()
                 .flex_col()
-                .gap(px(7.))
+                .gap(px(8.))
                 .p(px(10.))
-                .h(px(112.))
-                .rounded(px(12.))
-                .bg(gpui::linear_gradient(
-                    90.,
-                    gpui::linear_color_stop(gpui::rgb(p.sky[0]), 0.),
-                    gpui::linear_color_stop(gpui::rgb(p.sky[5]), 1.),
-                ))
+                .h(px(92.))
+                .rounded(px(10.))
+                .bg(gpui::rgb(p.page))
                 .border_1()
-                .border_color(gpui::rgb(theme::night::over(p.stroke, 0.4, p.page)))
-                .child(
-                    div()
-                        .absolute()
-                        .top(px(10.))
-                        .right(px(12.))
-                        .size(px(18.))
-                        .rounded_full()
-                        .bg(gpui::rgb(p.art.sun[1])),
-                )
-                .child(
-                    div()
-                        .absolute()
-                        .bottom(px(5.))
-                        .left(px(8.))
-                        .right(px(52.))
-                        .h(px(15.))
-                        .bg(gpui::rgb(p.art.far)),
-                )
-                .child(
-                    div()
-                        .absolute()
-                        .bottom(px(5.))
-                        .right(px(8.))
-                        .left(px(48.))
-                        .h(px(10.))
-                        .bg(gpui::rgb(p.art.near)),
-                )
-                .child(mood_bar)
+                .border_color(gpui::rgb(theme::night::over(p.stroke, 0.3, p.page)))
                 .child(
                     div()
                         .text_size(px(13.))
@@ -330,17 +143,17 @@ impl Launcher {
                         .h(px(14.))
                         .w_full()
                         .rounded(px(4.))
-                        .bg(ui::white(0.12))
+                        .bg(gpui::rgb(theme::night::over(p.card, p.card_alpha, p.page)))
                         .border_1()
-                        .border_color(ui::white(0.18)),
+                        .border_color(gpui::rgb(theme::night::over(p.stroke, 0.4, p.page))),
                 )
                 .child(
                     div()
                         .flex()
                         .items_center()
                         .justify_center()
-                        .h(px(23.))
-                        .w(px(68.))
+                        .h(px(22.))
+                        .w(px(64.))
                         .rounded(px(6.))
                         .bg(gpui::rgb(accent))
                         .text_size(px(12.))
@@ -447,7 +260,7 @@ impl Launcher {
     /// off alone. Settings' Appearance and the first-run welcome show them.
     pub(super) fn effects_rows(&mut self, cx: &mut Context<Self>) -> Vec<Div> {
         let t = self.theme;
-        dusk_core::effects::Effects::LIST
+        dusk_launcher::effects::Effects::LIST
             .into_iter()
             .map(|(flag, name, what)| {
                 let on = self.settings.effects.get(flag);
@@ -1110,13 +923,12 @@ impl Launcher {
 /// The fields Reset the launcher's look puts back: the look only.
 fn reset_look(s: &mut Settings) {
     s.appearance = Default::default();
-    s.accent = themes::starting_accent(None, &std::collections::BTreeMap::new());
+    s.accent = Accent::VIOLET;
     s.theme = None;
     s.glass = None;
     s.blur = None;
     s.background = None;
     s.theme_accents.clear();
-    s.palette_version = Some(3);
 }
 
 #[cfg(test)]
@@ -1153,21 +965,21 @@ mod tests {
             let t = crate::theme::from_settings(&settings, gpui::WindowAppearance::Dark);
             look_unused(&t, performance).is_some()
         };
-        for live in [
-            "dusk_default",
-            "frostbound",
-            "aurora_drift",
-            "neon_afterdark",
-            "ember_cabin",
-            "verdant_wilds",
-            "sakura_night",
-            "sunset_harbor",
-            "tempest",
-            "frostlight",
+        for painted in [
+            "deep_ocean",
+            "autumn_forest",
+            "cherry_blossom",
+            "midnight_aurora",
+            "overworld",
+            "taiga",
+            "first_light",
         ] {
-            assert!(!unused(live, false), "{live}");
-            assert!(unused(live, true), "{live} performance");
+            assert!(!unused(painted, false), "{painted}");
+            assert!(unused(painted, true), "{painted} performance");
         }
+        assert!(!unused("sunrise", false));
+        assert!(!unused("hypr_neon", false));
+        assert!(unused("hypr_neon", true));
     }
 
     #[test]
@@ -1186,7 +998,7 @@ mod tests {
             ..Default::default()
         };
         reset_look(&mut s);
-        assert_eq!(s.accent, themes::starting_accent(None, &std::collections::BTreeMap::new()));
+        assert_eq!(s.accent, Accent::VIOLET);
         assert!(s.theme_accents.is_empty());
         assert_eq!(
             (s.theme, s.glass, s.blur, s.background),

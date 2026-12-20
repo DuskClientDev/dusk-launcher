@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Çeşidləmə düymələri",
   "dusk.extras.sort.tooltip": "İnventar, sandıqlar, çəlləklər, ender sandıqlar və şulker qutularını yaradıcı nişan sırası ilə çeşidləyir, yığınları birləşdirin.",
   "dusk.extras.sort_key": "Sıralama açarı",
-  "dusk.extras.sort_key.tooltip": "Kursorun altındakı hissəni çeşidləyir. Basın, sonra düyməni basın; Escape onu açır.",
   "dusk.extras.splitscreen": "Bölünmüş ekran",
   "dusk.extras.splitscreen.tooltip": "Dünyada başqa bir nəzarətçi yeni oyunçu kimi qoşula bilər: soruşduqda A düyməsini basın, sonra profil və harada oynayacağınızı seçin.",
   "dusk.extras.ui_sound_reserve": "UI səsləri üçün kanalları saxlayın",

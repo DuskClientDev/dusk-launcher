@@ -6,7 +6,7 @@
 use super::*;
 use crate::glass_instance::section;
 use crate::glass_ui::{self as ui, white};
-use dusk_core::instances::{Channel, Icon, Instance, Kind as InstanceKind, Plays};
+use dusk_launcher::instances::{Channel, Icon, Instance, Kind as InstanceKind, Plays};
 use dusk_theme::glass::{ink, radius};
 use new_instance::NewKind;
 use servers_page::Field;
@@ -134,7 +134,7 @@ impl Draft {
             saved.launch.pre_launch.clone(),
             saved.launch.wrapper.clone(),
             saved.launch.post_exit.clone(),
-            dusk_core::launch::env_line(&saved.launch.env),
+            dusk_launcher::launch::env_line(&saved.launch.env),
         ];
         let general = self.name != saved.name
             || self.group != saved.group.clone().unwrap_or_default()
@@ -559,7 +559,8 @@ impl Launcher {
                     .gap(px(12.))
                     .p(px(12.))
                     .child(cats)
-                    .child(pane),
+                    // Its own bar: a long tab (Installation's two pickers open) shows that it scrolls.
+                    .child(self.sheet_scroll.wrap(pane, &self.theme).flex_1().min_w_0()),
             )
             .child(foot.border_t_1().border_color(white(0.1)))
             .with_animation(
@@ -824,7 +825,7 @@ impl Launcher {
             self.sheet_size = Some((editing.id.clone(), None));
             let (id, home) = (editing.id.clone(), editing.home.clone());
             let size = cx.background_spawn(async move {
-                dusk_core::storage::allocated_bytes(&home).unwrap_or(0)
+                dusk_launcher::storage::allocated_bytes(&home).unwrap_or(0)
             });
             cx.spawn(async move |this, cx| {
                 let bytes = size.await;

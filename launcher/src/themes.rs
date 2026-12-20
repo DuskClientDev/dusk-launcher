@@ -72,470 +72,461 @@ pub struct Theme {
     pub look: Look,
 }
 
-/// Dusk: The signature Dusk experience: deep teal skies, quiet forests and a warm fading horizon.
-pub const DUSK_DEFAULT_NIGHT: Night = Night {
-    sky: [0x071923, 0x0a2830, 0x104044, 0x17615b, 0x398a76, 0xe9a36e],
-    page: 0x09151b,
-    side: 0x071116,
-    card: 0x102329,
-    card_alpha: 0.86,
-    card_hi: 0x173138,
-    card_hi_alpha: 0.94,
-    stroke: 0x4d8980,
-    stroke_alpha: 0.16,
+/// Nord's polar night and snow storm, with the frost accent.
+pub const NORD_DARK: Night = Night {
+    sky: [0x2e3440, 0x2e3440, 0x313845, 0x353d4b, 0x3b4252, 0x434c5e],
+    page: 0x2e3440,
+    side: 0x292e39,
+    card: 0x3b4252,
+    card_alpha: 0.88,
+    card_hi: 0x434c5e,
+    card_hi_alpha: 0.92,
+    stroke: 0xd8dee9,
+    stroke_alpha: 0.10,
     rule_alpha: 0.10,
-    ink: 0xe6f4ef,
-    ink_soft: 0xb3cec5,
-    muted: 0x78968e,
-    accent: 0xD98E4A,
-    accent_hi: 0x7ff0d0,
-    on_accent: 0x061c19,
-    success: 0x55d6a0,
-    warn: 0xf0b66a,
-    danger: 0xf07878,
+    ink: 0xeceff4,
+    ink_soft: 0xd8dee9,
+    muted: 0xb6bfca,
+    accent: 0x88c0d0,
+    accent_hi: 0x9fd3d3,
+    on_accent: 0x2e3440,
+    success: 0xafc99a,
+    warn: 0xebcb8b,
+    danger: 0xeeb3b8,
     dark: true,
     art: SkyArt {
-        sun: [0xe99c72, 0xe9b17d, 0xffe0a9],
-        far: 0x183d3b,
-        near: 0x0b2427,
-        cloud: [0x23434a, 0x31575a, 0x54746b],
-        lit: [0x446a65, 0x77927b, 0xb38c73],
-        shade: 0x07151a,
-        star: 0xd5e9d8,
+        sun: [0x8fbcbb, 0x88c0d0, 0x5e81ac],
+        far: 0x3b4252,
+        near: 0x272c36,
+        cloud: [0x3b4252, 0x434c5e, 0x4c566a],
+        lit: [0x4c566a, 0x5e6a7d, 0x81a1c1],
+        shade: 0x272c36,
+        star: 0xeceff4,
         mood: Mood::Plain,
         land: Land::Plain,
     },
 };
 
-pub const DUSK_DEFAULT: Theme = Theme {
-    id: "dusk_default",
-    name: "Dusk",
-    description: "The signature Dusk experience: deep teal skies, quiet forests and a warm fading horizon.",
-    sky: DUSK_DEFAULT_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x00d4aa),
-    palette: Some(&DUSK_DEFAULT_NIGHT),
-    look: Look::Glass,
+/// Old School's sky: the night tokens under the sky just before sunrise.
+pub const OLD_SCHOOL_NIGHT: Night = Night {
+    sky: [0x0b1030, 0x18225a, 0x232c66, 0x6f6ab4, 0xe2a0b0, 0xffd6a0],
+    ..dusk_theme::night::NIGHT
 };
 
-/// Neon Afterdark: A midnight cityscape illuminated by electric signs and artificial light.
-pub const NEON_AFTERDARK_NIGHT: Night = Night {
-    sky: [0x030509, 0x080b16, 0x111329, 0x20173a, 0x321a45, 0xff398b],
-    page: 0x05060a,
-    side: 0x020307,
-    card: 0x10121b,
-    card_alpha: 0.96,
-    card_hi: 0x191d2b,
-    card_hi_alpha: 1.0,
-    stroke: 0x00bfae,
-    stroke_alpha: 0.25,
+/// Old School (once First Light, the launcher's first theme; its id is kept for saved settings):
+/// the sky just before sunrise, with a harbour skyline, painted as it was rather than the sunset.
+pub const FIRST_LIGHT: Theme = Theme {
+    id: "first_light",
+    name: "Old School",
+    description: "The launcher's first sky",
+    sky: OLD_SCHOOL_NIGHT.sky,
+    accent: ThemeAccent::Hue(246.),
+    palette: Some(&OLD_SCHOOL_NIGHT),
+    look: Look::Painted,
+};
+
+/// Nord: the Nord palette's polar night, snow storm and frost.
+pub const NORD: Theme = Theme {
+    id: "nord",
+    name: "Nord",
+    description: "Polar night and frost",
+    sky: NORD_DARK.sky,
+    accent: ThemeAccent::Colour(0x88c0d0),
+    palette: Some(&NORD_DARK),
+    look: Look::Solid,
+};
+
+/// Sunrise's night: warm dawn palette (plum canvas, rose and peach, warm white text).
+pub const SUNRISE_DARK: Night = Night {
+    sky: [0x170c19, 0x1f0f20, 0x2c1229, 0x5a1d3a, 0x9c3a5a, 0xf08a6a],
+    page: 0x170c19,
+    side: 0x130a15,
+    card: 0x2a1428,
+    card_alpha: 0.88,
+    card_hi: 0x3a1c36,
+    card_hi_alpha: 0.92,
+    stroke: 0xffb3cf,
+    stroke_alpha: 0.12,
     rule_alpha: 0.10,
-    ink: 0xf0f7ff,
-    ink_soft: 0xb6c5d9,
-    muted: 0x8794aa,
-    accent: 0x00f5d4,
-    accent_hi: 0x7ffff0,
-    on_accent: 0x001b19,
-    success: 0x00e6a8,
-    warn: 0xffca68,
-    danger: 0xff537a,
+    ink: 0xfff1f6,
+    ink_soft: 0xf1d3df,
+    muted: 0xcfa9bb,
+    accent: 0xc2366f,
+    accent_hi: 0xff9ec0,
+    on_accent: 0xffffff,
+    success: 0x6fdba0,
+    warn: 0xffc48f,
+    danger: 0xff9a9a,
     dark: true,
     art: SkyArt {
-        sun: [0xff398b, 0xff65a5, 0xffc2d9],
-        far: 0x211b3b,
-        near: 0x090b18,
-        cloud: [0x171a35, 0x25264b, 0x373052],
-        lit: [0x3c315c, 0x75416e, 0xa64a78],
-        shade: 0x03040a,
-        star: 0xb8f9f1,
-        mood: Mood::Neon([0x00f5d4, 0xff398b]),
-        land: Land::Neon([0x00f5d4, 0xff398b]),
+        sun: [0xffe0a8, 0xffc48f, 0xff9a6e],
+        far: 0x3d1a3a,
+        near: 0x1a0c1a,
+        cloud: [0x4a1e44, 0x8a3460, 0xd96a86],
+        lit: [0x6a2c5a, 0xb4507a, 0xffb08f],
+        shade: 0x2a1228,
+        star: 0xfff1f6,
+        mood: Mood::Plain,
+        land: Land::Plain,
     },
 };
 
-pub const NEON_AFTERDARK: Theme = Theme {
-    id: "neon_afterdark",
-    name: "Neon Afterdark",
-    description: "A midnight cityscape illuminated by electric signs and artificial light.",
-    sky: NEON_AFTERDARK_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x00f5d4),
-    palette: Some(&NEON_AFTERDARK_NIGHT),
+/// Hypr Neon's night: true black over a magenta dusk, a cyan accent and magenta edges, neon
+/// lines along the skylines and a grid floor (after the player's Hypr OLED NEON Discord theme;
+/// its colours only, nothing of its CSS).
+pub const HYPR_DARK: Night = Night {
+    sky: [0x000000, 0x010007, 0x04020f, 0x0b041c, 0x1c0630, 0x3a0a48],
+    page: 0x000000,
+    side: 0x000000,
+    card: 0x07060d,
+    card_alpha: 0.96,
+    card_hi: 0x110f1c,
+    card_hi_alpha: 0.97,
+    stroke: 0xff4fd8,
+    stroke_alpha: 0.24,
+    rule_alpha: 0.12,
+    ink: 0xe9f6ff,
+    ink_soft: 0xc6d6ea,
+    muted: 0x97a6c2,
+    accent: 0x3fe0ff,
+    accent_hi: 0x7cecff,
+    on_accent: 0x02141c,
+    success: 0xa6e3a1,
+    warn: 0xf9e2af,
+    danger: 0xff8fb0,
+    dark: true,
+    art: SkyArt {
+        sun: [0xff4fd8, 0xff7aa8, 0xffb36b],
+        far: 0x0b0618,
+        near: 0x030209,
+        cloud: [0x0b0618, 0x120926, 0x1a0c34],
+        lit: [0x2a0f46, 0x3a125c, 0x1c4a66],
+        shade: 0x06040d,
+        star: 0xbff6ff,
+        mood: Mood::Neon([0xff4fd8, 0x3fe0ff]),
+        land: Land::Neon([0xb04cff, 0x3fe0ff]),
+    },
+};
+
+/// Sunrise: warm dawn palette on Dusk's glass pages.
+pub const SUNRISE: Theme = Theme {
+    id: "sunrise",
+    name: "Sunrise",
+    description: "A warm dawn",
+    sky: SUNRISE_DARK.sky,
+    accent: ThemeAccent::Colour(0xc2366f),
+    palette: Some(&SUNRISE_DARK),
+    look: Look::Glass,
+};
+
+/// Hypr Neon: OLED black with neon cyan and magenta, on Dusk's pages with solid plates.
+pub const HYPR_NEON: Theme = Theme {
+    id: "hypr_neon",
+    name: "Hypr Neon",
+    description: "Neon on pure black",
+    sky: HYPR_DARK.sky,
+    accent: ThemeAccent::Colour(0x3fe0ff),
+    palette: Some(&HYPR_DARK),
     look: Look::Oled,
 };
 
-/// Ember Cabin: A peaceful woodland evening warmed by lantern light and autumn sunsets.
-pub const EMBER_CABIN_NIGHT: Night = Night {
-    sky: [0x17151d, 0x29202a, 0x49302f, 0x754536, 0xb76543, 0xf5b36d],
-    page: 0x191411,
-    side: 0x120f0d,
-    card: 0x29201a,
-    card_alpha: 0.9,
-    card_hi: 0x362920,
-    card_hi_alpha: 0.97,
-    stroke: 0xb77b50,
-    stroke_alpha: 0.2,
-    rule_alpha: 0.10,
-    ink: 0xfff1df,
-    ink_soft: 0xe2c8aa,
-    muted: 0xa88c73,
-    accent: 0xf2a45e,
-    accent_hi: 0xffc98a,
-    on_accent: 0x241309,
-    success: 0x9fc47b,
-    warn: 0xf2b45e,
-    danger: 0xe87961,
-    dark: true,
-    art: SkyArt {
-        sun: [0xc66b43, 0xf2a45e, 0xffe0a0],
-        far: 0x49352c,
-        near: 0x211914,
-        cloud: [0x514044, 0x735044, 0x93604b],
-        lit: [0x91604a, 0xc17a52, 0xe6a16a],
-        shade: 0x17100d,
-        star: 0xf7d9a8,
-        mood: Mood::Leaves([0xc66b43, 0xe9a15b, 0xd58a43]),
-        land: Land::Taiga { snow: [0x4b382b, 0x211914] },
-    },
-};
-
-pub const EMBER_CABIN: Theme = Theme {
-    id: "ember_cabin",
-    name: "Ember Cabin",
-    description: "A peaceful woodland evening warmed by lantern light and autumn sunsets.",
-    sky: EMBER_CABIN_NIGHT.sky,
-    accent: ThemeAccent::Colour(0xf2a45e),
-    palette: Some(&EMBER_CABIN_NIGHT),
-    look: Look::Painted,
-};
-
-/// Verdant Wilds: A deep forest at night, filled with moss, towering trees and hidden paths.
-pub const VERDANT_WILDS_NIGHT: Night = Night {
-    sky: [0x071713, 0x0b251b, 0x123725, 0x245039, 0x426b42, 0xa4b879],
-    page: 0x0b1711,
-    side: 0x07110c,
-    card: 0x14251a,
-    card_alpha: 0.9,
-    card_hi: 0x1d3323,
-    card_hi_alpha: 0.96,
-    stroke: 0x62845a,
-    stroke_alpha: 0.18,
-    rule_alpha: 0.10,
-    ink: 0xeaf3df,
-    ink_soft: 0xc0d1ad,
-    muted: 0x82977a,
-    accent: 0x9bd66a,
-    accent_hi: 0xc8f08a,
-    on_accent: 0x13200d,
-    success: 0x9bd66a,
-    warn: 0xe8bb69,
-    danger: 0xe47b70,
-    dark: true,
-    art: SkyArt {
-        sun: [0xb1a66c, 0xd5c58a, 0xf1e3b4],
-        far: 0x25432d,
-        near: 0x0c2016,
-        cloud: [0x263d32, 0x38513b, 0x526648],
-        lit: [0x526a48, 0x78875a, 0xa0a16b],
-        shade: 0x06120c,
-        star: 0xddebc8,
-        mood: Mood::Leaves([0x9bd66a, 0x668f50, 0xd1b879]),
-        land: Land::Taiga { snow: [0x28462e, 0x193322] },
-    },
-};
-
-pub const VERDANT_WILDS: Theme = Theme {
-    id: "verdant_wilds",
-    name: "Verdant Wilds",
-    description: "A deep forest at night, filled with moss, towering trees and hidden paths.",
-    sky: VERDANT_WILDS_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x9bd66a),
-    palette: Some(&VERDANT_WILDS_NIGHT),
-    look: Look::Painted,
-};
-
-/// Frostbound: A silent alpine night of snow-covered peaks and crisp blue moonlight.
-pub const FROSTBOUND_NIGHT: Night = Night {
-    sky: [0x081629, 0x10243c, 0x193653, 0x315577, 0x6688a8, 0xb8d9e8],
-    page: 0x0a1421,
-    side: 0x07101a,
-    card: 0x142438,
+/// Deep Ocean's night: teal water under light shafts and rising bubbles.
+pub const OCEAN_DARK: Night = Night {
+    sky: [0x031a24, 0x052a38, 0x083c4e, 0x0b5468, 0x10708a, 0x2a9bb0],
+    page: 0x041c26,
+    side: 0x03141c,
+    card: 0x07242f,
     card_alpha: 0.88,
-    card_hi: 0x1d3048,
-    card_hi_alpha: 0.95,
-    stroke: 0x6a9ab7,
-    stroke_alpha: 0.2,
+    card_hi: 0x0d3342,
+    card_hi_alpha: 0.92,
+    stroke: 0x9fe8f2,
+    stroke_alpha: 0.12,
     rule_alpha: 0.10,
-    ink: 0xecf7ff,
-    ink_soft: 0xc1d9e8,
-    muted: 0x829db2,
-    accent: 0x83ddf5,
-    accent_hi: 0xb8f0ff,
-    on_accent: 0x071b25,
-    success: 0x78d6b0,
-    warn: 0xebc477,
-    danger: 0xf08086,
+    ink: 0xeafcff,
+    ink_soft: 0xc4e6ec,
+    muted: 0x93bcc6,
+    accent: 0x2cc4d6,
+    accent_hi: 0x7fe3ee,
+    on_accent: 0x03212b,
+    success: 0x6fe3a8,
+    warn: 0xffd37a,
+    danger: 0xff9a9a,
     dark: true,
     art: SkyArt {
-        sun: [0x8cbbd6, 0xb9d8e8, 0xe8f7ff],
-        far: 0x304c68,
-        near: 0x102337,
-        cloud: [0x344b66, 0x4a6581, 0x6d88a1],
-        lit: [0x6686a2, 0x91b0c4, 0xc4dde8],
-        shade: 0x071321,
-        star: 0xe4f6ff,
-        mood: Mood::Snow([0xeaf7ff, 0x102337]),
+        sun: [0xd8fbff, 0xa6eef7, 0x62d4e6],
+        far: 0x0a4458,
+        near: 0x04202b,
+        cloud: [0x0b4a5c, 0x11677c, 0x2a8fa3],
+        lit: [0x13607a, 0x2288a0, 0x5cc0d0],
+        shade: 0x06303f,
+        star: 0xdffaff,
+        mood: Mood::Water([0x8feeff, 0xbff6ff, 0xffffff]),
         land: Land::Plain,
     },
 };
 
-pub const FROSTBOUND: Theme = Theme {
-    id: "frostbound",
-    name: "Frostbound",
-    description: "A silent alpine night of snow-covered peaks and crisp blue moonlight.",
-    sky: FROSTBOUND_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x83ddf5),
-    palette: Some(&FROSTBOUND_NIGHT),
-    look: Look::Glass,
-};
-
-/// Aurora Drift: Flowing northern lights ripple above a dark, peaceful wilderness.
-pub const AURORA_DRIFT_NIGHT: Night = Night {
-    sky: [0x061522, 0x09243a, 0x10394a, 0x145a5a, 0x247a72, 0x8ccbb1],
-    page: 0x08151d,
-    side: 0x050f16,
-    card: 0x10232b,
-    card_alpha: 0.84,
-    card_hi: 0x18343b,
-    card_hi_alpha: 0.93,
-    stroke: 0x4a9c91,
-    stroke_alpha: 0.2,
-    rule_alpha: 0.10,
-    ink: 0xe9f8f4,
-    ink_soft: 0xb9dad2,
-    muted: 0x7fa59e,
-    accent: 0x56e6c1,
-    accent_hi: 0x98f5d8,
-    on_accent: 0x06201b,
-    success: 0x56e6c1,
-    warn: 0xe9c477,
-    danger: 0xf07d83,
-    dark: true,
-    art: SkyArt {
-        sun: [0x6accb1, 0xa3e2c5, 0xd7f4d9],
-        far: 0x173e43,
-        near: 0x0a222b,
-        cloud: [0x1b3945, 0x28535a, 0x3c6c69],
-        lit: [0x397b72, 0x5ea68e, 0x91c5a4],
-        shade: 0x04121b,
-        star: 0xddf9ee,
-        mood: Mood::Aurora([0x28ddb4, 0x45a9d6, 0x9b83e8]),
-        land: Land::Taiga { snow: [0x1b4140, 0x0a2028] },
-    },
-};
-
-pub const AURORA_DRIFT: Theme = Theme {
-    id: "aurora_drift",
-    name: "Aurora Drift",
-    description: "Flowing northern lights ripple above a dark, peaceful wilderness.",
-    sky: AURORA_DRIFT_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x56e6c1),
-    palette: Some(&AURORA_DRIFT_NIGHT),
-    look: Look::Glass,
-};
-
-/// Sakura Night: Blossoms drift through a quiet moonlit garden beneath a rose-colored sky.
-pub const SAKURA_NIGHT_NIGHT: Night = Night {
-    sky: [0x171426, 0x28203a, 0x49304c, 0x70445f, 0xa65f79, 0xf1a9b9],
-    page: 0x17121d,
-    side: 0x100d16,
-    card: 0x251d2c,
-    card_alpha: 0.9,
-    card_hi: 0x332638,
-    card_hi_alpha: 0.97,
-    stroke: 0xa76b88,
-    stroke_alpha: 0.19,
-    rule_alpha: 0.10,
-    ink: 0xfff0f5,
-    ink_soft: 0xe5c6d3,
-    muted: 0xaa8a9b,
-    accent: 0xf08db8,
-    accent_hi: 0xffc0da,
-    on_accent: 0x260d1b,
-    success: 0x8fd2a8,
-    warn: 0xe9b66d,
-    danger: 0xef788c,
-    dark: true,
-    art: SkyArt {
-        sun: [0xd77c9d, 0xf0a9b9, 0xffe0d8],
-        far: 0x49314c,
-        near: 0x211927,
-        cloud: [0x49334e, 0x69445c, 0x89576d],
-        lit: [0x9a617d, 0xc47b91, 0xe9a5b0],
-        shade: 0x130f19,
-        star: 0xffe5ee,
-        mood: Mood::Petals([0xf08db8, 0xe9a6c5]),
-        land: Land::Plain,
-    },
-};
-
-pub const SAKURA_NIGHT: Theme = Theme {
-    id: "sakura_night",
-    name: "Sakura Night",
-    description: "Blossoms drift through a quiet moonlit garden beneath a rose-colored sky.",
-    sky: SAKURA_NIGHT_NIGHT.sky,
-    accent: ThemeAccent::Colour(0xf08db8),
-    palette: Some(&SAKURA_NIGHT_NIGHT),
+/// Deep Ocean: teal water, light shafts and bubbles, on Dusk's glass pages.
+pub const DEEP_OCEAN: Theme = Theme {
+    id: "deep_ocean",
+    name: "Deep Ocean",
+    description: "Light through deep water",
+    sky: OCEAN_DARK.sky,
+    accent: ThemeAccent::Colour(0x2cc4d6),
+    palette: Some(&OCEAN_DARK),
     look: Look::Painted,
 };
 
-/// Sunset Harbor: The last golden light settles over a calm sea and distant coastal silhouettes.
-pub const SUNSET_HARBOR_NIGHT: Night = Night {
-    sky: [0x101b2a, 0x1b2b3c, 0x334252, 0x5a5960, 0xa16d61, 0xf3b36b],
-    page: 0x111923,
-    side: 0x0b121a,
-    card: 0x202a34,
+/// Autumn Forest's night: embers of amber and rust, leaves falling.
+pub const AUTUMN_DARK: Night = Night {
+    sky: [0x140b07, 0x24120a, 0x3a1b0d, 0x5e2a10, 0x9a4a14, 0xe08a2e],
+    page: 0x160c07,
+    side: 0x120907,
+    card: 0x2a1509,
     card_alpha: 0.88,
-    card_hi: 0x2d3943,
-    card_hi_alpha: 0.95,
-    stroke: 0xa17e68,
-    stroke_alpha: 0.18,
+    card_hi: 0x3b1f10,
+    card_hi_alpha: 0.92,
+    stroke: 0xffc58a,
+    stroke_alpha: 0.12,
     rule_alpha: 0.10,
-    ink: 0xf7f1e8,
-    ink_soft: 0xd7c9b8,
-    muted: 0x9b9187,
-    accent: 0xf3b36b,
-    accent_hi: 0xffd49a,
-    on_accent: 0x251608,
-    success: 0x83c9a0,
-    warn: 0xf3b36b,
-    danger: 0xe87972,
+    ink: 0xfff4e6,
+    ink_soft: 0xf0d8bd,
+    muted: 0xc8a78a,
+    accent: 0xe0782a,
+    accent_hi: 0xffb26b,
+    on_accent: 0x1e0e05,
+    success: 0xb5d96b,
+    warn: 0xffcf6b,
+    danger: 0xff9a8a,
     dark: true,
     art: SkyArt {
-        sun: [0xd9855e, 0xf3b36b, 0xffe3a5],
-        far: 0x344653,
-        near: 0x172631,
-        cloud: [0x46515d, 0x69616a, 0x8c6d6a],
-        lit: [0xa77868, 0xca906e, 0xe8b17d],
-        shade: 0x0a141e,
-        star: 0xf7e5c8,
-        mood: Mood::Water([0x4d9fa0, 0x73b9b1, 0xf3b36b]),
+        sun: [0xffe3a0, 0xffbf5c, 0xf0892a],
+        far: 0x3a1c0e,
+        near: 0x160a05,
+        cloud: [0x3d1d0f, 0x6e3414, 0xb8621f],
+        lit: [0x5a2c14, 0x9a4d1a, 0xe89a4a],
+        shade: 0x2a1409,
+        star: 0xffe9c8,
+        mood: Mood::Leaves([0xd9531e, 0xf0a02a, 0x9c3a14]),
         land: Land::Plain,
     },
 };
 
-pub const SUNSET_HARBOR: Theme = Theme {
-    id: "sunset_harbor",
-    name: "Sunset Harbor",
-    description: "The last golden light settles over a calm sea and distant coastal silhouettes.",
-    sky: SUNSET_HARBOR_NIGHT.sky,
-    accent: ThemeAccent::Colour(0xf3b36b),
-    palette: Some(&SUNSET_HARBOR_NIGHT),
+/// Autumn Forest: amber and rust under falling leaves, on Dusk's glass pages.
+pub const AUTUMN_FOREST: Theme = Theme {
+    id: "autumn_forest",
+    name: "Autumn Forest",
+    description: "Falling leaves at dusk",
+    sky: AUTUMN_DARK.sky,
+    accent: ThemeAccent::Colour(0xe0782a),
+    palette: Some(&AUTUMN_DARK),
     look: Look::Painted,
 };
 
-/// Tempest: A dramatic storm front rolls across a dark landscape beneath distant lightning.
-pub const TEMPEST_NIGHT: Night = Night {
-    sky: [0x080d19, 0x11182a, 0x202a40, 0x35445c, 0x56647a, 0xa7b9d2],
-    page: 0x0b101a,
-    side: 0x070b13,
-    card: 0x171f2d,
-    card_alpha: 0.94,
-    card_hi: 0x222d3e,
-    card_hi_alpha: 1.0,
-    stroke: 0x637a9a,
-    stroke_alpha: 0.2,
+/// Cherry Blossom's night: a lavender twilight with pink petals drifting.
+pub const CHERRY_DARK: Night = Night {
+    sky: [0x120d1f, 0x1f1633, 0x32214d, 0x4f3166, 0x7d4a80, 0xc98bb0],
+    page: 0x140e22,
+    side: 0x0f0a1b,
+    card: 0x251a3a,
+    card_alpha: 0.88,
+    card_hi: 0x32244d,
+    card_hi_alpha: 0.92,
+    stroke: 0xffd0e4,
+    stroke_alpha: 0.12,
     rule_alpha: 0.10,
-    ink: 0xedf2fa,
-    ink_soft: 0xc0cbdd,
-    muted: 0x8997ac,
-    accent: 0xa9c7f5,
-    accent_hi: 0xd4e6ff,
-    on_accent: 0x101d33,
-    success: 0x78cda9,
-    warn: 0xe9bb70,
-    danger: 0xf0787e,
+    ink: 0xfff4fa,
+    ink_soft: 0xead8ef,
+    muted: 0xb9a6cc,
+    accent: 0xf59ac0,
+    accent_hi: 0xffc2da,
+    on_accent: 0x2a0f1f,
+    success: 0x8fe3b0,
+    warn: 0xffd59a,
+    danger: 0xff9aa8,
     dark: true,
     art: SkyArt {
-        sun: [0x7186a8, 0xa9c7f5, 0xe5eeff],
-        far: 0x27364c,
-        near: 0x111a29,
-        cloud: [0x202b3c, 0x354156, 0x4c596b],
-        lit: [0x52647b, 0x71839a, 0xa0adc0],
-        shade: 0x060b14,
-        star: 0xdce8ff,
+        sun: [0xfff0f6, 0xffd0e2, 0xf5a0c0],
+        far: 0x3a2655,
+        near: 0x160f28,
+        cloud: [0x3a2a5c, 0x6a4a86, 0xb87ca8],
+        lit: [0x4f3a74, 0x8b64a0, 0xe8a8c8],
+        shade: 0x2a1d44,
+        star: 0xfff0fa,
+        mood: Mood::Petals([0xffc2d9, 0xff8fb8]),
+        land: Land::Plain,
+    },
+};
+
+/// Cherry Blossom: a pink twilight with drifting petals, on Dusk's glass pages.
+pub const CHERRY_BLOSSOM: Theme = Theme {
+    id: "cherry_blossom",
+    name: "Cherry Blossom",
+    description: "Petals on a pink evening",
+    sky: CHERRY_DARK.sky,
+    accent: ThemeAccent::Colour(0xf59ac0),
+    palette: Some(&CHERRY_DARK),
+    look: Look::Painted,
+};
+
+/// Midnight Aurora's night: deep blue with curtains of green and violet light.
+pub const AURORA_DARK: Night = Night {
+    sky: [0x02060f, 0x040c1c, 0x071428, 0x0b1e34, 0x10304a, 0x1a4a5c],
+    page: 0x030812,
+    side: 0x02050d,
+    card: 0x0a1426,
+    card_alpha: 0.88,
+    card_hi: 0x122238,
+    card_hi_alpha: 0.92,
+    stroke: 0xa8f0d0,
+    stroke_alpha: 0.12,
+    rule_alpha: 0.10,
+    ink: 0xeefff8,
+    ink_soft: 0xcce8e0,
+    muted: 0x92b8b0,
+    accent: 0x4fe0a0,
+    accent_hi: 0x9af5cc,
+    on_accent: 0x03140e,
+    success: 0x7ff0a8,
+    warn: 0xffd98a,
+    danger: 0xff9aa0,
+    dark: true,
+    art: SkyArt {
+        sun: [0xeafff5, 0xbdf5dd, 0x7fe0b8],
+        far: 0x0d2236,
+        near: 0x040a14,
+        cloud: [0x0a1a2e, 0x10304a, 0x1d4a60],
+        lit: [0x14304a, 0x1f5068, 0x3c8a90],
+        shade: 0x07121f,
+        star: 0xeefaff,
+        mood: Mood::Aurora([0x3dffa0, 0x9b6bff, 0x35d6ff]),
+        land: Land::Plain,
+    },
+};
+
+/// Midnight Aurora: green and violet curtains over a deep blue night, on Dusk's glass pages.
+pub const MIDNIGHT_AURORA: Theme = Theme {
+    id: "midnight_aurora",
+    name: "Midnight Aurora",
+    description: "Northern lights",
+    sky: AURORA_DARK.sky,
+    accent: ThemeAccent::Colour(0x4fe0a0),
+    palette: Some(&AURORA_DARK),
+    look: Look::Painted,
+};
+
+/// Overworld's night: a deep blue sky, stars, a square moon over stepped grassy land.
+pub const OVERWORLD_DARK: Night = Night {
+    sky: [0x060b1e, 0x0a1230, 0x0f1a40, 0x16244f, 0x1f3060, 0x2c4070],
+    page: 0x070c1c,
+    side: 0x050916,
+    card: 0x101a2e,
+    card_alpha: 0.88,
+    card_hi: 0x18243c,
+    card_hi_alpha: 0.92,
+    stroke: 0xb8e08a,
+    stroke_alpha: 0.12,
+    rule_alpha: 0.10,
+    ink: 0xf1f6ea,
+    ink_soft: 0xd3dcc8,
+    muted: 0xa8b4a0,
+    accent: 0x5fae3c,
+    accent_hi: 0x9fdc6e,
+    on_accent: 0x0c1a06,
+    success: 0x9fdc6e,
+    warn: 0xffd27a,
+    danger: 0xff9a8a,
+    dark: true,
+    art: SkyArt {
+        sun: [0xe8ecf4, 0xd6dcea, 0xc2cadc],
+        far: 0x1a2a3c,
+        near: 0x2a1d14,
+        cloud: [0x1a2448, 0x223058, 0x2c3a66],
+        lit: [0x2c3a66, 0x384878, 0x46568a],
+        shade: 0x121a36,
+        star: 0xf1f6ff,
         mood: Mood::Plain,
-        land: Land::Plain,
+        land: Land::Blocks {
+            grass: [0x24402c, 0x2f5a24],
+            leaves: 0x1f4a1c,
+        },
     },
 };
 
-pub const TEMPEST: Theme = Theme {
-    id: "tempest",
-    name: "Tempest",
-    description: "A dramatic storm front rolls across a dark landscape beneath distant lightning.",
-    sky: TEMPEST_NIGHT.sky,
-    accent: ThemeAccent::Colour(0xa9c7f5),
-    palette: Some(&TEMPEST_NIGHT),
-    look: Look::Solid,
+/// Overworld: an original blocky day and night over stepped grassy land, square clouds drifting.
+pub const OVERWORLD: Theme = Theme {
+    id: "overworld",
+    name: "Overworld",
+    description: "Blocky hills under square clouds",
+    sky: OVERWORLD_DARK.sky,
+    accent: ThemeAccent::Colour(0x5fae3c),
+    palette: Some(&OVERWORLD_DARK),
+    look: Look::Painted,
 };
 
-/// Frostlight: A clear blue winter night with moonlit peaks and a distant frozen settlement.
-pub const FROSTLIGHT_NIGHT: Night = Night {
-    sky: [0x07152b, 0x0c2340, 0x15375b, 0x24527b, 0x4b83ae, 0xa9d9f2],
-    page: 0x091522,
-    side: 0x060f19,
-    card: 0x13263a,
-    card_alpha: 0.94,
-    card_hi: 0x1c344b,
-    card_hi_alpha: 1.0,
-    stroke: 0x5488b2,
-    stroke_alpha: 0.18,
+/// Taiga: what was the launcher's light appearance, now a theme of its own: a snowy blue hour
+/// over spruce woods, deep slate plates and frost-teal accent, the snow the brightest thing.
+pub const TAIGA_NIGHT: Night = Night {
+    sky: [0x111923, 0x17212d, 0x1e2a38, 0x273647, 0x334559, 0x46596e],
+    page: 0x101820,
+    side: 0x0d141b,
+    card: 0x18222d,
+    card_alpha: 0.84,
+    card_hi: 0x223040,
+    card_hi_alpha: 0.90,
+    stroke: 0xc4d8e8,
+    stroke_alpha: 0.12,
     rule_alpha: 0.10,
-    ink: 0xedf7ff,
-    ink_soft: 0xc2dded,
-    muted: 0x829eb7,
-    accent: 0x69bfff,
-    accent_hi: 0xa8deff,
-    on_accent: 0x071a2b,
-    success: 0x70d2b0,
-    warn: 0xe9c477,
-    danger: 0xf17f8b,
+    ink: 0xeef4f8,
+    ink_soft: 0xc6d3de,
+    muted: 0x97a9b9,
+    accent: 0x2b7690,
+    accent_hi: 0x8ccde2,
+    on_accent: 0xffffff,
+    success: 0x6fd3a0,
+    warn: 0xf0b860,
+    danger: 0xff8f86,
     dark: true,
     art: SkyArt {
-        sun: [0x77b6df, 0xb5ddf3, 0xf0faff],
-        far: 0x294a6a,
-        near: 0x10263d,
-        cloud: [0x263f5c, 0x385878, 0x54779a],
-        lit: [0x5b83a8, 0x82accb, 0xb7d8e9],
-        shade: 0x06111e,
-        star: 0xe5f5ff,
-        mood: Mood::Snow([0xeaf7ff, 0x10263d]),
-        land: Land::Blocks { grass: [0x315b7d, 0x1d3f60], leaves: 0x102840 },
+        sun: [0xe6edf3, 0xd2dce5, 0xbcc8d4],
+        far: 0x23313f,
+        near: 0x0c1218,
+        cloud: [0x1c2836, 0x243244, 0x2e3e52],
+        lit: [0x3a4c62, 0x46596f, 0x54687e],
+        shade: 0x151e29,
+        star: 0xeef4ff,
+        mood: Mood::Snow([0xf4f8fb, 0x0c1218]),
+        land: Land::Taiga {
+            snow: [0x9fb0c0, 0xd6e1ea],
+        },
     },
 };
 
-pub const FROSTLIGHT: Theme = Theme {
-    id: "frostlight",
-    name: "Frostlight",
-    description: "A clear blue winter night with moonlit peaks and a distant frozen settlement.",
-    sky: FROSTLIGHT_NIGHT.sky,
-    accent: ThemeAccent::Colour(0x69bfff),
-    palette: Some(&FROSTLIGHT_NIGHT),
-    look: Look::Solid,
+/// Taiga: snow on the spruce woods. Where an old light appearance opens (`Settings::parse`).
+pub const TAIGA: Theme = Theme {
+    id: "taiga",
+    name: "Taiga",
+    description: "Snow on the spruce woods",
+    sky: TAIGA_NIGHT.sky,
+    accent: ThemeAccent::Colour(0x2b7690),
+    palette: Some(&TAIGA_NIGHT),
+    look: Look::Painted,
 };
 
 /// Dusk's own theme's line in Settings.
-pub const DUSK_DESCRIPTION: &str = "Deep teal skies, quiet forests, warm horizon";
+pub const DUSK_DESCRIPTION: &str = "The pixel sunset";
 
+/// The launcher themes past Dusk's own sky: the featured families first, then the older ones.
 pub const THEMES: [Theme; 10] = [
-    DUSK_DEFAULT,
-    NEON_AFTERDARK,
-    EMBER_CABIN,
-    VERDANT_WILDS,
-    FROSTBOUND,
-    AURORA_DRIFT,
-    SAKURA_NIGHT,
-    SUNSET_HARBOR,
-    TEMPEST,
-    FROSTLIGHT,
+    SUNRISE,
+    HYPR_NEON,
+    DEEP_OCEAN,
+    AUTUMN_FOREST,
+    CHERRY_BLOSSOM,
+    MIDNIGHT_AURORA,
+    OVERWORLD,
+    TAIGA,
+    FIRST_LIGHT,
+    NORD,
 ];
 
 /// Dusk's own theme's key in `Settings::theme_accents`.
@@ -546,10 +537,7 @@ pub fn accent_key(id: Option<&str>) -> &str {
     theme(id).map_or(DUSK, |t| t.id)
 }
 
-/// Dusk's default accent: muted sea-green, matching the dusk sky.
-pub const DUSK_ACCENT: u32 = 0x00d4aa;
-
-/// The accent a theme starts with: the one last picked under it, else its own (sea-green for
+/// The accent a theme starts with: the one last picked under it, else its own (violet for
 /// Dusk's).
 pub fn starting_accent(
     id: Option<&str>,
@@ -557,7 +545,7 @@ pub fn starting_accent(
 ) -> Accent {
     kept.get(accent_key(id))
         .copied()
-        .unwrap_or_else(|| theme(id).map_or_else(|| Accent::from_rgb(DUSK_ACCENT), |t| t.accent.accent()))
+        .unwrap_or_else(|| theme(id).map_or(Accent::VIOLET, |t| t.accent.accent()))
 }
 
 /// The theme named `id` (`Settings::theme`); None for Dusk's own sky or a name this launcher

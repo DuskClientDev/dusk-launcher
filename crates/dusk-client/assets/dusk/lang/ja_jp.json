@@ -435,7 +435,6 @@
   "dusk.extras.sort": "並べ替えボタン",
   "dusk.extras.sort.tooltip": "インベントリ、チェスト、バレル、エンダーチェスト、シュルカーボックスをクリエイティブなタブオーダーで並べ替え、スタックを結合します。",
   "dusk.extras.sort_key": "ソートキー",
-  "dusk.extras.sort_key.tooltip": "カーソル下の部分を並べ替えます。クリックしてキーを押します。エスケープするとバインドが解除されます。",
   "dusk.extras.splitscreen": "分割画面",
   "dusk.extras.splitscreen.tooltip": "ワールドでは、別のコントローラーが新しいプレーヤーとして参加できます。メッセージが表示されたら A を押し、プロフィールとプレイする場所を選択します。",
   "dusk.extras.ui_sound_reserve": "UI サウンドのチャンネルを維持する",

@@ -31,16 +31,16 @@ The opening, then Play ([clip](docs/opening.webm)):
   spaces or non-English characters and build tools automatically use a compatible ASCII directory when
   needed ([docs/launcher-data-location.md](../docs/launcher-data-location.md)). Copy or commit failure leaves the original location selected.
   The location pointer is independent of the moved folders, at the platform config directory's
-  `dusk-location/location.json`. `DUSK_LAUNCHER_LOCATION_FILE` selects an alternative
+  `dusk-launcher-location/location.json`. `DUSK_LAUNCHER_LOCATION_FILE` selects an alternative
   absolute pointer file for portable installations. Nonempty `DUSK_LAUNCHER_HOME` and `DUSK_HOME`
   still override their respective roots; remove these overrides before using Move. A missing destination
   fails explicitly instead of silently creating empty data in the default location.
 - **Play**: prepares resources as `PLAY.txt` describes (your launcher's 26.3 install, the
   26.3 server jar from that version's own json, and Java 25) and copies its sounds from your
   launcher's asset store (`dusk-prepare sounds`; a launcher install without them only
-  leaves the game silent), then starts the client. Preparing is
-  dusk-prepare: linked into the launcher, used in-process when a version ships the same
-  preparer sources, else that version's own `dusk-prepare`; versions released before it
+  leaves the game silent), then starts the client. Cancel or close the launcher to stop
+  preparation, including its Java processes. A version with matching preparer sources uses
+  the launcher's copy of `dusk-prepare`, else that version's own; versions released before it
   still prepare with their Python script and need Python 3.10+. Before importing,
   preparation reuses checksum-verified game jars and libraries from the current
   or another installed Dusk version, so the original Minecraft install is
@@ -57,7 +57,7 @@ The opening, then Play ([clip](docs/opening.webm)):
   install when there is one, else downloads (with Mojang's Java when no Java 25 is installed), then
   starts the game. With no install on the computer the Play page offers the download alone and the
   Minecraft folder row says none is needed. Without an owner,
-  the Play page asks to sign in first. `dusk prepare --download`.
+  the Play page asks to sign in first. `dusk-launcher prepare --download`.
 - **Mods**: tabs for Mods, Modpacks, Resource packs, Shader packs and Data packs. Mods, Modpacks,
   Resource packs and Data packs (into the world picked there) search Dusk's own registry, with
   its categories as filters, or Modrinth (CurseForge support is coming soon); Shader packs search
@@ -117,7 +117,7 @@ The opening, then Play ([clip](docs/opening.webm)):
   answer and No AI. In the window, **+** beside Instances makes one, the sidebar lists them by
   group (click one to play it), and Home's Instance row has Edit (name, group, icon), Copy and
   Open folder. The Instance row shows its play time and when it was last played: every run started
-  from the window or `dusk play` adds to it (`instance list` shows it too). Each
+  from the window or `dusk-launcher play` adds to it (`instance list` shows it too). Each
   instance plays the launcher's version, which follows updates, unless the Play page's version
   picker keeps it on another installed one (to keep an old world on the version it was made
   with); picking the version marked "auto-update" lets it follow again.
@@ -128,30 +128,30 @@ The opening, then Play ([clip](docs/opening.webm)):
   folder**). Only settings (options.txt, dusk-*.txt, servers.dat), resource and shader packs,
   `dusk-mods/` and `config/` go in: never logs, screenshots, backups, caches or account files;
   a world goes without `playerdata/`, `stats/` and `advancements/`, and its level.dat without the
-  player's UUID. `dusk instance export [<instance>] [--format mrpack|zip] [--world
+  player's UUID. `dusk-launcher instance export [<instance>] [--format mrpack|zip] [--world
   <w>]… [--out <file>]`.
 - **Import by dropping a file**: a file dropped anywhere on the window is imported for what it is
-  (`dusk_core::import`). A shared instance (a `.mrpack` that needs no mod loader, such as
+  (`dusk_launcher::import`). A shared instance (a `.mrpack` that needs no mod loader, such as
   Export writes, or a game folder `.zip`) becomes a new instance, opened on Home. Its `.mrpack`
   downloads come from Modrinth with their SHA-512 checked, and only what an instance keeps is
   taken, inside its folder. A Java modpack goes to the Modpacks import, and a resource or shader
   pack into the selected instance. A data pack is pointed at the world rows, and the Packs section
   and the world rows keep taking their own drops. A note in the corner says what happened.
-  `dusk instance import <file>`.
+  `dusk-launcher instance import <file>`.
 - **Maximum memory** (Java instances): set the Java heap limit (`-Xmx`) with the slider or
   a value such as `4096` or `4gb`. Leave the box empty to restore the default (4096 MB).
   Find it on Home in the classic layout, or in the instance’s Edit dialog in the glass layout.
 - **Launch options**: Home's Instance row has **Launch…**: per instance, a shell command run in its
   folder before the game (the game starts only if it succeeds), a wrapper the game runs through
   (`nice -n 5`), and environment variables (`NAME=value OTHER="two words"`), kept in
-  `instances.json` (`dusk_core::launch`). The game stays one process the launcher follows:
+  `instances.json` (`dusk_launcher::launch`). The game stays one process the launcher follows:
   on Unix `/bin/sh` runs the command and then `exec`s the wrapper and the game, whose words pass
   through `"$@"` untouched; on Windows `cmd /C` runs the command to its end, then the wrapper and
   the game start with their words as they are, never through cmd. While that command runs, Play's
   Stop (Cancel in the classic layout) ends it with what it started, and so does closing the
   launcher. On Windows a wrapper that is a shell (`cmd` or PowerShell) can't join
   a server or open a world: it would read their names as commands. Both the window's Play
-  and `play` use them. `dusk instance launch <instance> [--pre-launch …]
+  and `play` use them. `dusk-launcher instance launch <instance> [--pre-launch …]
   [--wrapper …] [--env …]` (an MCP agent needs `confirm: true`: it sets commands Play runs).
   On Linux the panel also has switches for what the computer has: **GameMode** (`gamemoderun`
   on the PATH), **MangoHud** (`mangohud`), and, with two graphics cards under
@@ -161,17 +161,17 @@ The opening, then Play ([clip](docs/opening.webm)):
   on|off --mangohud on|off --dedicated-gpu on|off`; `DUSK_LAUNCHER_LINUX_TOOLS` makes any
   system show them, for tests.
 - **Desktop shortcut**: Home's Instance row has **Shortcut**: a shortcut on the desktop that plays
-  the selected instance without opening the launcher (`dusk play --instance <id>`).
+  the selected instance without opening the launcher (`dusk-launcher play --instance <id>`).
   A `.desktop` file on Linux (also put in the applications menu, and marked trusted with `gio`
   where it exists), a small app with Dusk's icon on macOS, a `.lnk` on Windows
-  (`dusk_core::shortcut`). **Remove shortcut** moves it to the trash; it is found by the
-  instance id inside it, so a rename doesn't lose it. `dusk instance shortcut
+  (`dusk_launcher::shortcut`). **Remove shortcut** moves it to the trash; it is found by the
+  instance id inside it, so a rename doesn't lose it. `dusk-launcher instance shortcut
   [instance] [--remove]`; `DUSK_LAUNCHER_DESKTOP` points it at another folder.
 - **Accounts and quick switch**: the top bar's account chip opens a menu of the signed-in
   Microsoft accounts. Picking one plays as it from the next Play; that account must own the game
   ([Microsoft accounts](#microsoft-accounts)). There are no offline names: the project decided
   that Dusk plays only with a Microsoft account that owns Minecraft: Java Edition. The
-  Console's Share log takes the account names out of the log. `dusk account select
+  Console's Share log takes the account names out of the log. `dusk-launcher account select
   <name>`.
 - **Accent and Home background**: on top of Dark, Light or System, Settings > Launcher picks an
   accent (Dusk's violet, blue, teal, green, amber, red or pink, any hue, or any colour typed as
@@ -180,30 +180,31 @@ The opening, then Play ([clip](docs/opening.webm)):
   mockup does; in the light look an accent turns the violet tokens to its hue, then darkens or
   lightens them just enough to keep white on the Play button at 4.5:1 and the accent at 3:1 on
   every background (a test holds every accent in both looks to it). The picture is copied into the
-  data folder. `dusk settings accent NAME|#rrggbb|DEGREES`,
+  data folder. `dusk-launcher settings accent NAME|#rrggbb|DEGREES`,
   `settings background PATH|default`.
 - **Language**: 87 languages (English plus 86 translation tables in `launcher/lang/<code>.json`).
   The window follows the system's language unless the player picks one in Settings → Launcher
   (each named in itself); a string a table lacks shows in English. Translations are Dusk's own
   ([docs/translations.md](../docs/translations.md)); a test fails when
   the code asks `tr("…")` for a string a table lacks, or a table keeps one the code dropped.
-  `dusk settings language system|<code>` (for example `en`, `fr`, `de`, `zh`, `pt-br`).
-- **Console**: Home's Console shows the game's output of this run as it comes: a search (every
-  word, any case), Follow to keep the newest line in view, Copy, and Open logs folder. Warnings
-  and errors stand out. **Share log…** uploads the log to [mclo.gs](https://mclo.gs), a paste
+  `dusk-launcher settings language system|<code>` (for example `en`, `fr`, `de`, `zh`, `pt-br`).
+- **Console**: Choose **Game** for game output or **Launcher** for startup, installation, Play
+  and data move diagnostics, even before a game has run. Both have search (every word, any
+  case), Follow to keep the newest line in view, Copy and Open logs folder. Warnings and
+  errors stand out. On **Game** only, **Share log…** uploads the log to [mclo.gs](https://mclo.gs), a paste
   service for Minecraft logs, only after the player confirms; the home folder, the user name and
-  the account names are taken out first (`dusk_core::game_log`), and **Delete it** removes
-  the paste. `dusk share-log [--instance]` and `unshare-log <id:token>`;
+  the account names are taken out first (`dusk_launcher::game_log`), and **Delete it** removes
+  the paste. `dusk-launcher share-log [--instance]` and `unshare-log <id:token>`;
   `DUSK_LAUNCHER_PASTE_URL` points it at a test server.
 - **Worlds**: Home lists the selected instance's worlds (picture, mode, version, last played,
   size). **Back up** zips one into the instance's `backups/` as the game's Make Backup does
   (`<date>_<time>_<folder>.zip`); **Copy** puts "<name> (1)" beside it; **Delete** moves it to the
   system's trash after a confirmation; **Open folder**. The same from the command line:
-  `dusk worlds [list|backup|copy|delete] [--instance <name>]`.
+  `dusk-launcher worlds [list|backup|copy|delete] [--instance <name>]`.
   **Play** on a world starts the game straight into it. **Data packs** opens the world's
   `datapacks/` under its row: what is there (and which the game has turned off), **Add data pack…**,
   and **Remove** (to the trash); a data pack `.zip` dropped on a world goes into it. The game turns
-  a new one on when the world opens. From the command line: `dusk worlds
+  a new one on when the world opens. From the command line: `dusk-launcher worlds
   datapack-list|datapack-add|datapack-remove <world> …`. The Mods page's **Data packs**
   tab finds them on Modrinth and installs one into the world picked there (`mods search --kind
   datapack`, `mods install <pack> --world <world>`), saying what of it runs in Dusk.
@@ -212,29 +213,29 @@ The opening, then Play ([clip](docs/opening.webm)):
   the game's Resource Packs screen does) and `pickedShaderPack` in `dusk-graphics.txt` (one shader
   pack at a time). **Add pack…** or a `.zip` / `.hshader` dropped on the section copies it into the
   right folder; **Remove** turns it off and moves it to the trash after a confirmation. From the
-  command line: `dusk packs [list|add|on|off|remove] [--kind resource|shader]
+  command line: `dusk-launcher packs [list|add|on|off|remove] [--kind resource|shader]
   [--instance <name>]`.
 - **Screenshots**: Home shows the selected instance's newest screenshots (what F2 saves in its
   `screenshots/` folder) and all of them on request. Clicking one opens it over the window (← and →
   step through) with **Copy** (the picture, to the clipboard), **Open**, **Show in folder** and
   **Delete** (to the trash, after a confirmation). From the command line:
-  `dusk screenshots [list|delete] [--instance <name>]`.
+  `dusk-launcher screenshots [list|delete] [--instance <name>]`.
 - **Java** (for the Minecraft: Java Edition instances to come): the runtime a version's JSON asks for
   (`javaVersion`: its major exactly, Java 8 before that field), found among Mojang's runtimes Dusk
   downloaded (`minecraft/runtime/` in its data folder, the one preparing uses) and the Java homes installed
   on this computer, read from their `release` files without starting them; when none has that major,
   Mojang's runtime is downloaded; an instance may name its own Java home instead.
-  `dusk java [list|install]`.
+  `dusk-launcher java [list|install]`.
 - **Multiplayer**: Home lists the selected instance's servers, the game's own Multiplayer list
   (`servers.dat`, each with the picture the game last saw). **Join** starts the game straight into
   one; **Add server** and **Remove** (after a confirmation) change the file the game reads,
   keeping every field the launcher doesn't show and the servers joined with Direct Connection. The
-  same from the command line: `dusk multiplayer [list|add|remove] [--instance <name>]`
-  and `dusk play --server <address or name>`.
+  same from the command line: `dusk-launcher multiplayer [list|add|remove] [--instance <name>]`
+  and `dusk-launcher play --server <address or name>`.
 - **Patch notes**: each release's notes, newest first, with a link to Dusk's Open Collective. Quiet "Sponsor", "Discord" and "Website" links sit in the sidebar footer.
 
-Data lives in the platform's data directory (`~/.local/share/dusk` on Linux,
-`~/Library/Application Support/dusk` on macOS, `%APPDATA%\dusk` on
+Data lives in the platform's data directory (`~/.local/share/dusk-launcher` on Linux,
+`~/Library/Application Support/dusk-launcher` on macOS, `%APPDATA%\dusk-launcher` on
 Windows): `versions/<tag>/`, `server-jars/`, `server/`, `settings.json`, and for the Servers
 page `servers.json` (the list), `servers/<name>/` (the servers created there) and
 `server-runtime/` (the programs and game files they run).
@@ -248,7 +249,7 @@ page `servers.json` (the list), `servers/<name>/` (the servers created there) an
   architecture** chooses Automatic, x64 or ARM64 independently from the launcher; automatic
   preserves the launcher's architecture, and a release without ARM64 uses the signed x64 build.
   A changed choice reinstalls the selected version when automatic updates are on, and the game
-  won't launch an installed build that conflicts with a manual choice. `dusk settings
+  won't launch an installed build that conflicts with a manual choice. `dusk-launcher settings
   game-architecture auto|x64|arm64`.
 - **Updates**: Dusk ships only the Nightly (since 2026-10-28, [docs/release-flow.md](../docs/release-flow.md)). The
   launcher installs the current one (the `nightly` pre-release, checksums signed for the Nightly
@@ -264,7 +265,7 @@ page `servers.json` (the list), `servers/<name>/` (the servers created there) an
 - **Game arguments**: extra arguments added to the game's command line (for example
   `--render-distance 16`), one line where quotes group a word with spaces. They are appended after the
   launcher's own arguments, kept as `game_args` in `settings.json`, and apply the next time the
-  game starts. `dusk game-args "<line>"` sets them too, and `play --arg <ARG>` passes
+  game starts. `dusk-launcher game-args "<line>"` sets them too, and `play --arg <ARG>` passes
   one for a single run.
 - **Wasm compile budget** (game runtime, not a launcher preference):
   `wasm.compile_timeout_secs:120` in the client's `options.txt` (the resolved
@@ -283,7 +284,7 @@ page `servers.json` (the list), `servers/<name>/` (the servers created there) an
   every download goes through it: Dusk's releases and the launcher's own update, Minecraft's
   files and Java from Mojang, Modrinth, CurseForge, Dusk's mod registry, pictures, Microsoft
   sign-in, and the jars a modpack import fetches. It is kept as `proxy` in `settings.json`, and
-  `dusk settings proxy http://127.0.0.1:7890` sets it too ("default" removes it).
+  `dusk-launcher settings proxy http://127.0.0.1:7890` sets it too ("default" removes it).
   Without one, `HTTPS_PROXY` and `HTTP_PROXY` are used when the launcher is started with them, and
   `NO_PROXY` names the hosts to reach directly, a modpack import's jars included. A server on this
   computer never goes through it.
@@ -329,7 +330,7 @@ the verified roles and lists in `dist/` in the data folder and asks for newer on
 falling back). Offline, the saved list is used. Every file, source and launcher update is checked against the
 SHA-256 and size the list pins; a launcher update also needs its `SHA256SUMS` signed by the launcher key. A list
 more than 14 days old shows "Dusk's update list is N days old". A saved list that no longer verifies stops
-new downloads (installed versions still start) until `dusk dist-reset`, which fetches it again.
+new downloads (installed versions still start) until `dusk-launcher dist-reset`, which fetches it again.
 
 It also updates itself from GitHub releases tagged `launcher@X.Y.Z` (the game's are `nightly`, and
 `vX.Y.Z` before 2026-10-28; neither is ever taken for the other). Before 0.2 they were `launcher-vX.Y.Z` and `vYYYY.MM.DD`:
@@ -346,23 +347,23 @@ SHA-256 again before anything goes in; when the launcher in place is already tha
 nothing. Servers keep running through **Update**. A copy that can't replace itself says so at once and offers
 **Download again** (the website's install page): one in a read-only folder (the disk image, or the read-only copy
 macOS runs a downloaded app from until it is moved to Applications), or on Windows one running from the temporary
-folder, as a program opened inside a `.zip` does. `dusk update` replaces it at once. Development builds and
+folder, as a program opened inside a `.zip` does. `dusk-launcher update` replaces it at once. Development builds and
 `DUSK_LAUNCHER_NO_SELF_UPDATE=1` never replace themselves.
 
-On Linux the release also comes as an AppImage, `dusk-linux-x86_64.AppImage`: one file
+On Linux the release also comes as an AppImage, `dusk-launcher-linux-x86_64.AppImage`: one file
 to download, make executable and run, with no installation and no `libfuse2` (its runtime mounts
 the image where FUSE 2 is there and unpacks it where it is not). It is the same binary as the
 `.tar.gz`, with the libraries GPUI needs beside it; glibc, the graphics drivers and the session's
 D-Bus stay the machine's, so it needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and
 newer). Subcommands run directly from the AppImage file without unpacking it, for example
-`./dusk-linux-x86_64.AppImage native-lock <folder>`. A launcher running from one
+`./dusk-launcher-linux-x86_64.AppImage native-lock <folder>`. A launcher running from one
 replaces the AppImage itself when it updates (`$APPIMAGE`), and the menu entry it writes starts the
 AppImage rather than the copy inside the image, which is gone when the launcher exits.
 
 On Linux a release build that starts writes its applications-menu entry only when there is
 none, or when the program the entry starts (its `TryExec`, else its `Exec`) no longer exists.
 An entry pointing at another launcher that works is left alone, so a test or development build
-never takes it over. Turning the Settings switch on, or `dusk desktop-entry`,
+never takes it over. Turning the Settings switch on, or `dusk-launcher desktop-entry`,
 points the entry at this launcher whatever is there.
 
 Linux packagers can set `DUSK_LAUNCHER_DESKTOP_EXEC` to a wrapper's absolute path.
@@ -372,19 +373,19 @@ set `DUSK_LAUNCHER_NO_SELF_UPDATE=1` to keep launcher updates with the package m
 Launcher releases are automatic ([docs/release-flow.md](../docs/release-flow.md)): when main changes the
 launcher, `dusk-prepare` or `dusk-theme`, the `launcher` workflow builds Linux, macOS, Windows x64 and
 Windows ARM64 and publishes `launcher@X.Y.Z` (the next patch on the release line in `.github/release-line.txt`;
-a `feature` label lists the change under "New" rather than bumping the minor version) with `dusk-linux-x86_64.tar.gz`,
-`dusk-linux-x86_64.AppImage`, `dusk-macos-arm64.zip`,
-`dusk-macos-x64.zip` (Intel Macs), `dusk-windows-x64.zip` and
-`dusk-windows-arm64.zip`, never marked latest. The version is built in from the tag
+a `feature` label lists the change under "New" rather than bumping the minor version) with `dusk-launcher-linux-x86_64.tar.gz`,
+`dusk-launcher-linux-x86_64.AppImage`, `dusk-launcher-macos-arm64.zip`,
+`dusk-launcher-macos-x64.zip` (Intel Macs), `dusk-launcher-windows-x64.zip` and
+`dusk-launcher-windows-arm64.zip`, never marked latest. The version is built in from the tag
 (`DUSK_LAUNCHER_VERSION`); `Cargo.toml`'s version is only what local builds report.
 
-Windows also publishes `dusk-setup.exe` (x64) and `dusk-setup-arm64.exe`: the launcher's own
+Windows also publishes `dusk-launcher-setup.exe` (x64) and `dusk-launcher-setup-arm64.exe`: the launcher's own
 binary under another name, which opens
 a per-user setup instead of the window (no administrator). It copies itself to
-`%LOCALAPPDATA%\Programs\Dusk Launcher\dusk.exe`, makes the Start menu shortcut (and the
-desktop one if asked) and an entry in *Apps & features*, then starts the copy. `dusk-setup.exe
+`%LOCALAPPDATA%\Programs\Dusk Launcher\dusk-launcher.exe`, makes the Start menu shortcut (and the
+desktop one if asked) and an entry in *Apps & features*, then starts the copy. `dusk-launcher-setup.exe
 setup --quiet [--dir <folder>] [--desktop-shortcut]` does the same without a window, and
-`dusk.exe uninstall` (or `... uninstall --quiet [--remove-data]`) takes it all away again: the
+`dusk-launcher.exe uninstall` (or `... uninstall --quiet [--remove-data]`) takes it all away again: the
 shortcuts, the registry entries and the install folder. The game's folders are never touched, and the
 launcher's data folder only with `--remove-data`. An installed launcher keeps updating itself, so the
 uninstaller at that path is always the newest one.
@@ -394,9 +395,9 @@ uninstaller at that path is always the newest one.
 Generate shell completions without opening the window:
 
 ```sh
-dusk completions bash > dusk.bash
-dusk completions zsh > _dusk
-dusk completions fish > dusk.fish
+dusk-launcher completions bash > dusk-launcher.bash
+dusk-launcher completions zsh > _dusk-launcher
+dusk-launcher completions fish > dusk-launcher.fish
 ```
 
 Elvish and PowerShell are also supported (`completions elvish` and
@@ -404,70 +405,74 @@ Elvish and PowerShell are also supported (`completions elvish` and
 or install it in your shell’s completion directory. Packagers can generate these
 files at build time and install them in the corresponding system directories.
 
-The same binary is a command-line tool; without a subcommand it opens the window. On Windows it
+The same binary is a command-line tool; without a subcommand it opens the window. On
+macOS, Dusk.app's first start links `dusk-launcher` into `~/.local/bin` and puts that folder
+on your shell's PATH (one marked line in `~/.zshrc`, `~/.bash_profile`, fish's
+`conf.d/dusk.fish` or else `~/.profile`), so Terminal finds it; `dusk-launcher cli-path
+--remove`, or the switch in Settings › About, takes it away again. On Windows it
 is a windowed program, so a desktop start opens no terminal; a subcommand writes to the terminal
 it was typed in, or to the pipes and files it was given (MCP keeps its stdio). Interactive `cmd`
 and PowerShell don't wait for a windowed program: they show the prompt again before its output
 and don't set `%ERRORLEVEL%` / `$LASTEXITCODE`. Scripts that need the exit code use
-`start /wait dusk …` or `Start-Process -Wait`, or read its output through a pipe.
+`start /wait dusk-launcher …` or `Start-Process -Wait`, or read its output through a pipe.
 
-    dusk versions [--installed]       releases on GitHub, or what is installed (* = selected)
-    dusk install <tag|latest>
-    dusk remove <tag>
-    dusk import-build <path> [--version <tag>] --trust-unsigned   a game program you have, as its own version
-    dusk prepare [--minecraft <dir> | --download] [--version <tag>]
-    dusk play [--version <tag>] [--instance <name>] [--arg <ARG>]...   start the client; --arg passes an extra argument through (repeatable)
-    dusk server [--dir <dir>] [--version <tag>] [--accept-eula]
-    dusk notes [<tag>]                  patch notes as plain text
-    dusk links                          the Discord, sponsor and website links
-    dusk game-args [<line>]             show or set the extra arguments the game starts with
-    dusk update [--check]               Dusk and the launcher
-    dusk logs [--lines N] [--crash]     the end of the game's log, or its newest crash report
-    dusk account [list]                 the Microsoft accounts signed in (* = plays)
-    dusk account sign-in                sign in in your browser with a code
-    dusk account sign-out <name>
-    dusk account select <name>          play as this account
-    dusk instance [list]                the instances and their game folders (* = Play starts it)
-    dusk instance create <name> [--copy <instance>]   empty, or a copy of one's worlds, options and packs
-    dusk instance create <name> --minecraft <1.21.4|latest|latest-snapshot>   a Minecraft: Java Edition instance
-    dusk instance versions [--snapshots] [--old]   the Java Edition versions, from Mojang's list (kept for offline)
-    dusk instance java <instance> [--home <dir>|--auto] [--memory <MiB>] [--args "<jvm args>"]
-    dusk instance rename|icon|group <instance> <value>  icon: a block or item name, #rrggbb or none
-    dusk instance select <instance>     make Play start it
-    dusk instance version <instance> <tag|latest>   keep it on one installed version, or follow updates
-    dusk worlds [list] [--instance <name>]        an instance's worlds
-    dusk worlds backup|copy|delete <world> [--instance <name>]   delete moves it to the trash
-    dusk packs [list] [--kind resource|shader] [--instance <name>]   resource and shader packs, on or off
-    dusk packs add <file> | on|off|remove <pack> [--kind shader]
-    dusk screenshots [list] [--instance <name>]   an instance's screenshots, the newest first
-    dusk screenshots delete <name> [--instance <name>]   moves it to the trash
-    dusk java [list]          Java runtimes: Mojang's (downloaded by Dusk) and installed ones
-    dusk java install <21|java-runtime-delta>   downloads Mojang's runtime, each file sha1-checked
-    dusk multiplayer [list] [--instance <name>]   the servers in an instance's Multiplayer list
-    dusk multiplayer add <address> [--name <name>] | remove <server>
-    dusk modpack [list]                 the imported packs and their coverage
-    dusk modpack import <pack>          a .mrpack, CurseForge zip or instance folder
-    dusk modpack port <pack> [--from <dir>] [--version <tag>]   get the jars and carry them over
-    dusk modpack play <pack> [--version <tag>]                 play it as its own profile
-    dusk modpack remove <pack>
-    dusk mods [list]                    what the mod browser installed (docs/mod-browser.md)
-    dusk mods search <text> [--kind resource|shader|modpack] [--everything] [--source modrinth]
-    dusk mods install <id or slug>      checksum checked, with what it needs; a modpack is imported
-    dusk mods update [<pack>] [--check]
-    dusk mods remove <pack>
-    dusk servers [list]                 the servers hosted from the launcher, and whether they run
-    dusk servers create [--name N] [--seed S | --copy-world DIR] [--mode M] [--difficulty D]
+    dusk-launcher versions [--installed]       releases on GitHub, or what is installed (* = selected)
+    dusk-launcher install <tag|latest>
+    dusk-launcher remove <tag>
+    dusk-launcher import-build <path> [--version <tag>] --trust-unsigned   a game program you have, as its own version
+    dusk-launcher prepare [--minecraft <dir> | --download] [--version <tag>]
+    dusk-launcher play [--version <tag>] [--instance <name>] [--arg <ARG>]...   start the client; --arg passes an extra argument through (repeatable)
+    dusk-launcher server [--dir <dir>] [--version <tag>] [--accept-eula]
+    dusk-launcher notes [<tag>]                  patch notes as plain text
+    dusk-launcher links                          the Discord, sponsor and website links
+    dusk-launcher game-args [<line>]             show or set the extra arguments the game starts with
+    dusk-launcher update [--check]               Dusk and the launcher
+    dusk-launcher logs [--lines N] [--crash|--launcher]     the game's log, its newest crash report or the launcher log
+    dusk-launcher account [list]                 the Microsoft accounts signed in (* = plays)
+    dusk-launcher account sign-in                sign in in your browser with a code
+    dusk-launcher account sign-out <name>
+    dusk-launcher account select <name>          play as this account
+    dusk-launcher instance [list]                the instances and their game folders (* = Play starts it)
+    dusk-launcher instance create <name> [--copy <instance>]   empty, or a copy of one's worlds, options and packs
+    dusk-launcher instance create <name> --minecraft <1.21.4|latest|latest-snapshot>   a Minecraft: Java Edition instance
+    dusk-launcher instance versions [--snapshots] [--old]   the Java Edition versions, from Mojang's list (kept for offline)
+    dusk-launcher instance java <instance> [--home <dir>|--auto] [--memory <MiB>] [--args "<jvm args>"]
+    dusk-launcher instance rename|icon|group <instance> <value>  icon: a block or item name, #rrggbb or none
+    dusk-launcher instance select <instance>     make Play start it
+    dusk-launcher instance version <instance> <tag|latest>   keep it on one installed version, or follow updates
+    dusk-launcher worlds [list] [--instance <name>]        an instance's worlds
+    dusk-launcher worlds backup|copy|delete <world> [--instance <name>]   delete moves it to the trash
+    dusk-launcher packs [list] [--kind resource|shader] [--instance <name>]   resource and shader packs, on or off
+    dusk-launcher packs add <file> | on|off|remove <pack> [--kind shader]
+    dusk-launcher screenshots [list] [--instance <name>]   an instance's screenshots, the newest first
+    dusk-launcher screenshots delete <name> [--instance <name>]   moves it to the trash
+    dusk-launcher java [list]          Java runtimes: Mojang's (downloaded by Dusk) and installed ones
+    dusk-launcher java install <21|java-runtime-delta>   downloads Mojang's runtime, each file sha1-checked
+    dusk-launcher multiplayer [list] [--instance <name>]   the servers in an instance's Multiplayer list
+    dusk-launcher multiplayer add <address> [--name <name>] | remove <server>
+    dusk-launcher modpack [list]                 the imported packs and their coverage
+    dusk-launcher modpack import <pack>          a .mrpack, CurseForge zip or instance folder
+    dusk-launcher modpack port <pack> [--from <dir>] [--version <tag>]   get the jars and carry them over
+    dusk-launcher modpack play <pack> [--version <tag>]                 play it as its own profile
+    dusk-launcher modpack remove <pack>
+    dusk-launcher mods [list]                    what the mod browser installed (docs/mod-browser.md)
+    dusk-launcher mods search <text> [--kind resource|shader|modpack] [--everything] [--source modrinth]
+    dusk-launcher mods install <id or slug>      checksum checked, with what it needs; a modpack is imported
+    dusk-launcher mods update [<pack>] [--check]
+    dusk-launcher mods remove <pack>
+    dusk-launcher servers [list]                 the servers hosted from the launcher, and whether they run
+    dusk-launcher servers create [--name N] [--seed S | --copy-world DIR] [--mode M] [--difficulty D]
                      [--max-players N] [--open] [--offline] [--player NAME]... --accept-eula
-    dusk servers set-up [--version <tag>]   copy a prepared version's programs and game files for servers
-    dusk servers run <server> -- <dusk-server command>   for example: servers run "My server" -- start
-    dusk servers forget <server>        take it off the list (its folder stays)
-    dusk benchmark [--repeats N]        measure the launcher (see Performance log)
-    dusk data [status]                  what data collection is allowed, the install ID, what waits
-    dusk data allow|deny <kinds|all>    performance, crashes, bugs, benchmarks
-    dusk data show                      exactly what would be sent
-    dusk data delete                    delete what was sent and what waits; new install ID
-    dusk data bug "<text>" [--log]      a bug report, printed for you to confirm first
-    dusk data benchmark <report.json>   upload a benchmark report, printed first
+    dusk-launcher servers set-up [--version <tag>]   copy a prepared version's programs and game files for servers
+    dusk-launcher servers run <server> -- <dusk-server command>   for example: servers run "My server" -- start
+    dusk-launcher servers forget <server>        take it off the list (its folder stays)
+    dusk-launcher benchmark [--repeats N]        measure the launcher (see Performance log)
+    dusk-launcher data [status]                  what data collection is allowed, the install ID, what waits
+    dusk-launcher data allow|deny <kinds|all>    performance, crashes, bugs, benchmarks
+    dusk-launcher data show                      exactly what would be sent
+    dusk-launcher data delete                    delete what was sent and what waits; new install ID
+    dusk-launcher data bug "<text>" [--log]      a bug report, printed for you to confirm first
+    dusk-launcher data benchmark <report.json>   upload a benchmark report, printed first
 
 `--json` prints JSON where there is something to report (`versions`, `install`, `notes`,
 `next`, `links`, `game-args`, `update --check`, `logs`, `account`, `benchmark`, `data`, `modpack`). Errors go to stderr with exit code 1. `server` runs in the terminal,
@@ -487,11 +492,11 @@ until its final owner exits.
 
 ## AI agents (MCP)
 
-`dusk mcp` is a Model Context Protocol server over stdio. `dusk
+`dusk-launcher mcp` is a Model Context Protocol server over stdio. `dusk-launcher
 agent-config` prints the config for Claude Code, Codex, Cursor and any MCP client, and the
 command that adds it; for Claude Code:
 
-    claude mcp add --scope user dusk -- dusk mcp
+    claude mcp add --scope user dusk -- dusk-launcher mcp
 
 (with the full path to the binary if it is not on your `PATH`). Every CLI command is a tool of the
 same name and arguments, generated from the CLI's definition (`src/cli_tools.rs`): `versions`,
@@ -513,7 +518,7 @@ rest of [dusk-ctl's commands](../docs/dusk-ctl-commands.md). The launcher runs t
 version's `dusk-ctl mcp` and passes the calls through; while no game runs, they answer with an
 error saying to call `play`.
 
-`dusk no-ai on` (the Settings page's No AI switch) hides and turns off every AI
+`dusk-launcher no-ai on` (the Settings page's No AI switch) hides and turns off every AI
 feature: `mcp` and `agent-config` refuse, the game opens no control socket and `dusk-ctl`
 refuses. Every other command keeps working.
 
@@ -522,7 +527,7 @@ The window, the command line and the MCP server all call the same core, `src/bac
 ## Microsoft accounts
 
 The launcher starts the game only while a Microsoft account that owns Minecraft: Java Edition is
-signed in, as other launchers do: without one, Play (Home, instances, `dusk play`, the
+signed in, as other launchers do: without one, Play (Home, instances, `dusk-launcher play`, the
 MCP's `play`) says "Sign in with a Microsoft account that owns Minecraft: Java Edition to play"
 and starts nothing. Settings → Accounts signs in: the launcher shows a code, you enter it at
 microsoft.com/link, and the launcher checks that the account owns the game. It asks again at every
@@ -543,6 +548,12 @@ Sign-in needs Dusk's own Azure app registration: its client ID is built in from
 configured). How it works: [docs/microsoft-account.md](../docs/microsoft-account.md).
 
 ## Logs and crash reports
+
+The launcher keeps `logs/launcher.log` in its data folder, with at most three older files
+(`launcher.log.1` through `launcher.log.3`), each up to 1 MiB. `dusk-launcher logs --launcher`
+prints the newest lines. The launcher scrubs entries before writing and records step names and
+outcomes instead of arguments, paths or raw errors. This log stays separate from game log
+sharing, crash reports and data collection.
 
 The game writes its log to `logs/latest.log` in the game folder (`DUSK_HOME`, else
 `~/.local/share/dusk`, `~/Library/Application Support/dusk` or `%APPDATA%\dusk`), and
@@ -577,7 +588,7 @@ launcher's data folder, in the [benchmark report format](../docs/benchmark-repor
 first frame, the release list fetch, installs and updates (download and unpack), preparing, Play to
 the game's first frame, memory, UI frame times and the binary's size, with the machine's CPU, RAM
 and OS (read on a thread after the first frame: on Windows those queries take seconds). Attach it
-to an issue about the launcher being slow. `dusk benchmark` measures on purpose: it starts the launcher `--repeats` times (5; the first start is the cold one, as far
+to an issue about the launcher being slow. `dusk-launcher benchmark` measures on purpose: it starts the launcher `--repeats` times (5; the first start is the cold one, as far
 as the OS's file cache allows), switches pages for a few seconds in each, rests 3 seconds to
 measure idle CPU, fetches the release list 3 times, and writes one report there with means and
 95% confidence intervals. Its window has to be on a screen that is awake. Session logs stay on
@@ -587,7 +598,7 @@ uploads ([data collection](../docs/telemetry.md)).
 Long lists on Mods (results, installed entries, coverage reports and project versions), Versions
 and Patch notes build only nearby rows, including on their first frame. Variable row heights
 are measured as they enter view; hidden ranges share spacers in the existing page scrollbar.
-On Windows, `cargo test --bin dusk desktop_list_renders_the_viewport_after_scrollbar_jumps
+On Windows, `cargo test --bin dusk-launcher desktop_list_renders_the_viewport_after_scrollbar_jumps
 -- --ignored` checks 10,000 rows of different heights in a real GPUI window (requires an awake desktop/GPU).
 
 ## Building

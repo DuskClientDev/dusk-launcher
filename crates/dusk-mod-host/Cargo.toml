@@ -9,6 +9,9 @@ description = "The mod host above the engine: loading, Host implementations, reg
 
 [dependencies]
 dusk-antidupe = { path = "../dusk-antidupe" }
+# The dedicated server's chat filter: `main_with` installs its word list into the engine's hook
+# (`dusk_server_files::chat_guard`). Chat itself is the chat-guard mod's.
+dusk-chat-filter = { path = "../dusk-chat-filter" }
 mod-render = { package = "dusk-mod-render", path = "../dusk-mod-render" }
 dusk-engine-slots = { path = "../dusk-engine-slots" }
 # Empty since #19576. Both SDK routes build this crate, so the dependency is what still builds and
@@ -17,6 +20,8 @@ mod-points = { package = "dusk-mod-points", path = "../dusk-mod-points" }
 dusk-guest-stack = { path = "../dusk-guest-stack" }
 dusk-hooks = { path = "../dusk-hooks" }
 dusk-client = { path = "../dusk-client", default-features = false }
+dusk-pack-formats = { path = "../dusk-pack-formats" }
+dusk-chunk-native = { path = "../dusk-chunk-native" }
 
 dusk-mod-package = { path = "../dusk-mod-package", default-features = false, features = ["index"] }
 dusk-mod-wasm = { path = "../dusk-mod-wasm" }

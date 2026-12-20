@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Düğmeleri sırala",
   "dusk.extras.sort.tooltip": "Envanteri, sandıkları, fıçıları, ender sandıklarını ve shulker kutularını yaratıcı sekme sırasına göre sıralar, yığınları birleştirir.",
   "dusk.extras.sort_key": "Sıralama tuşu",
-  "dusk.extras.sort_key.tooltip": "İmlecin altındaki kısmı sıralar. Tıklayın, sonra bir tuşa basın; Escape bağlantıyı kaldırır.",
   "dusk.extras.splitscreen": "Bölünmüş Ekran",
   "dusk.extras.splitscreen.tooltip": "Bir dünyada başka bir kontrolcü yeni oyuncu olarak katılabilir: sorduğunda A'ya basın, sonra bir profil ve oynanacak yer seçin.",
   "dusk.extras.ui_sound_reserve": "Arayüz sesleri için kanal ayır",

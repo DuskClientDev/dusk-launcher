@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Ordenatzeko botoiak",
   "dusk.extras.sort.tooltip": "Inbentarioa, kutxak, upelak, ender kutxak eta shulker-kutxak sortze-ordenan ordenatzen ditu, pilak batuz.",
   "dusk.extras.sort_key": "Ordenatzeko tekla",
-  "dusk.extras.sort_key.tooltip": "Kurtsorea azpian dagoen zatia ordenatzen du. Egin klik, eta sakatu tekla bat; Ihesak askatzen du.",
   "dusk.extras.splitscreen": "Pantaila zatitua",
   "dusk.extras.splitscreen.tooltip": "Mundu batean, beste kontrolagailu bat sar daiteke jokalari berri gisa: sakatu A eskatzen dionean, eta hautatu profil bat eta non jokatu.",
   "dusk.extras.ui_sound_reserve": "Mantendu kanalak UI soinuetarako",

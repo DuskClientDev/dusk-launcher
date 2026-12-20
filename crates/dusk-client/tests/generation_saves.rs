@@ -15,6 +15,7 @@ use dusk_client::{
     streaming::{ChunkGenerator, Proto, Streaming, WorkerContext},
     world::World,
 };
+use dusk_core::nbt::Tag;
 use dusk_world::{native_load_context::DataLoadOrigin, registry::BlockStateId};
 #[path = "../src/test_resources.rs"]
 mod test_resources;
@@ -31,6 +32,30 @@ fn resources() -> Option<std::path::PathBuf> {
         .join("../../.local/dusk-client")
         .join(dusk_core::VANILLA_VERSION);
     root.join("items.json").exists().then_some(root)
+}
+
+#[test]
+fn a_5023_world_is_upgraded_to_26_4() {
+    let dir = tempfile::tempdir().unwrap();
+    let level = Tag::compound([(
+        "Data",
+        Tag::compound([
+            ("DataVersion", Tag::Int(5023)),
+            ("Version", Tag::compound([("Id", Tag::Int(5023))])),
+        ]),
+    )]);
+    dusk_client::save::write_dat(&dir.path().join("level.dat"), level).unwrap();
+    assert!(dusk_client::save::needs_world_upgrade(dir.path()));
+    dusk_client::save::upgrade_older_world(dir.path()).unwrap();
+    let data_version =
+        dusk_client::save::read_dat(&dir.path().join("level.dat")).and_then(|root| {
+            match root.get("Data").and_then(|data| data.get("DataVersion")) {
+                Some(Tag::Int(version)) => Some(*version),
+                _ => None,
+            }
+        });
+    assert_eq!(data_version, Some(5141));
+    assert!(!dusk_client::save::needs_world_upgrade(dir.path()));
 }
 
 /// A proto chunk that records the decorations that wrote to it.

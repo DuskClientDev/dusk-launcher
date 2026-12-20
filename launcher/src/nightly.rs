@@ -400,6 +400,7 @@ mod tests {
             asset: asset.then(|| ("dusk.tar.gz".into(), 1)),
             prerelease: false,
             nightly: nightly.then(|| "nightly".into()),
+            minecraft: None,
         }
     }
 
@@ -587,6 +588,7 @@ mod tests {
             asset: Some(("https://example/dusk.zip".into(), 1)),
             prerelease: true,
             nightly: None,
+            minecraft: None,
         }
     }
 

@@ -21,6 +21,10 @@
 
 use dusk_core::geometry::Direction;
 
+/// Block sprite layer name of the 16x16 white tile used by still-fluid boxes whose look has no
+/// sprite. Registered only when some declared fluid look omits its sprite.
+pub const FLAT_SPRITE: &str = "dusk:flat_color";
+
 /// Controls a still-fluid box. The tint is stack ARGB, independent of biome tint.
 #[derive(Clone, Copy, Debug)]
 pub struct NativeFluidRenderOptions {

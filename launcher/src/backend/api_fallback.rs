@@ -17,7 +17,7 @@ use std::fs;
 use std::path::Path;
 
 /// The record's file in a game folder.
-pub const FILE: &str = "dusk-graphics-api.txt";
+pub const FILE: &str = "dusk-launcher-graphics-api.txt";
 
 /// An API's name for the player.
 pub fn label(api: &str) -> &'static str {
@@ -293,7 +293,7 @@ mod tests {
         assert_eq!(Record::parse(&record.serialize()), record);
         assert_eq!(notice(&home, "windows"), Some(Notice::Switched(switch)));
         // Only the record and the settings are there: no temporary file stays.
-        assert_eq!(files(&home), [FILE, GRAPHICS_FILE]);
+        assert_eq!(files(&home), [GRAPHICS_FILE, FILE]);
 
         // Anything but the exact text this launcher writes is no record. It is then asked
         // about as DirectX 12 nobody recorded, and the only setting an answer writes is Auto.
@@ -427,7 +427,7 @@ mod tests {
         );
         assert_eq!(notice(&home, "windows"), None);
         assert!(read(&home).decided && read(&home).switch.is_some());
-        assert_eq!(files(&home), [FILE, GRAPHICS_FILE]);
+        assert_eq!(files(&home), [GRAPHICS_FILE, FILE]);
         // The next start crashes again and the launcher switches again: the notice is back.
         fs::write(home.join(GRAPHICS_FILE), before).unwrap();
         record_switch(&home, "auto", "dx12", "v1").unwrap();

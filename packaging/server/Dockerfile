@@ -1,11 +1,11 @@
 # dusk-server in a container (docs/server.md, section 3). Build context: the repository root:
 #   docker build -f packaging/server/Dockerfile -t dusk-server .
 #
-# The image holds none of Minecraft's files. Prepare them on the host from your own Minecraft 26.3
+# The image holds none of Minecraft's files. Prepare them on the host from your own Minecraft 26.4
 # (dusk-prepare --prepare, see packaging/PLAY.txt) and mount the folder it writes, read-only:
 #   docker run -d --name dusk -p 25565:25565 --stop-timeout 180 \
 #     -v dusk-data:/data \
-#     -v /path/to/.local/dusk-client/26.3:/opt/dusk/.local/dusk-client/26.3:ro \
+#     -v /path/to/.local/dusk-client/26.4.1:/opt/dusk/.local/dusk-client/26.4.1:ro \
 #     -e DUSK_EULA=true -e DUSK_WHITELIST=true -e DUSK_PLAYERS=Alex,Steve -e DUSK_OP=Alex \
 #     dusk-server
 #

@@ -9,8 +9,8 @@
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use dusk_core::browser::Project;
-use dusk_core::instances::Kind as InstanceKind;
+use dusk_launcher::browser::Project;
+use dusk_launcher::instances::Kind as InstanceKind;
 use dusk_theme::glass::ink;
 use std::path::PathBuf;
 

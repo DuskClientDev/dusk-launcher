@@ -3,8 +3,8 @@
 //! Dusk's violet) in Bricolage Grotesque, with Geist Mono for paths and codes (all bundled, SIL
 //! Open Font License). Screens not rebuilt yet draw the Blocks parts in the night's colours.
 use gpui::{rgb, Hsla, WindowAppearance};
-use dusk_core::backend::{Appearance, Settings};
-use dusk_core::themes::{self, Accent};
+use dusk_launcher::backend::{Appearance, Settings};
+use dusk_launcher::themes::{self, Accent};
 use dusk_theme as tokens;
 use std::time::Duration;
 
@@ -329,24 +329,24 @@ pub const SELECTION: f32 = 0.22;
 mod tests {
     use super::{from_settings, tokens, SELECTION};
     use gpui::WindowAppearance;
-    use dusk_core::backend::{Appearance, Settings};
-    use dusk_core::themes::Accent;
+    use dusk_launcher::backend::{Appearance, Settings};
+    use dusk_launcher::themes::Accent;
 
-    /// A theme with a Solid look asks for the solid, square Blocks look: no glass, and its
-    /// own palette with its accent rather than Dusk's glass colours.
+    /// Nord asks for the solid, square Blocks look: no glass, and its own polar-night palette
+    /// with the frost accent rather than Dusk's violet glass colours.
     #[test]
     fn a_palette_theme_is_solid_and_square() {
         let settings = Settings {
             appearance: Appearance::Dark,
             accent: Accent::from_rgb(0x88c0d0),
-            theme: Some("tempest".into()),
+            theme: Some("nord".into()),
             ..Settings::default()
         };
         let theme = from_settings(&settings, WindowAppearance::Dark);
-        assert!(!theme.glass, "tempest draws the blocks look");
+        assert!(!theme.glass, "Nord draws the blocks look");
         assert!(theme.dark);
-        assert_eq!(theme.night.page, 0x0b101a);
-        assert_eq!(theme.night.accent, 0xa9c7f5);
+        assert_eq!(theme.night.page, 0x2e3440);
+        assert_eq!(theme.night.accent, 0x88c0d0);
         assert_eq!(theme.accent_choice.rgb(), 0x88c0d0);
     }
 
@@ -355,42 +355,46 @@ mod tests {
     /// Taiga a snowy blue hour.
     #[test]
     fn the_new_families_keep_the_glass_pages() {
-        for (id, oled, painted) in [
-            ("dusk_default", false, false),
-            ("frostbound", false, false),
-            ("aurora_drift", false, false),
-            ("neon_afterdark", true, false),
-            ("ember_cabin", false, true),
-            ("verdant_wilds", false, true),
-            ("sakura_night", false, true),
-            ("sunset_harbor", false, true),
+        for (id, oled, dark) in [
+            ("sunrise", false, true),
+            ("hypr_neon", true, true),
+            ("overworld", false, true),
+            ("taiga", false, true),
         ] {
             let settings = Settings {
-                accent: dusk_core::themes::starting_accent(Some(id), &Default::default()),
+                accent: dusk_launcher::themes::starting_accent(Some(id), &Default::default()),
                 theme: Some(id.into()),
                 ..Settings::default()
             };
             let theme = from_settings(&settings, WindowAppearance::Light);
             assert!(theme.glass, "{id}: glass pages");
-            assert!(theme.dark, "{id}: one look");
+            assert_eq!(theme.dark, dark, "{id}: one look");
             assert_eq!(theme.edge.is_some(), oled);
+            let painted = matches!(id, "overworld" | "taiga");
             assert_eq!(
                 theme.look.own_sky,
                 painted || oled,
                 "{id}: frosts its own sky"
             );
             assert_eq!(theme.scene, !oled && !painted, "{id}: scene");
+            if oled {
+                assert_eq!(theme.night.page, 0x000000);
+            }
             // Text on the main action, and the light look's accent on white.
             let label = tokens::contrast(theme.look.on_accent, theme.look.accent);
             assert!(label >= 4.5, "{id}: label {label:.2}");
-            // Dark text on a frosted plate over the sky's brightest band.
-            let worst = tokens::night::over(
-                theme.look.plate,
-                theme.look.plate_alpha,
-                theme.night.sky[5],
-            );
-            let ratio = tokens::contrast(theme.night.ink, worst);
-            assert!(ratio >= 4.5, "{id}: ink on a plate {ratio:.2}");
+            if !dark {
+                let soft = tokens::contrast(theme.look.accent_soft, 0xffffff);
+                assert!(soft >= 4.5, "{id}: accent on white {soft:.2}");
+                // Dark text on a frosted plate over the sky's brightest band.
+                let worst = tokens::night::over(
+                    theme.look.plate,
+                    theme.look.plate_alpha,
+                    theme.night.sky[5],
+                );
+                let ratio = tokens::contrast(theme.night.ink, worst);
+                assert!(ratio >= 4.5, "{id}: ink on a plate {ratio:.2}");
+            }
         }
     }
 

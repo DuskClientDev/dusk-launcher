@@ -49,7 +49,7 @@ pub(crate) fn private_build_dir(
     public: &Path,
     lock: impl Fn(&Path) -> bool,
 ) -> Option<PathBuf> {
-    const PREFIX: &str = "dusk-";
+    const PREFIX: &str = "dusk-launcher-";
     let ours = |name: &str| {
         name.strip_prefix(PREFIX)
             .is_some_and(|key| key.len() == 32 && key.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -116,7 +116,7 @@ mod tests {
         // dir, which may itself contain non-ASCII components (`TMP`/`TMPDIR`).
         assert!(ascii(Path::new(name)), "{name}");
         assert!(
-            name.starts_with("dusk-") && name.len() == 49,
+            name.starts_with("dusk-launcher-") && name.len() == 49,
             "{name}"
         );
         assert_eq!(

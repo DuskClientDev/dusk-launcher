@@ -19,7 +19,7 @@ launcher, which finds their files. If your launcher keeps \
 them in another folder, pass --minecraft-dir or set DUSK_MINECRAFT_DIR, or name the files with \
 --version-json, --client-jar, --libraries-dir and --assets-dir. Or, signed in with an account that \
 owns the game, prepare with downloading: Download and prepare in the Dusk launcher, or \
-dusk prepare --download, fetches every file {version} needs from Mojang.";
+dusk-launcher prepare --download, fetches every file {version} needs from Mojang.";
 const SERVER_HINT: &str = "Dusk does not download the game: download the {version} server jar yourself (minecraft.net/download/server \
 while {version} is the current release, otherwise the downloads.server.url in your launcher's \
 versions/{version}/{version}.json), then pass --server-jar PATH or set DUSK_SERVER_JAR.";
@@ -2433,7 +2433,7 @@ mod tests {
         let text = files.hint("9.9");
         assert!(text.contains("Download and prepare"), "{text}");
         assert!(
-            text.contains("dusk prepare --download"),
+            text.contains("dusk-launcher prepare --download"),
             "{text}"
         );
     }

@@ -1,9 +1,9 @@
 //! Imported modpacks, on the Mods page's Modpacks tab: import a pack, read its coverage report,
-//! port what this computer can and play it as its own profile (`dusk_core::modpacks`).
+//! port what this computer can and play it as its own profile (`dusk_launcher::modpacks`).
 use super::*;
-use dusk_core::browser::dusk::pack as dusk_pack;
-use dusk_core::modpacks::{self, Imported};
-use dusk_core::other_launchers::Found;
+use dusk_launcher::browser::dusk::pack as dusk_pack;
+use dusk_launcher::modpacks::{self, Imported};
+use dusk_launcher::other_launchers::Found;
 use dusk_port_pack::report::Status;
 use std::path::{Path, PathBuf};
 
@@ -230,7 +230,7 @@ impl Launcher {
         self.found_scanning = true;
         let tx = self.tx.clone();
         std::thread::spawn(move || {
-            use dusk_core::sources::{Folders, Os};
+            use dusk_launcher::sources::{Folders, Os};
             let found = Folders::current()
                 .map(|f| modpacks::found_on_this_computer(Os::current(), &f))
                 .unwrap_or_default();
@@ -367,9 +367,9 @@ impl Launcher {
         let t = self.theme;
         let mut list = div().flex().flex_col();
         for (i, found) in self.found_packs.iter().enumerate() {
-            let slug = modpacks::found_slug(found);
+            let imported = modpacks::imported_slug(&self.packs, found);
             let id = format!("found-{i}");
-            let right = if self.packs.iter().any(|p| p.slug == slug) {
+            let right = if let Some(slug) = imported {
                 button(id, "Open", Kind::Ghost, &t).on_click(cx.listener(
                     move |this, _: &ClickEvent, _, cx| {
                         this.pack_open = Some(slug.clone());

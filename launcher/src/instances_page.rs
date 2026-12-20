@@ -1,9 +1,9 @@
-//! Instances in the window (`dusk_core::instances`): the sidebar's list, by group, and the
+//! Instances in the window (`dusk_launcher::instances`): the sidebar's list, by group, and the
 //! dialog that makes one (empty, or a copy of the selected one) or changes its name, group and
 //! icon.
 use super::*;
 use gpui::RenderImage;
-use dusk_core::instances::{self, Icon, Instance, Kind as InstanceKind};
+use dusk_launcher::instances::{self, Icon, Instance, Kind as InstanceKind};
 use servers_page::Field;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -221,9 +221,9 @@ impl Launcher {
                         }
                         (None, None, None) => tr("No version installed").into(),
                         (None, Some(tag), _)
-                            if dusk_core::developer_install::uses_developer(tag) =>
+                            if dusk_launcher::developer_install::uses_developer(tag) =>
                         {
-                            dusk_core::developer_install::instance_status(tag, prepared)
+                            dusk_launcher::developer_install::instance_status(tag, prepared)
                                 .unwrap_or_default()
                         }
                         (None, Some(_), _) if !prepared => tr("Needs preparing").into(),
@@ -290,6 +290,9 @@ impl Launcher {
 
     pub(super) fn open_instance_dialog(&mut self, editing: Option<Instance>) {
         self.version_menu = false;
+        self.minecraft_menu = false;
+        // Each instance's sheet opens at its top.
+        self.sheet_scroll = Scrollbar::default();
         // The hook fields start again from the saved instance, not from what was left typed, and
         // so does the memory box.
         self.launch = None;
@@ -324,7 +327,7 @@ impl Launcher {
                 loader: j
                     .loader
                     .as_ref()
-                    .map_or(dusk_core::loaders::Kind::Fabric, |l| l.kind),
+                    .map_or(dusk_launcher::loaders::Kind::Fabric, |l| l.kind),
                 version: Some(j.minecraft.clone()),
                 ..Default::default()
             },
@@ -353,17 +356,23 @@ impl Launcher {
         }
     }
 
-    /// Opens the dialog for a copy of the selected instance, named after it.
+    /// Opens the dialog for a copy of the selected instance, named after it and
+    /// starting on the build it plays: saving would otherwise hand the fresh
+    /// dialog's empty pin and Stable to `create_with_installation`, which
+    /// overwrites the copied values, and the copy would open the worlds it just
+    /// copied in another build. Both stay editable in the dialog.
     pub(super) fn start_copy(&mut self) {
-        let Some(name) = self.selected_instance().map(|i| i.name.clone()) else {
+        let Some(source) = self.selected_instance().cloned() else {
             return;
         };
         self.open_instance_dialog(None);
         self.servers
             .text(Field::InstanceName)
-            .set(format!("{name} copy"));
+            .set(format!("{} copy", source.name));
         if let Some(d) = &mut self.instances.dialog {
             d.copy = true;
+            d.pin = source.version.clone();
+            d.channel = source.channel;
         }
     }
 
@@ -535,7 +544,7 @@ impl Launcher {
                 instances::set_picture(
                     &instance.home,
                     png.as_deref(),
-                    &dusk_core::desktop_seams::to_trash,
+                    &dusk_launcher::desktop_seams::to_trash,
                 )?;
             }
             instances::edit_installation(&id, downloading.as_deref(), |m| {
@@ -595,7 +604,7 @@ impl Launcher {
                         }
                     }
                     Err(e) => {
-                        this.installed = backend::installed();
+                        this.refresh_installed();
                         if let Some(d) = &mut this.instances.dialog {
                             d.busy = false;
                             d.error = Some(e);
@@ -1086,7 +1095,7 @@ impl Launcher {
             .find(|i| i.id == id)
             .map(|i| i.name.clone());
         match instances::delete_with_selection(id) {
-            Ok((_, saved)) => {
+            Ok((_, store_saved, _selection_saved)) => {
                 if let Some(name) = name {
                     crate::glass_toast::say(trf("Deleted {name}", &[("name", &name)]));
                 }
@@ -1096,7 +1105,13 @@ impl Launcher {
                 if self.settings.instance.as_deref() == Some(id) {
                     self.settings.instance = None;
                     self.save_settings();
-                } else if let Err(error) = saved {
+                    // save_settings just reported its own outcome; a failed
+                    // store save is separate news (the selection save's
+                    // outcome is covered by that save).
+                    if let Err(error) = store_saved {
+                        self.settings_save_error = Some(error);
+                    }
+                } else if let Err(error) = store_saved {
                     self.settings_save_error = Some(error);
                 }
                 self.reload_instances();

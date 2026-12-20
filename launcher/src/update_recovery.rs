@@ -17,19 +17,19 @@ mod tests {
     #[test]
     fn package_roots_are_matched_as_path_components() {
         for path in [
-            "/usr/bin/dusk",
-            "/nix/store/hash-dusk/bin/dusk",
-            "/app/bin/dusk",
+            "/usr/bin/dusk-launcher",
+            "/nix/store/hash-dusk/bin/dusk-launcher",
+            "/app/bin/dusk-launcher",
         ] {
             assert!(package_managed(Path::new(path)), "{path}");
         }
         for path in [
             "/home/player/Downloads/Dusk.AppImage",
-            "/usr/local/bin/dusk",
-            "/usr-backup/dusk",
-            "/nix/storehouse/dusk",
-            "/application/dusk",
-            "/tmp/.mount_Dusk/usr/bin/dusk",
+            "/usr/local/bin/dusk-launcher",
+            "/usr-backup/dusk-launcher",
+            "/nix/storehouse/dusk-launcher",
+            "/application/dusk-launcher",
+            "/tmp/.mount_Dusk/usr/bin/dusk-launcher",
         ] {
             assert!(!package_managed(Path::new(path)), "{path}");
         }

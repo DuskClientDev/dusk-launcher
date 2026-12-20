@@ -11,11 +11,12 @@ fn blend(top: u32, under: u32, alpha: f32) -> u32 {
 
 #[test]
 fn every_accent_reads_as_well_as_the_violet() {
-    let bases: Vec<_> = std::iter::once(NIGHT.blocks())
-        .chain([DAWN.blocks()].into_iter())
-        .chain(THEMES.iter().filter_map(|t| t.palette.map(|p| p.blocks())))
-        .collect();
-    for base in bases {
+    for base in [
+        NIGHT.blocks(),
+        DAWN.blocks(),
+        NORD_DARK.blocks(),
+        TAIGA_NIGHT.blocks(),
+    ] {
         for accent in Accent::ALL
             .into_iter()
             .chain((0..720).map(|i| Accent::custom(i as f32 * 0.5)))
@@ -201,11 +202,11 @@ fn a_typed_colour_is_worn_as_is_and_survives_settings_json() {
 #[test]
 fn each_theme_brings_back_its_own_accent() {
     let mut kept = std::collections::BTreeMap::new();
-    assert_eq!(starting_accent(None, &kept), Accent::from_rgb(0x00d4aa));
-    assert_eq!(starting_accent(Some("neon_afterdark"), &kept).rgb(), 0x00f5d4);
-    kept.insert("neon_afterdark".to_string(), Accent::TEAL);
+    assert_eq!(starting_accent(None, &kept), Accent::VIOLET);
+    assert_eq!(starting_accent(Some("sunrise"), &kept).rgb(), 0xc2366f);
+    kept.insert("sunrise".to_string(), Accent::TEAL);
     kept.insert(DUSK.to_string(), Accent::PINK);
-    assert_eq!(starting_accent(Some("neon_afterdark"), &kept), Accent::TEAL);
+    assert_eq!(starting_accent(Some("sunrise"), &kept), Accent::TEAL);
     assert_eq!(starting_accent(None, &kept), Accent::PINK);
     // A theme this launcher doesn't know is Dusk's own.
     assert_eq!(accent_key(Some("from_the_future")), DUSK);
@@ -213,7 +214,6 @@ fn each_theme_brings_back_its_own_accent() {
         starting_accent(Some("from_the_future"), &kept),
         Accent::PINK
     );
-    // The zip's themes are known by id.
-    assert!(theme(Some("dusk_default")).is_some());
-    assert!(theme(Some("neon_afterdark")).is_some());
+    // The older themes keep their ids.
+    assert!(theme(Some("first_light")).is_some() && theme(Some("nord")).is_some());
 }

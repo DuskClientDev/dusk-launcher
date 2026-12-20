@@ -435,7 +435,6 @@
   "dusk.extras.sort": "Rendező gombok",
   "dusk.extras.sort.tooltip": "Rendezi a leltárt, ládákat, hordókat, ender ládákat és shulker dobozokat kreatív lapok sorrendjében, egyesíti a halmokat.",
   "dusk.extras.sort_key": "Rendezési kulcs",
-  "dusk.extras.sort_key.tooltip": "A kurzor alatti részt rendezi. Kattintson, majd nyomjon meg egy billentyűt; A menekülés feloldja.",
   "dusk.extras.splitscreen": "Osztott képernyő",
   "dusk.extras.splitscreen.tooltip": "Egy világban egy másik kontroller is csatlakozhat új játékosként: nyomja meg az A gombot, amikor kéri, majd válasszon profilt és hol játszani.",
   "dusk.extras.ui_sound_reserve": "Tartsa meg a csatornákat a felhasználói felület hangjaihoz",

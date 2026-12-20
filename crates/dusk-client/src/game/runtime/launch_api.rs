@@ -33,7 +33,7 @@ pub const OPTIONS: &[LaunchOption] = &[
     option(
         "--resources",
         Some("DIR"),
-        "The prepared resources (dusk-prepare's output). Default: `resources` beside the executable, else `.local/dusk-client/26.3`.",
+        "The prepared resources (dusk-prepare's output). Default: `resources` beside the executable, else `.local/dusk-client/26.4.1`.",
     ),
     option(
         "--game-dir",

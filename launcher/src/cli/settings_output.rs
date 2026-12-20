@@ -12,11 +12,12 @@ pub(super) fn settings_json(s: &backend::Settings) -> serde_json::Value {
         "game_args": s.game_args,
         "proxy": s.proxy,
         "desktop_entry": s.desktop_entry.unwrap_or(true),
+        "cli_path": s.cli_path.unwrap_or(true),
         "while_playing": s.while_playing.name(),
         "language": s.language.map_or("system", |l| l.code()),
         "accent": s.accent.name(),
-        "background": dusk_core::themes::background(&backend::data_dir(), s.background.as_deref()),
-        "cache_limit_gib": s.cache_limit_gib.unwrap_or(dusk_core::storage::policy::DEFAULT_LIMIT_GIB),
+        "background": dusk_launcher::themes::background(&backend::data_dir(), s.background.as_deref()),
+        "cache_limit_gib": s.cache_limit_gib.unwrap_or(dusk_launcher::storage::policy::DEFAULT_LIMIT_GIB),
         "no_ai": backend::no_ai(),
     })
 }
