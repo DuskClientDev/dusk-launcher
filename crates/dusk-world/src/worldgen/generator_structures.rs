@@ -71,7 +71,7 @@ pub(super) struct StructureState {
 /// A full lookup distributes the remaining searches among its callers.
 /// Both paths share one result per search, in the original ring order.
 struct RingWork {
-    /// The biome source is a `FixedBiomeSource`, which has its own dusktal search.
+    /// The biome source is a `FixedBiomeSource`, which has its own horizontal search.
     fixed: bool,
     /// The concentric-ring sets, some with no positions.
     sets: Vec<usize>,

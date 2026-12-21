@@ -953,7 +953,7 @@ fn only_the_vertical_wheel_cycles_a_create_world_button() {
     };
     let at = (button.x + 1.0, button.y + 1.0);
     let before = state(&f);
-    // A dusktal notch arrives with no vertical part.
+    // A horizontal notch arrives with no vertical part.
     f.title.scroll_worlds(0.0, at, size);
     assert_eq!(state(&f), before);
     f.title.scroll_worlds(-1.0, at, size);

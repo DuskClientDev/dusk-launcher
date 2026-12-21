@@ -24,7 +24,7 @@ pub(crate) const SMP_TIGHT_WIDTH: f32 = 1080.;
 /// Minimum window width (signed in) to keep the full 230 px `Search…` field beside the SMP pill
 /// and `Sponsor` button; below this, `Search` uses its existing 38 px icon button.
 pub(crate) const SMP_FULL_SEARCH_WIDTH: f32 = 1340.;
-/// Extra dusktal allowance when the wide `"Sign in with Microsoft"` top-bar button is shown.
+/// Extra horizontal allowance when the wide `"Sign in with Microsoft"` top-bar button is shown.
 const SIGNED_OUT_ALLOWANCE: f32 = 100.;
 
 /// Responsive density of the top-bar Dusk SMP direct-launch pill.
@@ -103,7 +103,7 @@ pub(crate) const BLOCKY_SMP_COMPACT_WIDTH: f32 = 960.;
 /// Minimum window width for the count-only Blocky `▶ <count>` top-bar button before falling back
 /// to the icon-only `▶` button with full tooltip.
 pub(crate) const BLOCKY_SMP_COUNT_WIDTH: f32 = 740.;
-/// Extra dusktal allowance in the Blocky top bar when optional neighbours are present.
+/// Extra horizontal allowance in the Blocky top bar when optional neighbours are present.
 const BLOCKY_BUILD_LOG_ALLOWANCE: f32 = 150.;
 const BLOCKY_SPONSOR_ALLOWANCE: f32 = 100.;
 const BLOCKY_SIGNED_OUT_ALLOWANCE: f32 = 60.;

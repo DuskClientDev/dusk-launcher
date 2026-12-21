@@ -51,7 +51,7 @@ impl Context<'_> {
         let mut n = Map::new();
         let mut noise = o.get("noise").cloned().unwrap_or_default();
         if let Some(noise) = noise.as_object_mut() {
-            noise.remove("size_dusktal");
+            noise.remove("size_horizontal");
             noise.remove("size_vertical");
         }
         n.insert("noise".into(), noise);

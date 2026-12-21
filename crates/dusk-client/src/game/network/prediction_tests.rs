@@ -187,7 +187,7 @@ fn powder_snow_walk(boots: &str) -> Vec<f64> {
                         .offset,
                 );
             }
-            assert!(client.position.z > start.z + 1.0, "walked dusktally");
+            assert!(client.position.z > start.z + 1.0, "walked horizontally");
             drop(game.lan.as_mut().unwrap().hub.anticheat.take());
             let log = std::fs::read_to_string(log_path).unwrap_or_default();
             let failed = log.matches("failed prediction").count();

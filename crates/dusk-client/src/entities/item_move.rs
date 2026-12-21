@@ -77,13 +77,13 @@ impl ItemEntity {
         if let Some(speed) = escape_speed {
             self.move_towards_closest_space(world, facts, speed);
         }
-        let dusktal = self.velocity.x * self.velocity.x + self.velocity.z * self.velocity.z;
+        let horizontal = self.velocity.x * self.velocity.x + self.velocity.z * self.velocity.z;
         // ItemEntity.tick: skip move 3 of 4 ticks while grounded with no
-        // dusktal speed. The idle branch still runs bubble-column push
+        // horizontal speed. The idle branch still runs bubble-column push
         // (`applyEffectsFromBlocksForLastMovements`), so lift builds up and
         // the item moves on the next wake-up (arismoko/dusk#4558).
         if !self.on_ground
-            || dusktal > 1.0e-5
+            || horizontal > 1.0e-5
             || self.ticks.wrapping_add(self.id).is_multiple_of(4)
         {
             // `PowderSnowBlock.getCollisionShape`: a fall over 2.5 blocks lands on the falling
@@ -197,7 +197,7 @@ impl ItemEntity {
             self.vertical_collision = moved.y != wanted.y;
             // `Mth.equal` on x and z (1e-5 as a float), exact on y.
             let differs = |a: f64, b: f64| (b - a).abs() >= 9.999_999_747_378_752e-6;
-            self.dusktal_collision = differs(moved.x, wanted.x) || differs(moved.z, wanted.z);
+            self.horizontal_collision = differs(moved.x, wanted.x) || differs(moved.z, wanted.z);
             if moved.x != wanted.x {
                 self.velocity.x = 0.0;
             }

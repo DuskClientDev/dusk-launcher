@@ -21,8 +21,8 @@ const MAX_PER_CHUNK: u32 = 8;
 const MAX_SIDE: u32 = 32;
 /// How far from 1 a unit axis's squared length, and from 0 the axes' dot product, may be.
 const AXIS_TOLERANCE: f64 = 1e-6;
-/// `ServerGamePacketListenerImpl.clampDusktal` and `clampVertical`.
-const DUSKTAL_LIMIT: f64 = 3.0e7;
+/// `ServerGamePacketListenerImpl.clampHorizontal` and `clampVertical`.
+const HORIZONTAL_LIMIT: f64 = 3.0e7;
 const VERTICAL_LIMIT: f64 = 2.0e7;
 
 /// The passages of the server's levels and their changes still to tell, and on a client
@@ -356,8 +356,8 @@ fn check(p: &Passage) -> Result<(), Refused> {
                 centre.y + w.y * a + h.y * b,
                 centre.z + w.z * a + h.z * b,
             ];
-            if corner[0].abs() > DUSKTAL_LIMIT
-                || corner[2].abs() > DUSKTAL_LIMIT
+            if corner[0].abs() > HORIZONTAL_LIMIT
+                || corner[2].abs() > HORIZONTAL_LIMIT
                 || corner[1].abs() > VERTICAL_LIMIT
             {
                 return Err(Refused::OutsideWorld);

@@ -1294,7 +1294,7 @@ pub fn distance(v: &Value, a: [f64; 3], b: [f64; 3]) -> bool {
     range_f(&v["x"], d[0].abs())
         && range_f(&v["y"], d[1].abs())
         && range_f(&v["z"], d[2].abs())
-        && range_f(&v["dusktal"], (d[0] * d[0] + d[2] * d[2]).sqrt())
+        && range_f(&v["horizontal"], (d[0] * d[0] + d[2] * d[2]).sqrt())
         && range_f(
             &v["absolute"],
             (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt(),
@@ -1340,7 +1340,7 @@ fn movement(p: &Value, m: MovementView) -> bool {
         && movement_range(&p["y"], y, false)
         && movement_range(&p["z"], z, false)
         && movement_range(&p["speed"], x * x + y * y + z * z, true)
-        && movement_range(&p["dusktal_speed"], x * x + z * z, true)
+        && movement_range(&p["horizontal_speed"], x * x + z * z, true)
         && movement_range(&p["vertical_speed"], y.abs(), false)
         && movement_range(&p["fall_distance"], m.fall_distance, false)
 }

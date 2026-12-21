@@ -758,7 +758,7 @@ impl Launcher {
         let folded = overflows && !self.rail.links_open;
         if overflows && links.iter().any(|(.., url)| !url.is_empty()) {
             let (name, icon) = if folded {
-                (tr("More links"), "more-dusktal")
+                (tr("More links"), "more-horizontal")
             } else {
                 (tr("Fewer links"), "chevron-down")
             };
@@ -801,7 +801,7 @@ impl Launcher {
         foot = foot.child(
             button(
                 "rail-settings".into(),
-                "sliders-dusktal",
+                "sliders-horizontal",
                 tr("Settings").into(),
                 settings_open,
             )
@@ -1386,7 +1386,7 @@ impl Launcher {
                 )),
             )
             .child(
-                item("launch", "sliders-dusktal", launch_label.into()).on_click(cx.listener(
+                item("launch", "sliders-horizontal", launch_label.into()).on_click(cx.listener(
                     move |this, _: &ClickEvent, _, cx| {
                         pick(this, &launch);
                         this.open_instance_sheet(launch.clone(), glass_sheet::SheetTab::Launch);

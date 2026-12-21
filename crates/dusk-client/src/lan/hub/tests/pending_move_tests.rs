@@ -156,7 +156,7 @@ fn recheck_displaced_report_refusal_keeps_last_reported_at_guest_position() {
 }
 
 #[test]
-fn recheck_displaced_report_refusal_restores_dusktal_collision_flag() {
+fn recheck_displaced_report_refusal_restores_horizontal_collision_flag() {
     use super::ground_claim_tests::air_only;
     use dusk_core::geometry::{Aabb, Vec3};
     use dusk_world::{
@@ -171,7 +171,7 @@ fn recheck_displaced_report_refusal_restores_dusktal_collision_flag() {
     let world = World::new(BlockStateId(0), 0);
     let border = crate::worldborder::WorldBorder::default();
 
-    for (initial_ground, initial_dusktal, packet_flags) in
+    for (initial_ground, initial_horizontal, packet_flags) in
         [(true, true, 0u8), (false, false, 3u8)]
     {
         let packet = S::MovePlayerPos(play::MovePlayerPos {
@@ -184,7 +184,7 @@ fn recheck_displaced_report_refusal_restores_dusktal_collision_flag() {
         hub.guests.update(0, |g| {
             g.on_ground = initial_ground;
             g.rests_on_ground = initial_ground;
-            g.dusktal_collision = initial_dusktal;
+            g.horizontal_collision = initial_horizontal;
         });
         let conn = hub.guests[0].conn;
         assert_eq!(moves(&drain(&mut hub)), [conn]);
@@ -201,7 +201,7 @@ fn recheck_displaced_report_refusal_restores_dusktal_collision_flag() {
 
         let g = &hub.guests[0];
         assert_eq!(g.on_ground, initial_ground);
-        assert_eq!(g.dusktal_collision, initial_dusktal);
+        assert_eq!(g.horizontal_collision, initial_horizontal);
     }
 }
 
@@ -380,37 +380,37 @@ fn respawn_clears_stale_landing_and_tp_held() {
 fn respawn_clears_stale_collision_flags() {
     let mut hub = standing(false, vec![]);
     hub.guests.update(0, |g| {
-        g.dusktal_collision = true;
+        g.horizontal_collision = true;
         g.vertical_collision = true;
         g.vertical_collision_below = true;
     });
     with_input_context(|ctx| {
         hub.respawn_with(0, [0.5, 64.0, 0.5], None, ctx, false);
     });
-    assert!(!hub.guests[0].dusktal_collision);
+    assert!(!hub.guests[0].horizontal_collision);
     assert!(!hub.guests[0].vertical_collision);
     assert!(!hub.guests[0].vertical_collision_below);
 
     // Credits return skips `prepare_respawn` inside `respawn_with`, so it must clear them too.
     hub.guests.update(0, |g| {
-        g.dusktal_collision = true;
+        g.horizontal_collision = true;
         g.vertical_collision = true;
         g.vertical_collision_below = true;
     });
     hub.begin_credits_respawn(0, [0.5, 64.0, 0.5]);
-    assert!(!hub.guests[0].dusktal_collision);
+    assert!(!hub.guests[0].horizontal_collision);
     assert!(!hub.guests[0].vertical_collision);
     assert!(!hub.guests[0].vertical_collision_below);
 
     hub.guests.update(0, |g| {
-        g.dusktal_collision = true;
+        g.horizontal_collision = true;
         g.vertical_collision = true;
         g.vertical_collision_below = true;
     });
     with_input_context(|ctx| {
         hub.respawn_with(0, [0.5, 64.0, 0.5], None, ctx, false);
     });
-    assert!(!hub.guests[0].dusktal_collision);
+    assert!(!hub.guests[0].horizontal_collision);
     assert!(!hub.guests[0].vertical_collision);
     assert!(!hub.guests[0].vertical_collision_below);
 }
@@ -755,10 +755,10 @@ fn a_spectator_move_up_off_the_ground_jumps() {
     );
 }
 
-/// The packet's `dusktalCollision` claim (flags bit 1) reaches the server
+/// The packet's `horizontalCollision` claim (flags bit 1) reaches the server
 /// body's `setOnGroundWithMovement`, kept on the committed move.
 #[test]
-fn the_packet_dusktal_collision_claim_is_kept_on_the_move() {
+fn the_packet_horizontal_collision_claim_is_kept_on_the_move() {
     for (flags, want) in [(3, true), (1, false)] {
         let packet = S::MovePlayerPos(play::MovePlayerPos {
             x: 1.0,
@@ -770,7 +770,7 @@ fn the_packet_dusktal_collision_claim_is_kept_on_the_move() {
         let _ = drain(&mut hub);
         let moves = &hub.guests[0].moves;
         assert_eq!(moves.len(), 1, "flags {flags}");
-        assert_eq!(moves[0].dusktal_collision, want, "flags {flags}");
+        assert_eq!(moves[0].horizontal_collision, want, "flags {flags}");
         assert_eq!(moves[0].on_ground, flags & 1 != 0, "flags {flags}");
     }
 }

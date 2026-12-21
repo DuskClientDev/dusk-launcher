@@ -1280,7 +1280,7 @@ pub const BANNER_PATTERN_NAMES: &[&str] = &[
     "minecraft:stripe_top", "minecraft:stripe_left", "minecraft:stripe_right", "minecraft:stripe_center", "minecraft:stripe_middle", "minecraft:stripe_downright",
     "minecraft:stripe_downleft", "minecraft:small_stripes", "minecraft:cross", "minecraft:straight_cross", "minecraft:triangle_bottom", "minecraft:triangle_top",
     "minecraft:triangles_bottom", "minecraft:triangles_top", "minecraft:diagonal_left", "minecraft:diagonal_up_right", "minecraft:diagonal_up_left", "minecraft:diagonal_right",
-    "minecraft:circle", "minecraft:rhombus", "minecraft:half_vertical", "minecraft:half_dusktal", "minecraft:half_vertical_right", "minecraft:half_dusktal_bottom",
+    "minecraft:circle", "minecraft:rhombus", "minecraft:half_vertical", "minecraft:half_horizontal", "minecraft:half_vertical_right", "minecraft:half_horizontal_bottom",
     "minecraft:border", "minecraft:curly_border", "minecraft:gradient", "minecraft:gradient_up", "minecraft:bricks", "minecraft:globe",
     "minecraft:creeper", "minecraft:skull", "minecraft:flower", "minecraft:mojang", "minecraft:piglin",
 ];

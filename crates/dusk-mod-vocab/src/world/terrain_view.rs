@@ -38,7 +38,7 @@ pub struct TerrainBand {
 pub enum TerrainPattern {
     /// One choice per block.
     Block(u64),
-    /// One choice per dusktal layer in a chunk.
+    /// One choice per horizontal layer in a chunk.
     Layer(u64),
 }
 

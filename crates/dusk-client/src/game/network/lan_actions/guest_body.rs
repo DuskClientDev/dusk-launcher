@@ -301,10 +301,10 @@ impl Game<'_> {
                 let landed = (|| -> dusk_client::Result<()> {
                     w.set_on_ground_with_movement(
                         on_ground,
-                        queued.dusktal_collision,
+                        queued.horizontal_collision,
                         movement,
                     )?;
-                    w.player.collision.dusktal = queued.dusktal_collision;
+                    w.player.collision.horizontal = queued.horizontal_collision;
                     w.player.collision.vertical = queued.vertical_collision;
                     w.player.collision.below = queued.vertical_collision_below;
                     let pos = w.legacy_on_position()?;

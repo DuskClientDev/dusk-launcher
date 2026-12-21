@@ -38,7 +38,7 @@ fn broadcast_to_player(v: &Viewer, p: &Probe) -> bool {
 }
 
 /// TrackedEntity.updatePlayer: within the type's range (capped by the view
-/// distance) dusktally, shown to the client (`Entity.broadcastToPlayer`:
+/// distance) horizontally, shown to the client (`Entity.broadcastToPlayer`:
 /// `ServerPlayer`'s hides a spectator from players who are not spectators;
 /// a guest's camera is always its own player, so a spectating client sees
 /// every player) and in a chunk the client has. `held` remembers for
@@ -187,7 +187,7 @@ impl Cells {
 }
 
 /// Whether every point of the chunk `cell` is within `range` blocks (capped at the client's view
-/// distance) of the client, dusktally: the farthest corner is.
+/// distance) of the client, horizontally: the farthest corner is.
 fn within(v: &Viewer, (cx, cz): (i32, i32), range: i32) -> bool {
     let range = f64::from(range.min(v.view_distance * 16));
     let far = |at: f64, cell: i32| {

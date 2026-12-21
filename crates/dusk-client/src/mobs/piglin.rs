@@ -6907,14 +6907,14 @@ mod hoglin_hurt_target_tests {
                 "resistance 1 uses attack knockback 1 up: no throw {events:?}"
             );
         });
-        // Power 1 - 0.6 = 0.4: the dusktal shove is the power scaled by
+        // Power 1 - 0.6 = 0.4: the horizontal shove is the power scaled by
         // 0.2..0.7, the rise by at most half the power.
         blow_on_player(0.6, None, |_, events| {
             let v = pushed(events).expect("a throw remains");
-            let dusktal = (v[0] * v[0] + v[2] * v[2]).sqrt();
+            let horizontal = (v[0] * v[0] + v[2] * v[2]).sqrt();
             assert!(
-                (0.08..=0.28).contains(&dusktal),
-                "dusktal shove {dusktal} outside 0.4 * (0.2..=0.7)"
+                (0.08..=0.28).contains(&horizontal),
+                "horizontal shove {horizontal} outside 0.4 * (0.2..=0.7)"
             );
             assert!(
                 (0.0..=0.2).contains(&v[1]),

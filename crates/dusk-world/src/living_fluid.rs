@@ -12,7 +12,7 @@ pub enum TravelFluidTag {
 /// The tunable inputs to the existing water and lava travel steps.
 pub struct FluidTravelValues {
     pub acceleration: f32,
-    pub dusktal_drag: f64,
+    pub horizontal_drag: f64,
     pub vertical_drag: f64,
     pub falling_adjustment: bool,
     pub extra_gravity_factor: f64,
@@ -70,7 +70,7 @@ pub fn jump_out_of_fluid<W: LivingFluidWorld>(world: &mut W, old_y: f64) -> Resu
         return Ok(());
     }
     let mut velocity = world.velocity();
-    if world.dusktal_collision() {
+    if world.horizontal_collision() {
         let probe = Vec3::new(
             velocity.x,
             velocity.y + f64::from(0.6f32) - world.y() + old_y,
@@ -110,7 +110,7 @@ pub fn travel_in_water<W: LivingFluidWorld>(
     }
     let mut values = FluidTravelValues {
         acceleration: speed,
-        dusktal_drag: f64::from(slowdown),
+        horizontal_drag: f64::from(slowdown),
         vertical_drag: f64::from(0.8f32),
         falling_adjustment: true,
         extra_gravity_factor: 0.0,
@@ -141,7 +141,7 @@ pub fn travel_in_lava<W: LivingFluidWorld>(
 ) -> Result<(), W::Error> {
     let defaults = |deep| FluidTravelValues {
         acceleration: 0.02,
-        dusktal_drag: 0.5,
+        horizontal_drag: 0.5,
         vertical_drag: if deep { 0.5 } else { f64::from(0.8f32) },
         falling_adjustment: !deep,
         extra_gravity_factor: 0.25,
@@ -187,15 +187,15 @@ fn dragged_velocity<W: LivingFluidWorld>(
 ) -> Result<Vec3, W::Error> {
     let mut velocity = world.velocity();
     if let Some(impulse) = values.climb_impulse
-        && world.dusktal_collision()
+        && world.horizontal_collision()
         && world.on_climbable()?
     {
         velocity.y = impulse;
     }
     Ok(Vec3::new(
-        velocity.x * values.dusktal_drag,
+        velocity.x * values.horizontal_drag,
         velocity.y * values.vertical_drag,
-        velocity.z * values.dusktal_drag,
+        velocity.z * values.horizontal_drag,
     ))
 }
 

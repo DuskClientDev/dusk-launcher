@@ -157,7 +157,7 @@ pub fn durability_colour(damage: u32, max: u32) -> u32 {
     0xFF00_0000 | (r as u32) << 16 | (g as u32) << 8
 }
 
-/// `Direction.fromYRot`: the dusktal direction a yaw faces, as F3's "Facing" names it.
+/// `Direction.fromYRot`: the horizontal direction a yaw faces, as F3's "Facing" names it.
 pub fn facing(yaw: f32) -> &'static str {
     match (f64::from(yaw) / 90.0 + 0.5).floor() as i64 & 3 {
         0 => "south",
@@ -238,7 +238,7 @@ impl Clicks {
     }
 }
 
-/// Dusktal speed in blocks per second, from the player's own position sampled at most
+/// Horizontal speed in blocks per second, from the player's own position sampled at most
 /// every [`Speed::SAMPLE`] seconds (nothing is asked of the server).
 #[derive(Default)]
 pub struct Speed {
@@ -672,7 +672,7 @@ mod tests {
     }
 
     #[test]
-    fn speed_is_dusktal_blocks_per_second_between_samples() {
+    fn speed_is_horizontal_blocks_per_second_between_samples() {
         let mut s = Speed::default();
         assert_eq!(s.sample(0.0, 0.0, 0.0), 0);
         // Sprinting: 5.612 blocks per second along x, with a jump (y is ignored).

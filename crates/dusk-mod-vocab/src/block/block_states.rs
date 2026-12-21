@@ -500,7 +500,7 @@ impl BlockStates<'_> {
     pub fn path_type(&self, state: BlockState) -> Option<PathType> {
         self.backend.block_state_path_type(state)
     }
-    /// `Block.getSpeedFactor()`: the dusktal movement multiplier of `state`'s block
+    /// `Block.getSpeedFactor()`: the horizontal movement multiplier of `state`'s block
     /// (1.0 for most, 0.4 for soul sand and honey). Reads the block's declared movement
     /// table without asking `block_speed_factor` parts. None as for `replaceable`.
     pub fn speed_factor(&self, state: BlockState) -> Option<f32> {

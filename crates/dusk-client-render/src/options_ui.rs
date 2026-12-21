@@ -4629,7 +4629,7 @@ impl OptionsUi {
                     .map_or(150.0, |wd| wd.w);
                 return self.step_slider_option(s, opt, forward, width);
             }
-            // Otherwise, navigate dusktally using 2D focus stepping
+            // Otherwise, navigate horizontally using 2D focus stepping
             if let Some(fid) = &self.focus {
                 if let Some(cur_pos) = focusables.iter().position(|(id, ..)| id == fid) {
                     let from = focusables[cur_pos].1;
@@ -9302,7 +9302,7 @@ mod tests {
         assert_ne!(
             ui.focus,
             Some(FocusId::Slider(Opt::Fov)),
-            "Focus moved to next widget dusktally"
+            "Focus moved to next widget horizontally"
         );
 
         // 6. Navigate back to FOV slider with Left Arrow

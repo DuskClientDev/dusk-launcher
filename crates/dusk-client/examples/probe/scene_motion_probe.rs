@@ -134,7 +134,7 @@ fn snapshot(out: &mut impl Write, player: &PlayerMotion) -> Result<()> {
     writeln!(
         out,
         "{} {} {} {} {} {} {} {:016x} {} {} {} {:08x} {} {:08x} {} {} {} | {}",
-        player.collision.dusktal,
+        player.collision.horizontal,
         player.collision.vertical,
         player.collision.below,
         player.collision.minor,

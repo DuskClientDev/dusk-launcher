@@ -6,7 +6,7 @@ pub struct Flags {
     pub fall_immune: bool,
     /// FlyingMob-style travel (ghast, phantom): travelFlying without gravity.
     pub flying: bool,
-    /// Spiders: onClimbable while colliding dusktally.
+    /// Spiders: onClimbable while colliding horizontally.
     pub climber: bool,
     /// Striders stand on lava.
     pub lava_walker: bool,

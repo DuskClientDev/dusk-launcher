@@ -8,7 +8,7 @@ use dusk_client::mobs::{Who, ai::do_hurt_target, gear, goals::Cx};
 /// One zombie blow at the player with an iron sword carrying Fire Aspect II
 /// and Knockback II; `landed` false puts the player inside the hurt cooldown,
 /// where `hurtServer` refuses the blow. Returns the player's fire ticks and
-/// dusktal velocity, and the zombie's dusktal velocity, afterwards.
+/// horizontal velocity, and the zombie's horizontal velocity, afterwards.
 fn blow(landed: bool) -> (i32, [f64; 2], [f64; 2]) {
     let mut resources = None;
     let mut g = crate::game::game_tests::tests::server_game(&mut resources);

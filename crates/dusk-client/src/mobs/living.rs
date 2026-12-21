@@ -863,7 +863,7 @@ impl Mob {
         // and no collision flag is set.
         if self.no_physics {
             self.position = self.position.add_vector(wanted);
-            self.dusktal_collision = false;
+            self.horizontal_collision = false;
             self.vertical_collision = false;
             self.vertical_collision_below = false;
             return;
@@ -924,7 +924,7 @@ impl Mob {
         let differs = |a: f64, b: f64| (b - a).abs() >= f64::from(1.0e-5_f32);
         let x_hit = differs(wanted.x, moved.x);
         let z_hit = differs(wanted.z, moved.z);
-        self.dusktal_collision = x_hit || z_hit;
+        self.horizontal_collision = x_hit || z_hit;
         // A server's mobs are authoritative (`isLocalInstanceAuthoritative`):
         // the vertical flags update even without vertical movement.
         let vertical = wanted.y != moved.y;
@@ -944,7 +944,7 @@ impl Mob {
         self.restitute_movement(w, level, wanted, moved);
         self.movement_emission(w, moved, events);
         // Entity.move's last step: soul sand, honey and the like slow the
-        // dusktal speed of whatever the mob stands in or on.
+        // horizontal speed of whatever the mob stands in or on.
         let factor = self.block_speed_factor(w);
         self.velocity = dusk_world::entity_move::scale_by_block_speed(self.velocity, factor);
     }
@@ -1116,12 +1116,12 @@ impl Mob {
         let before = self.position;
         self.position = from.add_vector(movement);
         if self.no_physics {
-            self.dusktal_collision = false;
+            self.horizontal_collision = false;
             self.vertical_collision = false;
             self.vertical_collision_below = false;
         } else {
             let differs = |a: f64, b: f64| (b - a).abs() >= f64::from(1.0e-5_f32);
-            self.dusktal_collision =
+            self.horizontal_collision =
                 differs(delta.x, movement.x) || differs(delta.z, movement.z);
             if delta.y.abs() > 0.0 {
                 let vertical = delta.y != movement.y;
@@ -1344,7 +1344,7 @@ impl Mob {
             }
         }
         let full = (moved.length() * f64::from(0.6_f32)) as f32;
-        let dusktal =
+        let horizontal =
             ((moved.x * moved.x + moved.z * moved.z).sqrt() * f64::from(0.6_f32)) as f32;
         let supporting = self.supporting;
         let on = self.supported_on_pos(w, supporting, 1.0e-5);
@@ -1355,7 +1355,7 @@ impl Mob {
             .is_some_and(dusk_world::climbing::ClimbingState::is_climbable)
             || w.movement.get(state).is_ok_and(|b| b.powder_snow);
         let steps = &mut self.ai.steps;
-        steps.move_dist += if climbable { full } else { dusktal };
+        steps.move_dist += if climbable { full } else { horizontal };
         steps.fly_dist += full;
         if steps.move_dist > steps.next_step && !w.facts.is_air(state) {
             let legacy = self.supported_on_pos(w, supporting, 0.2);
@@ -1872,7 +1872,7 @@ impl Mob {
         events: &mut Vec<MobEvent>,
     ) {
         // Camel.travel: on the ground, a camel that sits or changes pose keeps
-        // the vertical part of its motion and drops the dusktal input.
+        // the vertical part of its motion and drops the horizontal input.
         if super::camel::is_camel(self.species())
             && self.on_ground
             && super::camel::refuse_to_move(self)
@@ -1924,7 +1924,7 @@ impl Mob {
             self.effective_gravity(),
         );
         self.do_move(w, level, events, &mut MoveGate::new());
-        if self.dusktal_collision {
+        if self.horizontal_collision {
             let damage = ((before
                 - (self.velocity.x * self.velocity.x + self.velocity.z * self.velocity.z).sqrt())
                 * 10.0
@@ -2138,7 +2138,7 @@ impl Mob {
         }
         self.do_move(w, level, events, &mut MoveGate::new());
         let mut movement = self.velocity;
-        if (self.dusktal_collision || self.ai.jumping) && self.on_climbable(w) {
+        if (self.horizontal_collision || self.ai.jumping) && self.on_climbable(w) {
             movement.y = 0.2;
         }
         let mut y = movement.y;
@@ -2210,9 +2210,9 @@ impl Mob {
             self.move_relative(speed, input);
             self.do_move(w, level, events, &mut MoveGate::new());
             let mut m = self.velocity;
-            // LivingEntity.travelInWater: `dusktalCollision && onClimbable()`,
+            // LivingEntity.travelInWater: `horizontalCollision && onClimbable()`,
             // a ladder or scaffolding under water as well as a climbing spider.
-            if self.dusktal_collision && self.on_climbable(w) {
+            if self.horizontal_collision && self.on_climbable(w) {
                 m.y = 0.2;
             }
             m = Vec3::new(
@@ -2262,7 +2262,7 @@ impl Mob {
             || self.fluids_swimming()
             || self.rider.is_some()
             || self.extra.rider.is_some())
-            && self.dusktal_collision
+            && self.horizontal_collision
             && w.no_collision(ahead)
             && !w.contains_any_liquid(ahead)
             && !w.others_near(wide).any(|s| {
@@ -2366,7 +2366,7 @@ impl Mob {
         // nearly standing still, carries a tenth of a block forward.
         if self.species() == super::Species::Sniffer
             && self.ai.mov.speed_modifier > 0.0
-            && self.velocity.dusktal_distance_squared() < 0.01
+            && self.velocity.horizontal_distance_squared() < 0.01
         {
             self.move_relative(0.1, Vec3::new(0.0, 0.0, 1.0));
         }
@@ -3671,7 +3671,7 @@ mod tests {
     }
 
     /// `Entity.move`'s last step, `getBlockSpeedFactor`: a mob sliding on soul
-    /// sand (0.4) or honey (0.4) keeps 40% of its dusktal speed each move,
+    /// sand (0.4) or honey (0.4) keeps 40% of its horizontal speed each move,
     /// on stone it keeps all of it, and its vertical speed is untouched.
     #[test]
     #[ignore = "daily"]
@@ -3746,7 +3746,7 @@ mod tests {
                 m.velocity = Vec3::new(1.5, 0.0, 0.0);
                 m.do_move(&w, level, &mut Vec::new(), &mut MoveGate::new());
                 east_edge[i] = m.bounds().max_position().x;
-                assert_eq!(m.dusktal_collision, bordered);
+                assert_eq!(m.horizontal_collision, bordered);
             }
             assert!(
                 east_edge[0] > 13.0,
@@ -3908,7 +3908,7 @@ mod tests {
             m.velocity
         );
         assert!(m.velocity.y > 0.0, "and it is still a hop");
-        // Already moving sideways: `dusktalDistanceSqr` is over the 0.01.
+        // Already moving sideways: `horizontalDistanceSqr` is over the 0.01.
         let mut moving = sniffer(1.0, 0.2);
         assert!(hop(&mut moving));
         assert!(

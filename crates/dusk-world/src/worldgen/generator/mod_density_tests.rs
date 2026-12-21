@@ -433,7 +433,7 @@ fn the_climate_samplers_read_a_mod_continents() {
         allowed: &|biome| biome == "minecraft:mushroom_fields",
         origin: [1000, 240, -1000],
         radius: 64,
-        dusktal: 8,
+        horizontal: 8,
         vertical: 16,
         min_y: 200,
         max_y: 319,

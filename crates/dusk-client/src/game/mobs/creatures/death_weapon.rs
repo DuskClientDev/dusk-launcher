@@ -457,7 +457,7 @@ impl Game<'_> {
             stacks.extend(equipment.into_iter().map(|stack| (stack, feet, 0)));
         }
         // Every death drop is its own ItemEntity, and the drop entity's own
-        // random (not the level's) gives it the constructor's dusktal push
+        // random (not the level's) gives it the constructor's horizontal push
         // (its motion otherwise stays [0, 0.2, 0] and the drops land stacked
         // at the mob's centre, without disturbing the level random that the
         // orbs' merge ids and block ticks read next).

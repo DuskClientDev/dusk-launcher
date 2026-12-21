@@ -1215,7 +1215,7 @@ mod tests {
         assert!(passenger_rotation([0.0, 0.0], [0.0, f32::NAN], [0.0, 40.0])[1] == 40.0);
     }
     #[test]
-    fn cart_known_movement_zeros_nan_and_clamps_dusktal() {
+    fn cart_known_movement_zeros_nan_and_clamps_horizontal() {
         let clamped = cart_known_movement(Vec3::new(1.25, -0.75, -0.9));
         assert_eq!((clamped.x, clamped.y, clamped.z), (0.4, -0.75, -0.4));
 

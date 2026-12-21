@@ -1500,7 +1500,7 @@ fn a_fence_connects_by_vanillas_rules() {
     }
 }
 
-/// `StairBlock.getStairsShape`, recomputed by `updateShape` whenever a dusktal
+/// `StairBlock.getStairsShape`, recomputed by `updateShape` whenever a horizontal
 /// neighbour changes. For a stair facing east: a stair of the same half on its
 /// facing side (east), turned across it, makes an OUTER corner (LEFT if that stair
 /// faces north, the facing's counter-clockwise, else RIGHT); failing that, one

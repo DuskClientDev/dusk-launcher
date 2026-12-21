@@ -33,7 +33,7 @@ pub trait Hooks {
     /// width in GUI pixels right of the container, at least 32 (with no effect
     /// to show, or less room, vanilla draws nothing and this does not fire).
     /// `compact` picks icons over full panels (vanilla's choice is compact
-    /// under 120) and `dusktal_offset` shifts the stack right (negative
+    /// under 120) and `horizontal_offset` shifts the stack right (negative
     /// left). Set `canceled` and the panels are not drawn: draw your own with
     /// `screen_render_post`. Once a frame while the screen draws them,
     /// on the window only; if the effects space changes within a frame (the

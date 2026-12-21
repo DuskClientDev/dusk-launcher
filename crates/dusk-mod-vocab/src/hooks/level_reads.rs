@@ -14,7 +14,7 @@ before reading or writing a far position, rather than learning it from a failed 
 including its hashed seed, and return `None` when the selected noise column is not loaded.
 They do not generate or load chunks. A biome read may select a neighbouring column.
 
-`find_closest_biome(host, biome, BiomeSearch::new(origin, radius, dusktal_step, vertical_step))`
+`find_closest_biome(host, biome, BiomeSearch::new(origin, radius, horizontal_step, vertical_step))`
 uses the server generator's sampled search, as `/locate biome` does. `biome` is an id or `#tag`.
 The result names the biome and its sample position. This searches generated biomes, not later
 edits to resident biome cells, and does not load resident chunks. A negative radius or

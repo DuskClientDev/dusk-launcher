@@ -85,7 +85,7 @@ fn with_ammo_enchantments(defs: &[(&str, &serde_json::Value)], test: impl FnOnce
     test(&mut game);
 }
 
-/// The dusktal heading `p` was shot with, in degrees:
+/// The horizontal heading `p` was shot with, in degrees:
 /// `Projectile.shootFromRotation` sends it along `(-sin(yaw), ..., cos(yaw))`.
 fn heading(p: &dusk_client::projectiles::Projectile) -> f32 {
     (-p.velocity.x as f32)

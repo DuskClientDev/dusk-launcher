@@ -216,7 +216,7 @@ impl Game<'_> {
     /// `MultiPlayerGameMode.attack` runs `Player.attack` on this client too.
     /// For targets whose `Entity.hurtClient` returns true (`RemotePlayer`, boats, minecarts,
     /// End crystals and shulker bullets), a hit with extra knockback runs the attacker's side of
-    /// `causeExtraKnockback`: the 0.6 dusktal speed cut and the sprint stop. Without it the
+    /// `causeExtraKnockback`: the 0.6 horizontal speed cut and the sprint stop. Without it the
     /// next move outruns the server's player.
     pub(super) fn remote_attacker_extra_knockback(&mut self) {
         let (strength, damage, knockback, sprinting) = self.remote_attack_inputs();

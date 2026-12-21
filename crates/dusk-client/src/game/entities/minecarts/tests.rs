@@ -40,7 +40,7 @@ fn a_furnace_cart_is_capped_at_half_the_rule_speed_under_the_new_physics() {
             cart.velocity = Vec3::new(0.0, 0.0, 1.0);
             cart.first_tick = false;
             game.tick_cart(&mut cart, [0.0; 2], 0, &mut CartIndex::default());
-            cart.velocity.dusktal_distance()
+            cart.velocity.horizontal_distance()
         };
         // On a rail, the first iteration's cap.
         let furnace = speed_after(game, CartKind::Furnace, true);

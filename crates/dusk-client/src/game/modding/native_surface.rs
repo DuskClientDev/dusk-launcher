@@ -104,7 +104,7 @@ mod tests {
             was_touching_water: false,
             no_gravity: false,
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             random: dusk_core::random::EntityRandom::own(
                 dusk_core::random::LegacyRandom::new(0),
             ),

@@ -83,7 +83,7 @@ fn vehicle_tick_missing_seat_still_collides_with_a_boat() {
             .unwrap();
         let player = game.player.as_ref().unwrap();
         assert_eq!(game.riding, None);
-        assert!(player.collision.dusktal);
+        assert!(player.collision.horizontal);
         assert!((player.position.z - 0.6375).abs() < 1.0e-6);
     });
 }

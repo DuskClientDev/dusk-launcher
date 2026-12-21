@@ -293,7 +293,7 @@ pub trait BlockStatesBackend {
     #[access(Metadata)]
     fn block_state_path_type(&self, state: BlockState) -> Option<PathType>;
     /// Side: both.
-    /// `Block.getSpeedFactor()`: the dusktal movement multiplier of the state's block
+    /// `Block.getSpeedFactor()`: the horizontal movement multiplier of the state's block
     /// (1.0 for most, 0.4 for soul sand and honey). Reads the block's declared movement
     /// table without asking `block_speed_factor` parts. None for an unknown state.
     #[access(Metadata)]

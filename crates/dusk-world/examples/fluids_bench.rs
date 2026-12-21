@@ -358,7 +358,7 @@ fn build(f: &Fixture, seed: i64) -> Result<Built, Error> {
     }
     // 9. Source-less flowing cells (they dry), plus a flowing cell flanked
     // by two sources over stone: conversion to a source needs two eligible
-    // dusktal source neighbours, so one neighbour could only strengthen it.
+    // horizontal source neighbours, so one neighbour could only strengthen it.
     {
         let (cx, cz) = (32, 32);
         floor(&mut level, stone, cx, cz, 9, 0);

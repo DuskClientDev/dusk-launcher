@@ -229,7 +229,7 @@ fn a_kinetic_charge_deflects_a_fireball() {
 }
 
 /// `causeExtraKnockback` on the attacker: a jab that knocks a mob back cuts
-/// the attacker's dusktal speed to 0.6 (once, with no ATTACK_KNOCKBACK)
+/// the attacker's horizontal speed to 0.6 (once, with no ATTACK_KNOCKBACK)
 /// and stops its sprint.
 #[test]
 #[ignore = "daily"]

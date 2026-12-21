@@ -33,7 +33,7 @@ use dusk_shaders::Shadow;
 use super::Frame;
 
 /// Classic pack camera origin (shader-packs-spec OQ-10). Walk up to 30,000 blocks on
-/// each dusktal axis before moving its origin. After a dusktal teleport of more
+/// each horizontal axis before moving its origin. After a horizontal teleport of more
 /// than 1,000 blocks on an axis, snap that axis's origin to a whole multiple of 30,000
 /// so world-anchored pack patterns stay aligned. Never shift altitude.
 fn camera_wrap_offset(origin: DVec3, camera: DVec3, previous: DVec3) -> DVec3 {
@@ -439,7 +439,7 @@ pub const NAMES: &[&str] = &[
     "duskDynamicLight14",
     "duskDynamicLight15",
     // Dusk's own: the boats' water patches, for the shadow pass's water (`water_patches`):
-    // how many, then each one's corner and y range, and its two dusktal edges.
+    // how many, then each one's corner and y range, and its two horizontal edges.
     "duskWaterPatchCount",
     "duskWaterPatch0",
     "duskWaterPatch1",
@@ -2131,7 +2131,7 @@ pub(super) mod initial_history_tests {
     }
 
     #[test]
-    fn only_per_axis_dusktal_teleports_over_a_thousand_blocks_snap_to_wrap_multiples() {
+    fn only_per_axis_horizontal_teleports_over_a_thousand_blocks_snap_to_wrap_multiples() {
         let hud = HudBatch::scratch([800, 450]);
         let mut f = frame(&hud);
         let mut u = FrameUniforms::default();
@@ -2142,7 +2142,7 @@ pub(super) mod initial_history_tests {
         u.update(&f, &PackInputs::default(), [800, 450]);
         assert_eq!(float(&u, "cameraPosition")[..3], [0.25, 1600.0, -10.5]);
 
-        // Exactly 1,000 on both dusktal axes (diagonal > 1,000) and a large vertical move:
+        // Exactly 1,000 on both horizontal axes (diagonal > 1,000) and a large vertical move:
         // neither axis exceeds 1,000, so both origins stay put.
         f.camera += DVec3::new(-1_000.0, -3600.0, -1_000.0);
         u.update(&f, &PackInputs::default(), [800, 450]);
@@ -3310,7 +3310,7 @@ fn water_patch_index(name: &str) -> Option<usize> {
 
 /// The boats' water patches among the frame's entity quads (`WATER_MASK_OVERLAY`), the first
 /// `WATER_PATCHES`, each as a camera-relative box: a corner's x and z and the patch's lowest and
-/// highest y, then its two dusktal edges from that corner. A boat rocks a little: its patch's
+/// highest y, then its two horizontal edges from that corner. A boat rocks a little: its patch's
 /// corners are told apart in x and z within 2 cm.
 pub(super) fn water_patches(entities: &[super::Vertex]) -> Vec<[[f32; 4]; 2]> {
     let mut out = Vec::new();

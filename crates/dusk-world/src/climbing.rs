@@ -76,7 +76,7 @@ impl ClimbingState {
     }
 }
 
-fn dusktal_facing(value: Option<&str>) -> Option<u8> {
+fn horizontal_facing(value: Option<&str>) -> Option<u8> {
     match value {
         Some("north") => Some(0),
         Some("south") => Some(1),
@@ -108,7 +108,7 @@ impl<'r> ClimbingRegistry<'r> {
         let mut states = Vec::with_capacity(registry.len());
         for i in 0..registry.len() {
             let s = registry.state(BlockStateId(i as u32)).unwrap();
-            let facing = dusktal_facing(s.properties.get("facing").map(String::as_str));
+            let facing = horizontal_facing(s.properties.get("facing").map(String::as_str));
             // Vanilla tests `instanceof TrapDoorBlock`; the tag only stands in for it. A mod can
             // list blocks that are not trapdoors (no `open` or `facing`): those never climb.
             let open_trapdoor = if trapdoors.contains(&s.name) {

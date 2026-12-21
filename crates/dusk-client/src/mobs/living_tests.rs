@@ -585,7 +585,7 @@ fn a_bubble_column_lifts_a_mob_after_travel_not_inside_it() {
 }
 
 /// `Entity.move`'s last step, `getBlockSpeedFactor`: a mob sliding on soul
-/// sand (0.4) or honey (0.4) keeps 40% of its dusktal speed each move,
+/// sand (0.4) or honey (0.4) keeps 40% of its horizontal speed each move,
 /// on stone it keeps all of it, and its vertical speed is untouched.
 #[test]
 fn a_mob_on_soul_sand_or_honey_is_slowed_by_the_move() {
@@ -650,7 +650,7 @@ fn the_world_border_stops_a_mob() {
             m.velocity = Vec3::new(1.5, 0.0, 0.0);
             m.do_move(&w, &mut Vec::new());
             east_edge[i] = m.bounds().max_position().x;
-            assert_eq!(m.dusktal_collision, bordered);
+            assert_eq!(m.horizontal_collision, bordered);
         }
         assert!(
             east_edge[0] > 13.0,
@@ -811,7 +811,7 @@ fn a_sniffers_hop_from_a_standstill_carries_it_forward() {
         m.velocity
     );
     assert!(m.velocity.y > 0.0, "and it is still a hop");
-    // Already moving sideways: `dusktalDistanceSqr` is over the 0.01.
+    // Already moving sideways: `horizontalDistanceSqr` is over the 0.01.
     let mut moving = sniffer(1.0, 0.2);
     assert!(hop(&mut moving));
     assert!(

@@ -7,4 +7,4 @@ ids = [
     "type:PatternMatch",
     "type:PatternPlacement",
 ]
-why = "Adds a pure, read-only layered multiblock pattern validator to dusk-mod-vocab (re-exported by dusk-mod-api): Pattern compiles bottom-to-top character layers against a Legend of CellMatcher predicates and optional role names, matches against either LevelRef + Host (matches_level) or a host-free PatternWorld (matches) without loading chunks or allocating, supports dusktal StructureRotation and mirroring via PatternPlacement (Wire), and reports matched role positions through PatternMatch."
+why = "Adds a pure, read-only layered multiblock pattern validator to dusk-mod-vocab (re-exported by dusk-mod-api): Pattern compiles bottom-to-top character layers against a Legend of CellMatcher predicates and optional role names, matches against either LevelRef + Host (matches_level) or a host-free PatternWorld (matches) without loading chunks or allocating, supports horizontal StructureRotation and mirroring via PatternPlacement (Wire), and reports matched role positions through PatternMatch."

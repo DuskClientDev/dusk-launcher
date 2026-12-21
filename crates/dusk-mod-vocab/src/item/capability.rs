@@ -148,7 +148,7 @@ impl<T: ?Sized + 'static> CapabilityKey<T> {
 /// reaches them. The game answers for block entities with slots by their `WorldlyContainer`
 /// sides, including double chests as one container and a mod block's `Registrar::block_container`,
 /// plus composters without block entities. A composter has one input slot from above or without
-/// a side, and one output slot from below; dusktal faces give no game handler. Its input
+/// a side, and one output slot from below; horizontal faces give no game handler. Its input
 /// consumes one compostable item per insertion below level seven, its output holds one bone
 /// meal only at level eight, and feedback waits for the root commit. Its position-local random
 /// stream is also journaled, so aborted retries keep their chance outcome without rewinding

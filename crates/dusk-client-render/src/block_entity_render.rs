@@ -432,7 +432,7 @@ fn emit_flag_layer(quads: &FlagQuads, paint: Paint, baked: bool, out: &mut Vec<V
     }
 }
 
-/// `Direction.toYRot` for dusktal facings (south 0, west 90, north 180, east 270).
+/// `Direction.toYRot` for horizontal facings (south 0, west 90, north 180, east 270).
 fn y_rot(facing: &str) -> f32 {
     match facing {
         "west" => 90.0,
@@ -1346,7 +1346,7 @@ impl CacheOptions {
 #[derive(Default)]
 pub struct BlockEntityShapes {
     models: HashMap<&'static str, ModelPart>,
-    /// Closed chest geometry by chest model: dimension lighting, dusktal facing.
+    /// Closed chest geometry by chest model: dimension lighting, horizontal facing.
     closed_chests: HashMap<&'static str, [[Vec<Vertex>; 4]; 2]>,
     /// Closed shulker box geometry: dimension lighting, facing (`SHULKER_FACINGS`).
     closed_shulkers: Option<[[Vec<Vertex>; 6]; 2]>,
@@ -1393,7 +1393,7 @@ impl BlockEntityShapes {
         }
     }
 }
-/// A chest model with its lid closed, for each dimension lighting and dusktal facing, its UVs
+/// A chest model with its lid closed, for each dimension lighting and horizontal facing, its UVs
 /// over the whole texture.
 fn closed_chest(model: &ModelPart) -> [[Vec<Vertex>; 4]; 2] {
     [false, true].map(|nether| {

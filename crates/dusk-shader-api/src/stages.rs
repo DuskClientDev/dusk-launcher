@@ -176,7 +176,7 @@ fn dusk_encode_rgba(c: vec4<f32>) -> vec4<f32> {
 const FOG_HELPERS: &str = "\
 // How much of `frame.fog_color` vanilla mixes over a surface at the camera-relative `position`,
 // 0..1: the larger of the environment's fog along the straight line and the render distance's
-// along the larger of the dusktal distance and the height difference, each 0 before its
+// along the larger of the horizontal distance and the height difference, each 0 before its
 // start, 1 from its end and linear between.
 fn vanilla_fog(position: vec3<f32>) -> f32 {
     let d = vec2<f32>(length(position), max(length(position.xz), abs(position.y)));
@@ -262,7 +262,7 @@ const MATERIAL_RESOURCES: [Resource; 11] = [
         binding: 1,
         name: "reflection",
         ty: "var reflection: texture_2d<f32>",
-        doc: "The water mirror: the world as a camera mirrored about the dusktal water plane around the camera (`frame.water_plane`) sees it, at half resolution by default (or full resolution under `[reflection] scale = 1`), mapped like the world's picture, so water samples it at `input.screen`. Solid terrain, cut away below the plane, over the vanilla sky gradient: not the pack's `sky` stage, nor the sun, moon and stars. Alpha is 1 where terrain shows and 0 where only sky shows, so a pack may put its own sky there; the colour is the same either way. Drawn only for a pack whose material reads it, while `frame.has_reflection` is 1; else a 1×1 blank.",
+        doc: "The water mirror: the world as a camera mirrored about the horizontal water plane around the camera (`frame.water_plane`) sees it, at half resolution by default (or full resolution under `[reflection] scale = 1`), mapped like the world's picture, so water samples it at `input.screen`. Solid terrain, cut away below the plane, over the vanilla sky gradient: not the pack's `sky` stage, nor the sun, moon and stars. Alpha is 1 where terrain shows and 0 where only sky shows, so a pack may put its own sky there; the colour is the same either way. Drawn only for a pack whose material reads it, while `frame.has_reflection` is 1; else a 1×1 blank.",
     },
     Resource {
         binding: 2,

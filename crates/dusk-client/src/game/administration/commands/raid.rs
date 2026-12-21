@@ -255,7 +255,7 @@ mod tests {
                         layer("minecraft:stripe_center", "gray"),
                         layer("minecraft:border", "light_gray"),
                         layer("minecraft:stripe_middle", "black"),
-                        layer("minecraft:half_dusktal", "light_gray"),
+                        layer("minecraft:half_horizontal", "light_gray"),
                         layer("minecraft:circle", "light_gray"),
                         layer("minecraft:border", "black"),
                     ]),

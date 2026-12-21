@@ -114,9 +114,9 @@ fn a_ravager_crushes_by_class_and_not_by_name() {
                 Vec3::new(0.5, 1.0, 0.5),
                 0.0,
             );
-            // Ravager.aiStep's leaf branch runs on a dusktal collision;
+            // Ravager.aiStep's leaf branch runs on a horizontal collision;
             // being off the ground keeps it from jumping.
-            m.dusktal_collision = true;
+            m.horizontal_collision = true;
             let mut events = Vec::new();
             super::ai_step(&mut m, w, &mut events);
             let mut broken: Vec<[i32; 3]> = events

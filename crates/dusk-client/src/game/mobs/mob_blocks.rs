@@ -70,7 +70,7 @@ fn banner_matrix(head: glam::Mat4) -> glam::Mat4 {
 struct HeadTransforms {
     y_offset: f32,
     skull_y_offset: f32,
-    dusktal_scale: f32,
+    horizontal_scale: f32,
     vertical_scale: f32,
 }
 
@@ -78,11 +78,11 @@ impl HeadTransforms {
     /// `CustomHeadLayer.Transforms.DEFAULT`.
     const DEFAULT: Self = Self::new(0.0, 0.0, 1.0, 1.0);
 
-    const fn new(y_offset: f32, skull_y_offset: f32, dusktal: f32, vertical: f32) -> Self {
+    const fn new(y_offset: f32, skull_y_offset: f32, horizontal: f32, vertical: f32) -> Self {
         Self {
             y_offset,
             skull_y_offset,
-            dusktal_scale: dusktal,
+            horizontal_scale: horizontal,
             vertical_scale: vertical,
         }
     }
@@ -680,9 +680,9 @@ impl Game<'_> {
             "head"
         };
         let scale = glam::Vec3::new(
-            transforms.dusktal_scale,
+            transforms.horizontal_scale,
             transforms.vertical_scale,
-            transforms.dusktal_scale,
+            transforms.horizontal_scale,
         );
         let head = render::scaled_part_transform(
             mob,

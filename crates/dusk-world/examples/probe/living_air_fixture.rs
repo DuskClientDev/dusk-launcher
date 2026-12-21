@@ -131,11 +131,11 @@ impl LivingAirWorld for World<'_> {
         }
         Ok(())
     }
-    fn dusktal_collision(&self) -> bool {
+    fn horizontal_collision(&self) -> bool {
         self.flag(if self.moved {
-            "after_dusktal"
+            "after_horizontal"
         } else {
-            "dusktal"
+            "horizontal"
         })
     }
     fn jumping(&self) -> bool {

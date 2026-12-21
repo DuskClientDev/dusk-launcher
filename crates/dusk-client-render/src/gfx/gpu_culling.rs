@@ -2398,7 +2398,7 @@ mod tests {
             drawn2, 2,
             "2 visible sections emitted to phase 2: {counts:?}"
         );
-        // Inspect the emitted phase-2 indirect draws so an inverted dusktal UV
+        // Inspect the emitted phase-2 indirect draws so an inverted horizontal UV
         // (which would hide sky and keep occluded while preserving counts) fails.
         let total_slots = gpu
             .pages

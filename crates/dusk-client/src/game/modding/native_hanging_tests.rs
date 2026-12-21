@@ -122,7 +122,7 @@ fn the_facing_is_read_back_and_other_kinds_answer_none() {
 
 #[test]
 #[ignore = "daily"]
-fn a_painting_turns_only_to_a_dusktal_direction() {
+fn a_painting_turns_only_to_a_horizontal_direction() {
     with_hanging(|game| {
         let painting = game.entity(PAINTING).expect("the painting's handle");
         // Its 2D data value: south 0, west 1, north 2, east 3.

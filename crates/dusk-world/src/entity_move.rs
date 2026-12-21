@@ -15,7 +15,7 @@ pub enum MoverType {
 }
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CollisionFlags {
-    pub dusktal: bool,
+    pub horizontal: bool,
     pub vertical: bool,
     pub below: bool,
     pub minor: bool,
@@ -83,10 +83,10 @@ pub trait EntityMoveWorld {
     fn set_on_ground_with_movement(
         &mut self,
         below: bool,
-        dusktal: bool,
+        horizontal: bool,
         movement: Vec3,
     ) -> Result<(), Self::Error>;
-    fn minor_dusktal_collision(&mut self, movement: Vec3) -> Result<bool, Self::Error>;
+    fn minor_horizontal_collision(&mut self, movement: Vec3) -> Result<bool, Self::Error>;
     fn legacy_on_position(&mut self) -> Result<BlockPos, Self::Error>;
     fn block_state(&mut self, p: BlockPos) -> Result<BlockStateId, Self::Error>;
     fn can_simulate(&mut self) -> Result<bool, Self::Error>;
@@ -112,8 +112,8 @@ pub trait EntityMoveWorld {
 fn java_zero(v: Vec3) -> bool {
     v.x.to_bits() == 0 && v.y.to_bits() == 0 && v.z.to_bits() == 0
 }
-/// `Entity.move`: dusktal collision is the negation of `Mth.equal(double, double)`.
-pub fn dusktal_axis_blocked(a: f64, b: f64) -> bool {
+/// `Entity.move`: horizontal collision is the negation of `Mth.equal(double, double)`.
+pub fn horizontal_axis_blocked(a: f64, b: f64) -> bool {
     let delta = (b - a).abs();
     delta >= f64::from(1.0e-5f32) || delta.is_nan()
 }
@@ -158,10 +158,10 @@ pub fn move_entity<W: EntityMoveWorld>(
         world.set_position(to)?;
         world.record_movement(mover, resolved)?;
     }
-    let x = dusktal_axis_blocked(movement.x, resolved.x);
-    let z = dusktal_axis_blocked(movement.z, resolved.z);
+    let x = horizontal_axis_blocked(movement.x, resolved.x);
+    let z = horizontal_axis_blocked(movement.z, resolved.z);
     let mut flags = world.collision_flags();
-    flags.dusktal = x || z;
+    flags.horizontal = x || z;
     world.set_collision_flags(flags);
     let nonzero_y = movement.y.abs() > 0.0;
     if nonzero_y || world.locally_authoritative()? {
@@ -169,10 +169,10 @@ pub fn move_entity<W: EntityMoveWorld>(
         flags.vertical = movement.y != resolved.y;
         flags.below = flags.vertical && movement.y < 0.0;
         world.set_collision_flags(flags);
-        world.set_on_ground_with_movement(flags.below, flags.dusktal, resolved)?;
+        world.set_on_ground_with_movement(flags.below, flags.horizontal, resolved)?;
     }
-    let minor = if world.collision_flags().dusktal {
-        world.minor_dusktal_collision(resolved)?
+    let minor = if world.collision_flags().horizontal {
+        world.minor_horizontal_collision(resolved)?
     } else {
         false
     };
@@ -182,7 +182,7 @@ pub fn move_entity<W: EntityMoveWorld>(
     let p = world.legacy_on_position()?;
     let state = world.block_state(p)?;
     if world.can_simulate()?
-        && (nonzero_y && world.collision_flags().vertical || world.collision_flags().dusktal)
+        && (nonzero_y && world.collision_flags().vertical || world.collision_flags().horizontal)
     {
         world.restitute(state, x, z, resolved)?;
     }
@@ -196,7 +196,7 @@ pub fn move_entity<W: EntityMoveWorld>(
     let velocity = scale_by_block_speed(world.velocity()?, factor);
     world.set_velocity(velocity)
 }
-/// The last step of `Entity.move`: the dusktal velocity is multiplied by
+/// The last step of `Entity.move`: the horizontal velocity is multiplied by
 /// `getBlockSpeedFactor()` (soul sand, honey), the vertical one is untouched.
 /// Every kind of entity ends its move here, so the player and the mobs share
 /// this one definition.

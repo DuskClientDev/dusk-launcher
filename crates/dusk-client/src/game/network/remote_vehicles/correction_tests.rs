@@ -183,7 +183,7 @@ fn a_teleported_driven_mount_takes_the_packets_motion() {
         );
 
         // Stepping precedes the horse's own travel: the first tick covers
-        // 1/3 of the path plus the 0.1 of dusktal motion in the packet.
+        // 1/3 of the path plus the 0.1 of horizontal motion in the packet.
         game.remote_ride(Keys::default(), 7).unwrap();
         assert!(
             (game.mobs[0].position.x - 1.6).abs() < 1.0e-6,

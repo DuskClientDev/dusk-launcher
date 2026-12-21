@@ -690,7 +690,7 @@ fn translate(
         fragment_main.push_str("    gl_FragDepth = 1.0;\n");
     }
     // Inside a boat's water patch (`GbuffersInputs::water_patches`): each box is a corner and
-    // its y range, then its two dusktal edges; water there, a little below and above (waves),
+    // its y range, then its two horizontal edges; water there, a little below and above (waves),
     // casts nothing. Direct unrolled checks avoid local array allocations and spilling (#14782).
     if patches {
         fragment_main.push_str("    if (duskWaterPatchCount > 0) {\n        vec2 hz_p = duskPatchPos.xz;\n        float hz_y = duskPatchPos.y;\n");
@@ -3836,7 +3836,7 @@ in VertexData {{ {member} }} vIn;
                    layout(local_size_x = 64) in;\n\
                    layout(rgba16f) writeonly uniform image2D colorimg4;\n\
                    void main() { vec4 v = vec4(gl_LocalInvocationID.x);\n\
-                   v = subgroupQuadSwapDusktal(v) + subgroupQuadSwapVertical(v) \
+                   v = subgroupQuadSwapHorizontal(v) + subgroupQuadSwapVertical(v) \
                    + subgroupQuadSwapDiagonal(v);\n\
                    imageStore(colorimg4, ivec2(gl_GlobalInvocationID.xy), v); }\n";
         let pack = Pack::from_zip_bytes("P.zip", zip(&[("shaders/deferred_a.csh", csh)])).unwrap();

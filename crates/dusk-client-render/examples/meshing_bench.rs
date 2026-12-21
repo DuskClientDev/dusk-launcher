@@ -210,7 +210,7 @@ fn block(seed: u64, scenario: &str, p: Palette, x: i32, y: i32, z: i32) -> u32 {
             if y >= 13 {
                 return if h.is_multiple_of(11) { p.dirt } else { p.air };
             }
-            // A dusktal tunnel along x at z in -1..=1, y 5..=6, crossing
+            // A horizontal tunnel along x at z in -1..=1, y 5..=6, crossing
             // both vertical borders, plus spherical pockets (two of them
             // centred on section corners) and a coarse 3-D checker carve.
             let tunnel = (-1..=1).contains(&z) && (5..=6).contains(&y);

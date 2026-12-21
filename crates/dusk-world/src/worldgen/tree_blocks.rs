@@ -390,8 +390,8 @@ impl Axis {
     }
 }
 
-/// Direction.Plane.DUSKTAL order.
-pub(crate) const DUSKTAL: [Direction; 4] = [
+/// Direction.Plane.HORIZONTAL order.
+pub(crate) const HORIZONTAL: [Direction; 4] = [
     Direction::North,
     Direction::East,
     Direction::South,

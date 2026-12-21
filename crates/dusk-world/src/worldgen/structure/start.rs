@@ -234,7 +234,7 @@ impl RingSections {
 
 /// YUNG's Better Desert and Jungle Temples' placement: no start when a
 /// biome of the set is found around the chunk's middle block at height `y`
-/// (BiomeSource.findBiomeDusktal with `radius` blocks and `step` quarts
+/// (BiomeSource.findBiomeHorizontal with `radius` blocks and `step` quarts
 /// between samples, closest first).
 ///
 /// ```json
@@ -330,7 +330,7 @@ fn jigsaw_depth_and_reach(v: &Value) -> (Option<i64>, [i64; 2]) {
         v.get("size").and_then(Value::as_i64),
         pair(
             v.get("max_distance_from_center"),
-            "dusktal",
+            "horizontal",
             "vertical",
             80,
             // DimensionType.Y_SIZE.
@@ -339,14 +339,14 @@ fn jigsaw_depth_and_reach(v: &Value) -> (Option<i64>, [i64; 2]) {
     )
 }
 /// The bounds `JigsawStructure`'s codec and `verifyRange` put on those
-/// two: `size` is `Codec.intRange(0, 20)`, `MaxDistance` is `dusktal`
+/// two: `size` is `Codec.intRange(0, 20)`, `MaxDistance` is `horizontal`
 /// `Codec.intRange(1, 128)` beside `vertical`
-/// `ExtraCodecs.intRange(1, DimensionType.Y_SIZE)`, and the dusktal
+/// `ExtraCodecs.intRange(1, DimensionType.Y_SIZE)`, and the horizontal
 /// reach plus the terrain adaptation's edge (12, or 0 for `none`) must
 /// not exceed `MAX_TOTAL_STRUCTURE_RANGE` (128).
 fn jigsaw_in_range(
     depth: Option<i64>,
-    [dusktal, vertical]: [i64; 2],
+    [horizontal, vertical]: [i64; 2],
     terrain_adjustment: TerrainAdjustment,
 ) -> bool {
     let edge_needed = match terrain_adjustment {
@@ -357,9 +357,9 @@ fn jigsaw_in_range(
         | TerrainAdjustment::Encapsulate => 12,
     };
     matches!(depth, Some(0..=20))
-        && (1..=128).contains(&dusktal)
+        && (1..=128).contains(&horizontal)
         && (1..=4064).contains(&vertical)
-        && dusktal <= 128 - edge_needed
+        && horizontal <= 128 - edge_needed
 }
 
 /// Alternate seed for random-spread cells. A cell can straddle the boundary:
@@ -426,7 +426,7 @@ impl StructureRegistry {
                     };
                     // JigsawStructure's codec requires `size` and bounds it
                     // and `max_distance_from_center`, and `verifyRange`
-                    // bounds the dusktal reach plus the terrain
+                    // bounds the horizontal reach plus the terrain
                     // adaptation's edge: vanilla registers no structure
                     // carrying others, so one that does places nothing here
                     // either rather than reaching past what the generator
@@ -1271,7 +1271,7 @@ pub trait StartContext: JigsawContext {
     /// Noise biome at a quart position (caching resolver, no zoom).
     fn noise_biome(&mut self, quart: [i32; 3]) -> BiomeId;
     /// Noise biomes of `quarts` in order through one resolver, as
-    /// BiomeSource.findBiomeDusktal samples: each climate lookup starts
+    /// BiomeSource.findBiomeHorizontal samples: each climate lookup starts
     /// from the previous result, which a tie keeps.
     fn noise_biomes(&mut self, quarts: &[[i32; 3]]) -> Vec<BiomeId>;
     /// `GenerationContext.validBiome`'s set: `None` is the `biome -> true`
@@ -1659,7 +1659,7 @@ fn generate(
                 }
             }
             let stub = top_of_chunk_center(context, chunk, HeightmapType::OceanFloorWg)?;
-            let direction = super::legacy::random_dusktal(&mut random);
+            let direction = super::legacy::random_horizontal(&mut random);
             let piece = super::monument::MonumentBuilding::new(
                 &mut random,
                 chunk.x * 16 - 29,

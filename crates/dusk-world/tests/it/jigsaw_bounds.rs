@@ -53,7 +53,7 @@ fn a_jigsaw_structures_size_is_required_and_stops_at_twenty() {
     }
 }
 
-/// `JigsawStructure.MaxDistance` is `dusktal` `Codec.intRange(1, 128)`
+/// `JigsawStructure.MaxDistance` is `horizontal` `Codec.intRange(1, 128)`
 /// beside `vertical` `ExtraCodecs.intRange(1, DimensionType.Y_SIZE)` (4064),
 /// given either as one number for both or as an object of the two.
 #[test]
@@ -61,8 +61,8 @@ fn a_jigsaw_structures_reach_stays_inside_vanillas() {
     for good in [
         json!({"size": 1, "max_distance_from_center": 1}),
         json!({"size": 1, "max_distance_from_center": 128}),
-        json!({"size": 1, "max_distance_from_center": {"dusktal": 1, "vertical": 1}}),
-        json!({"size": 1, "max_distance_from_center": {"dusktal": 128, "vertical": 4064}}),
+        json!({"size": 1, "max_distance_from_center": {"horizontal": 1, "vertical": 1}}),
+        json!({"size": 1, "max_distance_from_center": {"horizontal": 128, "vertical": 4064}}),
         // Absent, the reach stays at the 80 by 80 it had.
         json!({"size": 1}),
     ] {
@@ -72,15 +72,15 @@ fn a_jigsaw_structures_reach_stays_inside_vanillas() {
         json!({"size": 1, "max_distance_from_center": 0}),
         json!({"size": 1, "max_distance_from_center": 129}),
         json!({"size": 1, "max_distance_from_center": -8}),
-        json!({"size": 1, "max_distance_from_center": {"dusktal": 0, "vertical": 100}}),
-        json!({"size": 1, "max_distance_from_center": {"dusktal": 64, "vertical": 0}}),
-        json!({"size": 1, "max_distance_from_center": {"dusktal": 128, "vertical": 4065}}),
+        json!({"size": 1, "max_distance_from_center": {"horizontal": 0, "vertical": 100}}),
+        json!({"size": 1, "max_distance_from_center": {"horizontal": 64, "vertical": 0}}),
+        json!({"size": 1, "max_distance_from_center": {"horizontal": 128, "vertical": 4065}}),
     ] {
         assert!(!places(bad.clone()), "{bad}");
     }
 }
 
-/// `JigsawStructure.verifyRange`: the dusktal reach plus the terrain
+/// `JigsawStructure.verifyRange`: the horizontal reach plus the terrain
 /// adaptation's edge (12 for every adaptation but `none`, 0 for `none`)
 /// must not exceed `MAX_TOTAL_STRUCTURE_RANGE` (128).
 #[test]

@@ -315,7 +315,7 @@ impl Game<'_> {
             ClipFluid::Water => RayFluidMode::Water,
             _ => return Err(ClipError::EvaluationFailed),
         };
-        // No distance cap: dusktal travel ends at the first missing column
+        // No distance cap: horizontal travel ends at the first missing column
         // and clip_height skips vertical runs of guaranteed air.
         clip_outcome(clip_world_with_fluids(
             &mut rays,

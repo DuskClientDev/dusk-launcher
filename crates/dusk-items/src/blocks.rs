@@ -156,12 +156,12 @@ impl StateFacts {
     pub fn has_class(&self, name: &str) -> bool {
         self.classes.iter().any(|c| &**c == name)
     }
-    /// `OffsetType.XZ`/`XYZ` with `getMaxDusktalOffset` and
-    /// `getMaxVerticalOffset`, as (max dusktal, max vertical): vertical 0
+    /// `OffsetType.XZ`/`XYZ` with `getMaxHorizontalOffset` and
+    /// `getMaxVerticalOffset`, as (max horizontal, max vertical): vertical 0
     /// for XZ. None without an offset function.
     pub fn max_offset(&self) -> Option<(f32, f32)> {
         self.random_offset.then(|| {
-            let dusktal = if self.has_class("SpeleothemBlock") {
+            let horizontal = if self.has_class("SpeleothemBlock") {
                 0.125
             } else {
                 0.25
@@ -171,7 +171,7 @@ impl StateFacts {
                 "short_grass" | "fern" | "short_dry_grass" | "tall_dry_grass" => 0.2,
                 _ => 0.0,
             };
-            (dusktal, vertical)
+            (horizontal, vertical)
         })
     }
     /// `BlockState.getOffset(pos)`: the column's jitter, zero without an
@@ -182,11 +182,11 @@ impl StateFacts {
     }
 }
 /// The `OffsetType.XZ`/`XYZ` jitter of column (x, z) from `Mth.getSeed(x, 0, z)`,
-/// for a block with `max` = (max dusktal, max vertical) offset.
-pub fn column_offset((dusktal, vertical): (f32, f32), x: i32, z: i32) -> [f64; 3] {
+/// for a block with `max` = (max horizontal, max vertical) offset.
+pub fn column_offset((horizontal, vertical): (f32, f32), x: i32, z: i32) -> [f64; 3] {
     let seed = dusk_core::random::position_seed(dusk_core::position::BlockPos::new(x, 0, z));
     let nibble = |shift: u32| ((seed >> shift) & 15) as f32 / 15.0;
-    let h = f64::from(dusktal);
+    let h = f64::from(horizontal);
     [
         ((f64::from(nibble(0)) - 0.5) * 0.5).clamp(-h, h),
         (f64::from(nibble(4)) - 1.0) * f64::from(vertical),

@@ -615,7 +615,7 @@ fn carver_modifiers_edit_the_biomes_carvers() {
                     "max_inclusive":{"absolute":180}},
                 "count":{"type":"minecraft:very_biased_to_bottom","min_inclusive":0,"max_inclusive":14},
                 "floor_level":{"type":"minecraft:uniform","min_inclusive":-1.0,"max_exclusive":-0.4},
-                "dusktal_radius_multiplier":{"type":"minecraft:uniform","min_inclusive":0.7,"max_exclusive":1.4},
+                "horizontal_radius_multiplier":{"type":"minecraft:uniform","min_inclusive":0.7,"max_exclusive":1.4},
                 "vertical_radius_multiplier":{"type":"minecraft:uniform","min_inclusive":0.8,"max_exclusive":1.3},
                 "room_vertical_radius_multiplier":{"type":"minecraft:uniform","min_inclusive":0.1,"max_exclusive":0.9},
                 "thickness":{"type":"minecraft:trapezoid","min":0.0,"max":3.0,"plateau":1.0}}"#,

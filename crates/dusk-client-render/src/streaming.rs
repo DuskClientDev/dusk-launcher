@@ -6343,7 +6343,7 @@ mod tests {
         );
         assert_eq!(pending.peek_nearest().map(|(k, _)| k), Some((0, 0, 0)));
 
-        // Move centre dusktally toward (10, 0): (10, 0, 0) becomes nearest.
+        // Move centre horizontally toward (10, 0): (10, 0, 0) becomes nearest.
         pending.push_batch(Vec::new(), |_| true, ((10, 0), 0), false, &mut spent);
         assert_eq!(pending.peek_nearest().map(|(k, _)| k), Some((10, 0, 0)));
 

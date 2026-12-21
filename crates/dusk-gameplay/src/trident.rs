@@ -311,7 +311,7 @@ impl ThrownTrident {
         } else {
             atan2_degrees(m.x, m.z)
         };
-        let x_rot = atan2_degrees(m.y, m.dusktal_distance());
+        let x_rot = atan2_degrees(m.y, m.horizontal_distance());
         self.pitch = dusk_client::arrows::lerp_rotation(self.pitch, x_rot);
         self.yaw = dusk_client::arrows::lerp_rotation(self.yaw, y_rot);
     }

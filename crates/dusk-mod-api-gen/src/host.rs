@@ -23,7 +23,7 @@ pub(super) const GOAL_VIEW_READS: &[&str] = &[
     "entity_eye_position",
     "entity_distance_to_sqr",
     "entity_on_ground",
-    "entity_dusktal_collision",
+    "entity_horizontal_collision",
     "entity_vertical_collision",
     "entity_vertical_collision_below",
     "entity_fall_distance",

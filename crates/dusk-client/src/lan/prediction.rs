@@ -1303,7 +1303,7 @@ impl Replay {
 }
 
 /// Whether `played` is a gross ground-speed excess over the replay (`Check::Blatant`):
-/// dusktal move exceeding replay by `min_excess`, dusktal offset at least 0.22, on ground,
+/// horizontal move exceeding replay by `min_excess`, horizontal offset at least 0.22, on ground,
 /// not in water/gliding/swimming/flying/riding. With no direction key told it counts once it is
 /// more than a slide ([`is_slide`]). However fast: the rule
 /// stopped at 1.5 blocks a tick, and nothing was left to count a run faster than that, up to the
@@ -1336,7 +1336,7 @@ pub(crate) fn is_slide(played: &Played, slid: &mut f64) -> bool {
 }
 
 /// Whether `played` is gross non-gliding airborne flight over the replay (`Check::Blatant`):
-/// either dusktal air speed exceeding replay by `max(min_excess + 0.35, 0.60)` with dusktal
+/// either horizontal air speed exceeding replay by `max(min_excess + 0.35, 0.60)` with horizontal
 /// offset at least 0.55, or upward air ascent `>= 0.65` blocks/tick with vertical offset `>= 0.55`
 /// (well above a normal `+0.42` jump). Excludes ground, water, gliding, swimming, creative flying,
 /// and riding. However fast, as on the ground: on the live server the flights at 5.025 blocks a

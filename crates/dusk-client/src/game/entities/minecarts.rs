@@ -163,7 +163,7 @@ impl Game<'_> {
     }
     /// `AbstractMinecart.canCollideWith`, for `Entity.collide`'s `getEntityCollisions`:
     /// `AbstractBoat.canVehicleCollide` takes any other cart, boat, shulker or pushable mob and
-    /// player, except one riding this cart. A cart that runs into one has a dusktal
+    /// player, except one riding this cart. A cart that runs into one has a horizontal
     /// collision, which sets a TNT minecart off.
     pub(super) fn cart_entity_collisions(&self, c: &Minecart) -> Vec<Aabb> {
         let near = c.bounds().inflate(Vec3::new(2.0, 2.0, 2.0));
@@ -319,7 +319,7 @@ impl Game<'_> {
             xd = -xd;
             zd = -zd;
         }
-        let pow = c.dusktal().min(2.0);
+        let pow = c.horizontal().min(2.0);
         c.velocity = Vec3::new(pow * xd / length, c.velocity.y, pow * zd / length);
         if ridden
             && (intent[0] != 0.0 || intent[1] != 0.0)
@@ -330,7 +330,7 @@ impl Game<'_> {
             halt = false;
         }
         if halt {
-            if c.dusktal() < 0.03 {
+            if c.horizontal() < 0.03 {
                 c.velocity = Vec3::ZERO;
             } else {
                 c.velocity = Vec3::new(c.velocity.x * 0.5, 0.0, c.velocity.z * 0.5);
@@ -379,7 +379,7 @@ impl Game<'_> {
             old,
         ) {
             let speed = (old[1] - new[1]) * 0.05;
-            let h = c.dusktal();
+            let h = c.horizontal();
             if h > 0.0 {
                 c.velocity.x *= (h + speed) / h;
                 c.velocity.z *= (h + speed) / h;
@@ -388,7 +388,7 @@ impl Game<'_> {
         }
         let (xn, zn) = (c.position.x.floor() as i32, c.position.z.floor() as i32);
         if xn != pos[0] || zn != pos[2] {
-            let h = c.dusktal();
+            let h = c.horizontal();
             c.velocity = Vec3::new(
                 h * f64::from(xn - pos[0]),
                 c.velocity.y,
@@ -396,7 +396,7 @@ impl Game<'_> {
             );
         }
         if power {
-            let h = c.dusktal();
+            let h = c.horizontal();
             if h > 0.01 {
                 c.velocity.x += c.velocity.x / h * 0.06;
                 c.velocity.z += c.velocity.z / h * 0.06;
@@ -533,13 +533,13 @@ impl Game<'_> {
         let delta = old.vector_to(c.position);
         let length = delta.length();
         if length > f64::from(1.0e-5_f32) {
-            if delta.dusktal_distance_squared() > f64::from(1.0e-5_f32) {
+            if delta.horizontal_distance_squared() > f64::from(1.0e-5_f32) {
                 let yaw = 180.0 - java_degrees(delta.z, delta.x) as f32
                     + if c.flipped { 180.0 } else { 0.0 };
                 let pitch = if c.on_ground && !c.on_rails {
                     0.0
                 } else {
-                    (90.0 - java_degrees(delta.dusktal_distance(), delta.y) as f32)
+                    (90.0 - java_degrees(delta.horizontal_distance(), delta.y) as f32)
                         * if c.flipped { -1.0 } else { 1.0 }
                 };
                 Self::set_cart_rotation(c, yaw, pitch);
@@ -551,7 +551,7 @@ impl Game<'_> {
                 };
             }
             Self::record_cart_step(c, length.min(self.max_speed_new(c)) as f32);
-        } else if initial.dusktal_distance_squared() > 0.0 {
+        } else if initial.horizontal_distance_squared() > 0.0 {
             Self::record_cart_step(c, 1.0);
         }
     }
@@ -646,14 +646,14 @@ impl Game<'_> {
                 self.activate_cart(c, rail.powered);
             }
             let ridden = self.cart_is_vehicle(c.id);
-            let initial_h = c.velocity.dusktal_distance();
+            let initial_h = c.velocity.horizontal_distance();
             let mut v = Vec3::new(c.velocity.x, 0.0, c.velocity.z);
             // calculateSlopeSpeed (once per tick): the slide grows with the
             // speed, so a descending cart keeps its pace.
             if !slope_done {
                 let slide =
                     0.0078125_f64.max(initial_h * 0.02) * if c.in_water { 0.2 } else { 1.0 };
-                let before = v.dusktal_distance_squared();
+                let before = v.horizontal_distance_squared();
                 match rail.shape {
                     Shape::AscendingEast => v.x -= slide,
                     Shape::AscendingWest => v.x += slide,
@@ -661,7 +661,7 @@ impl Game<'_> {
                     Shape::AscendingSouth => v.z -= slide,
                     _ => {}
                 }
-                slope_done = v.dusktal_distance_squared() != before;
+                slope_done = v.horizontal_distance_squared() != before;
                 if !slope_done {
                     v = Vec3::new(c.velocity.x, 0.0, c.velocity.z);
                 }
@@ -676,20 +676,20 @@ impl Game<'_> {
                     .normalize()
                     .scale(0.001);
                 let pushed = v.add_vector(input);
-                if pushed.dusktal_distance_squared() != v.dusktal_distance_squared() {
+                if pushed.horizontal_distance_squared() != v.horizontal_distance_squared() {
                     v = pushed;
                     halted = true;
                 }
             }
             // calculateHaltTrackSpeed (until the input halted).
             if !halted && &*rail.name == "minecraft:powered_rail" && !rail.powered {
-                let before = v.dusktal_distance_squared();
+                let before = v.horizontal_distance_squared();
                 v = if v.length() < 0.03 {
                     Vec3::ZERO
                 } else {
                     v.scale(0.5)
                 };
-                halted = v.dusktal_distance_squared() != before;
+                halted = v.horizontal_distance_squared() != before;
             }
             // applyNaturalSlowdown and the speed cap (first iteration).
             if first {
@@ -712,13 +712,13 @@ impl Game<'_> {
                         v = dir.scale(len + 0.2);
                     }
                 }
-                boosted = v.dusktal_distance_squared() != before.dusktal_distance_squared();
+                boosted = v.horizontal_distance_squared() != before.horizontal_distance_squared();
                 if !boosted {
                     v = before;
                 }
             }
             c.velocity = v;
-            let new_h = v.dusktal_distance();
+            let new_h = v.horizontal_distance();
             movement_left = if first {
                 new_h
             } else {
@@ -760,7 +760,7 @@ impl Game<'_> {
         if movement.dot(out_dir) < movement.dot(in_dir) {
             out_dir = in_dir;
         }
-        let out_len = out_dir.dusktal_distance();
+        let out_len = out_dir.horizontal_distance();
         let mut out_pos = Vec3::new(
             f64::from(pos[0]) + 0.5 + out_dir.x + out_dir.x / out_len * f64::from(1.0e-5_f32),
             f64::from(pos[1]) + 0.1,
@@ -772,8 +772,8 @@ impl Game<'_> {
         let towards_out = c.position.vector_to(out_pos).normalize();
         // The movement turns onto the exit's direction, at the same speed
         // (`this.setDeltaMovement(movement)` at stepAlongTrack's end).
-        let h_speed = movement.dusktal_distance();
-        let th = towards_out.dusktal_distance();
+        let h_speed = movement.horizontal_distance();
+        let th = towards_out.horizontal_distance();
         let movement = towards_out.scale(h_speed / th);
         let mut new_pos = if in_hill {
             old.add_vector(
@@ -785,7 +785,7 @@ impl Game<'_> {
             old.add_vector(movement.normalize().scale(movement_left))
         };
         if out_pos.distance(old) <= new_pos.distance(old) {
-            movement_left = out_pos.vector_to(new_pos).dusktal_distance();
+            movement_left = out_pos.vector_to(new_pos).horizontal_distance();
             new_pos = out_pos;
         } else {
             movement_left = 0.0;
@@ -809,7 +809,7 @@ impl Game<'_> {
                     return 0.0;
                 }
             }
-            let h_dist = out_pos.subtract(c.position).dusktal_distance();
+            let h_dist = out_pos.subtract(c.position).horizontal_distance();
             let project = out_pos.y
                 + if Self::is_descending(movement, rail.shape) {
                     h_dist
@@ -1043,7 +1043,7 @@ impl Game<'_> {
                     self.particles
                         .add(&ParticleOptions::simple(ParticleType::Smoke), at, [0.0; 3]);
                 } else if c.fuse == 0 {
-                    // explode(dusktalDistanceSqr()): a rising cart's
+                    // explode(horizontalDistanceSqr()): a rising cart's
                     // vertical speed adds nothing.
                     let speed = c.velocity.x * c.velocity.x + c.velocity.z * c.velocity.z;
                     let ignition = c.ignition.clone();
@@ -1056,8 +1056,8 @@ impl Game<'_> {
                 // (Entity.restituteMovementAfterCollisions) and no track step puts
                 // them back: a head-on stop leaves nothing, a diagonal one keeps
                 // the free axis (#11380).
-                let speed = c.velocity.dusktal_distance_squared();
-                if tnt_ignites_by_collision(c.dusktal_collision, speed) {
+                let speed = c.velocity.horizontal_distance_squared();
+                if tnt_ignites_by_collision(c.horizontal_collision, speed) {
                     let ignition = c.ignition.clone();
                     if self.explode_cart(c, speed, ignition) {
                         return false;
@@ -1474,7 +1474,7 @@ impl Game<'_> {
     pub(super) fn new_cart_push_and_pickup(
         &mut self,
         c: &mut Minecart,
-        dusktal_collision: bool,
+        horizontal_collision: bool,
         vertical_collision: bool,
     ) -> bool {
         let mut picked_up = false;
@@ -1513,7 +1513,7 @@ impl Game<'_> {
                 self.vehicle_picked_up();
             }
         }
-        if !dusktal_collision && !vertical_collision {
+        if !horizontal_collision && !vertical_collision {
             return false;
         }
         let mut pushed = false;
@@ -1844,7 +1844,7 @@ impl Game<'_> {
             .map(|c| CartSound {
                 id: c.id,
                 position: [c.position.x, c.position.y, c.position.z],
-                // Vec3.dusktalDistance.
+                // Vec3.horizontalDistance.
                 speed: (c.velocity.x * c.velocity.x + c.velocity.z * c.velocity.z).sqrt(),
             })
             .collect();
@@ -2984,7 +2984,7 @@ mod tnt_impact_tests {
     #[ignore = "daily"]
     fn a_cart_on_a_slope_presses_a_plate_at_its_temporary_position() {
         // OldMinecartBehavior.moveAlongTrack places the cart at the rail's top
-        // height, moves it dusktally (Entity.move records the step) and settles
+        // height, moves it horizontally (Entity.move records the step) and settles
         // it on the slope; the tick's applyEffectsFromBlocks still sweeps the step.
         let mut resources = None;
         let mut game = crate::game::game_tests::tests::server_game(&mut resources);

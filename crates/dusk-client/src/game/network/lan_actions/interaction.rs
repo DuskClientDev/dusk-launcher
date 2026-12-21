@@ -872,10 +872,10 @@ impl Game<'_> {
             }
         };
         let d = [centre[0] - eye[0], centre[1] - eye[1], centre[2] - eye[2]];
-        let dusktal = (d[0] * d[0] + d[2] * d[2]).sqrt();
+        let horizontal = (d[0] * d[0] + d[2] * d[2]).sqrt();
         self.lan.as_mut()?.hub.guests.update(gi, |g| {
             g.yaw = (-d[0].atan2(d[2])).to_degrees() as f32;
-            g.pitch = (-d[1].atan2(dusktal)).to_degrees() as f32;
+            g.pitch = (-d[1].atan2(horizontal)).to_degrees() as f32;
         });
         Some((centre, eye))
     }

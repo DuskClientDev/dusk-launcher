@@ -18,7 +18,7 @@ use dusk_core::geometry::{Aabb, Vec3};
 use dusk_protocol::entity_data::Value;
 use mod_api::{EntityRef, Pose};
 
-/// `EntityDimensions.makeBoundingBox(Vec3)`: centred dusktally on `position`,
+/// `EntityDimensions.makeBoundingBox(Vec3)`: centred horizontally on `position`,
 /// rising `height` from `position.y`.
 pub(in crate::game) fn make_bounding_box(position: Vec3, width: f32, height: f32) -> Aabb {
     let half = f64::from(width) / 2.0;
@@ -1432,7 +1432,7 @@ mod tests {
                     was_touching_water: false,
                     no_gravity: false,
                     vertical_collision: false,
-                    dusktal_collision: false,
+                    horizontal_collision: false,
                     random: EntityRandom::own(dusk_client::random_source::entity()),
                     support: Default::default(),
                     size_answer: None,

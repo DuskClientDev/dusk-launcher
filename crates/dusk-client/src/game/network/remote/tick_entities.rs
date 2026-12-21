@@ -721,7 +721,7 @@ impl Game<'_> {
                     m.tick_avatar_pose(m.fluids.in_water);
                 }
             }
-            // Squid.aiStep; WalkAnimationState.update from the dusktal distance.
+            // Squid.aiStep; WalkAnimationState.update from the horizontal distance.
             dusk_client::mobs::aquatic::squid_client_step(m, &mut mob_fx);
             let d = (m.position.x - m.previous.x).hypot(m.position.z - m.previous.z) as f32;
             let (target, factor) = if m.species() == dusk_client::mobs::Species::Frog {

@@ -149,7 +149,7 @@ fn parts_grant_and_deny_the_abilities_vanilla_asks_of_an_item_isolated() {
             assert!(std::ptr::eq(granted.as_ref(), again.as_ref()));
             assert_eq!(granted.delay_seconds, 0.0);
             assert_eq!(granted.reductions.len(), 1);
-            assert_eq!(granted.reductions[0].dusktal_angle, 90.0);
+            assert_eq!(granted.reductions[0].horizontal_angle, 90.0);
             drop(granted);
             assert_eq!(game.use_duration(&sword), 72_000);
             assert_eq!(game.item_use_animation(&sword), UseAnimation::Block);

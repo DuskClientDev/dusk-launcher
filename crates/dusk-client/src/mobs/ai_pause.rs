@@ -2,7 +2,7 @@
 //! more `LivingEntity.isImmobile` reason, read once at the AI step. The AI
 //! step (`serverAiStep`: the Brain or the goal and target selectors,
 //! navigation and controls) is skipped and `aiStep` zeroes the jump flag and
-//! the dusktal inputs; here the vertical input goes too, as a flying
+//! the horizontal inputs; here the vertical input goes too, as a flying
 //! mob's controls can leave it set, and the navigation timeout's clock is
 //! held so a resume does not count the pause. The path, move target, target,
 //! goals and memories are left as they are. Vanilla never pauses: an

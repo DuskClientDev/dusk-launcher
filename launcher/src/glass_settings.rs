@@ -19,7 +19,7 @@ pub(super) const SECTION_COUNT: usize = SECTIONS.len();
 
 /// The list's entries: name and icon. The settings sections, in the mockup's order.
 const SECTIONS: [(&str, &str); 11] = [
-    ("General", "sliders-dusktal"),
+    ("General", "sliders-horizontal"),
     ("Appearance", "color-picker"),
     ("Accounts", "user"),
     ("Skins", "user"),

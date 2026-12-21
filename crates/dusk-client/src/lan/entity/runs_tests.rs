@@ -23,7 +23,7 @@ fn entity(id: i32, kind: &str, at: [f64; 2]) -> EntityState {
         attributes: Vec::new(),
         precise: false,
         vertical_collision: false,
-        dusktal_collision: false,
+        horizontal_collision: false,
         needs_sync: false,
         sync_position: false,
         stepped: false,

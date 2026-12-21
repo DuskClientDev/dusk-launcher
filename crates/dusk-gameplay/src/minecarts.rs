@@ -171,7 +171,7 @@ pub struct Minecart {
     pub on_rails: bool,
     pub on_ground: bool,
     pub support: dusk_world::ground_support::GroundState,
-    pub dusktal_collision: bool,
+    pub horizontal_collision: bool,
     pub fall_distance: f64,
     /// The squared speed `MinecartTNT.causeFallDamage` blows up with, set by
     /// a landing of three blocks or more and taken by the cart's next tick
@@ -467,7 +467,7 @@ pub fn cart_push_from(feet: Vec3, cart: Vec3) -> Option<(f64, f64)> {
 }
 /// `MinecartFurnace.calculateNewPushAlong`: project the push onto movement.
 pub fn push_along(push: Vec3, movement: Vec3) -> Vec3 {
-    if push.dusktal_distance_squared() > 1.0e-4 && movement.dusktal_distance_squared() > 0.001
+    if push.horizontal_distance_squared() > 1.0e-4 && movement.horizontal_distance_squared() > 0.001
     {
         push.projected_on(movement).normalize().scale(push.length())
     } else {
@@ -621,7 +621,7 @@ impl Minecart {
             on_rails: false,
             on_ground: false,
             support: Default::default(),
-            dusktal_collision: false,
+            horizontal_collision: false,
             fall_distance: 0.0,
             fall_blast: None,
             stuck: Vec3::ZERO,
@@ -689,10 +689,10 @@ impl Minecart {
             Vec3::new(p.x + w, p.y + f64::from(height), p.z + w),
         )
     }
-    /// The dusktal speed as `sqrt(x * x + z * z)`: `hypot` rounds differently in the last
+    /// The horizontal speed as `sqrt(x * x + z * z)`: `hypot` rounds differently in the last
     /// bit when both components are set (a cart on a curve or a diagonal push).
-    pub fn dusktal(&self) -> f64 {
-        self.velocity.dusktal_distance()
+    pub fn horizontal(&self) -> f64 {
+        self.velocity.horizontal_distance()
     }
     /// `AbstractContainerMenu.getRedstoneSignalFromContainer` of `slots`.
     pub fn container_signal(slots: &[Option<ItemStack>], items: &Items) -> i32 {
@@ -971,8 +971,8 @@ pub fn cart_is_destroyed(creative: bool, damage: f32, ignites_tnt: bool) -> bool
 
 /// `MinecartTNT.tick`'s collision detonation: a cart still moving at a tenth
 /// of a block a tick or more when a block stops it blows up.
-pub fn tnt_ignites_by_collision(dusktal_collision: bool, speed_sqr: f64) -> bool {
-    dusktal_collision && speed_sqr >= 0.009_999_999_776_482_582
+pub fn tnt_ignites_by_collision(horizontal_collision: bool, speed_sqr: f64) -> bool {
+    horizontal_collision && speed_sqr >= 0.009_999_999_776_482_582
 }
 
 /// NewMinecartBehavior's `(float) (Math.atan2(y, x) * 180.0 / Math.PI)` before
@@ -1010,21 +1010,21 @@ impl dusk_client::entity_rules::EntityRules for Minecart {
 }
 
 #[cfg(test)]
-mod dusktal_speed_tests {
+mod horizontal_speed_tests {
     use super::{CartKind, Minecart};
     use dusk_core::geometry::Vec3;
 
     /// Both components set: `sqrt(x * x + z * z)` is 1.5538481772378294 here. `hypot` depends on
     /// the platform's libm: glibc's gives 1.5538481772378296, so this catches it on Linux only.
     #[test]
-    fn a_carts_dusktal_speed_is_the_square_root_of_the_summed_squares() {
+    fn a_carts_horizontal_speed_is_the_square_root_of_the_summed_squares() {
         let mut cart = Minecart::new(1, CartKind::Rideable, Vec3::ZERO);
         let (x, z) = (0.9948098104480063_f64, 1.1936488591464942_f64);
         cart.velocity = Vec3::new(x, 0.0, z);
         assert_eq!(
-            cart.dusktal().to_bits(),
+            cart.horizontal().to_bits(),
             (x * x + z * z).sqrt().to_bits()
         );
-        assert_eq!(cart.dusktal(), 1.5538481772378294);
+        assert_eq!(cart.horizontal(), 1.5538481772378294);
     }
 }

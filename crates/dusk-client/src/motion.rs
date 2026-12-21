@@ -683,7 +683,7 @@ impl PlayerMotion {
             self.velocity = movement;
         }
     }
-    /// `Player.isSweepAttack`, using the resident player's known dusktal velocity.
+    /// `Player.isSweepAttack`, using the resident player's known horizontal velocity.
     pub fn is_sweep_attack(&self, strength: f32, critical: bool, sword: bool) -> bool {
         let movement = self.velocity;
         let limit = f64::from(self.speed) * 2.5;
@@ -1069,8 +1069,8 @@ impl PlayerMotion {
             shallow_water: in_water && !under_water,
             fall_flying: self.fall_flying,
             on_ground: self.ground.on_ground,
-            dusktal_collision: self.collision.dusktal,
-            minor_dusktal_collision: self.collision.minor,
+            horizontal_collision: self.collision.horizontal,
+            minor_horizontal_collision: self.collision.minor,
             slow_item: self.item_use_slows_sprint,
             moving_slowly: self.moving_slowly_in(in_water),
             in_water,
@@ -1706,11 +1706,11 @@ impl MotionWorld<'_, '_, '_> {
         p.move_vector = [0.0, 0.0];
         p.applied_input = [0.0, 0.0];
         p.ground.on_ground = true;
-        p.ground.dusktal_collision = false;
+        p.ground.horizontal_collision = false;
         p.ground.on_ground_no_blocks = false;
         p.ground.supporting_block = Some(supporting);
         p.collision = dusk_world::entity_move::CollisionFlags {
-            dusktal: false,
+            horizontal: false,
             vertical: true,
             below: true,
             minor: false,
@@ -2051,7 +2051,7 @@ impl MotionWorld<'_, '_, '_> {
             p.spin_hit = Some(id);
             p.auto_spin_attack_ticks = 0;
             p.velocity = p.velocity.scale(-0.2);
-        } else if p.collision.dusktal {
+        } else if p.collision.horizontal {
             p.auto_spin_attack_ticks = 0;
         }
     }
@@ -2285,7 +2285,7 @@ impl MotionWorld<'_, '_, '_> {
                     )
                     .map_err(|e| e.to_string())?;
             }
-            // SlimeBlock.stepOn: a slow walk on slime drags the dusktal
+            // SlimeBlock.stepOn: a slow walk on slime drags the horizontal
             // speed (the client moves its own player, so not the server's copy).
             if slime && !damage_only && !self.player.shift_key_down {
                 let abs_delta_y = self.player.velocity.y.abs();
@@ -2774,7 +2774,7 @@ impl MotionWorld<'_, '_, '_> {
         Ok(())
     }
     /// `PowderSnowBlock.entityInside`'s server particle: one snowflake at
-    /// the top of `p` when the player moved dusktally this tick.
+    /// the top of `p` when the player moved horizontally this tick.
     fn powder_snow_snowflake(&mut self, p: BlockPos) {
         if !self.feet_in_powder_snow() {
             return;
@@ -2827,9 +2827,9 @@ impl MotionWorld<'_, '_, '_> {
         // LivingEntity.handleFallFlyingCollisions: the fall-damage sound plays
         // on both sides (a glider's own travel is client-side, and the sound
         // must reach its own ears, #8906), only the server hurts, and it
-        // compares the dusktal speed before `updateFallFlyingMovement`
+        // compares the horizontal speed before `updateFallFlyingMovement`
         // with the delta `Entity.move` leaves (the collided axes zeroed).
-        if self.player.collision.dusktal {
+        if self.player.collision.horizontal {
             let v = self.player.velocity;
             let after_h = (v.x * v.x + v.z * v.z).sqrt();
             let dmg = fly_into_wall_damage(move_h, after_h);
@@ -3027,7 +3027,7 @@ impl MotionWorld<'_, '_, '_> {
     }
 
     /// `LocalPlayer.move`: the move, then `updateAutoJump` with the float
-    /// dusktal displacement. The gate is this invocation's (arismoko/dusk#2414), armed
+    /// horizontal displacement. The gate is this invocation's (arismoko/dusk#2414), armed
     /// here before the move's own handling, no-physics included.
     pub fn move_self(&mut self, gate: &mut MoveGate, movement: Vec3) -> Result<()> {
         crate::move_gate::arm(
@@ -3294,14 +3294,14 @@ impl EntityMoveWorld for MotionWorld<'_, '_, '_> {
     fn set_on_ground_with_movement(
         &mut self,
         below: bool,
-        dusktal: bool,
+        horizontal: bool,
         movement: Vec3,
     ) -> Result<()> {
         let position = self.player.position;
         let bounds = self.player.bounds();
         if let Some(supporting) = self.try_flat_unit_cube_support(below, position, bounds) {
             self.player.ground.on_ground = below;
-            self.player.ground.dusktal_collision = dusktal;
+            self.player.ground.horizontal_collision = horizontal;
             self.player.ground.on_ground_no_blocks = false;
             self.player.ground.supporting_block = Some(supporting);
             return Ok(());
@@ -3314,17 +3314,17 @@ impl EntityMoveWorld for MotionWorld<'_, '_, '_> {
         };
         self.player.ground.set_with_movement(
             below,
-            dusktal,
+            horizontal,
             bounds,
             Some(movement),
             |bounds| find_supporting_block(&mut collisions, context, position, bounds, 1_000_000),
         )?;
         Ok(())
     }
-    /// `LocalPlayer.isDusktalCollisionMinor`: the move that hit a wall was
+    /// `LocalPlayer.isHorizontalCollisionMinor`: the move that hit a wall was
     /// within 8 degrees of the direction the input asked for.
-    fn minor_dusktal_collision(&mut self, movement: Vec3) -> Result<bool> {
-        Ok(dusktal_collision_minor(
+    fn minor_horizontal_collision(&mut self, movement: Vec3) -> Result<bool> {
+        Ok(horizontal_collision_minor(
             self.player.yaw,
             self.player.applied_input,
             movement,
@@ -3707,8 +3707,8 @@ impl LivingMotionWorld for MotionWorld<'_, '_, '_> {
     }
 }
 
-/// `LocalPlayer.isDusktalCollisionMinor` for the input `[xxa, zza]`.
-fn dusktal_collision_minor(yaw: f32, input: [f32; 2], movement: Vec3) -> bool {
+/// `LocalPlayer.isHorizontalCollisionMinor` for the input `[xxa, zza]`.
+fn horizontal_collision_minor(yaw: f32, input: [f32; 2], movement: Vec3) -> bool {
     let rad = yaw * (std::f32::consts::PI / 180.0);
     let sin = f64::from(dusk_core::geometry::trig::sin(f64::from(rad)));
     let cos = f64::from(dusk_core::geometry::trig::cos(f64::from(rad)));

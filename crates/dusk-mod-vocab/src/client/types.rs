@@ -212,7 +212,7 @@ pub struct Camera {
     pub eye_height: f32,
     /// The fraction of the current tick elapsed, 0 to 1.
     pub partial_tick: f32,
-    /// The dusktal rotation in degrees.
+    /// The horizontal rotation in degrees.
     pub yaw: f32,
     /// The vertical rotation in degrees; negative looks up.
     pub pitch: f32,
@@ -237,7 +237,7 @@ pub struct Camera {
 pub struct ClientInputOptions {
     /// Mouse sensitivity, normally between 0 and 1.
     pub sensitivity: f32,
-    /// Whether dusktal mouse movement is inverted.
+    /// Whether horizontal mouse movement is inverted.
     pub invert_x: bool,
     /// Whether vertical mouse movement is inverted.
     pub invert_y: bool,
@@ -382,7 +382,7 @@ pub struct ClientAudioOptions {
 pub enum ClientOption {
     /// Mouse sensitivity, normally between 0 and 1.
     Sensitivity,
-    /// Whether dusktal mouse movement is inverted.
+    /// Whether horizontal mouse movement is inverted.
     InvertX,
     /// Whether vertical mouse movement is inverted.
     InvertY,
@@ -1301,7 +1301,7 @@ pub struct ControllerLookInput {
     pub deadzone: f32,
     /// Applied controller look sensitivity on a 0–1 scale (0.5 is the default).
     pub sensitivity: f32,
-    /// Whether the applied settings invert the dusktal axis.
+    /// Whether the applied settings invert the horizontal axis.
     pub invert_x: bool,
     /// Whether the applied settings invert the vertical axis.
     pub invert_y: bool,

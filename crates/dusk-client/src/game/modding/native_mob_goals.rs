@@ -379,7 +379,7 @@ impl Game<'_> {
             GoalSpec::LookAtPlayer {
                 range,
                 probability,
-                only_dusktal,
+                only_horizontal,
                 mobs,
                 only,
             } => {
@@ -400,7 +400,7 @@ impl Game<'_> {
                     LookAtPlayer::new(*range)
                 };
                 g.probability = *probability;
-                g.only_dusktal = *only_dusktal;
+                g.only_horizontal = *only_horizontal;
                 g.only = only;
                 Some(Box::new(g))
             }

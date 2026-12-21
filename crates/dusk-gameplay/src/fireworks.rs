@@ -1,5 +1,5 @@
 //! Firework rocket state (`FireworkRocketEntity`): the fields, loading from and saving to NBT, the
-//! 1.15 dusktal acceleration and 0.04 lift of one move, and the item's default flight. Launching,
+//! 1.15 horizontal acceleration and 0.04 lift of one move, and the item's default flight. Launching,
 //! blasts and the client explosion stay in `dusk-client`.
 use dusk_client::{
     collisions::SceneCollisions, entity_nbt::RocketNbt, items::ItemStack, mobs::Who,
@@ -49,9 +49,9 @@ pub struct Rocket {
     /// the one it was loaded with, until it moves).
     pub on_ground: bool,
     pub support: dusk_world::ground_support::GroundState,
-    /// `Entity.dusktalCollision`: whether the last move was stopped on X
-    /// or Z. `FireworkRocketEntity.tick` uses it to drop dusktal thrust.
-    pub dusktal_collision: bool,
+    /// `Entity.horizontalCollision`: whether the last move was stopped on X
+    /// or Z. `FireworkRocketEntity.tick` uses it to drop horizontal thrust.
+    pub horizontal_collision: bool,
     /// `Projectile.hasBeenShot`: its first tick posts `projectile_shoot`.
     pub has_been_shot: bool,
     /// `Projectile.canBreak`: the decoded adventure-mode break predicate,
@@ -105,7 +105,7 @@ impl Rocket {
             random: dusk_client::projectiles::unique_random(position),
             on_ground: false,
             support: Default::default(),
-            dusktal_collision: false,
+            horizontal_collision: false,
             // The server posts the shot.
             has_been_shot: true,
             can_break: None,
@@ -185,7 +185,7 @@ impl Rocket {
             random: dusk_client::projectiles::unique_random(r.position),
             on_ground: r.on_ground,
             support: Default::default(),
-            dusktal_collision: false,
+            horizontal_collision: false,
             has_been_shot: r.has_been_shot,
             can_break: r.can_break,
             silent: r.silent,
@@ -242,25 +242,25 @@ impl Rocket {
     /// on the next tick).
     pub fn turn_to_shot(&mut self) {
         let v = self.velocity;
-        let dusktal = (v.x * v.x + v.z * v.z).sqrt();
+        let horizontal = (v.x * v.x + v.z * v.z).sqrt();
         let atan2 = dusk_core::geometry::trig::atan2_degrees;
-        self.rotation = [atan2(v.x, v.z), atan2(v.y, dusktal)];
+        self.rotation = [atan2(v.x, v.z), atan2(v.y, horizontal)];
     }
     /// `Projectile.updateRotation`: a fifth of the way from `old` (yaw,
     /// pitch) toward its motion's direction, the short way round.
     pub fn update_rotation(&mut self, old: [f32; 2]) {
         let v = self.velocity;
-        let dusktal = (v.x * v.x + v.z * v.z).sqrt();
+        let horizontal = (v.x * v.x + v.z * v.z).sqrt();
         let atan2 = dusk_core::geometry::trig::atan2_degrees;
         self.rotation = [
             dusk_client::arrows::lerp_rotation(old[0], atan2(v.x, v.z)),
-            dusk_client::arrows::lerp_rotation(old[1], atan2(v.y, dusktal)),
+            dusk_client::arrows::lerp_rotation(old[1], atan2(v.y, horizontal)),
         ];
     }
-    /// `FireworkRocketEntity.tick`: dusktal thrust is 1.0 while the
+    /// `FireworkRocketEntity.tick`: horizontal thrust is 1.0 while the
     /// previous move hit a wall, otherwise 1.15.
-    pub fn dusktal_acceleration(&self) -> f64 {
-        if self.dusktal_collision { 1.0 } else { 1.15 }
+    pub fn horizontal_acceleration(&self) -> f64 {
+        if self.horizontal_collision { 1.0 } else { 1.15 }
     }
     /// The move of a rocket attached to no entity: sped up and rising, or an
     /// angled one's own motion.
@@ -269,9 +269,9 @@ impl Rocket {
             self.velocity
         } else {
             Vec3::new(
-                self.velocity.x * self.dusktal_acceleration(),
+                self.velocity.x * self.horizontal_acceleration(),
                 self.velocity.y + 0.04,
-                self.velocity.z * self.dusktal_acceleration(),
+                self.velocity.z * self.horizontal_acceleration(),
             )
         }
     }
@@ -350,8 +350,8 @@ impl Rocket {
         else {
             return None;
         };
-        let dusktal = (moved.x - wanted.x).abs() > 1e-7 || (moved.z - wanted.z).abs() > 1e-7;
-        self.dusktal_collision = dusktal;
+        let horizontal = (moved.x - wanted.x).abs() > 1e-7 || (moved.z - wanted.z).abs() > 1e-7;
+        self.horizontal_collision = horizontal;
         self.position = Vec3::new(
             self.position.x + moved.x,
             self.position.y + moved.y,

@@ -195,7 +195,7 @@ impl Game<'_> {
         };
         let (xd, zd) = self.extra_knockback_direction();
         let strength = if deals_knockback {
-            // causeExtraKnockback twice: the attacker's own 0.6 dusktal
+            // causeExtraKnockback twice: the attacker's own 0.6 horizontal
             // slowdown and sprint stop with the 0.4 push and with the
             // weapon's Knockback, when there is any.
             let (strength, _) = self.extra_knockback(

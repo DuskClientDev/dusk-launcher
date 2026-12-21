@@ -3,7 +3,7 @@ use dusk_core::geometry::Vec3;
 
 #[test]
 #[ignore = "daily"]
-fn relative_item_teleports_keep_only_relative_dusktal_motion() {
+fn relative_item_teleports_keep_only_relative_horizontal_motion() {
     with_game(|game| {
         game.ui.registries.permission = 4;
         game.spawn_item_own(

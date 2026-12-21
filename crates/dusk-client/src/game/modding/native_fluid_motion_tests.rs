@@ -46,14 +46,14 @@ impl Hooks for LavaSwim {
         assert!(event.deep);
         if lava(event.fluid) {
             assert_eq!(event.acceleration, 0.02);
-            assert_eq!(event.dusktal_drag, 0.5);
+            assert_eq!(event.horizontal_drag, 0.5);
             assert_eq!(event.vertical_drag, 0.5);
             assert!(!event.falling_adjustment);
             assert_eq!(event.extra_gravity_factor, 0.25);
             assert!(event.climb_impulse.is_none());
             if event.fire_resistance {
                 event.acceleration = 0.065;
-                event.dusktal_drag = 0.7;
+                event.horizontal_drag = 0.7;
                 event.vertical_drag = f64::from(0.8_f32);
                 event.falling_adjustment = true;
                 event.extra_gravity_factor = 0.0;

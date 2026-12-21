@@ -153,15 +153,15 @@ impl EntityMoveWorld for World<'_> {
     fn set_on_ground_with_movement(
         &mut self,
         below: bool,
-        dusktal: bool,
+        horizontal: bool,
         v: Vec3,
     ) -> io::Result<()> {
-        self.query(vec(&format!("ground-set {below} {dusktal}"), v))?;
+        self.query(vec(&format!("ground-set {below} {horizontal}"), v))?;
         self.grounded = below;
-        self.flags.dusktal = dusktal;
+        self.flags.horizontal = horizontal;
         Ok(())
     }
-    fn minor_dusktal_collision(&mut self, v: Vec3) -> io::Result<bool> {
+    fn minor_horizontal_collision(&mut self, v: Vec3) -> io::Result<bool> {
         self.query(vec("minor", v))?;
         Ok(self.flag("minor_result"))
     }
@@ -310,7 +310,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Vec3::new(p.x + 0.3, p.y + 1.8, p.z + 0.3),
             ),
             flags: CollisionFlags {
-                dusktal: flag("dusktal"),
+                horizontal: flag("horizontal"),
                 vertical: flag("vertical"),
                 below: flag("below"),
                 minor: flag("minor"),
@@ -337,7 +337,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         writeln!(
             w.out,
             "flags {} {} {} {} {} {} {:016x}",
-            w.flags.dusktal,
+            w.flags.horizontal,
             w.flags.vertical,
             w.flags.below,
             w.flags.minor,

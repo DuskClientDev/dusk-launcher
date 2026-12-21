@@ -11,7 +11,7 @@ use mod_api::{
     BlockKey, EntityRef, ExplodeError, ExplosionInteraction, ExplosionSettings, LevelRef,
 };
 
-/// A position inside the world's dusktal and vertical bounds.
+/// A position inside the world's horizontal and vertical bounds.
 fn in_bounds(at: [f64; 3]) -> bool {
     at.iter().all(|v| v.is_finite())
         && at[0].abs() < 30_000_000.0

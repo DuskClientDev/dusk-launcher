@@ -1,7 +1,7 @@
 //! Where the initial Overworld spawn search starts for a mod's own world preset.
 use crate::Compound;
 
-/// A dusktal search suggestion for one world preset, registered through
+/// A horizontal search suggestion for one world preset, registered through
 /// [`register_preset_spawn_center`](crate::Registrar::register_preset_spawn_center).
 /// The server still finds the final spawn height and a free player position.
 pub trait PresetSpawnCenter: Send + Sync + 'static {

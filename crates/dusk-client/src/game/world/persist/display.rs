@@ -44,7 +44,7 @@ impl Game<'_> {
                     tag,
                     "billboard",
                     "fixed",
-                    &["vertical", "dusktal", "center"],
+                    &["vertical", "horizontal", "center"],
                 ),
             ),
             (

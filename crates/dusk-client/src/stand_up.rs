@@ -180,7 +180,7 @@ impl StandUpLevel<'_, '_> {
         self.within_border(bounds).then_some(position)
     }
     /// `AbstractBedBlock.findStandUpPosition` for a bed whose block is at
-    /// `pos`, facing `forward` (a dusktal step), from `yaw`: beside the
+    /// `pos`, facing `forward` (a horizontal step), from `yaw`: beside the
     /// bed on the side the sleeper faced away from, around it, then on it;
     /// a safe spot first, else any spot (a bunk bed: around it, a block
     /// lower, then on it).

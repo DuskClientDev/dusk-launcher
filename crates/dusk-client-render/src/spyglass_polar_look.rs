@@ -3,7 +3,7 @@
 //!
 //! A yaw turn of `d` degrees at pitch `p` moves the picture sideways by about `d·cos(p)` and
 //! rolls it around the centre by about `d·sin(p)`, so vanilla's equal rates on both axes make
-//! the dusktal look slow down as the pitch climbs. Turning the yaw `1/|cos(p)|` faster puts
+//! the horizontal look slow down as the pitch climbs. Turning the yaw `1/|cos(p)|` faster puts
 //! the sideways motion back, and the roll is left as the only axis that grows with the pitch.
 //!
 //! The scale is held at [`MAX`] because `1/cos` is an infinity at the pole: with the cap the

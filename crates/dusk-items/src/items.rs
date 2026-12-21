@@ -328,7 +328,7 @@ pub const MOD_ITEM_BLOCKS: &str = "dusk-mod-item-blocks.json";
 /// A reduction of `blocks_attacks.damage_reductions`.
 #[derive(Clone, Debug)]
 pub struct BlockReduction {
-    pub dusktal_angle: f32,
+    pub horizontal_angle: f32,
     /// Damage type ids or `#tags`; None blocks every type.
     pub types: Option<Vec<String>>,
     pub base: f32,
@@ -410,7 +410,7 @@ impl BlocksAttacks {
             Some(list) => list
                 .iter()
                 .map(|r| BlockReduction {
-                    dusktal_angle: f(&r["dusktal_blocking_angle"], 90.0),
+                    horizontal_angle: f(&r["horizontal_blocking_angle"], 90.0),
                     types: holder_set(&r["type"]),
                     base: f(&r["base"], 0.0),
                     factor: f(&r["factor"], 0.0),
@@ -418,7 +418,7 @@ impl BlocksAttacks {
                 .collect(),
             // BlocksAttacks.CODEC default: block everything within 90 degrees.
             None => vec![BlockReduction {
-                dusktal_angle: 90.0,
+                horizontal_angle: 90.0,
                 types: None,
                 base: 0.0,
                 factor: 1.0,

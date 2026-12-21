@@ -58,7 +58,7 @@ pub struct IdlePass<'a> {
     /// noted one pass earlier was in the tracker's last pass.
     now: u32,
     /// The players the level's tracker runs for (`Hub::watches`: their
-    /// index), where they are dusktally, and their view distance in blocks:
+    /// index), where they are horizontally, and their view distance in blocks:
     /// the clients that could pair. Sorted by x, so an entity looks only at
     /// the ones within its range along x.
     viewers: Vec<(usize, [f64; 2], i32)>,

@@ -1336,7 +1336,7 @@ fn tooltip_under_position(screen: (f32, f32), rect: [f32; 4], size: (f32, f32)) 
 }
 /// `MenuTooltipPositioner.positionTooltip`: the tooltip's top left with the
 /// pointer at `cursor`, the widget it belongs to at `rect`, and the screen.
-/// `MARGIN` 5 and `MOUSE_OFFSET_X` 12 on the dusktal, and the
+/// `MARGIN` 5 and `MOUSE_OFFSET_X` 12 on the horizontal, and the
 /// `MAX_OVERLAP_WITH_WIDGET` 3 and `MAX_DISTANCE_TO_WIDGET` 5 of the vertical
 /// offset from the widget's top or bottom edge.
 pub fn menu_tooltip_position(

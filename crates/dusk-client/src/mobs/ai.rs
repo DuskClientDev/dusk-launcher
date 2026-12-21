@@ -2173,7 +2173,7 @@ impl crate::block_contact::InsideWalk for MobInside<'_, '_, '_> {
                 let moved = self.m.previous.subtract(self.m.position);
                 if self.w.prop(x, y, z, "age") != Some("0")
                     && crate::gameplay_knobs::berry_bush_pricks(self.m)
-                    && moved.dusktal_distance_squared() > 0.0
+                    && moved.horizontal_distance_squared() > 0.0
                     && (moved.x.abs() >= f64::from(0.003_f32)
                         || moved.z.abs() >= f64::from(0.003_f32))
                 {
@@ -2671,8 +2671,8 @@ fn base_tick_until_breathing(
     // from the mob's random first.
     // `IronGolem.canSpawnSprintParticle`: moving, and a one in five draw, sprinting or not.
     let spawn = if m.species() == Species::IronGolem {
-        let dusktal = m.velocity.x * m.velocity.x + m.velocity.z * m.velocity.z;
-        dusktal > f64::from(2.500_000_3e-7_f32) && m.random.next_int_bound(5).unwrap_or(1) == 0
+        let horizontal = m.velocity.x * m.velocity.x + m.velocity.z * m.velocity.z;
+        horizontal > f64::from(2.500_000_3e-7_f32) && m.random.next_int_bound(5).unwrap_or(1) == 0
     } else {
         m.extra.sprinting && !m.fluids.in_water && !m.fluids.in_lava && m.alive()
     };
@@ -3202,7 +3202,7 @@ fn ai_step(m: &mut Mob, w: &MobWorld, level: &mut DamageLevel<'_>, events: &mut 
     hurt_by_water(m, w, level, events);
     // Spider.tick: climbing while pressed against a wall.
     if m.kind.flags.climber {
-        m.climbing = m.dusktal_collision;
+        m.climbing = m.horizontal_collision;
     }
     ageable_animal_step(m, w, level, events);
     burn_undead(m, w, events);

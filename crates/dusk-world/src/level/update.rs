@@ -30,7 +30,7 @@ pub(crate) const UPDATE_SHAPE_ORDER: [Direction; 6] = [
     Direction::Down,
     Direction::Up,
 ];
-pub(crate) const DUSKTAL: [Direction; 4] = [
+pub(crate) const HORIZONTAL: [Direction; 4] = [
     Direction::North,
     Direction::East,
     Direction::South,
@@ -863,7 +863,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
         if self.level.is_client_side() {
             return;
         }
-        for direction in super::update::DUSKTAL {
+        for direction in super::update::HORIZONTAL {
             let mut relative = rel(pos, direction);
             if !self.level.is_loaded(relative) {
                 continue;

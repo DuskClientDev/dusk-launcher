@@ -414,7 +414,7 @@ mod tests {
             )),
             FVec3::Y
         ));
-        // Around Y: facing the camera dusktally (the camera at the origin, the quad east).
+        // Around Y: facing the camera horizontally (the camera at the origin, the quad east).
         assert!(close(
             normal(orient(
                 Orientation::AroundY,

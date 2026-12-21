@@ -11,7 +11,7 @@ use dusk_core::geometry::trig::Mth;
 use dusk_core::random::RandomSource;
 use dusk_world::move_gate::MoveGate;
 
-/// `Entity.getMotionDirection`: the dusktal step of the yaw
+/// `Entity.getMotionDirection`: the horizontal step of the yaw
 /// (`Direction.fromYRot`: south, west, north, east).
 fn motion_step(yaw: f32) -> [i32; 2] {
     match (yaw / 90.0 + 0.5).floor() as i32 & 3 {
@@ -283,9 +283,9 @@ impl Goal for Jump {
             // Mth.rotLerp(0.2, xRot, 0).
             m.head_pitch += 0.2 * super::living::wrap(0.0 - m.head_pitch);
         } else if v.length() > f64::from(1.0e-5f32) {
-            // `Math.atan2(-vy, dusktalDistance) * 57.2957763671875`.
-            let dusktal = (v.x * v.x + v.z * v.z).sqrt();
-            m.head_pitch = (dusk_core::jmath::atan2(-v.y, dusktal)
+            // `Math.atan2(-vy, horizontalDistance) * 57.2957763671875`.
+            let horizontal = (v.x * v.x + v.z * v.z).sqrt();
+            m.head_pitch = (dusk_core::jmath::atan2(-v.y, horizontal)
                 * f64::from(dusk_core::geometry::trig::RAD_TO_DEG))
                 as f32;
         }
@@ -314,7 +314,7 @@ impl FollowPlayerRidden {
             leading: false,
         }
     }
-    /// `Entity.hasMovedDusktallyRecently` of the rider, and the player's
+    /// `Entity.hasMovedHorizontallyRecently` of the rider, and the player's
     /// own position (its yaw gives the directions).
     fn rider<'a>(&self, cx: &'a Cx) -> Option<&'a super::PlayerView> {
         cx.w.selected_player().filter(|p| {

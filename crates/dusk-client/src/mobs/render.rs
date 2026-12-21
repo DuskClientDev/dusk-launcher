@@ -3906,8 +3906,8 @@ pub fn part_transform(
     scaled_part_transform(m, alpha, camera, data, part, glam::Vec3::ONE)
 }
 /// [`part_transform`] under a layer's own scale before the model's root, as
-/// `CustomHeadLayer.submit` scales by its `Transforms` (`dusktalScale`,
-/// `verticalScale`, `dusktalScale`) before `root().translateAndRotate`.
+/// `CustomHeadLayer.submit` scales by its `Transforms` (`horizontalScale`,
+/// `verticalScale`, `horizontalScale`) before `root().translateAndRotate`.
 pub fn scaled_part_transform(
     m: &Mob,
     alpha: f32,

@@ -2,15 +2,15 @@
 //! Dusk's optional macOS Shift+scroll hotbar fix (MC-266429,
 //! `macosShiftHotbarScrollFix` in `dusk-extras.txt`).
 //!
-//! On macOS, holding Shift turns a vertical wheel scroll into a dusktal one
+//! On macOS, holding Shift turns a vertical wheel scroll into a horizontal one
 //! with the same sign, because the system swaps the axes for scroll views.
-//! Vanilla then negates a dusktal-only scroll, so the hotbar moves
+//! Vanilla then negates a horizontal-only scroll, so the hotbar moves
 //! backwards. When this Dusk fix is enabled (macOS with `dusk-extras`
-//! only), a dusktal-only scroll while Shift is held keeps its sign. Every
+//! only), a horizontal-only scroll while Shift is held keeps its sign. Every
 //! other case keeps vanilla's wheel value.
 
 /// The wheel value passed to the hotbar or the spectator menu for whole steps
-/// `(x, y)`: vertical steps win, and a dusktal-only scroll keeps its sign
+/// `(x, y)`: vertical steps win, and a horizontal-only scroll keeps its sign
 /// when Shift is held and the fix is enabled; otherwise it is negated as in
 /// vanilla.
 #[cfg(any(test, target_os = "macos"))]
@@ -26,13 +26,13 @@ mod tests {
     use super::adjusted_wheel;
 
     #[test]
-    fn macos_shift_fix_inverts_only_the_swapped_dusktal_scroll() {
+    fn macos_shift_fix_inverts_only_the_swapped_horizontal_scroll() {
         // MC-266429: a wheel scroll down is a vertical step of -1. macOS with
-        // Shift held reports it as a dusktal step of -1 instead, and vanilla
-        // negates a dusktal-only scroll, so the slot moves backwards.
+        // Shift held reports it as a horizontal step of -1 instead, and vanilla
+        // negates a horizontal-only scroll, so the slot moves backwards.
         let down = -1;
         let up = 1;
-        // Off by default (and without Shift), vanilla's negated dusktal
+        // Off by default (and without Shift), vanilla's negated horizontal
         // value stands.
         for (shift, enabled) in [(false, true), (true, false), (false, false)] {
             assert_eq!(

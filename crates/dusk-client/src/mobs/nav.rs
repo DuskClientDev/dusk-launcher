@@ -57,9 +57,9 @@ pub struct Navigation {
     pub can_open_doors: bool,
     pub can_pass_doors: bool,
     pub can_walk_over_fences: bool,
-    /// The path finder costs steps by their dusktal distance only
-    /// (`Warden.createNavigation`): see [`Finder::dusktal_step_cost`].
-    pub dusktal_step_cost: bool,
+    /// The path finder costs steps by their horizontal distance only
+    /// (`Warden.createNavigation`): see [`Finder::horizontal_step_cost`].
+    pub horizontal_step_cost: bool,
     pub avoid_sun: bool,
     pub below_surface: bool,
     /// WallClimberNavigation.pathToPosition
@@ -101,7 +101,7 @@ impl Default for Navigation {
             can_open_doors: false,
             can_pass_doors: true,
             can_walk_over_fences: false,
-            dusktal_step_cost: false,
+            horizontal_step_cost: false,
             avoid_sun: false,
             below_surface: false,
             climb_to: None,
@@ -357,7 +357,7 @@ impl Mob {
             (self.ai.nav.max_visited_nodes as f32 * self.ai.nav.max_visited_multiplier) as i32;
         let evaluator = self.ai.nav.evaluator();
         let finder = Finder::new(w, &pm, evaluator)
-            .dusktal_step_cost(self.ai.nav.dusktal_step_cost)
+            .horizontal_step_cost(self.ai.nav.horizontal_step_cost)
             .with_random(&mut self.random);
         let path = finder.find(targets, max_len, reach, max_visited);
         if let Some(p) = &path {

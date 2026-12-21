@@ -356,7 +356,7 @@ impl PrimedTnt {
             );
         }
         // Entity.move's last step: soul sand and honey slow the TNT's
-        // dusktal speed. `blocks` is None only for the isolated unit tests.
+        // horizontal speed. `blocks` is None only for the isolated unit tests.
         if let Some(blocks) = blocks {
             let factor = dusk_client::motion::block_speed_factor_at(
                 world,

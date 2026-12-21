@@ -340,24 +340,24 @@ impl Game<'_> {
                 .is_some_and(|h| with_entity!(self, h, e => e.on_ground())),
         )
     }
-    /// Whether the living entity collided dusktally on its last move
-    /// (`Entity.dusktalCollision`).
-    pub(super) fn entity_dusktal_collision(&self, entity: EntityRef) -> Option<bool> {
+    /// Whether the living entity collided horizontally on its last move
+    /// (`Entity.horizontalCollision`).
+    pub(super) fn entity_horizontal_collision(&self, entity: EntityRef) -> Option<bool> {
         let t = self.native_entity_target(entity)?;
         if let Some(g) = self.native_target_guest(t) {
             return Some(if t == Target::Player {
-                self.player.as_ref()?.collision.dusktal
+                self.player.as_ref()?.collision.horizontal
             } else {
-                g.dusktal_collision
+                g.horizontal_collision
             });
         }
         match t {
-            Target::Player => Some(self.player.as_ref()?.collision.dusktal),
+            Target::Player => Some(self.player.as_ref()?.collision.horizontal),
             Target::Mob(id) => Some(
                 self.mobs
                     .iter()
                     .find(|m| m.id == id && !m.removed)?
-                    .dusktal_collision,
+                    .horizontal_collision,
             ),
             _ => None,
         }
@@ -1091,7 +1091,7 @@ mod tests {
             game.mobs
                 .push(Mob::new(40, kind, Vec3::new(1.5, 64.0, 1.5), 0.0));
             let zombie = game.entity(40).unwrap();
-            assert_eq!(zombie.dusktal_collision(game), Some(false));
+            assert_eq!(zombie.horizontal_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision_below(game), Some(false));
             assert_eq!(zombie.fall_distance(game), Some(0.0));
@@ -1120,19 +1120,19 @@ mod tests {
                     game.mobs = mobs;
                 };
 
-            // Dusktal move into wall at x = 2: dusktalCollision without vertical collision.
+            // Horizontal move into wall at x = 2: horizontalCollision without vertical collision.
             step_mob(
                 game,
                 Vec3::new(1.5, 64.0, 1.5),
                 Vec3::new(0.5, 0.0, 0.0),
                 true,
             );
-            assert_eq!(zombie.dusktal_collision(game), Some(true));
+            assert_eq!(zombie.horizontal_collision(game), Some(true));
             assert_eq!(zombie.vertical_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision_below(game), Some(false));
             assert_eq!(
-                game.entity_dusktal_collision(zombie),
-                zombie.dusktal_collision(game)
+                game.entity_horizontal_collision(zombie),
+                zombie.horizontal_collision(game)
             );
             assert_eq!(
                 game.entity_vertical_collision(zombie),
@@ -1154,7 +1154,7 @@ mod tests {
                 Vec3::new(0.0, 0.5, 0.0),
                 false,
             );
-            assert_eq!(zombie.dusktal_collision(game), Some(false));
+            assert_eq!(zombie.horizontal_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision(game), Some(true));
             assert_eq!(zombie.vertical_collision_below(game), Some(false));
 
@@ -1165,7 +1165,7 @@ mod tests {
                 Vec3::new(0.0, -0.5, 0.0),
                 false,
             );
-            assert_eq!(zombie.dusktal_collision(game), Some(false));
+            assert_eq!(zombie.horizontal_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision_below(game), Some(false));
             let fell = zombie.fall_distance(game).unwrap();
@@ -1190,7 +1190,7 @@ mod tests {
                 Vec3::new(0.5, -0.5, 0.0),
                 false,
             );
-            assert_eq!(zombie.dusktal_collision(game), Some(false));
+            assert_eq!(zombie.horizontal_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision(game), Some(false));
             assert_eq!(zombie.vertical_collision_below(game), Some(false));
         });
@@ -1260,7 +1260,7 @@ mod tests {
                 });
 
                 let player = game.entity(13).unwrap();
-                assert_eq!(player.dusktal_collision(game), Some(false));
+                assert_eq!(player.horizontal_collision(game), Some(false));
                 assert_eq!(player.vertical_collision(game), Some(false));
                 assert_eq!(player.vertical_collision_below(game), Some(false));
                 assert_eq!(player.fall_distance(game), Some(0.0));
@@ -1289,7 +1289,7 @@ mod tests {
 
                 // Open-air fall accumulates `fall_distance` and clears collision flags.
                 send_move(game, [3.0, 65.2, 5.0], 0);
-                assert_eq!(player.dusktal_collision(game), Some(false));
+                assert_eq!(player.horizontal_collision(game), Some(false));
                 assert_eq!(player.vertical_collision(game), Some(false));
                 assert_eq!(player.vertical_collision_below(game), Some(false));
                 assert!((player.fall_distance(game).unwrap() - 0.8).abs() < 1e-6);
@@ -1299,16 +1299,16 @@ mod tests {
                 // (`ServerGamePacketListenerImpl` + `Entity.move`).
                 send_move(game, [3.0, 64.6, 5.0], 0);
                 send_move(game, [3.0, 64.0 - 5.0e-8, 5.0], 1);
-                assert_eq!(player.dusktal_collision(game), Some(false));
+                assert_eq!(player.horizontal_collision(game), Some(false));
                 assert_eq!(player.vertical_collision(game), Some(true));
                 assert_eq!(player.vertical_collision_below(game), Some(true));
                 assert_eq!(player.fall_distance(game), Some(0.0));
 
-                // Dusktal-only move with packet `dusktalCollision` bit (flags = 1 | 2):
-                // `dusktal_collision` becomes true and `vertical_collision*` stay preserved
+                // Horizontal-only move with packet `horizontalCollision` bit (flags = 1 | 2):
+                // `horizontal_collision` becomes true and `vertical_collision*` stay preserved
                 // (`ServerPlayer.isLocalInstanceAuthoritative() == false`).
                 send_move(game, [3.2, 64.0 - 5.0e-8, 5.0], 3);
-                assert_eq!(player.dusktal_collision(game), Some(true));
+                assert_eq!(player.horizontal_collision(game), Some(true));
                 assert_eq!(player.vertical_collision(game), Some(true));
                 assert_eq!(player.vertical_collision_below(game), Some(true));
 
@@ -1316,7 +1316,7 @@ mod tests {
                 cancel_moves.store(true, Ordering::Relaxed);
                 send_move(game, [3.2, 64.4, 5.0], 0);
                 cancel_moves.store(false, Ordering::Relaxed);
-                assert_eq!(player.dusktal_collision(game), Some(true));
+                assert_eq!(player.horizontal_collision(game), Some(true));
                 assert_eq!(player.vertical_collision(game), Some(true));
                 assert_eq!(player.vertical_collision_below(game), Some(true));
 
@@ -1325,7 +1325,7 @@ mod tests {
                 let during_turn = game
                     .as_guest(13, |g| {
                         (
-                            player.dusktal_collision(g),
+                            player.horizontal_collision(g),
                             player.vertical_collision(g),
                             player.vertical_collision_below(g),
                             player.fall_distance(g),
@@ -1338,14 +1338,14 @@ mod tests {
                 );
 
                 // Spectator mode (`noPhysics`) moves freely through stone and clears
-                // `vertical_collision*` (`Entity.move`), while `dusktal_collision` follows
-                // `packet.dusktalCollision()` (`setOnGroundWithMovement`).
+                // `vertical_collision*` (`Entity.move`), while `horizontal_collision` follows
+                // `packet.horizontalCollision()` (`setOnGroundWithMovement`).
                 game.lan.as_mut().unwrap().hub.update_guest(13, |g| {
                     g.awaiting_teleport = None;
                     g.game_mode = 3;
                 });
                 send_move(game, [3.4, 63.5, 5.0], 0);
-                assert_eq!(player.dusktal_collision(game), Some(false));
+                assert_eq!(player.horizontal_collision(game), Some(false));
                 assert_eq!(player.vertical_collision(game), Some(false));
                 assert_eq!(player.vertical_collision_below(game), Some(false));
 
@@ -1353,12 +1353,12 @@ mod tests {
                 game.lan.as_mut().unwrap().hub.update_guest(13, |g| {
                     g.dead = true;
                     g.health = 0.0;
-                    g.dusktal_collision = true;
+                    g.horizontal_collision = true;
                     g.vertical_collision = true;
                     g.vertical_collision_below = true;
                 });
                 game.guest_respawn(13);
-                assert_eq!(player.dusktal_collision(game), Some(false));
+                assert_eq!(player.horizontal_collision(game), Some(false));
                 assert_eq!(player.vertical_collision(game), Some(false));
                 assert_eq!(player.vertical_collision_below(game), Some(false));
             });
@@ -1398,7 +1398,7 @@ mod tests {
 
             for id in [111, 112, 200] {
                 let handle = game.entity(id).unwrap();
-                assert_eq!(handle.dusktal_collision(game), None);
+                assert_eq!(handle.horizontal_collision(game), None);
                 assert_eq!(handle.vertical_collision(game), None);
                 assert_eq!(handle.vertical_collision_below(game), None);
                 assert_eq!(handle.fall_distance(game), None);
@@ -1413,9 +1413,9 @@ mod tests {
                 .clone();
             game.mobs.push(Mob::new(40, kind, Vec3::ZERO, 0.0));
             let zombie = game.entity(40).unwrap();
-            assert_eq!(zombie.dusktal_collision(game), Some(false));
+            assert_eq!(zombie.horizontal_collision(game), Some(false));
             game.mobs.clear();
-            assert_eq!(zombie.dusktal_collision(game), None);
+            assert_eq!(zombie.horizontal_collision(game), None);
             assert_eq!(zombie.vertical_collision(game), None);
             assert_eq!(zombie.vertical_collision_below(game), None);
             assert_eq!(zombie.fall_distance(game), None);
@@ -1431,7 +1431,7 @@ mod tests {
             remote.profile = 42;
             game.player = Some(PlayerMotion::new(game.motion, Vec3::ZERO).unwrap());
             let local = game.entity(7).unwrap();
-            assert_eq!(local.dusktal_collision(game), None);
+            assert_eq!(local.horizontal_collision(game), None);
             assert_eq!(local.vertical_collision(game), None);
             assert_eq!(local.vertical_collision_below(game), None);
             assert_eq!(local.fall_distance(game), None);

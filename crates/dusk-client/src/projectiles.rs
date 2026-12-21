@@ -597,7 +597,7 @@ pub trait ProjectileWorld {
 /// off the ground, below the block's top, falling faster than -0.08 by
 /// `getOldDeltaY` (the motion as before an `Entity` gravity step, whatever the
 /// entity's own gravity) and outside its inset shape, it slides at
-/// `getNewDeltaY(-0.05)`, its dusktal scaled by `-0.05 / getOldDeltaY`
+/// `getNewDeltaY(-0.05)`, its horizontal scaled by `-0.05 / getOldDeltaY`
 /// below -0.13. The new motion, or None; the caller resets the fall. The
 /// slide's sound and entity event 53 are not a projectile's
 /// (`doesEntityDoHoneyBlockSlideEffects`).
@@ -1581,9 +1581,9 @@ impl Projectile {
         if v.x * v.x + v.y * v.y + v.z * v.z == 0.0 {
             return;
         }
-        let dusktal = (v.x * v.x + v.z * v.z).sqrt();
+        let horizontal = (v.x * v.x + v.z * v.z).sqrt();
         let y_rot = dusk_core::geometry::trig::atan2_degrees(v.z, v.x) + 90.0;
-        let x_rot = dusk_core::geometry::trig::atan2_degrees(dusktal, v.y) - 90.0;
+        let x_rot = dusk_core::geometry::trig::atan2_degrees(horizontal, v.y) - 90.0;
         // Shift the old angles by whole turns so the lerp takes the shortest
         // way; the shifted old angles are what rendering interpolates from.
         while x_rot - self.previous_pitch < -180.0 {
@@ -1621,7 +1621,7 @@ impl Projectile {
     fn turn_towards_movement(&mut self) {
         use dusk_core::geometry::trig::atan2_degrees;
         let v = self.velocity;
-        let x_rot = atan2_degrees(v.y, v.dusktal_distance());
+        let x_rot = atan2_degrees(v.y, v.horizontal_distance());
         let y_rot = atan2_degrees(v.x, v.z);
         self.pitch = crate::arrows::lerp_rotation(self.previous_pitch, x_rot);
         self.yaw = crate::arrows::lerp_rotation(self.previous_yaw, y_rot);
@@ -2646,7 +2646,7 @@ mod tests {
     }
     /// `HoneyBlock.entityInside` from `applyEffectsFromBlocks`: a snowball
     /// falling beside honey, 0.6 east of its centre (outside the inset shape,
-    /// inside the cell), slides at `getNewDeltaY(-0.05)`, its dusktal
+    /// inside the cell), slides at `getNewDeltaY(-0.05)`, its horizontal
     /// scaled by `-0.05 / getOldDeltaY`, and its fall resets. A slow one, and
     /// one beyond the block's cell, keep their motion. Expected values from
     /// the official 26.3 server (`projectile honey slide` harness group).

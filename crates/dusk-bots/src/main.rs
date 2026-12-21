@@ -700,7 +700,7 @@ const FAR_MAX: u32 = 1024;
 const ATTACK_COOLDOWN_TICKS: u32 = 5;
 /// How far, in blocks, a fight bot strikes (the survival entity interaction range is 3).
 const ATTACK_REACH: f64 = 2.5;
-/// A fight bot walks up to this dusktal distance, so it does not stand inside its target.
+/// A fight bot walks up to this horizontal distance, so it does not stand inside its target.
 const CLOSE_IN: f64 = 1.5;
 /// Walking speed in blocks a tick.
 const FIGHT_STEP: f64 = 0.215;
@@ -867,11 +867,11 @@ fn fight_tick(
 /// Walk toward `at`, stopping `CLOSE_IN` short of it.
 fn fight_step(pos: &mut [f64; 3], at: [f64; 3]) {
     let (dx, dz) = (at[0] - pos[0], at[2] - pos[2]);
-    let dusktal = dx.hypot(dz);
-    if dusktal > CLOSE_IN {
-        let step = FIGHT_STEP.min(dusktal - CLOSE_IN);
-        pos[0] += dx / dusktal * step;
-        pos[2] += dz / dusktal * step;
+    let horizontal = dx.hypot(dz);
+    if horizontal > CLOSE_IN {
+        let step = FIGHT_STEP.min(horizontal - CLOSE_IN);
+        pos[0] += dx / horizontal * step;
+        pos[2] += dz / horizontal * step;
     }
 }
 

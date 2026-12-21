@@ -679,7 +679,7 @@ impl Game<'_> {
         if no_physics {
             if let EntityHandle::Mob(i) = handle {
                 let mob = &mut self.mobs[i];
-                mob.dusktal_collision = false;
+                mob.horizontal_collision = false;
                 mob.vertical_collision = false;
                 mob.vertical_collision_below = false;
             }
@@ -780,7 +780,7 @@ impl Game<'_> {
         if let EntityHandle::Mob(i) = handle {
             let mob = &mut self.mobs[i];
             mob.supporting = ground.supporting_block.map(|b| [b.x, b.y, b.z]);
-            mob.dusktal_collision = (movement.x - moved.x).abs() >= f64::from(1.0e-5_f32)
+            mob.horizontal_collision = (movement.x - moved.x).abs() >= f64::from(1.0e-5_f32)
                 || (movement.z - moved.z).abs() >= f64::from(1.0e-5_f32);
             mob.vertical_collision = movement.y != moved.y;
             mob.vertical_collision_below = below;
@@ -789,7 +789,7 @@ impl Game<'_> {
             self.write_entity_displacement(handle, id, &mut gate, moved);
         }
         if let EntityHandle::Mob(i) = handle {
-            if self.mobs[i].dusktal_collision || movement.y != moved.y {
+            if self.mobs[i].horizontal_collision || movement.y != moved.y {
                 self.restitute_mob_move(i, movement, moved);
             }
         } else {
@@ -838,14 +838,14 @@ impl Game<'_> {
             match target {
                 MoveWho::Entity(EntityHandle::Mob(i)) => {
                     let mob = &mut self.mobs[i];
-                    mob.dusktal_collision = false;
+                    mob.horizontal_collision = false;
                     mob.vertical_collision = false;
                     mob.vertical_collision_below = false;
                 }
                 MoveWho::Guest(conn) => {
                     if let Some(host) = self.lan.as_mut() {
                         host.hub.update_guest(conn, |g| {
-                            g.dusktal_collision = false;
+                            g.horizontal_collision = false;
                             g.vertical_collision = false;
                             g.vertical_collision_below = false;
                             if let Some(m) = g.motion.as_deref_mut() {
@@ -1265,7 +1265,7 @@ impl Game<'_> {
             && self.mobs[i].no_physics
         {
             let mob = &mut self.mobs[i];
-            mob.dusktal_collision = false;
+            mob.horizontal_collision = false;
             mob.vertical_collision = false;
             mob.vertical_collision_below = false;
             if movement != Vec3::ZERO {
@@ -1442,7 +1442,7 @@ impl Game<'_> {
         let MoveWho::Entity(handle) = target else {
             return;
         };
-        // `Mth.equal` dusktally, exact vertically, as `Entity.move` compares.
+        // `Mth.equal` horizontally, exact vertically, as `Entity.move` compares.
         let collided_x = (limited.x - resolved.x).abs() >= 1.0e-5;
         let collided_z = (limited.z - resolved.z).abs() >= 1.0e-5;
         let moved_vertically = limited.y.abs() > 0.0;
@@ -1474,7 +1474,7 @@ impl Game<'_> {
         });
     }
 
-    /// `Entity.move`: which copy updates support on a dusktal push.
+    /// `Entity.move`: which copy updates support on a horizontal push.
     /// Boats follow their driver; living entities have separate simulation rules.
     fn body_authority(&self, handle: EntityHandle) -> Option<bool> {
         match handle {
@@ -1512,18 +1512,18 @@ impl Game<'_> {
     }
 
     /// The end of a block's `Entity.move` push: updates collision flags
-    /// (`dusktalCollision`, `verticalCollision`, `verticalCollisionBelow`)
+    /// (`horizontalCollision`, `verticalCollision`, `verticalCollisionBelow`)
     /// and ground support (`Entity.setOnGroundWithMovement`).
     fn set_pushed_on_ground(&mut self, target: MoveWho, wanted: Vec3, moved: Vec3) {
-        let dusktal = dusk_world::entity_move::dusktal_axis_blocked(wanted.x, moved.x)
-            || dusk_world::entity_move::dusktal_axis_blocked(wanted.z, moved.z);
+        let horizontal = dusk_world::entity_move::horizontal_axis_blocked(wanted.x, moved.x)
+            || dusk_world::entity_move::horizontal_axis_blocked(wanted.z, moved.z);
         let vertical = wanted.y != moved.y;
         let below = vertical && wanted.y < 0.0;
         match target {
             MoveWho::Player => {
                 let (world, collision) = (&self.world, self.collision);
                 if let Some(p) = self.player.as_mut() {
-                    p.collision.dusktal = dusktal;
+                    p.collision.horizontal = horizontal;
                     if wanted.y.abs() > 0.0 || !p.server_copy {
                         p.collision.vertical = vertical;
                         p.collision.below = below;
@@ -1536,7 +1536,7 @@ impl Game<'_> {
                         };
                         let _ = p.ground.set_with_movement(
                             below,
-                            dusktal,
+                            horizontal,
                             bounds,
                             Some(moved),
                             |feet| {
@@ -1563,7 +1563,7 @@ impl Game<'_> {
                 };
                 let vertical_update = (wanted.y.abs() > 0.0).then_some((vertical, below));
                 host.hub.update_guest(conn, |g| {
-                    g.dusktal_collision = dusktal;
+                    g.horizontal_collision = horizontal;
                     if let Some((vertical, below)) = vertical_update {
                         g.vertical_collision = vertical;
                         g.vertical_collision_below = below;
@@ -1573,7 +1573,7 @@ impl Game<'_> {
                     let descending = g.sneaking;
                     let exclusions = g.collision_exclusions.boxes();
                     if let Some(m) = g.motion.as_deref_mut() {
-                        m.collision.dusktal = dusktal;
+                        m.collision.horizontal = horizontal;
                         if let Some((vertical, below)) = vertical_update {
                             m.collision.vertical = vertical;
                             m.collision.below = below;
@@ -1590,7 +1590,7 @@ impl Game<'_> {
                             };
                             let _ = m.ground.set_with_movement(
                                 below,
-                                dusktal,
+                                horizontal,
                                 bounds,
                                 Some(moved),
                                 |feet| {
@@ -1616,14 +1616,14 @@ impl Game<'_> {
                     let authoritative =
                         !self.options.execution_role.is_client() && self.remote.is_none();
                     let mob = &mut self.mobs[i];
-                    mob.dusktal_collision = dusktal;
+                    mob.horizontal_collision = horizontal;
                     if wanted.y.abs() > 0.0 || authoritative {
                         mob.vertical_collision = vertical;
                         mob.vertical_collision_below = below;
                     }
                 }
                 // Entity.move: a non-authoritative copy updates the flag only
-                // on a vertical request, not on a dusktal or zero move.
+                // on a vertical request, not on a horizontal or zero move.
                 if wanted.y == 0.0 && self.body_authority(handle) == Some(false) {
                     return;
                 }
@@ -2120,7 +2120,7 @@ mod order_tests {
     }
 
     /// A primed TNT pushed east by a piston into a stone wall loses its
-    /// dusktal velocity, matching `Entity.move(MoverType.PISTON, …)`
+    /// horizontal velocity, matching `Entity.move(MoverType.PISTON, …)`
     /// restitution even in a chunk that does not tick entities (#12022).
     #[test]
     #[ignore = "daily"]
@@ -2205,7 +2205,7 @@ mod order_tests {
             piston.progress += 0.5;
         }
         game.push_piston_entities(pushes);
-        // The stone wall at x=6 stops the TNT; its dusktal velocity must be zeroed.
+        // The stone wall at x=6 stops the TNT; its horizontal velocity must be zeroed.
         assert!(
             game.tnts[0].velocity.x.abs() < 1.0e-9,
             "TNT velocity.x should be zeroed by the wall, got {:?}",
@@ -3051,7 +3051,7 @@ mod lid_push_tests {
     use dusk_client::mobs::{MobEvent, Species};
     use dusk_core::geometry::{Aabb, Vec3};
 
-    /// The fall is clipped against the blue ice before the dusktal step
+    /// The fall is clipped against the blue ice before the horizontal step
     /// puts the entire box over air. The landing surface still supplies drag.
     #[test]
     #[ignore = "daily"]
@@ -3555,7 +3555,7 @@ mod lid_push_tests {
                 );
             };
 
-            // Dusktal piston push into stone wall at x = 6.
+            // Horizontal piston push into stone wall at x = 6.
             game.world.game_time = 10;
             push_mob(
                 game,
@@ -3563,7 +3563,7 @@ mod lid_push_tests {
                 Vec3::new(0.4, 0.0, 0.0),
                 Direction::East,
             );
-            assert!(game.mobs[mob_idx].dusktal_collision);
+            assert!(game.mobs[mob_idx].horizontal_collision);
             assert!(!game.mobs[mob_idx].vertical_collision);
             assert!(!game.mobs[mob_idx].vertical_collision_below);
 
@@ -3575,7 +3575,7 @@ mod lid_push_tests {
                 Vec3::new(0.0, -0.4, 0.0),
                 Direction::Down,
             );
-            assert!(!game.mobs[mob_idx].dusktal_collision);
+            assert!(!game.mobs[mob_idx].horizontal_collision);
             assert!(game.mobs[mob_idx].vertical_collision);
             assert!(game.mobs[mob_idx].vertical_collision_below);
             assert!(game.mobs[mob_idx].on_ground);
@@ -3584,23 +3584,23 @@ mod lid_push_tests {
             game.mobs[mob_idx].position = Vec3::new(4.5, 200.0, 4.5);
             let area = Aabb::new(Vec3::new(4.0, 200.0, 4.0), Vec3::new(5.0, 201.0, 5.0));
             game.lid_push(Lid::Box, area, Vec3::new(0.0, 0.4, 0.0));
-            assert!(!game.mobs[mob_idx].dusktal_collision);
+            assert!(!game.mobs[mob_idx].horizontal_collision);
             assert!(game.mobs[mob_idx].vertical_collision);
             assert!(!game.mobs[mob_idx].vertical_collision_below);
             assert!(!game.mobs[mob_idx].on_ground);
 
             // `no_physics` clears all three flags in both `move_by_lid` and `move_pushed`.
             game.mobs[mob_idx].no_physics = true;
-            game.mobs[mob_idx].dusktal_collision = true;
+            game.mobs[mob_idx].horizontal_collision = true;
             game.mobs[mob_idx].vertical_collision = true;
             game.mobs[mob_idx].vertical_collision_below = true;
             game.lid_push(Lid::Box, area, Vec3::new(0.0, 0.25, 0.0));
-            assert!(!game.mobs[mob_idx].dusktal_collision);
+            assert!(!game.mobs[mob_idx].horizontal_collision);
             assert!(!game.mobs[mob_idx].vertical_collision);
             assert!(!game.mobs[mob_idx].vertical_collision_below);
 
             game.world.game_time = 12;
-            game.mobs[mob_idx].dusktal_collision = true;
+            game.mobs[mob_idx].horizontal_collision = true;
             game.mobs[mob_idx].vertical_collision = true;
             game.mobs[mob_idx].vertical_collision_below = true;
             push_mob(
@@ -3609,7 +3609,7 @@ mod lid_push_tests {
                 Vec3::new(0.4, 0.0, 0.0),
                 Direction::East,
             );
-            assert!(!game.mobs[mob_idx].dusktal_collision);
+            assert!(!game.mobs[mob_idx].horizontal_collision);
             assert!(!game.mobs[mob_idx].vertical_collision);
             assert!(!game.mobs[mob_idx].vertical_collision_below);
 
@@ -3644,12 +3644,12 @@ mod lid_push_tests {
                 &mut Vec::new(),
             );
             let g = game.lan.as_ref().unwrap().hub.guest(conn).unwrap();
-            assert!(!g.dusktal_collision);
+            assert!(!g.horizontal_collision);
             assert!(g.vertical_collision);
             assert!(g.vertical_collision_below);
             assert!(g.on_ground);
 
-            // Dusktal piston push into wall sets dusktal_collision and preserves vertical_collision*.
+            // Horizontal piston push into wall sets horizontal_collision and preserves vertical_collision*.
             game.world.game_time = 14;
             place_guest(game, [5.5, 200.0, 4.5], true);
             let steps = game.push_step_heights();
@@ -3667,7 +3667,7 @@ mod lid_push_tests {
                 &mut Vec::new(),
             );
             let g = game.lan.as_ref().unwrap().hub.guest(conn).unwrap();
-            assert!(g.dusktal_collision);
+            assert!(g.horizontal_collision);
             assert!(g.vertical_collision);
             assert!(g.vertical_collision_below);
             assert!(g.on_ground);
@@ -3676,7 +3676,7 @@ mod lid_push_tests {
             place_guest(game, [4.5, 200.0, 4.5], true);
             game.lid_push(Lid::Box, area, Vec3::new(0.0, 0.5, 0.0));
             let g = game.lan.as_ref().unwrap().hub.guest(conn).unwrap();
-            assert!(!g.dusktal_collision);
+            assert!(!g.horizontal_collision);
             assert!(g.vertical_collision);
             assert!(!g.vertical_collision_below);
             assert!(!g.on_ground);
@@ -3709,7 +3709,7 @@ mod lid_push_tests {
                 &mut Vec::new(),
             );
             let player = game.player.as_ref().unwrap();
-            assert!(player.collision.dusktal);
+            assert!(player.collision.horizontal);
             assert!(!player.collision.vertical);
             assert!(!player.collision.below);
         });

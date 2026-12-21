@@ -343,18 +343,18 @@ pub trait EntitiesBackend {
     #[access(WorldOnly)]
     fn entity_on_ground(&self, entity: EntityRef) -> Option<bool>;
     /// Side: server.
-    /// Whether the living entity collided dusktally on its last move
-    /// (`Entity.dusktalCollision`): a mob's last move, or a server player's
+    /// Whether the living entity collided horizontally on its last move
+    /// (`Entity.horizontalCollision`): a mob's last move, or a server player's
     /// last accepted movement report (`ServerboundMovePlayerPacket` flags) or
     /// server displacement. `None` on a client, for a stale handle, or for
     /// non-living entities and kinds without move collision tracking.
     #[access(WorldOnly)]
-    fn entity_dusktal_collision(&self, entity: EntityRef) -> Option<bool>;
+    fn entity_horizontal_collision(&self, entity: EntityRef) -> Option<bool>;
     /// Side: server.
     /// Whether the living entity collided vertically on its last move
     /// (`Entity.verticalCollision`): a mob's last move, or a server player's
     /// last accepted movement (updated when moving vertically or spectating,
-    /// preserved across dusktal-only moves as in vanilla). `None` on a
+    /// preserved across horizontal-only moves as in vanilla). `None` on a
     /// client, for a stale handle, or for non-living entities and kinds
     /// without move collision tracking.
     #[access(WorldOnly)]
@@ -364,7 +364,7 @@ pub trait EntitiesBackend {
     /// its last move (`Entity.verticalCollisionBelow`): true when vertical
     /// collision occurred while moving downward. A mob answers from its last
     /// move, and a server player from its last accepted movement (updated when
-    /// moving vertically or spectating, preserved across dusktal-only
+    /// moving vertically or spectating, preserved across horizontal-only
     /// moves as in vanilla). `None` on a client, for a stale handle, or for
     /// non-living entities and kinds without move collision tracking.
     #[access(WorldOnly)]
@@ -482,7 +482,7 @@ pub trait EntitiesBackend {
     #[access(WorldOnly)]
     fn entity_body_yaw(&self, entity: EntityRef) -> Option<f32>;
     /// Side: server.
-    /// The dusktal direction the entity faces (`Entity.getDirection`):
+    /// The horizontal direction the entity faces (`Entity.getDirection`):
     /// `north`, `south`, `east` or `west`.
     #[access(WorldOnly)]
     fn entity_direction(&self, entity: EntityRef) -> Option<&'static str>;
@@ -778,7 +778,7 @@ pub trait EntitiesBackend {
     fn entity_main_arm(&self, entity: EntityRef) -> Option<MainHand>;
     /// Side: server.
     /// The way a painting, item frame or glow item frame faces (`HangingEntity.getDirection`),
-    /// the value `entity_set_hanging_direction` sets. A painting answers only a dusktal
+    /// the value `entity_set_hanging_direction` sets. A painting answers only a horizontal
     /// direction, as it keeps one. None for another kind or a stale handle.
     #[access(WorldOnly)]
     fn entity_hanging_direction(&self, entity: EntityRef) -> Option<Direction>;
@@ -1329,7 +1329,7 @@ pub trait EntitiesBackendMut {
     /// Side: server.
     /// Drops `stack` at the entity's feet, `y_offset` above
     /// (`Entity.spawnAtLocation`), or 0.15 out along a frame or painting's
-    /// dusktal facing (`HangingEntity.spawnAtLocation`), moving as a new item does, with the
+    /// horizontal facing (`HangingEntity.spawnAtLocation`), moving as a new item does, with the
     /// default pickup delay: the item entity. None for an empty stack or an
     /// unknown item, a stale handle, a player in another level, or an item a
     /// mod kept out.
@@ -1506,7 +1506,7 @@ pub trait EntitiesBackendMut {
     /// (`HangingEntity.setDirection`, `ItemFrame.setDirection`): its facing, the yaw and pitch
     /// that follow from it and its bounds, nothing else. Like vanilla it doesn't check that the
     /// entity can still hang there: the next survival check does. A painting takes only a
-    /// dusktal direction (vanilla's `Painting.setDirection` refuses up and down). Clients are
+    /// horizontal direction (vanilla's `Painting.setDirection` refuses up and down). Clients are
     /// told through the entity's data. False for another kind, a vertical direction for a
     /// painting, or a stale handle.
     #[access(WorldOnly)]
@@ -1519,7 +1519,7 @@ pub trait EntitiesBackendMut {
     fn entity_set_item_frame_rotation(&mut self, entity: EntityRef, rotation: u8) -> bool;
     /// Side: server.
     /// Sets a declared general entity's bounding box dimensions (`width` and `height`, in blocks)
-    /// centered dusktally on its feet, overriding its declared type dimensions. Non-finite or
+    /// centered horizontally on its feet, overriding its declared type dimensions. Non-finite or
     /// negative values are refused. Overrides are session-only: they are not saved and revert to
     /// the declared dimensions on reload. False for any other entity kind, a stale handle, or on
     /// a client.

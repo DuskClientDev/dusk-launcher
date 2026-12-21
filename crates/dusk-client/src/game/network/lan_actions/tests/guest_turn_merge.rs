@@ -247,7 +247,7 @@ fn walk(game: &mut Game<'_>, conn: u32, delta: [f64; 3], on_ground: bool) {
             from: g.previous_position,
             to: g.position,
             on_ground,
-            dusktal_collision: false,
+            horizontal_collision: false,
             vertical_collision: false,
             vertical_collision_below: false,
             rests_on_ground: false,
@@ -258,13 +258,13 @@ fn walk(game: &mut Game<'_>, conn: u32, delta: [f64; 3], on_ground: bool) {
     });
 }
 
-/// The packet's `dusktalCollision` claim, carried on the committed move, reaches the
+/// The packet's `horizontalCollision` claim, carried on the committed move, reaches the
 /// server body's `setOnGroundWithMovement`: it is observable on the body's ground state
 /// after the guest tick, so restoring the hardcoded `false` there fails here (the
 /// pending-move test alone only sees the queued move).
 #[test]
 #[ignore = "daily"]
-fn a_guests_dusktal_collision_claim_reaches_its_server_body() {
+fn a_guests_horizontal_collision_claim_reaches_its_server_body() {
     let mut resources = None;
     let (mut game, _received) = game_of(&mut resources, &[(1, "Claimer", 4.5)]);
     for want in [true, false] {
@@ -275,7 +275,7 @@ fn a_guests_dusktal_collision_claim_reaches_its_server_body() {
                 from: g.previous_position,
                 to: g.position,
                 on_ground: true,
-                dusktal_collision: want,
+                horizontal_collision: want,
                 vertical_collision: true,
                 vertical_collision_below: true,
                 rests_on_ground: true,
@@ -287,9 +287,9 @@ fn a_guests_dusktal_collision_claim_reaches_its_server_body() {
         game.tick_guests();
         let guest = &game.lan.as_ref().unwrap().hub.guests[0];
         assert_eq!(
-            guest.motion.as_ref().map(|m| m.ground.dusktal_collision),
+            guest.motion.as_ref().map(|m| m.ground.horizontal_collision),
             Some(want),
-            "dusktal-collision claim {want} on the server body"
+            "horizontal-collision claim {want} on the server body"
         );
     }
 }

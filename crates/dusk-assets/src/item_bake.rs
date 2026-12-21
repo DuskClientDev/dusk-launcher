@@ -330,7 +330,7 @@ fn extrude_masked(
 }
 
 /// `ItemModelGenerator.getSideFaces` + `bakeSideFaces` (26.4): per unique frame, UP
-/// and DOWN edges merge into dusktal runs along their row and LEFT and RIGHT
+/// and DOWN edges merge into horizontal runs along their row and LEFT and RIGHT
 /// edges into vertical runs down their column; identical runs from several frames
 /// dedup (vanilla collects them in a hash set, so their order is unspecified).
 fn side_faces(mask: &SpriteMask, material: &Material, layer: i32) -> Result<Vec<ModelQuad>> {

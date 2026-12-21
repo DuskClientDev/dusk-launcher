@@ -49,7 +49,7 @@ fn cow_state(game: &Game<'_>) -> (bool, f64) {
     (cow.on_ground, cow.velocity.x)
 }
 
-/// The cow's dusktal speed after one tick on stone, `setup` run first.
+/// The cow's horizontal speed after one tick on stone, `setup` run first.
 fn slide(setup: &[&str]) -> f64 {
     let mut resources = None;
     let mut game = game(&mut resources);

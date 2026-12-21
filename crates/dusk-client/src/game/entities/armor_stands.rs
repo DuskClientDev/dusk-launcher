@@ -116,7 +116,7 @@ struct CartShove {
 }
 /// `ArmorStand.pushEntities` for one cart. `None` when the cart is not the
 /// plain rideable kind, the boxes miss, `distanceToSqr` is past 0.2, the
-/// stand is a passenger of the cart, or the dusktal gap is under
+/// stand is a passenger of the cart, or the horizontal gap is under
 /// `1.0E-4F` (where `AbstractMinecart.push` does nothing).
 fn armor_stand_cart_shove(
     stand_pos: Vec3,
@@ -4213,7 +4213,7 @@ mod stand_stuck_tests {
         // Spawned particles queue in the engine until its next tick.
         tick_particles(&mut game);
         // One tick to establish the stuck state before the baseline: a new
-        // stand starts unstuck, so its first move keeps its dusktal
+        // stand starts unstuck, so its first move keeps its horizontal
         // velocity and a velocity-gated snowflake could satisfy the count
         // below even if every stuck tick emitted nothing.
         game.armor_stands[0].velocity.x = 0.3;

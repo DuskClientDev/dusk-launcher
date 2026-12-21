@@ -75,7 +75,7 @@ pub fn move_applies(wanted: Vec3, moved: Vec3) -> bool {
 }
 
 /// `Entity.checkSupportingBlock` for a nonliving body. The caller has applied
-/// the move already, so the retry backs up only the resolved dusktal step.
+/// the move already, so the retry backs up only the resolved horizontal step.
 /// No movement argument is `setOnGround` (e.g. /tp), not a zero-vector move.
 pub fn check_body_support(
     scene: &mut SceneCollisions,
@@ -123,7 +123,7 @@ pub fn body_on_pos(
     }
 }
 
-/// `SlimeBlock.stepOn`: a slow walk or slide on slime drags the dusktal
+/// `SlimeBlock.stepOn`: a slow walk or slide on slime drags the horizontal
 /// speed (`0.4 + |dy| * 0.2`); a fast vertical speed leaves it alone.
 pub fn slime_step_on_scale(velocity_y: f64) -> Option<f64> {
     let abs_delta_y = velocity_y.abs();
@@ -339,8 +339,8 @@ pub struct ItemEntity {
     /// `ServerEntity.isFullPrecisionEncodingRequired` reads it for items, whose
     /// resting position is exact while a 1/4096 delta is not.
     pub vertical_collision: bool,
-    /// `Entity.dusktalCollision`: the last move was stopped on x or z.
-    pub dusktal_collision: bool,
+    /// `Entity.horizontalCollision`: the last move was stopped on x or z.
+    pub horizontal_collision: bool,
     /// `Entity.random`, after the constructor's draws: `moveTowardsClosestSpace`
     /// takes an item's escape speed from it.
     pub random: dusk_core::random::EntityRandom,
@@ -793,7 +793,7 @@ impl ItemEntity {
             speed,
         );
     }
-    /// `ItemEntity.setUnderwaterMovement` / `setUnderLavaMovement`: dusktal
+    /// `ItemEntity.setUnderwaterMovement` / `setUnderLavaMovement`: horizontal
     /// drag is a float (`0.99F` / `0.95F`), and a slow item is lifted by
     /// `5.0E-4F` while slower than `0.06F`.
     fn set_fluid_movement(&mut self, drag: f32) {
@@ -914,7 +914,7 @@ impl ItemEntity {
         stuck
     }
     /// `SlimeBlock.stepOn` for an item on the ground: slow vertical speed
-    /// drags the dusktal speed, on idle ticks too.
+    /// drags the horizontal speed, on idle ticks too.
     fn slime_step_on(
         &mut self,
         world: &World,
@@ -944,7 +944,7 @@ impl ItemEntity {
     /// `PistonMovingBlockEntity.causeBounce` for a dropped item. Vanilla then
     /// runs `Entity.move(MoverType.PISTON)`, which leaves the ground on an
     /// upward push; without that, `ItemEntity.tick` skips movement 3 of 4 ticks
-    /// while `onGround` with no dusktal speed and gravity eats the bounce.
+    /// while `onGround` with no horizontal speed and gravity eats the bounce.
     pub fn piston_slime_bounce(&mut self, movement: Direction) {
         self.velocity = dusk_world::piston_push::bounce_velocity(movement, self.velocity);
         self.on_ground = false;
@@ -3241,10 +3241,10 @@ impl ArmorStand {
     /// LivingEntity.travel (armor stands have no other movement): clamp tiny
     /// velocity components (`LivingEntity.aiStep`), move by the velocity (a
     /// landing stops the fall, `Block.updateEntityMovementAfterFallOn`, and a
-    /// wall collision zeros that dusktal axis), let the blocks it is inside
+    /// wall collision zeros that horizontal axis), let the blocks it is inside
     /// push it (`push`: a bubble column), then in water the 0.8 slowdown and
     /// `getFluidFallingAdjustedMovement`, in air gravity 0.08, ground/air
-    /// dusktal drag (`friction * 0.91`), and the 0.98 vertical drag, so a
+    /// horizontal drag (`friction * 0.91`), and the 0.98 vertical drag, so a
     /// stand at rest on the ground keeps -0.0784 as vanilla's.
     ///
     /// The game runs the fluid push first (`Entity::push_by_fluid`), then
@@ -3339,7 +3339,7 @@ impl ArmorStand {
         // After the climb: powder snow reads the fall `handleOnClimbable` may have forgotten.
         scene.subject = Some(self.powder_snow_subject());
         let mut velocity = wanted;
-        let mut dusktal_collision = false;
+        let mut horizontal_collision = false;
         // The stand's Entity.move goes through the move gate (arismoko/dusk#2414); PR 1a
         // records the movement unchanged.
         let mut gate = crate::move_gate::armed(
@@ -3388,20 +3388,20 @@ impl ArmorStand {
             after_move(self);
             velocity = self.velocity;
             if (wanted.x - moved.x).abs() >= f64::from(1.0e-5_f32) {
-                dusktal_collision = true;
+                horizontal_collision = true;
                 velocity.x = 0.0;
             }
             if moved.y != wanted.y {
                 velocity.y = 0.0;
             }
             if (wanted.z - moved.z).abs() >= f64::from(1.0e-5_f32) {
-                dusktal_collision = true;
+                horizontal_collision = true;
                 velocity.z = 0.0;
             }
         }
         if !gliding
             && medium == StandMedium::Air
-            && dusktal_collision
+            && horizontal_collision
             && on_climbable(self.position)
         {
             velocity.y = 0.2;
@@ -3428,7 +3428,7 @@ impl ArmorStand {
     /// before the shulker and after it when it joined after (the game's
     /// join-order split in `tick_world`), and either way the travel that
     /// follows a push starts from the ground state this move left. Left
-    /// out: the block speed factor on the dusktal speed, the fall
+    /// out: the block speed factor on the horizontal speed, the fall
     /// distance a push down through the air adds, and a slime or bed bounce.
     pub fn shove(
         &mut self,
@@ -3713,7 +3713,7 @@ mod fire_environment_tests {
             on_ground: false,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 0,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -3934,7 +3934,7 @@ mod destroyed_bundle_environment_tests {
             on_ground: false,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 0,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -4047,7 +4047,7 @@ mod merge_tests {
             on_ground: true,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -4339,7 +4339,7 @@ mod world_border_tests {
     use super::*;
 
     /// `Entity.move`'s last step, `getBlockSpeedFactor`: a dropped item sliding
-    /// over soul sand or honey keeps 40% of the dusktal speed it keeps over
+    /// over soul sand or honey keeps 40% of the horizontal speed it keeps over
     /// stone, in the same tick. Skips quietly without the vanilla data (CI has none).
     #[test]
     #[ignore = "daily"]
@@ -4743,7 +4743,7 @@ mod honey_slide_tests {
             on_ground: false,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 10,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -4776,7 +4776,7 @@ mod honey_slide_tests {
     }
 
     #[test]
-    fn a_fast_fall_scales_the_dusktal_speed() {
+    fn a_fast_fall_scales_the_horizontal_speed() {
         let mut item = falling_item(-0.0625, 10.4, 0.5, 0.2, -0.30, -0.1);
         let old = old_delta_y(-0.30);
         assert!(old < -0.13);
@@ -5044,7 +5044,7 @@ mod slime_bounce_tests {
             on_ground: true,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 10,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -6264,7 +6264,7 @@ mod item_destroyed_tests {
             on_ground: false,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 0,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -6553,7 +6553,7 @@ mod dropped_item_light_tests {
             on_ground: false,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 0,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -7821,7 +7821,7 @@ mod orb_lava_shape_tests {
             was_touching_water: false,
             no_gravity: false,
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             random: EntityRandom::own(crate::random_source::entity()),
             support: Default::default(),
             size_answer: None,

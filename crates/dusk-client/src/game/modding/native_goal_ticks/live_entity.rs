@@ -121,8 +121,8 @@ impl GoalCx<'_, '_> {
         Some(self.entity_mob(entity)?.hurt_time)
     }
 
-    pub(super) fn r_entity_dusktal_collision(&self, entity: EntityRef) -> Option<bool> {
-        Some(self.entity_mob(entity)?.dusktal_collision)
+    pub(super) fn r_entity_horizontal_collision(&self, entity: EntityRef) -> Option<bool> {
+        Some(self.entity_mob(entity)?.horizontal_collision)
     }
 
     pub(super) fn r_entity_vertical_collision(&self, entity: EntityRef) -> Option<bool> {

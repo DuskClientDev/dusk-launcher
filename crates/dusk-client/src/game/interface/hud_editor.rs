@@ -16,7 +16,7 @@ use dusk_client::{
 pub(super) struct HudEditor {
     /// The widget held, and where the cursor took it from its top left corner.
     drag: Option<(WidgetId, f32, f32)>,
-    /// The lines the dragged box snapped to: a vertical one at x, a dusktal one at y.
+    /// The lines the dragged box snapped to: a vertical one at x, a horizontal one at y.
     guides: (Option<f32>, Option<f32>),
     /// Opened from the PvP & HUD page: Done goes back there.
     from_options: bool,

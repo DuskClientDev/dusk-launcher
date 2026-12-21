@@ -1379,7 +1379,7 @@ impl Game<'_> {
             0.0,
             h.on_ground,
         ) {
-            let dusktal =
+            let horizontal =
                 (moved.x - wanted.x).abs() > 1.0e-7 || (moved.z - wanted.z).abs() > 1.0e-7;
             h.on_ground = wanted.y < 0.0 && moved.y > wanted.y;
             h.position = Vec3::new(
@@ -1387,7 +1387,7 @@ impl Game<'_> {
                 h.position.y + moved.y,
                 h.position.z + moved.z,
             );
-            if h.state == State::Flying && (h.on_ground || dusktal) {
+            if h.state == State::Flying && (h.on_ground || horizontal) {
                 h.velocity = Vec3::ZERO;
             }
         }
@@ -2442,7 +2442,7 @@ impl Game<'_> {
             0.0,
             on_ground,
         ) {
-            let dusktal =
+            let horizontal =
                 (moved.x - wanted.x).abs() > 1.0e-7 || (moved.z - wanted.z).abs() > 1.0e-7;
             on_ground = wanted.y < 0.0 && moved.y > wanted.y;
             position = Vec3::new(
@@ -2450,7 +2450,7 @@ impl Game<'_> {
                 position.y + moved.y,
                 position.z + moved.z,
             );
-            if state == State::Flying && (on_ground || dusktal) {
+            if state == State::Flying && (on_ground || horizontal) {
                 velocity = Vec3::ZERO;
             }
         }
@@ -2812,7 +2812,7 @@ mod tests {
             on_ground: true,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 0,
             pickup_delay: 0,
             bob_offset: 0.0,

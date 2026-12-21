@@ -6,7 +6,7 @@ pub trait Hooks {
     /// multiple forms of that fluid, `fluid` names the form with the greatest tracked depth.
     #[notes = r#"## Player fluid travel
 
-- **`living_fluid_travel`**: edit acceleration, dusktal and vertical drag, whether to run the fluid falling adjustment, extra gravity as a factor of effective gravity, and the optional vertical climb impulse before drag when colliding dusktally on a climbable block. The body immersion's fluid key distinguishes source and flowing forms. The water lane supplies acceleration and dusktal drag after sprint, water movement efficiency and Dolphin's Grace; vertical drag is vanilla `0.8f32` widened to `f64`, falling adjustment is enabled, extra gravity factor is zero, and climb impulse is `Some(0.2)`. The lava lane supplies acceleration `0.02`, dusktal drag `0.5`, deep/shallow vertical drag `0.5`/water's vertical drag, falling adjustment only in shallow lava, extra gravity factor `0.25`, and no climb impulse. The falling adjustment still respects vanilla's sprint and zero-gravity guards, and the separate ledge escape check still runs. Only the player's existing water/lava travel calls this hook; it does not add a travel lane for custom fluids or change mob travel. Register on both sides and keep the listener pure for replay."#]
+- **`living_fluid_travel`**: edit acceleration, horizontal and vertical drag, whether to run the fluid falling adjustment, extra gravity as a factor of effective gravity, and the optional vertical climb impulse before drag when colliding horizontally on a climbable block. The body immersion's fluid key distinguishes source and flowing forms. The water lane supplies acceleration and horizontal drag after sprint, water movement efficiency and Dolphin's Grace; vertical drag is vanilla `0.8f32` widened to `f64`, falling adjustment is enabled, extra gravity factor is zero, and climb impulse is `Some(0.2)`. The lava lane supplies acceleration `0.02`, horizontal drag `0.5`, deep/shallow vertical drag `0.5`/water's vertical drag, falling adjustment only in shallow lava, extra gravity factor `0.25`, and no climb impulse. The falling adjustment still respects vanilla's sprint and zero-gravity guards, and the separate ledge escape check still runs. Only the player's existing water/lava travel calls this hook; it does not add a travel lane for custom fluids or change mob travel. Register on both sides and keep the listener pure for replay."#]
     #[hook(
         side = "both",
         contract = "listen",
@@ -24,7 +24,7 @@ pub trait Hooks {
         deep: bool,
         fire_resistance: bool,
         acceleration: &mut f32,
-        dusktal_drag: &mut f64,
+        horizontal_drag: &mut f64,
         vertical_drag: &mut f64,
         falling_adjustment: &mut bool,
         extra_gravity_factor: &mut f64,

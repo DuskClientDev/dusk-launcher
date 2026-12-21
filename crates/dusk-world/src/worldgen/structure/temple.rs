@@ -8,7 +8,7 @@ use dusk_core::{
 use std::sync::Mutex;
 use {
     super::{
-        legacy::{DUSKTAL, LegacyPiece, PieceContext, PieceFrame, Result, random_dusktal},
+        legacy::{HORIZONTAL, LegacyPiece, PieceContext, PieceFrame, Result, random_horizontal},
         simple::Scattered,
     },
     dusk_core::bounding_box::BoundingBox,
@@ -21,7 +21,7 @@ pub struct DesertPyramidPiece {
 }
 impl DesertPyramidPiece {
     pub fn new(random: &mut impl RandomSource, west: i32, north: i32) -> Self {
-        let direction = random_dusktal(random);
+        let direction = random_horizontal(random);
         Self {
             base: Scattered::new(west, 64, north, 21, 15, 21, direction),
             placed_chest: Mutex::new([false; 4]),
@@ -313,7 +313,7 @@ impl LegacyPiece for DesertPyramidPiece {
             f.place(c, chiseled, ox, -10, oz)?;
             f.place(c, cut, ox, -11, oz)?;
         }
-        for (i, d) in DUSKTAL.into_iter().enumerate() {
+        for (i, d) in HORIZONTAL.into_iter().enumerate() {
             if !self.placed_chest.lock().unwrap()[i] {
                 let s = d.normal();
                 let placed = f.create_chest(
@@ -458,7 +458,7 @@ pub struct JungleTemplePiece {
 }
 impl JungleTemplePiece {
     pub fn new(random: &mut impl RandomSource, west: i32, north: i32) -> Self {
-        let direction = random_dusktal(random);
+        let direction = random_horizontal(random);
         Self {
             base: Scattered::new(west, 64, north, 12, 10, 15, direction),
             placed: Mutex::new([false; 4]),

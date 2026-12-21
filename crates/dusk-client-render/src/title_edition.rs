@@ -283,7 +283,7 @@ impl Scratch {
     }
 
     /// Uniform 4.0-texel Chebyshev (`L_inf`) silhouette dilation via separable
-    /// dusktal + row-major vertical 1D distance passes.
+    /// horizontal + row-major vertical 1D distance passes.
     fn dilate_chebyshev(&mut self) {
         let (sw, y0, y1) = (self.sw, self.dirty_y0, self.dirty_y1);
         if y0 >= y1 {
@@ -905,7 +905,7 @@ mod tests {
             assert!(
                 (0..LIVE_HEIGHT)
                     .all(|y| px(&out, 0, y)[3] == 0 && px(&out, LIVE_WIDTH - 1, y)[3] == 0),
-                "pose ({yaw}, {pitch}) touched dusktal borders"
+                "pose ({yaw}, {pitch}) touched horizontal borders"
             );
         }
     }

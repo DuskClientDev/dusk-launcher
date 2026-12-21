@@ -4,7 +4,7 @@ use dusk_client::{chunk::Chunk, mobs::Mob};
 use dusk_core::{geometry::Vec3, position::ChunkPos};
 use std::sync::Arc;
 
-fn dusktal(a: Vec3, b: Vec3) -> f64 {
+fn horizontal(a: Vec3, b: Vec3) -> f64 {
     ((a.x - b.x).powi(2) + (a.z - b.z).powi(2)).sqrt()
 }
 
@@ -90,7 +90,7 @@ fn run() {
         let Some(m) = game.mobs.iter().find(|m| m.id == mob) else {
             continue;
         };
-        let (before, after) = (dusktal(from, center), dusktal(m.position, center));
+        let (before, after) = (horizontal(from, center), horizontal(m.position, center));
         if after < before - 20.0 || after < 16.0 {
             walked += 1;
         }

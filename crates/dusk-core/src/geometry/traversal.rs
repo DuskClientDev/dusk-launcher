@@ -115,7 +115,7 @@ pub fn traverse_blocks<T>(
 }
 
 /// As [`traverse_blocks`], but outside `height` visit only the first cell of
-/// each dusktal column. This keeps unloaded-column checks in traversal
+/// each horizontal column. This keeps unloaded-column checks in traversal
 /// order without stepping through arbitrarily long vertical spans of air.
 pub fn traverse_blocks_in_height<T>(
     start: Vec3,

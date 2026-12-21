@@ -7,7 +7,7 @@ use dusk_world::registry::BlockStateId;
 use mod_api::{LevelRef, PlayerRef, PlayerWorldRefusal as Refusal};
 
 /// `BlockPos.asLong` packs x and z in 26 signed bits and y in 12: a value outside wraps.
-const DUSKTAL: std::ops::Range<i32> = -(1 << 25)..(1 << 25);
+const HORIZONTAL: std::ops::Range<i32> = -(1 << 25)..(1 << 25);
 const VERTICAL: std::ops::Range<i32> = -(1 << 11)..(1 << 11);
 
 impl Game<'_> {
@@ -133,7 +133,7 @@ impl Game<'_> {
     ) -> Result<(), Refusal> {
         let conn = self.player_connection(player)?;
         let [x, y, z] = pos;
-        if !(DUSKTAL.contains(&x) && VERTICAL.contains(&y) && DUSKTAL.contains(&z)) {
+        if !(HORIZONTAL.contains(&x) && VERTICAL.contains(&y) && HORIZONTAL.contains(&z)) {
             return Err(Refusal::PositionNotSendable { pos });
         }
         if self.pack.assets.registry.state(state).is_none() {

@@ -260,7 +260,7 @@ impl StripPixels {
         Self::Raw(raw.into_owned())
     }
 }
-/// One dusktal cell chunk of an off-atlas bitmap font sheet, LZ4-compressed when
+/// One horizontal cell chunk of an off-atlas bitmap font sheet, LZ4-compressed when
 /// compression shrinks it so custom HUD/font packs do not keep megabytes of raw RGBA
 /// sheets in RAM.
 struct SheetStrip {
@@ -917,7 +917,7 @@ fn load_bitmap(
     let chunk_cols = (SHEET_CHUNK_RAW_BYTES / cell_bytes.max(1)).clamp(1, SHEET_CHUNK_MAX_CELLS);
     let mut sheet_info: Option<Arc<SheetInfo>> = None;
     for (r, row) in rows.iter().enumerate() {
-        // Dusktal cell chunks per row: large cells stay single-cell strips so
+        // Horizontal cell chunks per row: large cells stay single-cell strips so
         // cold lookups never decompress a whole row, while smaller cells batch up
         // to `SHEET_CHUNK_MAX_CELLS` (<= `SHEET_CHUNK_RAW_BYTES`) for LZ4 ratio.
         let mut row_strip: Option<(usize, Arc<SheetStrip>)> = None;

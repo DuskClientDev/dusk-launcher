@@ -10,7 +10,7 @@
 //! and 26.3, written so that the 26.3 pack generates what the 26.2 pack did:
 //! the hard-coded parts of 26.2 (the beardifier added to the final density,
 //! the deep dark aquifer exclusion, the ore veinifier, the interpolation
-//! cell from `size_dusktal`/`size_vertical`) are spelled out as data.
+//! cell from `size_horizontal`/`size_vertical`) are spelled out as data.
 //! Whatever has no faithful 26.3 form is kept as it is and listed in the
 //! report.
 mod density;
@@ -531,7 +531,7 @@ mod tests {
 
     #[test]
     fn interpolation_cell_comes_from_the_settings() {
-        let settings = json!({"noise": {"min_y": 0, "height": 128, "size_dusktal": 2, "size_vertical": 1},
+        let settings = json!({"noise": {"min_y": 0, "height": 128, "size_horizontal": 2, "size_vertical": 1},
             "noise_router": {}, "surface_rule": {"type": "minecraft:sequence", "sequence": []},
             "default_block": {"Name": "minecraft:stone"}, "default_fluid": {"Name": "minecraft:water",
                 "Properties": {"level": "0"}}, "aquifers_enabled": false, "ore_veins_enabled": false,
@@ -593,7 +593,7 @@ mod tests {
         let rule = json!({"type": "minecraft:condition", "if_true": {"type": "minecraft:biome",
             "biome_is": ["x:b", "x:comment_not_a_biome", "y:other_mods", "minecraft:plains"]},
             "then_run": {"type": "minecraft:block", "result_state": {"Name": "minecraft:dirt"}}});
-        let settings = json!({"noise": {"min_y": -64, "height": 384, "size_dusktal": 1,
+        let settings = json!({"noise": {"min_y": -64, "height": 384, "size_horizontal": 1,
             "size_vertical": 2}, "noise_router": {}, "surface_rule": rule});
         let files = BTreeMap::from([
             (
@@ -619,7 +619,7 @@ mod tests {
 
     #[test]
     fn settings_move_aquifers_veins_and_spawn_target() {
-        let settings = json!({"noise": {"min_y": -64, "height": 384, "size_dusktal": 1, "size_vertical": 2},
+        let settings = json!({"noise": {"min_y": -64, "height": 384, "size_horizontal": 1, "size_vertical": 2},
             "noise_router": {"barrier": 1.0, "fluid_level_floodedness": 2.0, "fluid_level_spread": 3.0,
                 "lava": 4.0, "temperature": "x:t", "vegetation": "x:v", "continents": "x:c",
                 "erosion": "x:e", "depth": "x:d", "ridges": "x:r", "final_density": "x:f",

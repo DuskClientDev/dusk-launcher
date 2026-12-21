@@ -6,7 +6,7 @@ pub struct CanyonShape {
     pub distance_factor: FloatProvider,
     pub thickness: FloatProvider,
     pub width_smoothness: i32,
-    pub dusktal_radius_factor: FloatProvider,
+    pub horizontal_radius_factor: FloatProvider,
     pub vertical_radius_default_factor: f32,
     pub vertical_radius_center_factor: f32,
     pub y_scale: FloatProvider,
@@ -48,7 +48,7 @@ impl CanyonCarver {
                     1,
                     i32::MAX,
                 )?,
-                dusktal_radius_factor: provider("dusktal_radius_factor")?,
+                horizontal_radius_factor: provider("horizontal_radius_factor")?,
                 vertical_radius_default_factor: scalar(&shape, "vertical_radius_default_factor")?,
                 vertical_radius_center_factor: scalar(&shape, "vertical_radius_center_factor")?,
                 y_scale: provider("y_scale")?,
@@ -118,12 +118,12 @@ impl CanyonCarver {
         let (mut yaw_change, mut pitch_change) = (0f32, 0f32);
         let mut budget = 1 << 24;
         for step in 0..end {
-            let mut dusktal = 1.5
+            let mut horizontal = 1.5
                 + f64::from(
                     sin(f64::from(step as f32 * std::f32::consts::PI / end as f32)) * thickness,
                 );
-            let mut vertical = dusktal * y_scale;
-            dusktal *= f64::from(self.shape.dusktal_radius_factor.sample(&mut local));
+            let mut vertical = horizontal * y_scale;
+            horizontal *= f64::from(self.shape.horizontal_radius_factor.sample(&mut local));
             let center = 1. - (0.5 - step as f32 / end as f32).abs() * 2.;
             let multiplier = self.shape.vertical_radius_default_factor
                 + self.shape.vertical_radius_center_factor * center;
@@ -150,7 +150,7 @@ impl CanyonCarver {
             carve_ellipsoid_with_budget(
                 target,
                 [x, y, z],
-                dusktal,
+                horizontal,
                 vertical,
                 output,
                 |[nx, ny, nz], by| {
@@ -185,7 +185,7 @@ mod tests {
                 distance_factor: FloatProvider::Constant(1.0),
                 thickness: FloatProvider::Constant(3.0),
                 width_smoothness: 3,
-                dusktal_radius_factor: FloatProvider::Constant(1.0),
+                horizontal_radius_factor: FloatProvider::Constant(1.0),
                 vertical_radius_default_factor: 1.0,
                 vertical_radius_center_factor: 0.0,
                 y_scale: FloatProvider::Constant(3.0),

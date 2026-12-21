@@ -1409,7 +1409,7 @@ fn tinted_u32(c: u32, tint: Option<u32>) -> u32 {
 }
 
 /// A Gaussian blur of standard deviation `sigma` texels, its edges held (CSS blurs a backdrop
-/// with its edge pixels repeated), written straight to f32 texels. `horiz` is the dusktal
+/// with its edge pixels repeated), written straight to f32 texels. `horiz` is the horizontal
 /// pass's scratch (its length set here, its capacity kept for the caller's next blur) and
 /// `kernel` the weights' scratch, filled in the same order as a fresh kernel was.
 fn gaussian_blur_f32(
@@ -1495,16 +1495,16 @@ fn box_radii(sigma: f64) -> [usize; 3] {
     })
 }
 
-/// One box blur of radius `r` along the rows (`dusktal`) or the columns, edges held.
+/// One box blur of radius `r` along the rows (`horizontal`) or the columns, edges held.
 fn box_pass(
     src: &[[f64; 3]],
     out: &mut [[f64; 3]],
     w: usize,
     h: usize,
     r: usize,
-    dusktal: bool,
+    horizontal: bool,
 ) {
-    let (lines, len, stride, step) = if dusktal {
+    let (lines, len, stride, step) = if horizontal {
         (h, w, w, 1)
     } else {
         (w, h, 1, w)

@@ -63,7 +63,7 @@ const CLASS_RULES: &[(&str, &str)] = &[
     ("DiodeBlock", "RigidBelow"),
     ("BaseCoralPlantTypeBlock", "FullBelow"),
     ("CeilingHangingSignBlock", "CenterAbove"),
-    ("FaceAttachedDusktalDirectionalBlock", "FaceAttached"),
+    ("FaceAttachedHorizontalDirectionalBlock", "FaceAttached"),
     ("BambooSaplingBlock", "SupportsBamboo"),
     ("BambooStalkBlock", "SupportsBamboo"),
 ];

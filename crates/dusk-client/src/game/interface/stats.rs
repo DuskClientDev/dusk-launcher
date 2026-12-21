@@ -260,7 +260,7 @@ impl Game<'_> {
         let Some(p) = self.player.as_ref() else {
             return;
         };
-        let dusktal = ((d.x * d.x + d.z * d.z).sqrt() * 100.0).round() as i32;
+        let horizontal = ((d.x * d.x + d.z * d.z).sqrt() * 100.0).round() as i32;
         let total = ((d.x * d.x + d.y * d.y + d.z * d.z).sqrt() * 100.0).round() as i32;
         // Teleports are not travel.
         if total <= 0 || total > 1000 {
@@ -327,8 +327,8 @@ impl Game<'_> {
                 self.award_custom_stat("walk_under_water_one_cm", total)
             }
             None if in_water => {
-                if dusktal > 0 {
-                    self.award_custom_stat("walk_on_water_one_cm", dusktal)
+                if horizontal > 0 {
+                    self.award_custom_stat("walk_on_water_one_cm", horizontal)
                 }
             }
             None if on_climbable => {
@@ -337,20 +337,20 @@ impl Game<'_> {
                 }
             }
             None if on_ground => {
-                if dusktal > 0 {
+                if horizontal > 0 {
                     if sprinting {
-                        self.award_custom_stat("sprint_one_cm", dusktal)
+                        self.award_custom_stat("sprint_one_cm", horizontal)
                     } else if crouching {
-                        self.award_custom_stat("crouch_one_cm", dusktal)
+                        self.award_custom_stat("crouch_one_cm", horizontal)
                     } else {
-                        self.award_custom_stat("walk_one_cm", dusktal)
+                        self.award_custom_stat("walk_one_cm", horizontal)
                     }
                 }
             }
             None if gliding => self.award_custom_stat("aviate_one_cm", total),
             // Airborne and not gliding: more than 25 cm sideways per move
             // (creative flight, or a long jump), not only flying.
-            None if dusktal > 25 => self.award_custom_stat("fly_one_cm", dusktal),
+            None if horizontal > 25 => self.award_custom_stat("fly_one_cm", horizontal),
             None => {}
         }
     }
@@ -742,7 +742,7 @@ mod tests {
                 p.flying = false;
                 p.last_climbable = None;
             }
-            // Walking dusktally inside scaffolding awards neither walk nor climb.
+            // Walking horizontally inside scaffolding awards neither walk nor climb.
             game.movement_stats(dusk_core::geometry::Vec3::new(1.0, 0.0, 0.0));
             assert_eq!(game.stats.get("custom", "minecraft:walk_one_cm"), 0);
             assert_eq!(game.stats.get("custom", "minecraft:climb_one_cm"), 0);

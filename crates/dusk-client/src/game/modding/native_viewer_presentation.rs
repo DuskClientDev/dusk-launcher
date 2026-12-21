@@ -15,7 +15,7 @@ use mod_api::{
 };
 
 /// `BlockPos.asLong` packs x and z in 26 signed bits and y in 12: a value outside wraps.
-const DUSKTAL: std::ops::Range<i32> = -(1 << 25)..(1 << 25);
+const HORIZONTAL: std::ops::Range<i32> = -(1 << 25)..(1 << 25);
 const VERTICAL: std::ops::Range<i32> = -(1 << 11)..(1 << 11);
 
 /// `StringUtil.isValidPlayerName`: at most 16 characters, each printable ASCII past the space
@@ -161,7 +161,7 @@ impl Game<'_> {
     ) -> Result<(), View> {
         self.player_connection(player).map_err(view)?;
         let [x, y, z] = pos;
-        if !(DUSKTAL.contains(&x) && VERTICAL.contains(&y) && DUSKTAL.contains(&z)) {
+        if !(HORIZONTAL.contains(&x) && VERTICAL.contains(&y) && HORIZONTAL.contains(&z)) {
             return Err(View::PositionNotSendable { pos });
         }
         if self.pack.assets.registry.state(state).is_none() {

@@ -509,8 +509,8 @@ fn remote_piston_interleaves_player_and_boat_in_ticker_order() {
             player.position.x
         );
         assert!(
-            player.collision.dusktal,
-            "player should record dusktal collision against boat's pre-B cell"
+            player.collision.horizontal,
+            "player should record horizontal collision against boat's pre-B cell"
         );
         assert!(
             game.boats[0].position.x > boat_start.x + 0.4,

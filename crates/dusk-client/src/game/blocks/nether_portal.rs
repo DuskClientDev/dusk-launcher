@@ -401,9 +401,9 @@ pub(in crate::game) enum ExitSearch {
 }
 
 /// The chunks `largest_rectangle_around` can touch around `found`: the
-/// rectangle contains `found`, so its widest row is the dusktal run of
+/// rectangle contains `found`, so its widest row is the horizontal run of
 /// portal blocks through `found` at its own height. Until the portal axis is
-/// read from its loaded chunk, both dusktal runs count. The position that
+/// read from its loaded chunk, both horizontal runs count. The position that
 /// ends a run is read to stop the rectangle, so its chunk is included too.
 fn exit_rectangle_chunks(portals: &[BlockPos], found: BlockPos) -> Vec<(i32, i32)> {
     let mut chunks = vec![(found.x >> 4, found.z >> 4)];
@@ -425,7 +425,7 @@ fn exit_rectangle_chunks(portals: &[BlockPos], found: BlockPos) -> Vec<(i32, i32
 }
 
 /// The chunks `rectangle` covers: `axis1_size` runs along X for an X-axis
-/// portal, else along Z; the other dusktal axis is the portal plane.
+/// portal, else along Z; the other horizontal axis is the portal plane.
 fn rectangle_chunks(rectangle: FoundRectangle, x_axis: bool) -> Vec<(i32, i32)> {
     let (x0, x1, z0, z1) = if x_axis {
         (

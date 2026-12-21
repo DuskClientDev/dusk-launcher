@@ -3031,7 +3031,7 @@ mod trap_scatter_tests {
     }
 
     /// `SkeletonTrapGoal.tick`: springing a skeleton trap draws the three
-    /// additional horses' dusktal velocity scatter from the original trap
+    /// additional horses' horizontal velocity scatter from the original trap
     /// horse's own `random` after each rider is created.
     #[test]
     #[ignore = "daily"]

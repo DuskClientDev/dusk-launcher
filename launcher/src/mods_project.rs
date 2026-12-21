@@ -603,7 +603,7 @@ impl Launcher {
                 .justify_center()
                 .size(px(20.));
             let icon = if active == 0 {
-                icon.child(ui::icon("sliders-dusktal", 16., white(ink::NOTE)))
+                icon.child(ui::icon("sliders-horizontal", 16., white(ink::NOTE)))
             } else {
                 icon.child(
                     div()

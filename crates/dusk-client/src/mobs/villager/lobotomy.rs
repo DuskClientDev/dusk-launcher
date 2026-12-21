@@ -2,7 +2,7 @@
 //! skips its brain. Vanilla has no such rule (Purpur's `villager.lobotomize` is the model); off by
 //! default, it changes nothing.
 //!
-//! A villager is *stuck* when it rides something, or when no dusktal neighbour is walkable (see
+//! A villager is *stuck* when it rides something, or when no horizontal neighbour is walkable (see
 //! [`is_stuck`]). Only an employed, trade-locked (`xp > 0 || villager_level > 1`), job-site-holding,
 //! non-breeding adult villager is lobotomized; babies, unemployed or untraded (re-rollable)
 //! villagers, villagers with a pending or missing job site, and villagers that can breed or are
@@ -52,7 +52,7 @@ pub fn is_stuck(m: &Mob, w: &MobWorld) -> bool {
 }
 
 /// Whether the villager can reach more than `cap` cells, or leave the pocket at all. A search from
-/// its box over the four dusktal moves, as its navigation takes them: to a cell its box fits in,
+/// its box over the four horizontal moves, as its navigation takes them: to a cell its box fits in,
 /// then down while it falls (a drop of more than 3 blocks, or a way out through a door villagers
 /// open (`mob_interactable_doors`), counts as leaving), or one block up when there is room above
 /// both cells (a jump). Beds (0.56 high) and slabs are cells it can step onto; walls, fences and

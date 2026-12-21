@@ -711,7 +711,7 @@ pub const OMINOUS_LAYERS: [(&str, &str); 8] = [
     ("stripe_center", "gray"),
     ("border", "light_gray"),
     ("stripe_middle", "black"),
-    ("half_dusktal", "light_gray"),
+    ("half_horizontal", "light_gray"),
     ("circle", "light_gray"),
     ("border", "black"),
 ];
@@ -2325,7 +2325,7 @@ pub fn canonical_component_value(key: &str, value: &Tag) -> Tag {
                     if let Some(Tag::List(reductions)) = map.get_mut(&JavaString::from("damage_reductions")) {
                         for reduction in reductions.iter_mut() {
                             if let Tag::Compound(reduction) = reduction {
-                                float_field(reduction, "dusktal_blocking_angle", Some(90.0));
+                                float_field(reduction, "horizontal_blocking_angle", Some(90.0));
                                 holder_field(reduction, "type");
                                 float_field(reduction, "base", None);
                                 float_field(reduction, "factor", None);

@@ -2824,10 +2824,10 @@ fn text_error(key: &str, args: &[Text]) -> dusk_client::command::CommandError {
 /// to -180..180 as `Mth.wrapDegrees` does.
 pub(super) fn look_at(from: [f64; 3], to: [f64; 3]) -> [f32; 2] {
     let (dx, dy, dz) = (to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-    let dusktal = (dx * dx + dz * dz).sqrt();
+    let horizontal = (dx * dx + dz * dz).sqrt();
     // `Entity.lookAt`: `Mth.atan2` times the folded `Mth.RAD_TO_DEG`, cast
     // to float, then `Mth.wrapDegrees`, as `CommandSourceStack.facing` does.
-    let pitch = wrap_degrees(-trig::atan2_degrees(dy, dusktal));
+    let pitch = wrap_degrees(-trig::atan2_degrees(dy, horizontal));
     let yaw = wrap_degrees(trig::atan2_degrees(dz, dx) - 90.0);
     [yaw, pitch]
 }

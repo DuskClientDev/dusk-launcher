@@ -100,7 +100,7 @@ pub(super) fn projection_center(view_proj: Mat4) -> Option<Vec3> {
     Some((a.inverse() * -b).as_vec3())
 }
 
-/// `view_proj` mirrored about the dusktal plane at the camera-relative height `plane`:
+/// `view_proj` mirrored about the horizontal plane at the camera-relative height `plane`:
 /// with F the mirror (y flips and moves to 2 * plane), `view_proj * F` negates column 1
 /// and moves column 3 by 2 * plane times column 1.
 ///
@@ -114,7 +114,7 @@ pub(super) fn mirror_view_projection(view_proj: Mat4, plane: f32) -> Mat4 {
 }
 
 /// The mirror's `inverse_view` (the sky's rays): what the view sees, mirrored about the
-/// dusktal plane at the camera-relative height `plane`, so F * `inverse_view`.
+/// horizontal plane at the camera-relative height `plane`, so F * `inverse_view`.
 pub(super) fn mirror_inverse_view(inverse_view: [[f32; 4]; 4], plane: f32) -> [[f32; 4]; 4] {
     inverse_view.map(|[x, y, z, w]| [x, 2.0 * plane * w - y, z, w])
 }

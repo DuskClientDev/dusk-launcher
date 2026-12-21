@@ -258,13 +258,13 @@ fn normalized_selector(id: &str) -> String {
 /// Bound the synchronous generator work before constructing its spiral or height vector.
 fn biome_search_within_budget(parameters: mod_api::BiomeSearch, height: i32) -> bool {
     if parameters.radius < 0
-        || parameters.dusktal_step <= 0
+        || parameters.horizontal_step <= 0
         || parameters.vertical_step <= 0
         || height <= 0
     {
         return false;
     }
-    let rings = parameters.radius as u64 / parameters.dusktal_step as u64;
+    let rings = parameters.radius as u64 / parameters.horizontal_step as u64;
     let width = 2 * rings + 1;
     // Clamping the origin into the build interval cannot increase this height count.
     let heights = (height as u64 - 1) / parameters.vertical_step as u64 + 1;
@@ -351,7 +351,7 @@ impl Game<'_> {
             allowed: &allowed,
             origin: parameters.origin,
             radius: parameters.radius,
-            dusktal: parameters.dusktal_step,
+            horizontal: parameters.horizontal_step,
             vertical: parameters.vertical_step,
             // Resident columns are padded to the Overworld's storage span.
             // BiomeSource searches use the dimension's build range instead.
@@ -374,7 +374,7 @@ impl Game<'_> {
         self.native_level_world(level)?;
         // Inside the world the placement cells' chunks stay far from overflowing.
         if !(0..=mod_api::StructureSearch::MAX_RADIUS).contains(&parameters.radius)
-            || !dusktal_in_bounds(parameters.origin)
+            || !horizontal_in_bounds(parameters.origin)
         {
             return None;
         }
@@ -1703,7 +1703,7 @@ impl Game<'_> {
         pos: [i32; 3],
     ) -> Option<bool> {
         let (min_y, height) = self.level_height(level)?;
-        Some(dusktal_in_bounds(pos) && pos[1] >= min_y && pos[1] < min_y.saturating_add(height))
+        Some(horizontal_in_bounds(pos) && pos[1] >= min_y && pos[1] < min_y.saturating_add(height))
     }
     /// `Level.isInSpawnableBounds`: 30,000,000 blocks on x and z, 20,000,000 on y. None as for
     /// `level_height`. Does not load chunks.
@@ -1713,7 +1713,7 @@ impl Game<'_> {
         pos: [i32; 3],
     ) -> Option<bool> {
         self.native_level_read_world(level)?;
-        Some(dusktal_in_bounds(pos) && (-20_000_000..20_000_000).contains(&pos[1]))
+        Some(horizontal_in_bounds(pos) && (-20_000_000..20_000_000).contains(&pos[1]))
     }
     /// The ticks the server has run (`Level.getGameTime`), shared by every
     /// level as in vanilla. API 381.
@@ -1758,8 +1758,8 @@ impl Game<'_> {
     }
 }
 
-/// `Level.isInWorldBoundsDusktal`: x and z inside the 30,000,000-block limit.
-fn dusktal_in_bounds(pos: [i32; 3]) -> bool {
+/// `Level.isInWorldBoundsHorizontal`: x and z inside the 30,000,000-block limit.
+fn horizontal_in_bounds(pos: [i32; 3]) -> bool {
     (-30_000_000..30_000_000).contains(&pos[0]) && (-30_000_000..30_000_000).contains(&pos[2])
 }
 
@@ -1862,9 +1862,9 @@ mod tests {
     #[test]
     fn biome_search_budget_bounds_columns_and_heights_before_sampling() {
         use mod_api::BiomeSearch;
-        let allowed = |radius, dusktal, vertical, height| {
+        let allowed = |radius, horizontal, vertical, height| {
             super::biome_search_within_budget(
-                BiomeSearch::new([i32::MIN, i32::MAX, i32::MAX], radius, dusktal, vertical),
+                BiomeSearch::new([i32::MIN, i32::MAX, i32::MAX], radius, horizontal, vertical),
                 height,
             )
         };
@@ -1875,7 +1875,7 @@ mod tests {
         assert!(allowed(15, 1, 4, 256));
         assert!(!allowed(16, 1, 4, 256));
         assert!(!allowed(i32::MAX, 1, 1, i32::MAX));
-        for (radius, dusktal, vertical, height) in [
+        for (radius, horizontal, vertical, height) in [
             (-1, 1, 1, 384),
             (0, 0, 1, 384),
             (0, -1, 1, 384),
@@ -1883,7 +1883,7 @@ mod tests {
             (0, 1, -1, 384),
             (0, 1, 1, 0),
         ] {
-            assert!(!allowed(radius, dusktal, vertical, height));
+            assert!(!allowed(radius, horizontal, vertical, height));
         }
     }
 
@@ -4807,7 +4807,7 @@ mod environment_read_tests {
             let [x, y, z] = found.position;
             assert_eq!(y, 0, "the start chunk's corner at y 0");
             assert_eq!((x.rem_euclid(16), z.rem_euclid(16)), (0, 0));
-            // `findBiomeDusktal` then moves each ring position up to 112 blocks.
+            // `findBiomeHorizontal` then moves each ring position up to 112 blocks.
             let chunks = f64::from(x.div_euclid(16)).hypot(f64::from(z.div_euclid(16)));
             assert!((81.0..=175.0).contains(&chunks), "{chunks} chunks out");
             assert_eq!(
@@ -5100,7 +5100,7 @@ mod environment_read_tests {
                         let parameters = BiomeSearch::new(
                             position(&input["position"]),
                             input["radius"].as_i64().unwrap() as i32,
-                            input["dusktal"].as_i64().unwrap() as i32,
+                            input["horizontal"].as_i64().unwrap() as i32,
                             input["vertical"].as_i64().unwrap() as i32,
                         );
                         json!(

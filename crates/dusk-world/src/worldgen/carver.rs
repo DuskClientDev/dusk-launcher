@@ -29,7 +29,7 @@ pub struct CaveCarver {
     pub thickness: FloatProvider,
     pub weird_thickness_bias: bool,
     pub room_vertical_radius_multiplier: FloatProvider,
-    pub dusktal_radius_multiplier: FloatProvider,
+    pub horizontal_radius_multiplier: FloatProvider,
     pub vertical_radius_multiplier: FloatProvider,
     pub start_vertical_radius_multiplier: FloatProvider,
     pub floor_level: FloatProvider,
@@ -100,7 +100,7 @@ impl CaveCarver {
                 .transpose()?
                 .unwrap_or(false),
             room_vertical_radius_multiplier: provider("room_vertical_radius_multiplier")?,
-            dusktal_radius_multiplier: provider("dusktal_radius_multiplier")?,
+            horizontal_radius_multiplier: provider("horizontal_radius_multiplier")?,
             vertical_radius_multiplier: provider("vertical_radius_multiplier")?,
             start_vertical_radius_multiplier: optional(&object, "start_vertical_radius_multiplier")
                 .map(|v| FloatProvider::from_json(v.get()))
@@ -143,7 +143,7 @@ impl CaveCarver {
                     .wrapping_shl(4)
                     .wrapping_add(random.next_int_bound(16)?),
             );
-            let dusktal = f64::from(self.dusktal_radius_multiplier.sample(random));
+            let horizontal = f64::from(self.horizontal_radius_multiplier.sample(random));
             let vertical = f64::from(self.vertical_radius_multiplier.sample(random));
             let start_vertical = f64::from(self.start_vertical_radius_multiplier.sample(random));
             let floor = f64::from(self.floor_level.sample(random));
@@ -151,7 +151,7 @@ impl CaveCarver {
                 target,
                 output,
                 budget: &mut budget,
-                dusktal,
+                horizontal,
                 vertical,
                 floor,
             };
@@ -191,7 +191,7 @@ struct CaveRun<'a, O: CarverOutput> {
     target: ChunkPos,
     output: &'a mut O,
     budget: &'a mut usize,
-    dusktal: f64,
+    horizontal: f64,
     vertical: f64,
     floor: f64,
 }
@@ -210,14 +210,14 @@ impl<O: CarverOutput> CaveRun<'_, O> {
     fn ellipsoid(
         &mut self,
         position: [f64; 3],
-        dusktal: f64,
+        horizontal: f64,
         vertical: f64,
     ) -> Result<(), CarverError<O::Error>> {
         let floor = self.floor;
         Ok(carve_ellipsoid_with_budget(
             self.target,
             position,
-            dusktal,
+            horizontal,
             vertical,
             self.output,
             |[x, y, z], _| y <= floor || x * x + y * y + z * z >= 1.,
@@ -233,7 +233,7 @@ impl<O: CarverOutput> CaveRun<'_, O> {
         // (7.5 * sqrt(2)). Bound the whole sine profile once per tunnel.
         let center_x = f64::from(self.target.x.wrapping_shl(4).wrapping_add(8));
         let center_z = f64::from(self.target.z.wrapping_shl(4).wrapping_add(8));
-        let max_radius = (1.5 + f64::from(path.thickness.abs())) * self.dusktal.abs();
+        let max_radius = (1.5 + f64::from(path.thickness.abs())) * self.horizontal.abs();
         let reach_sq = (11. + max_radius) * (11. + max_radius);
         for step in path.start..path.end {
             let (sin_pitch, cos_pitch) = sin_cos(f64::from(path.pitch));
@@ -300,7 +300,7 @@ impl<O: CarverOutput> CaveRun<'_, O> {
             let vertical = radius * path.vertical_scale;
             self.ellipsoid(
                 path.position,
-                radius * self.dusktal,
+                radius * self.horizontal,
                 vertical * self.vertical,
             )?;
         }

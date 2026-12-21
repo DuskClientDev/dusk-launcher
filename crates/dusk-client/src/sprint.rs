@@ -81,8 +81,8 @@ pub struct Conditions {
     pub swimming: bool,
     pub in_water: bool,
     pub on_ground: bool,
-    pub dusktal_collision: bool,
-    pub minor_dusktal_collision: bool,
+    pub horizontal_collision: bool,
+    pub minor_horizontal_collision: bool,
 }
 impl Conditions {
     fn possible(self, allow_shallow_water: bool) -> bool {
@@ -108,7 +108,7 @@ impl Conditions {
         } else {
             !self.possible(self.flying)
                 || !forward
-                || (self.dusktal_collision && !self.minor_dusktal_collision)
+                || (self.horizontal_collision && !self.minor_horizontal_collision)
         }
     }
 }

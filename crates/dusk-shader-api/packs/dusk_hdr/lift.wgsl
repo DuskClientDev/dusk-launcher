@@ -8,7 +8,7 @@ fn gamma(light: vec3<f32>) -> vec3<f32> {
 
 // How much of the fog colour Dusk mixes over a point at the camera-relative `position`, 0..1:
 // the larger of the environment's fog along the straight line and the render distance's along
-// the larger of the dusktal distance and the height difference. Fog hides a light source as
+// the larger of the horizontal distance and the height difference. Fog hides a light source as
 // it hides everything else, so its lift is worked out from what the fog leaves of it.
 fn fogged(position: vec3<f32>) -> f32 {
     let d = vec2<f32>(length(position), max(length(position.xz), abs(position.y)));

@@ -208,7 +208,7 @@ fn creative_drop_does_not_emit_surplus_set_creative_mode_slot() {
 }
 
 /// Sprint hits on targets whose `Entity.hurtClient` returns true (boats, minecarts, End crystals,
-/// shulker bullets) slow the attacker's dusktal velocity by 0.6 and end sprinting; targets
+/// shulker bullets) slow the attacker's horizontal velocity by 0.6 and end sprinting; targets
 /// whose `hurtClient` is false (primed TNT) leave sprint and velocity untouched.
 #[test]
 #[ignore = "daily"]

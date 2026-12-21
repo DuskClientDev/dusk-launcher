@@ -548,7 +548,7 @@
   "dusk.extras.own_name_tag": "Own name tag",
   "dusk.extras.header.look": "Look",
   "dusk.extras.spyglass_polar_look": "Spyglass look at the poles",
-  "dusk.extras.spyglass_polar_look.tooltip": "Looking up or down with a spyglass, the dusktal look gets slower as cos(pitch): this speeds it up by 1/cos(pitch), up to 8× (from 82.8°), so the picture moves sideways about as far as at the dusk. The turn also rolls the picture faster at those angles. Off, the look is vanilla's.",
+  "dusk.extras.spyglass_polar_look.tooltip": "Looking up or down with a spyglass, the horizontal look gets slower as cos(pitch): this speeds it up by 1/cos(pitch), up to 8× (from 82.8°), so the picture moves sideways about as far as at the dusk. The turn also rolls the picture faster at those angles. Off, the look is vanilla's.",
   "dusk.extras.hide_block_particles": "Hide block-break particles",
   "dusk.extras.auto_reconnect": "Auto-reconnect",
   "dusk.extras.ui_sound_reserve": "Keep channels for UI sounds",

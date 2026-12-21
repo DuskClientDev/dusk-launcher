@@ -169,7 +169,7 @@ fn h169_added_actual_wall_collision_uses_mob_damage_source() {
         game.update_chunk_tickets();
         game.tick_creature_entities().unwrap();
         let m = &game.mobs[index];
-        assert!(m.dusktal_collision, "actual wall collision");
+        assert!(m.horizontal_collision, "actual wall collision");
         assert!(m.position.x > 4.5 && m.position.x < 6.0);
         assert_eq!(m.velocity.x, 0.0, "resolved collision, no damage knockback");
         assert_eq!(m.health, 3.0, "(2 - 0) * 10 - 3, bypassing the real armor");

@@ -359,7 +359,7 @@ fn scoped_host_reads_collision_flags_and_fall_distance() {
             10,
         );
         guest.placed = true;
-        guest.dusktal_collision = true;
+        guest.horizontal_collision = true;
         guest.vertical_collision = true;
         guest.vertical_collision_below = false;
         let mut motion =
@@ -376,13 +376,13 @@ fn scoped_host_reads_collision_flags_and_fall_distance() {
             .unwrap()
             .clone();
         let mut actor = Mob::new(9001, kind.clone(), Vec3::ZERO, 0.0);
-        actor.dusktal_collision = false;
+        actor.horizontal_collision = false;
         actor.vertical_collision = true;
         actor.vertical_collision_below = true;
         actor.fall_distance = 1.25;
 
         let mut peer = Mob::new(9002, kind, Vec3::new(2.0, 64.0, 2.0), 0.0);
-        peer.dusktal_collision = true;
+        peer.horizontal_collision = true;
         peer.vertical_collision = false;
         peer.vertical_collision_below = false;
         peer.fall_distance = 4.5;
@@ -403,19 +403,19 @@ fn scoped_host_reads_collision_flags_and_fall_distance() {
             host: game,
         };
         let own = context.mob_handle().entity();
-        assert_eq!(own.dusktal_collision(&context), Some(false));
+        assert_eq!(own.horizontal_collision(&context), Some(false));
         assert_eq!(own.vertical_collision(&context), Some(true));
         assert_eq!(own.vertical_collision_below(&context), Some(true));
         assert_eq!(own.fall_distance(&context), Some(1.25));
 
         let seen = context.lookup_entity(9002).unwrap();
-        assert_eq!(seen.dusktal_collision(&context), Some(true));
+        assert_eq!(seen.horizontal_collision(&context), Some(true));
         assert_eq!(seen.vertical_collision(&context), Some(false));
         assert_eq!(seen.vertical_collision_below(&context), Some(false));
         assert_eq!(seen.fall_distance(&context), Some(4.5));
 
         let player = context.lookup_player(13).unwrap().entity();
-        assert_eq!(player.dusktal_collision(&context), Some(true));
+        assert_eq!(player.horizontal_collision(&context), Some(true));
         assert_eq!(player.vertical_collision(&context), Some(true));
         assert_eq!(player.vertical_collision_below(&context), Some(false));
         assert_eq!(player.fall_distance(&context), Some(2.75));

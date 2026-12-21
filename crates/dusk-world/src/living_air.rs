@@ -26,7 +26,7 @@ pub trait LivingAirWorld {
     /// The `gate` is the invocation's move gate (arismoko/dusk#2414): the caller received
     /// it armed with the decision, and the mover applies what it decided.
     fn move_self(&mut self, gate: &mut MoveGate, movement: Vec3) -> Result<(), Self::Error>;
-    fn dusktal_collision(&self) -> bool;
+    fn horizontal_collision(&self) -> bool;
     fn jumping(&self) -> bool;
     fn was_in_powder_snow(&self) -> bool;
     fn can_walk_powder_snow(&mut self) -> Result<bool, Self::Error>;
@@ -50,19 +50,19 @@ pub trait LivingAirWorld {
 /// What a climbable block does to the velocity of an entity in it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ClimbMotion {
-    /// Dusktal speed limit (vanilla 0.15); infinite means no clamp.
-    pub dusktal_limit: f64,
+    /// Horizontal speed limit (vanilla 0.15); infinite means no clamp.
+    pub horizontal_limit: f64,
     /// Fastest descent, as a positive speed (vanilla 0.15).
     pub max_fall_speed: f64,
     /// Upward speed while jumping or pushing into a wall (vanilla 0.2).
     pub climb_up_speed: f64,
-    /// Whether a dusktal collision alone climbs up (vanilla true; false needs `jumping`).
+    /// Whether a horizontal collision alone climbs up (vanilla true; false needs `jumping`).
     pub climb_on_collision: bool,
 }
 
 impl ClimbMotion {
     pub const VANILLA: Self = Self {
-        dusktal_limit: 0.15f32 as f64,
+        horizontal_limit: 0.15f32 as f64,
         max_fall_speed: 0.15f32 as f64,
         climb_up_speed: 0.2,
         climb_on_collision: true,
@@ -121,7 +121,7 @@ fn handle_on_climbable_with<W: LivingAirWorld>(
 ) -> Result<Vec3, W::Error> {
     if world.on_climbable()? {
         world.reset_fall_distance()?;
-        let limit = motion.dusktal_limit;
+        let limit = motion.horizontal_limit;
         velocity.x = velocity.x.clamp(-limit, limit);
         velocity.z = velocity.z.clamp(-limit, limit);
         // Math.max must propagate NaN.
@@ -166,9 +166,9 @@ pub fn relative_friction_movement<W: LivingAirWorld>(
     world.set_velocity(velocity)?;
     world.move_self(gate, world.velocity())?;
     let mut velocity = world.velocity();
-    if world.dusktal_collision() || world.jumping() {
+    if world.horizontal_collision() || world.jumping() {
         if world.on_climbable()? {
-            if (motion.climb_on_collision && world.dusktal_collision()) || world.jumping() {
+            if (motion.climb_on_collision && world.horizontal_collision()) || world.jumping() {
                 velocity.y = motion.climb_up_speed;
             }
         } else if world.was_in_powder_snow() && world.can_walk_powder_snow()? {
@@ -208,16 +208,16 @@ pub fn travel_in_air<W: LivingAirWorld>(
     if !world.discard_friction()? {
         let modifier = world.air_drag_modifier()? as f32;
         let drag = modified_friction(0.91, modifier);
-        let dusktal = friction * drag;
+        let horizontal = friction * drag;
         let vertical = if world.omnidirectional_air_mover()? {
             drag
         } else {
             modified_friction(0.98, modifier)
         };
         velocity = Vec3::new(
-            velocity.x * f64::from(dusktal),
+            velocity.x * f64::from(horizontal),
             velocity.y * f64::from(vertical),
-            velocity.z * f64::from(dusktal),
+            velocity.z * f64::from(horizontal),
         );
     }
     world.set_velocity(velocity)
@@ -297,7 +297,7 @@ mod climb_tests {
         fn move_self(&mut self, _: &mut MoveGate, _: Vec3) -> Result<(), ()> {
             Ok(())
         }
-        fn dusktal_collision(&self) -> bool {
+        fn horizontal_collision(&self) -> bool {
             self.collided
         }
         fn jumping(&self) -> bool {
@@ -355,7 +355,7 @@ mod climb_tests {
     #[test]
     fn a_replaced_climb_motion_changes_the_clamps_and_the_climb_speed() {
         let motion = ClimbMotion {
-            dusktal_limit: 0.5,
+            horizontal_limit: 0.5,
             max_fall_speed: 1.0,
             climb_up_speed: 0.4,
             climb_on_collision: false,

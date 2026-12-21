@@ -666,7 +666,7 @@ impl Launcher {
             .when(!open, |d| {
                 d.child(ui::back_tint(radius::CONTROL, gpui::black().opacity(0.2)))
             })
-            .child(ui::icon("more-dusktal", 20., glyph).relative())
+            .child(ui::icon("more-horizontal", 20., glyph).relative())
             .on_click(cx.listener(|this, event: &ClickEvent, _, cx| {
                 cx.stop_propagation();
                 if !this.closed_by_this_press(event) {
@@ -1154,7 +1154,7 @@ impl Launcher {
             .when(!open, |d| {
                 d.child(ui::back_tint(radius::CONTROL, white(fill::SELECTED)))
             })
-            .child(ui::icon("more-dusktal", 20., ui::color(ui::look().accent_soft)).relative())
+            .child(ui::icon("more-horizontal", 20., ui::color(ui::look().accent_soft)).relative())
             .on_click(cx.listener(|this, event: &ClickEvent, _, cx| {
                 if !this.closed_by_this_press(event) {
                     this.home_menu = match this.home_menu {

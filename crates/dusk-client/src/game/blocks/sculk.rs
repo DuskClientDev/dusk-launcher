@@ -3430,7 +3430,7 @@ impl Game<'_> {
         if flying || discrete {
             return;
         }
-        let dusktal = ((dx * dx + dz * dz).sqrt() * f64::from(0.6f32)) as f32;
+        let horizontal = ((dx * dx + dz * dz).sqrt() * f64::from(0.6f32)) as f32;
         // Entity.getOnPos without a supporting block. Finding a mob's support
         // waits for a step that is due: this runs for every mob on every tick.
         let unsupported = self.world.block(
@@ -3442,7 +3442,7 @@ impl Game<'_> {
         let travelled = if climbable {
             ((dx * dx + dy * dy + dz * dz).sqrt() * f64::from(0.6f32)) as f32
         } else {
-            dusktal
+            horizontal
         };
         let Some(entry) = self.sculk.steps.get_mut(&who) else {
             return;

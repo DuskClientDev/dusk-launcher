@@ -3528,12 +3528,12 @@ impl Game<'_> {
                         }
                     };
                     if hurt {
-                        let dusktal = 2.5 * (1.0 - resistance);
+                        let horizontal = 2.5 * (1.0 - resistance);
                         let vertical = 0.5 * (1.0 - resistance);
                         let velocity = [
-                            direction[0] * dusktal,
+                            direction[0] * horizontal,
                             direction[1] * vertical,
-                            direction[2] * dusktal,
+                            direction[2] * horizontal,
                         ];
                         self.handle_mob_events(vec![MobEvent::Push { target, velocity }])?;
                     }
@@ -5593,7 +5593,7 @@ impl Game<'_> {
                             border,
                         })
                     };
-                    // A contact of a projectile without dusktal motion makes nothing (`powder_snow_particle`:
+                    // A contact of a projectile without horizontal motion makes nothing (`powder_snow_particle`:
                     // `particle_velocity` refuses it before any draw), so its sweep is skipped: every arrow stuck in
                     // the ground swept its cells each tick.
                     let snow_moot = p.velocity.x == 0.0 && p.velocity.z == 0.0;

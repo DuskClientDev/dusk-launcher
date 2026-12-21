@@ -664,7 +664,7 @@ fn locomotion(m: &Mob) -> Option<f64> {
 }
 
 /// Where a teleport to its owner can put a pet (`tame::teleport_to_owner`): a block within 3 of the
-/// owner's on each dusktal axis and 1 vertically, the pet's feet at its bottom centre. `owners`
+/// owner's on each horizontal axis and 1 vertically, the pet's feet at its bottom centre. `owners`
 /// are the players a pet can see this tick that the owner can be (`tame::owned_by`).
 fn owner_destinations(m: &Mob, owners: &[([i32; 4], Vec3)]) -> Option<Aabb> {
     m.extra.owner?;

@@ -212,10 +212,10 @@ mod tests {
             };
             jump_from_ground(&mut sprinting).unwrap();
             let (dx, dz) = impulse(yaw);
-            let dusktal = ((dx * dx) + (dz * dz)).sqrt();
+            let horizontal = ((dx * dx) + (dz * dz)).sqrt();
             assert!(
-                (dusktal - 0.2).abs() < 1.0e-4,
-                "yaw {yaw}: impulse length {dusktal}"
+                (horizontal - 0.2).abs() < 1.0e-4,
+                "yaw {yaw}: impulse length {horizontal}"
             );
             assert!(
                 (sprinting.velocity.x - (before.x + dx)).abs() < 1.0e-9,

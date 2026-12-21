@@ -72,7 +72,7 @@ fn joint(game: &Game<'_>, pos: [i32; 3]) -> Option<JointType> {
     }
 }
 
-/// A jigsaw placed against a side faces dusktally, yet starts `rollable`
+/// A jigsaw placed against a side faces horizontally, yet starts `rollable`
 /// (the constructor's default); an item that carries `joint:"aligned"` keeps
 /// it, whatever the facing.
 #[test]
@@ -81,7 +81,7 @@ fn a_placed_jigsaw_keeps_its_default_or_its_items_joint() {
     let Some(mut game) = game(&mut resources) else {
         return;
     };
-    // The north side: `FrontAndTop.NORTH_UP`, a dusktal front whose
+    // The north side: `FrontAndTop.NORTH_UP`, a horizontal front whose
     // `getDefaultJointType` would be ALIGNED.
     *game.held_mut() = Some(jigsaw_item(None));
     assert!(game.use_hand(Some(&click([8, 64, 8], [0, 0, -1]))).unwrap());

@@ -83,7 +83,7 @@ fn reached_cells(bounds: Aabb, is: impl Fn([i32; 3]) -> bool) -> Vec<[i32; 3]> {
     cells
 }
 /// The snowflake `PowderSnowBlock.entityInside` sends for an entity whose known movement is
-/// `known`: none unless it moved dusktally and a coin falls so, then `Mth.randomBetween(-1, 1)`
+/// `known`: none unless it moved horizontally and a coin falls so, then `Mth.randomBetween(-1, 1)`
 /// over 12 sideways and 0.05 up.
 fn snowflake_velocity(known: Vec3, random: &mut impl RandomSource) -> Option<[f64; 3]> {
     if (known.x == 0.0 && known.z == 0.0) || !random.next_boolean() {
@@ -97,7 +97,7 @@ impl Game<'_> {
     fn fluid_height(&self, x: i32, y: i32, z: i32) -> Option<(f32, bool)> {
         self.fluid_height_of(x, y, z, Some(Fluid::Water))
     }
-    /// The dusktal water plane around the camera for the water mirror: the median
+    /// The horizontal water plane around the camera for the water mirror: the median
     /// standing-water surface of a grid of columns 48 blocks around, each scanned down from
     /// the camera to its ground. A lake or the sea has one plane; the mirror shows only the
     /// water on it. With no water in reach the last plane found stays, so the mirror never
@@ -547,10 +547,10 @@ impl Game<'_> {
             // checkFallDamage saves lastYd before the collisions below zero it.
             b.last_yd = b.velocity.y;
             b.fall_distance = self.boat_fall(&b, moved.y);
-            if dusk_world::entity_move::dusktal_axis_blocked(movement.x, moved.x) {
+            if dusk_world::entity_move::horizontal_axis_blocked(movement.x, moved.x) {
                 b.velocity.x = 0.0;
             }
-            if dusk_world::entity_move::dusktal_axis_blocked(movement.z, moved.z) {
+            if dusk_world::entity_move::horizontal_axis_blocked(movement.z, moved.z) {
                 b.velocity.z = 0.0;
             }
             if vertical_collision {
@@ -1183,7 +1183,7 @@ impl Game<'_> {
             && self.hurt_boat(i, damage, false)
     }
     /// `PowderSnowBlock.entityInside`'s `ServerLevel.sendParticles`: a boat that moved
-    /// dusktally in powder snow throws snowflakes the players around see. `AbstractBoat.tick`
+    /// horizontally in powder snow throws snowflakes the players around see. `AbstractBoat.tick`
     /// calls `applyEffectsFromBlocks` twice.
     fn boat_powder_snow_snowflakes(&mut self, i: usize) {
         let b = &self.boats[i];
@@ -2264,7 +2264,7 @@ mod tests {
             assert!(x.abs() <= limit && z.abs() <= limit);
             assert_eq!(y, f64::from(0.05_f32));
         }
-        // Either dusktal axis is enough.
+        // Either horizontal axis is enough.
         assert!(
             (0..64)
                 .any(|_| { snowflake_velocity(Vec3::new(0.0, 0.0, -0.1), &mut stream).is_some() })

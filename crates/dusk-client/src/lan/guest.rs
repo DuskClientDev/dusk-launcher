@@ -235,9 +235,9 @@ pub struct GuestMove {
     pub from: [f64; 3],
     pub to: [f64; 3],
     pub on_ground: bool,
-    /// The packet's `dusktalCollision` claim (flags bit 1), for the server
+    /// The packet's `horizontalCollision` claim (flags bit 1), for the server
     /// body's `setOnGroundWithMovement`.
-    pub dusktal_collision: bool,
+    pub horizontal_collision: bool,
     pub vertical_collision: bool,
     pub vertical_collision_below: bool,
     pub rests_on_ground: bool,
@@ -254,7 +254,7 @@ impl GuestMove {
 pub(super) struct MoveOrigin {
     pub(super) boundary: Option<MoveBoundary>,
     pub(super) teleport: i32,
-    pub(super) dusktal_collision: bool,
+    pub(super) horizontal_collision: bool,
     pub(super) vertical_collision: bool,
     pub(super) vertical_collision_below: bool,
     pub(super) rests_on_ground: bool,
@@ -365,8 +365,8 @@ pub struct Guest {
     /// `LivingEntity.yBodyRot`: the server player's stored body yaw.
     pub body_yaw: f32,
     pub on_ground: bool,
-    /// `Entity.dusktalCollision` from the last accepted move packet or server move.
-    pub dusktal_collision: bool,
+    /// `Entity.horizontalCollision` from the last accepted move packet or server move.
+    pub horizontal_collision: bool,
     /// `Entity.verticalCollision` from the last accepted move that checked vertical motion.
     pub vertical_collision: bool,
     /// `Entity.verticalCollisionBelow` from the last accepted move that checked vertical motion.
@@ -1089,7 +1089,7 @@ impl Guest {
             head_yaw: 0.0,
             body_yaw: 0.0,
             on_ground: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             vertical_collision: false,
             vertical_collision_below: false,
             game_mode: SURVIVAL,
@@ -4194,7 +4194,7 @@ mod tests {
         )
         .loop_context(dusk_world::native_load_context::LoopSide::Server, []);
         let mut g = guest_at([0.5, 64.0, 0.5]);
-        // Survival (4.5 + 1 from the eyes): five blocks off dusktally,
+        // Survival (4.5 + 1 from the eyes): five blocks off horizontally,
         // not one further.
         assert!(g.may_reach_block(&context, [5, 64, 0]));
         assert!(!g.may_reach_block(&context, [6, 64, 0]));
@@ -4253,7 +4253,7 @@ mod tests {
             return;
         };
         let mut g = guest_at([0.5, 64.0, 0.5]);
-        // Survival (4.5 + 1 from the eyes): five blocks off dusktally,
+        // Survival (4.5 + 1 from the eyes): five blocks off horizontally,
         // not one further.
         assert!(g.within_block_range([5, 64, 0], 1.0));
         assert!(!g.within_block_range([6, 64, 0], 1.0));

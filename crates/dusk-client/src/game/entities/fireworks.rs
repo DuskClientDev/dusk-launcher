@@ -1,5 +1,5 @@
 //! Firework rockets (`FireworkRocketItem`, `FireworkRocketEntity`): launching
-//! from a block face, boosting a gliding player, the 1.15 dusktal
+//! from a block face, boosting a gliding player, the 1.15 horizontal
 //! acceleration and 0.04 lift, the flight-duration lifetime, explosion
 //! damage with line of sight, and the client explosion (`createFireworks`).
 use super::{Game, Hit, dragon::FightWho, item_draw::owner_at, view_vector};
@@ -193,7 +193,7 @@ impl Game<'_> {
             random: dusk_core::random::EntityRandom::own(own.clone()),
             on_ground: false,
             support: Default::default(),
-            dusktal_collision: false,
+            horizontal_collision: false,
             has_been_shot: false,
             can_break: None,
             silent: false,

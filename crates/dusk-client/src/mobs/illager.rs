@@ -763,7 +763,7 @@ impl Goal for CrossbowAttack {
 }
 /// `CrossbowItem.shootProjectile`'s aim offset: a third of the way up the
 /// target (`Entity.getY(0.3333333333333333)`), lifted by a fifth of the
-/// dusktal distance (`distanceToTarget * 0.2F`).
+/// horizontal distance (`distanceToTarget * 0.2F`).
 fn crossbow_aim_dy(start_y: f64, target_min_y: f64, target_max_y: f64, dist: f64) -> f64 {
     let third = target_min_y + (target_max_y - target_min_y) * 0.3333333333333333;
     third - start_y + dist * f64::from(0.2_f32)

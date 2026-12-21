@@ -517,7 +517,7 @@ impl MotionWorld<'_, '_, '_> {
                 deep,
                 fire_resistance: self.player.status.fire_resistance,
                 acceleration: &mut values.acceleration,
-                dusktal_drag: &mut values.dusktal_drag,
+                horizontal_drag: &mut values.horizontal_drag,
                 vertical_drag: &mut values.vertical_drag,
                 falling_adjustment: &mut values.falling_adjustment,
                 extra_gravity_factor: &mut values.extra_gravity_factor,
@@ -1189,7 +1189,7 @@ mod fluid_clip_tests {
         assert_eq!(tagged_lava.hit.block, BlockPos::new(1, 64, 1));
 
         // 3. Waterlogged slabs: bottom slab exposes water surface above (8/9) while top slab
-        //    has its solid top at 1.0 (block wins over water below); dusktal tie at x=1.0
+        //    has its solid top at 1.0 (block wins over water below); horizontal tie at x=1.0
         //    is won by the solid block (`solid_distance <= liquid_distance`).
         world.set(1, 64, 1, slab_bot).unwrap();
         let hit_water_over_slab = clip(
@@ -1513,7 +1513,7 @@ mod fluid_clip_tests {
             shapes: &cache,
         };
 
-        // Dusktal ray above top_y in a loaded column returns a miss, not an error.
+        // Horizontal ray above top_y in a loaded column returns a miss, not an error.
         let high_y = f64::from(top) + 10.5;
         let miss = clip_world_with_fluids(
             &mut rays,

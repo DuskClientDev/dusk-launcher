@@ -744,7 +744,7 @@ impl Mob {
     ) -> Option<[f64; 3]> {
         self.land_random_pos_away_between(w, 0.0, f64::from(h), v, away)
     }
-    /// `LandRandomPos.getPosAway(mob, minDusktalDist, maxDusktalDist, verticalDist, avoidPos)`.
+    /// `LandRandomPos.getPosAway(mob, minHorizontalDist, maxHorizontalDist, verticalDist, avoidPos)`.
     pub fn land_random_pos_away_between(
         &mut self,
         w: &MobWorld,
@@ -1281,7 +1281,7 @@ pub use stroll::Stroll;
 pub struct LookAtPlayer {
     pub range: f32,
     pub probability: f32,
-    pub only_dusktal: bool,
+    pub only_horizontal: bool,
     /// `LookAtPlayerGoal(Mob.class, ...)`: the nearest mob, not the player.
     pub mobs: bool,
     /// `LookAtPlayerGoal(<species class>, ...)`: only these species, subclasses too.
@@ -1298,7 +1298,7 @@ impl LookAtPlayer {
         Self {
             range,
             probability: 0.02,
-            only_dusktal: false,
+            only_horizontal: false,
             mobs: false,
             only: &[],
             interact: false,
@@ -1422,7 +1422,7 @@ impl Goal for LookAtPlayer {
     }
     fn tick(&mut self, m: &mut Mob, cx: &mut Cx) {
         if let Some((pos, eye)) = self.look_target(cx.w) {
-            let y = if self.only_dusktal { m.eye_y() } else { eye };
+            let y = if self.only_horizontal { m.eye_y() } else { eye };
             m.look_at([pos.x, y, pos.z]);
             self.look_time -= 1;
         }

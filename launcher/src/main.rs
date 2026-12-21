@@ -306,7 +306,7 @@ struct Launcher {
     content_scroll: Scrollbar,
     /// The instance sheet's body.
     sheet_scroll: Scrollbar,
-    /// The top bar's page tabs, including their dusktal overflow controls.
+    /// The top bar's page tabs, including their horizontal overflow controls.
     nav_strip: nav_strip::NavStrip,
     /// The glass Settings page's own scroll: its sections beside their list.
     settings_pane: gpui::ScrollHandle,

@@ -55,7 +55,7 @@ impl Interact {
     /// `DoorInteractGoal.canUse`: the mob bumped into something and a
     /// wooden door is on its path within 1.5 blocks, or at its own head.
     fn can_use(&mut self, m: &Mob, w: &MobWorld) -> bool {
-        if !can_navigate_ground(m) || !m.dusktal_collision {
+        if !can_navigate_ground(m) || !m.horizontal_collision {
             return false;
         }
         let Some(path) = m.ai.nav.path.as_ref().filter(|p| !p.is_done()) else {
@@ -405,7 +405,7 @@ mod tests {
                     Vec3::new(0.5, 64.0, 0.5),
                     0.0,
                 );
-                mob.dusktal_collision = true;
+                mob.horizontal_collision = true;
                 let node = |z| PathNode {
                     x: 0,
                     y: 64,

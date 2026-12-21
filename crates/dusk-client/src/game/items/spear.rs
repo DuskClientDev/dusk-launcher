@@ -459,7 +459,7 @@ impl Game<'_> {
             self.native_kill_event(index);
         }
         // causeExtraKnockback twice: a push of 0.4, then the weapon's
-        // Knockback, each followed by the attacker's own 0.6 dusktal
+        // Knockback, each followed by the attacker's own 0.6 horizontal
         // slowdown and sprint stop.
         if deals_knockback {
             let (xd, zd) = self.extra_knockback_direction();

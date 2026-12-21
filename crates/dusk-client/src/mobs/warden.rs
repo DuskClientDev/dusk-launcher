@@ -368,7 +368,7 @@ pub fn register(m: &mut Mob) {
     m.extra.warden = Some(Box::new(st));
     m.ai.nav.can_float = true;
     // Warden.createNavigation: its PathFinder's `distance` is `distanceToXZ`.
-    m.ai.nav.dusktal_step_cost = true;
+    m.ai.nav.horizontal_step_cost = true;
     m.set_malus(PathType::UnpassableRail, 0.0);
     m.set_malus(PathType::Damaging, 8.0);
     m.set_malus(PathType::PowderSnow, 8.0);
@@ -422,9 +422,9 @@ fn sound(m: &Mob, name: &'static str, volume: f32, pitch: f32, events: &mut Vec<
         events.push(MobEvent::Sound(name, at(m), volume, pitch));
     }
 }
-fn closer_than(m: &Mob, p: Vec3, dusktal: f64, vertical: f64) -> bool {
+fn closer_than(m: &Mob, p: Vec3, horizontal: f64, vertical: f64) -> bool {
     let (dx, dy, dz) = (p.x - m.position.x, p.y - m.position.y, p.z - m.position.z);
-    dx * dx + dz * dz < dusktal * dusktal && dy * dy < vertical * vertical
+    dx * dx + dz * dz < horizontal * horizontal && dy * dy < vertical * vertical
 }
 
 /// The mob part of `Warden.canTargetEntity` that a `GameEvent.Context`'s

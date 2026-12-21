@@ -79,7 +79,7 @@ impl Game<'_> {
             let sound = MobSound {
                 id: m.id,
                 position: [m.position.x, m.position.y, m.position.z],
-                // Vec3.dusktalDistance.
+                // Vec3.horizontalDistance.
                 speed: m.velocity.x.hypot(m.velocity.z),
                 baby: m.is_baby(),
                 // NeutralMob.isAngry: the anger end time is ahead.

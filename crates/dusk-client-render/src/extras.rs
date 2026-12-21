@@ -179,7 +179,7 @@ pub struct Extras {
     pub three_d_skin_layers: bool,
     /// Fix reversed hotbar scrolling with Shift held on macOS (MC-266429,
     /// `macosShiftHotbarScrollFix`, Options, Controls): macOS turns a Shift
-    /// wheel scroll dusktal and vanilla negates that axis, so the hotbar
+    /// wheel scroll horizontal and vanilla negates that axis, so the hotbar
     /// runs backwards (`macos_shift_hotbar_scroll::adjusted_wheel`). Off by default, the scroll is
     /// vanilla's.
     pub macos_shift_hotbar_scroll_fix: bool,
@@ -825,7 +825,7 @@ impl Item {
     pub fn description(self) -> &'static str {
         match self {
             Item::SpyglassPolarLook => {
-                "Looking up or down with a spyglass, the dusktal look gets slower as cos(pitch): this speeds it up by 1/cos(pitch), up to 8× (from 82.8°), so the picture moves sideways about as far as at the dusk. The turn also rolls the picture faster at those angles. Off, the look is vanilla's."
+                "Looking up or down with a spyglass, the horizontal look gets slower as cos(pitch): this speeds it up by 1/cos(pitch), up to 8× (from 82.8°), so the picture moves sideways about as far as at the dusk. The turn also rolls the picture faster at those angles. Off, the look is vanilla's."
             }
             Item::Fullbright => "Show blocks and entities at full light, even in dark areas.",
             Item::DynamicLights => {

@@ -179,7 +179,7 @@ uniform! {
         in_water: f32,
         /// The same for lava (`eye_in` 2).
         in_lava: f32,
-        /// The y of the dusktal water plane `reflection` mirrors the world about, in world
+        /// The y of the horizontal water plane `reflection` mirrors the world about, in world
         /// blocks, while `has_reflection` is 1.
         water_plane: f32,
         /// 1 while the material stage's `reflection` holds this frame's water mirror, else 0.
@@ -253,7 +253,7 @@ uniform! {
         /// rain, or that of water, lava, powder snow, blindness, darkness or a boss.
         fog_environment: [f32; 2],
         /// Where the render distance's fog starts and where it is full (x, y), in blocks along the
-        /// larger of the dusktal distance and the height difference from the camera. Vanilla's
+        /// larger of the horizontal distance and the height difference from the camera. Vanilla's
         /// fog is the larger of the two (`vanilla_fog`, under `[frame] fog = "pack"`).
         fog_render: [f32; 2],
         /// The moon's phase, as Dusk draws the moon: 0 full, 1 waning gibbous, 2 third

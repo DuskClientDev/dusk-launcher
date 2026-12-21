@@ -86,7 +86,7 @@ pub fn main() -> dusk_client::Result<()> {
             was_touching_water: false,
             no_gravity: true,
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             size_answer: None,
         };
         output.push_str(f[0]);

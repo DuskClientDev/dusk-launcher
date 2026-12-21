@@ -85,7 +85,7 @@ impl Game<'_> {
 
     /// Drops `stack` at the entity's feet, `y_offset` above
     /// (`Entity.spawnAtLocation`), or 0.15 out along a frame or painting's
-    /// dusktal facing (`HangingEntity.spawnAtLocation`), moving as a new item does, with the
+    /// horizontal facing (`HangingEntity.spawnAtLocation`), moving as a new item does, with the
     /// default pickup delay: the item entity. None for an empty stack or an
     /// unknown item, a stale handle, a player in another level, or an item a
     /// mod kept out.

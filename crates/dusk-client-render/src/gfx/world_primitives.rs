@@ -514,7 +514,7 @@ mod tests {
         })
     }
 
-    /// A dusktal line, 4 pixels wide, over the pixels `x0..x1` of row `y`, `z` blocks ahead.
+    /// A horizontal line, 4 pixels wide, over the pixels `x0..x1` of row `y`, `z` blocks ahead.
     fn line(view_proj: Mat4, [x0, x1]: [f32; 2], y: f32, z: f32, argb: u32) -> [f32; 8] {
         let q = quad(view_proj, [x0, y, x1, y], z, 0);
         let [a, b] = [q[0].pos, q[3].pos];

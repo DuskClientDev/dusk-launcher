@@ -2783,7 +2783,7 @@ mod controller_tests {
     /// `ServerGamePacketListenerImpl.handleMoveVehicle` passes
     /// `clientDeltaMovement` (`target - old`) to `setOnGroundWithMovement`:
     /// a guest-driven boat stepping off a blue-ice ledge onto air with
-    /// `on_ground = true` retries its pre-move dusktal footprint and
+    /// `on_ground = true` retries its pre-move horizontal footprint and
     /// retains the ledge as its supporting block even though the server
     /// zeroes `b.velocity`.
     #[test]
@@ -2896,7 +2896,7 @@ mod controller_tests {
         assert_eq!(
             game.boats[0].support.supporting_block,
             Some(dusk_core::position::BlockPos::new(4, 199, 4)),
-            "the pre-move dusktal retry must retain the blue-ice ledge"
+            "the pre-move horizontal retry must retain the blue-ice ledge"
         );
     }
 }

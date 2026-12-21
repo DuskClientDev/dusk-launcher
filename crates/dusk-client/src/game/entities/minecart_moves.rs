@@ -12,9 +12,9 @@ impl Game<'_> {
     /// block effects here, as its `move` does.
     pub(super) fn move_cart(&mut self, c: &mut Minecart, delta: Vec3) {
         let to = c.position.add_vector(delta);
-        let (dusktal, vertical) = self.move_cart_once(c, delta);
+        let (horizontal, vertical) = self.move_cart_once(c, delta);
         if self.minecart_improvements() {
-            if self.new_cart_push_and_pickup(c, dusktal, vertical) {
+            if self.new_cart_push_and_pickup(c, horizontal, vertical) {
                 let rest = to.subtract(c.position);
                 self.move_cart_once(c, rest);
             }
@@ -25,7 +25,7 @@ impl Game<'_> {
     /// One `Entity.move` for a cart: collisions zero the blocked
     /// components, the world border's walls among them
     /// (`CollisionGetter.borderCollision`, asked for every entity).
-    /// Returns the dusktal and vertical collision flags the move
+    /// Returns the horizontal and vertical collision flags the move
     /// ended with.
     fn move_cart_once(&self, c: &mut Minecart, delta: Vec3) -> (bool, bool) {
         // The cart's own move is a self move (arismoko/dusk#2414: vanilla's
@@ -54,7 +54,7 @@ impl Game<'_> {
             subject: None,
         };
         // A zero move stays zero whatever surrounds it (`Entity.collide`, and the
-        // step-up needs a blocked dusktal move): a cart standing on its rails,
+        // step-up needs a blocked horizontal move): a cart standing on its rails,
         // as most do, gathers no entity boxes.
         let entities = if delta.length_squared() == 0.0 {
             Vec::new()
@@ -101,8 +101,8 @@ impl Game<'_> {
             }
             // Entity.restituteMovementAfterCollisions: Mth.equal uses a
             // 1e-5 tolerance on x/z (exact on y), so a tiny clip is not a
-            // collision. TNT carts use dusktalCollision to detonate.
-            c.dusktal_collision =
+            // collision. TNT carts use horizontalCollision to detonate.
+            c.horizontal_collision =
                 (moved.x - delta.x).abs() >= 1.0e-5 || (moved.z - delta.z).abs() >= 1.0e-5;
             if (moved.x - delta.x).abs() >= 1.0e-5 {
                 c.velocity.x = 0.0;
@@ -130,6 +130,6 @@ impl Game<'_> {
                 c.fall_distance = 0.0;
             }
         }
-        (c.dusktal_collision, vertical)
+        (c.horizontal_collision, vertical)
     }
 }

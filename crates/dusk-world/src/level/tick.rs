@@ -4,7 +4,7 @@ use super::{
     Behaviours, LevelAccess, LevelEvent, Sim, Spread, Ticks,
     classes::Class,
     data::state_flags,
-    update::{DUSKTAL, above, below, rel},
+    update::{HORIZONTAL, above, below, rel},
 };
 use crate::{fluid::FluidKind, registry::BlockStateId};
 use dusk_core::{
@@ -999,13 +999,13 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             rel(pos, Direction::West),
             rel(pos, Direction::East),
         );
-        let dusktal = is(w) || is(e);
+        let horizontal = is(w) || is(e);
         let vertical = is(n) || is(s);
         let diagonal = is(rel(w, Direction::North))
             || is(rel(e, Direction::North))
             || is(rel(e, Direction::South))
             || is(rel(w, Direction::South));
-        if (dusktal && vertical) || diagonal {
+        if (horizontal && vertical) || diagonal {
             speed /= 2.0;
         }
         speed
@@ -1047,7 +1047,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             self.set_block(pos, b.table.set_int(state, b.props.age, age + 1), 2);
             return;
         }
-        let direction = DUSKTAL[self.rand_int(4) as usize];
+        let direction = HORIZONTAL[self.rand_int(4) as usize];
         let relative = rel(pos, direction);
         let data = b.data(state);
         let below_state = self.below_state(relative);
@@ -1463,7 +1463,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
         let direction = Direction::ALL[self.rand_int(6) as usize];
         let above_pos = above(pos);
         let default = b.default_of(block);
-        if super::query::is_dusktal(direction)
+        if super::query::is_horizontal(direction)
             && !b.table.bool(state, self.direction_prop(direction))
         {
             if !self.vine_can_spread(pos, block) {
@@ -1538,14 +1538,14 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
                     return;
                 }
                 let mut above_state = state;
-                for d in DUSKTAL {
+                for d in HORIZONTAL {
                     if self.random().next_boolean()
                         || !b.multiface_can_attach(self.state(rel(above_pos, d)), d)
                     {
                         above_state = b.table.set_bool(above_state, self.direction_prop(d), false);
                     }
                 }
-                if DUSKTAL
+                if HORIZONTAL
                     .into_iter()
                     .any(|d| b.table.bool(above_state, self.direction_prop(d)))
                 {
@@ -1564,13 +1564,13 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
                     below_state
                 };
                 let mut after = before;
-                for d in DUSKTAL {
+                for d in HORIZONTAL {
                     if self.random().next_boolean() && b.table.bool(state, self.direction_prop(d)) {
                         after = b.table.set_bool(after, self.direction_prop(d), true);
                     }
                 }
                 if before != after
-                    && DUSKTAL
+                    && HORIZONTAL
                         .into_iter()
                         .any(|d| b.table.bool(after, self.direction_prop(d)))
                 {
@@ -1640,7 +1640,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             grow_up = true;
         }
         let all_empty = |sim: &Self, at: BlockPos, ignore: Option<Direction>| {
-            DUSKTAL
+            HORIZONTAL
                 .into_iter()
                 .all(|d| Some(d) == ignore || sim.is_empty_block(rel(at, d)))
         };
@@ -1661,7 +1661,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             }
             let mut branched = false;
             for _ in 0..attempts {
-                let direction = DUSKTAL[self.rand_int(4) as usize];
+                let direction = HORIZONTAL[self.rand_int(4) as usize];
                 let target = rel(pos, direction);
                 if self.is_empty_block(target)
                     && self.is_empty_block(below(target))

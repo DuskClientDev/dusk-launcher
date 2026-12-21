@@ -120,7 +120,7 @@ fn rockets_skip_misses_deflections_and_a_closed_gate_but_keep_lifetime_expiry() 
 
 /// `FireworkRocketEntity.tick`: the accelerated movement is restored
 /// (`setDeltaMovement(movement2)`) even when the move hit a wall, so a
-/// plain rocket scraped along one keeps its 1.15 dusktal factor.
+/// plain rocket scraped along one keeps its 1.15 horizontal factor.
 #[test]
 #[ignore = "daily"]
 fn a_rocket_keeps_its_accelerated_motion_after_hitting_a_wall() {
@@ -275,7 +275,7 @@ fn firework_wall_parity_fixture() {
                 p[7].parse().unwrap(),
             ),
         );
-        rocket.dusktal_collision = p[1] == "1";
+        rocket.horizontal_collision = p[1] == "1";
         rocket.owner = Some(Who::Player);
         rocket.left_owner = true;
         rocket.lifetime = 100;
@@ -304,7 +304,7 @@ fn firework_wall_parity_fixture() {
                 r.velocity.x.to_bits(),
                 r.velocity.y.to_bits(),
                 r.velocity.z.to_bits(),
-                i32::from(r.dusktal_collision),
+                i32::from(r.horizontal_collision),
             )
             .unwrap();
         });

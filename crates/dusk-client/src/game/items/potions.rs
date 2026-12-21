@@ -4186,7 +4186,7 @@ mod tests {
         assert!(collect_dragon_breath(player_box, &mut expired).is_none());
         assert_eq!(expired[0].radius, 5.0);
 
-        // Out of dusktal reach: cloud at 10 blocks away with radius 1:
+        // Out of horizontal reach: cloud at 10 blocks away with radius 1:
         // cloud X range [9.0, 11.0], player inflated X range [-2.3, 2.3] -> no overlap.
         let mut far = [super::super::dragon::Breath {
             attachment_lifetime: Default::default(),

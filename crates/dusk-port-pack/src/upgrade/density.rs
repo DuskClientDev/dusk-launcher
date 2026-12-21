@@ -24,7 +24,7 @@ const VANILLA_FLAT: [&str; 13] = [
 pub(super) struct Context<'a> {
     /// The pack's own density functions by id, in 26.2's form.
     functions: BTreeMap<String, &'a Value>,
-    /// The interpolation cell (`size_dusktal * 4`, `size_vertical * 4`)
+    /// The interpolation cell (`size_horizontal * 4`, `size_vertical * 4`)
     /// of the noise settings being upgraded, which 26.3 writes on each
     /// `interpolated`.
     pub(super) cell: (i64, i64),
@@ -349,5 +349,5 @@ impl<'a> Context<'a> {
 /// The interpolation cell of 26.2 `noise` settings.
 pub(super) fn cell_of(noise: &Value) -> (i64, i64) {
     let size = |k: &str, d: i64| noise.get(k).and_then(Value::as_i64).unwrap_or(d) * 4;
-    (size("size_dusktal", 1), size("size_vertical", 2))
+    (size("size_horizontal", 1), size("size_vertical", 2))
 }

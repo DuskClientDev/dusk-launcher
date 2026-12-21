@@ -2858,10 +2858,10 @@ where
             search.max_y + 1,
             search.vertical,
         );
-        let radius = search.radius.div_euclid(search.dusktal);
+        let radius = search.radius.div_euclid(search.horizontal);
         for [sx, sz] in spiral_around(radius) {
-            let x = search.origin[0].wrapping_add(sx.wrapping_mul(search.dusktal));
-            let z = search.origin[2].wrapping_add(sz.wrapping_mul(search.dusktal));
+            let x = search.origin[0].wrapping_add(sx.wrapping_mul(search.horizontal));
+            let z = search.origin[2].wrapping_add(sz.wrapping_mul(search.horizontal));
             for &y in &ys {
                 let quart = [x >> 2, y >> 2, z >> 2];
                 let Ok(name) = resolver.sample(&mut worker.carver_context, quart) else {
@@ -6899,7 +6899,7 @@ mod tests {
                         "count": 2,
                         "thickness": 1.0,
                         "room_vertical_radius_multiplier": 1.0,
-                        "dusktal_radius_multiplier": 1.0,
+                        "horizontal_radius_multiplier": 1.0,
                         "vertical_radius_multiplier": 1.0,
                         "floor_level": -0.7
                     }),
@@ -6919,7 +6919,7 @@ mod tests {
                             "distance_factor": 1.0,
                             "thickness": 1.0,
                             "width_smoothness": 3,
-                            "dusktal_radius_factor": 1.0,
+                            "horizontal_radius_factor": 1.0,
                             "vertical_radius_default_factor": 1.0,
                             "vertical_radius_center_factor": 0.0,
                             "y_scale": 3.0
@@ -8351,7 +8351,7 @@ mod tests {
                     },
                     "thickness": {"type": "minecraft:uniform", "min_inclusive": 0.6, "max_exclusive": 1.4},
                     "room_vertical_radius_multiplier": {"type": "minecraft:uniform", "min_inclusive": 0.5, "max_exclusive": 1.0},
-                    "dusktal_radius_multiplier": {"type": "minecraft:uniform", "min_inclusive": 0.6, "max_exclusive": 1.0},
+                    "horizontal_radius_multiplier": {"type": "minecraft:uniform", "min_inclusive": 0.6, "max_exclusive": 1.0},
                     "vertical_radius_multiplier": {"type": "minecraft:uniform", "min_inclusive": 0.6, "max_exclusive": 1.0},
                     "floor_level": {"type": "minecraft:uniform", "min_inclusive": -1.0, "max_exclusive": -0.5}
                 }),

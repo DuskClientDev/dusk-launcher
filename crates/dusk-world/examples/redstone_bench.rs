@@ -484,7 +484,7 @@ fn build_large_network(b: &Behaviours, ids: &Ids, cfg: &Config, w: &mut World) {
     }
     // Diagonal branch off the last row: a staircase in plan, alternating
     // south/east steps. Wires connect only to face-adjacent neighbours
-    // (`wire_connection_state` queries the four dusktal sides), so a
+    // (`wire_connection_state` queries the four horizontal sides), so a
     // purely diagonal placement would conduct nothing. Tapped just past
     // the row's last repeater (x = 46, power 15) so the 8-wire branch
     // still reaches its lamp at power 7.

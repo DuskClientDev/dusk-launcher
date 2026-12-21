@@ -3208,7 +3208,7 @@ mod item_column_tests {
             on_ground: true,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 0,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -3260,7 +3260,7 @@ mod item_column_tests {
 
     #[test]
     fn no_player_with_an_item_in_reach_is_skipped() {
-        // guest_pickups' dusktal test, on every item.
+        // guest_pickups' horizontal test, on every item.
         let touches = |items: &[ItemEntity], p: [f64; 3]| {
             items
                 .iter()

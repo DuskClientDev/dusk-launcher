@@ -1471,11 +1471,11 @@ impl Game<'_> {
     fn facing(&self, s: Source, to: [f64; 3]) -> Source {
         let from = self.anchor_position(&s);
         let (dx, dy, dz) = (to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-        let dusktal = (dx * dx + dz * dz).sqrt();
+        let horizontal = (dx * dx + dz * dz).sqrt();
         // `CommandSourceStack.facing`: `Mth.atan2` times the folded
         // `Mth.RAD_TO_DEG`, cast to float, then `Mth.wrapDegrees`. The yaw
         // stays in -180..180, so a south-east target is -135 and not 225.
-        let pitch = wrap_degrees(-trig::atan2_degrees(dy, dusktal));
+        let pitch = wrap_degrees(-trig::atan2_degrees(dy, horizontal));
         let yaw = wrap_degrees(trig::atan2_degrees(dz, dx) - 90.0);
         Source {
             rot: [yaw, pitch],

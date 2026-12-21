@@ -58,7 +58,7 @@ impl Game<'_> {
         if prop("powered") != Some("true") {
             return;
         }
-        // FACING is dusktal; getConnectedDirection is the face's direction.
+        // FACING is horizontal; getConnectedDirection is the face's direction.
         let facing = match prop("facing") {
             Some("north") => [0, 0, -1],
             Some("south") => [0, 0, 1],

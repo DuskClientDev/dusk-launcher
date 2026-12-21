@@ -363,8 +363,8 @@ impl Game<'_> {
         motion.position = Vec3::new(g.position[0], g.position[1], g.position[2]);
         motion.entity_id = g.entity_id;
         motion.ground.on_ground = g.on_ground;
-        motion.ground.dusktal_collision = g.dusktal_collision;
-        motion.collision.dusktal = g.dusktal_collision;
+        motion.ground.horizontal_collision = g.horizontal_collision;
+        motion.collision.horizontal = g.horizontal_collision;
         motion.collision.vertical = g.vertical_collision;
         motion.collision.below = g.vertical_collision_below;
         motion.yaw = g.yaw;
@@ -1180,7 +1180,7 @@ impl Game<'_> {
             if let Some(mut m) = player {
                 // Travel can end a glide on a climbable before the next action.
                 g.fall_flying = m.fall_flying;
-                g.dusktal_collision = m.collision.dusktal;
+                g.horizontal_collision = m.collision.horizontal;
                 g.vertical_collision = m.collision.vertical;
                 g.vertical_collision_below = m.collision.below;
                 g.health = m.health.health();

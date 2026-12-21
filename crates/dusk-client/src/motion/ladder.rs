@@ -179,8 +179,8 @@ impl LivingAirWorld for MotionWorld<'_, '_, '_> {
     fn move_self(&mut self, gate: &mut MoveGate, v: Vec3) -> Result<()> {
         MotionWorld::move_self(self, gate, v)
     }
-    fn dusktal_collision(&self) -> bool {
-        self.player.collision.dusktal
+    fn horizontal_collision(&self) -> bool {
+        self.player.collision.horizontal
     }
     fn jumping(&self) -> bool {
         self.player.jumping

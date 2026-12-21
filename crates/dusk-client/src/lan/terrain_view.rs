@@ -29,7 +29,7 @@ pub(super) const FACES: [Pos; 6] = [
     (0, 0, -1),
     (0, 0, 1),
 ];
-const DUSKTAL: [Column; 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+const HORIZONTAL: [Column; 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
 const IN_FLIGHT: usize = 32;
 const CACHE_BYTES: usize = 32 << 20;
 const CACHE_COLUMNS: usize = 512;
@@ -39,7 +39,7 @@ pub(super) fn column((x, _, z): Pos) -> Column {
 }
 
 pub(super) fn adjacent((x, z): Column) -> impl Iterator<Item = Column> {
-    DUSKTAL.into_iter().map(move |(dx, dz)| (x + dx, z + dz))
+    HORIZONTAL.into_iter().map(move |(dx, dz)| (x + dx, z + dz))
 }
 
 pub(super) fn offset((x, y, z): Pos, (dx, dy, dz): Pos) -> Pos {
@@ -212,7 +212,7 @@ impl Rules {
 pub(super) type Neighbours = [Option<Arc<Chunk>>; 4];
 
 pub(super) fn neighbours(world: &World, (x, z): Column) -> Neighbours {
-    DUSKTAL.map(|(dx, dz)| world.chunks.get(&(x + dx, z + dz)).cloned())
+    HORIZONTAL.map(|(dx, dz)| world.chunks.get(&(x + dx, z + dz)).cloned())
 }
 
 /// The cells on adjacent faces whose authoritative states this projection actually read.

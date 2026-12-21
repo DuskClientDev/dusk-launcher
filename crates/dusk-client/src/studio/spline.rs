@@ -12,7 +12,7 @@ pub struct CameraKeyframe {
     pub time_ms: u32,
     /// 3D world position [x, y, z].
     pub position: [f64; 3],
-    /// Dusktal rotation in degrees (-180..180).
+    /// Horizontal rotation in degrees (-180..180).
     pub yaw: f32,
     /// Vertical pitch in degrees (-90..90).
     pub pitch: f32,

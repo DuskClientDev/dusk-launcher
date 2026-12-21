@@ -23,7 +23,7 @@ pub(in crate::game) fn in_bounds([x, y, z]: [f64; 3]) -> bool {
         && (-20_000_000.0..20_000_000.0).contains(&y)
 }
 
-/// `Direction.fromYRot`: the dusktal direction a yaw faces.
+/// `Direction.fromYRot`: the horizontal direction a yaw faces.
 pub(super) fn facing(yaw: f32) -> &'static str {
     const BY_2D: [&str; 4] = ["south", "west", "north", "east"];
     BY_2D[((f64::from(yaw) / 90.0 + 0.5).floor() as i32 & 3) as usize]
@@ -113,7 +113,7 @@ impl Game<'_> {
             if let Some(host) = self.lan.as_mut() {
                 host.hub.update_guest(conn, |g| {
                     g.on_ground = on_ground;
-                    g.dusktal_collision = collision.dusktal;
+                    g.horizontal_collision = collision.horizontal;
                     g.vertical_collision = collision.vertical;
                     g.vertical_collision_below = collision.below;
                     g.rests_on_ground = on_ground;
@@ -148,7 +148,7 @@ impl Game<'_> {
                     at.components(),
                     on_ground,
                 );
-                g.dusktal_collision = collision.dusktal;
+                g.horizontal_collision = collision.horizontal;
                 g.vertical_collision = collision.vertical;
                 g.vertical_collision_below = collision.below;
             });
@@ -439,7 +439,7 @@ impl Game<'_> {
         let spectator = guest.spectator() || motion.is_some_and(|p| p.spectator);
         let stuck = motion.map_or(Vec3::ZERO, |p| p.stuck_multiplier);
         let unstick = !spectator && stuck.length_squared() > 1.0e-7;
-        let (moved, dusktal, vertical_update) = if spectator {
+        let (moved, horizontal, vertical_update) = if spectator {
             ground = GroundState::default();
             (movement, false, Some((false, false)))
         } else {
@@ -479,12 +479,12 @@ impl Game<'_> {
             .ok()?;
             let vertical = movement.y != moved.y;
             let below = movement.y < 0.0 && vertical;
-            let dusktal =
+            let horizontal =
                 (movement.x - moved.x).abs() >= 1.0e-5 || (movement.z - moved.z).abs() >= 1.0e-5;
             ground
                 .set_with_movement(
                     below,
-                    dusktal,
+                    horizontal,
                     bounds.move_by(moved),
                     Some(moved),
                     |feet| {
@@ -499,7 +499,7 @@ impl Game<'_> {
                 )
                 .ok()?;
             let vertical_update = (movement.y.abs() > 0.0).then_some((vertical, below));
-            (moved, dusktal, vertical_update)
+            (moved, horizontal, vertical_update)
         };
         let to = start.add_vector(moved);
         if !in_bounds([to.x, to.y, to.z]) {
@@ -507,7 +507,7 @@ impl Game<'_> {
         }
         let update = |p: &mut dusk_client::motion::PlayerMotion| {
             p.ground = ground;
-            p.collision.dusktal = dusktal;
+            p.collision.horizontal = horizontal;
             if let Some((vertical, below)) = vertical_update {
                 p.collision.vertical = vertical;
                 p.collision.below = below;
@@ -520,7 +520,7 @@ impl Game<'_> {
         let hub = &mut self.lan.as_mut()?.hub;
         hub.guests.update(idx, |g| {
             g.on_ground = ground.on_ground;
-            g.dusktal_collision = dusktal;
+            g.horizontal_collision = horizontal;
             if let Some((vertical, below)) = vertical_update {
                 g.vertical_collision = vertical;
                 g.vertical_collision_below = below;
@@ -834,7 +834,7 @@ impl Game<'_> {
             _ => Ok(false),
         }
     }
-    /// The dusktal direction the entity faces (`Entity.getDirection`):
+    /// The horizontal direction the entity faces (`Entity.getDirection`):
     /// `north`, `south`, `east` or `west`.
     pub(super) fn entity_direction(&self, entity: EntityRef) -> Option<&'static str> {
         let t = self.native_entity_target(entity)?;

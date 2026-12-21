@@ -17,7 +17,7 @@ pub enum Cursor {
     NotAllowed,
     /// `CursorTypes.RESIZE_NS`: a scroller held vertically (`MerchantScreen`).
     ResizeNs,
-    /// `CursorTypes.RESIZE_EW`: a slider held dusktally.
+    /// `CursorTypes.RESIZE_EW`: a slider held horizontally.
     ResizeEw,
     /// `CursorTypes.RESIZE_ALL`: only mods ask for it.
     ResizeAll,
@@ -498,7 +498,7 @@ mod cursor_tests {
         assert_eq!(take_cursor(), Cursor::NotAllowed);
     }
     #[test]
-    fn a_dragged_slider_asks_for_the_dusktal_resize_cursor() {
+    fn a_dragged_slider_asks_for_the_horizontal_resize_cursor() {
         let _ = take_cursor();
         slider_cursor(false, true, true);
         assert_eq!(take_cursor(), Cursor::Arrow);

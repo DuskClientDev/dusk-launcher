@@ -2461,10 +2461,10 @@ mod movement_model_tests {
         for p in [
             json!({"x":3.0,"y":-4.0,"z":0.0}),
             json!({"x":{"min":3.0,"max":3.0}}),
-            json!({"speed":5.0,"dusktal_speed":3.0,"vertical_speed":4.0,"fall_distance":7.25}),
+            json!({"speed":5.0,"horizontal_speed":3.0,"vertical_speed":4.0,"fall_distance":7.25}),
             json!({"speed":{"min":5.0,"max":5.0}}),
             // Doubles boundsSqr maps each bound through Mth.square, including its sign.
-            json!({"speed":-5.0,"dusktal_speed":{"max":-3.0}}),
+            json!({"speed":-5.0,"horizontal_speed":{"max":-3.0}}),
             json!({}),
         ] {
             assert!(movement(&p, m), "{p}");
@@ -2474,7 +2474,7 @@ mod movement_model_tests {
             json!({"x":{"min":3.0000000001}}),
             json!({"y":{"max":-4.0000000001}}),
             json!({"speed":{"max":4.9999999999}}),
-            json!({"dusktal_speed":{"min":-4.0}}),
+            json!({"horizontal_speed":{"min":-4.0}}),
             json!({"vertical_speed":-4.0}),
             json!({"fall_distance":{"max":7.2499999999}}),
         ] {

@@ -763,7 +763,7 @@ pub enum DamageKind {
     Fireball,
     Explosion,
     Fall,
-    /// `fly_into_wall`: gliding into a dusktal collision.
+    /// `fly_into_wall`: gliding into a horizontal collision.
     FlyIntoWall,
     FallingBlock,
     FallingStalactite,
@@ -964,7 +964,7 @@ impl Damage {
     }
     /// `DamageSources.fireworks(rocket, owner)`: `attacker` is the owner
     /// (none for a rocket nobody fired), `from` the rocket's position, which
-    /// the knockback pushes away from (`calculateDusktalHurtKnockbackDirection`).
+    /// the knockback pushes away from (`calculateHorizontalHurtKnockbackDirection`).
     pub fn fireworks(attacker: Option<Who>, from: [f64; 3]) -> Self {
         Self {
             kind: DamageKind::Fireworks,
@@ -1751,7 +1751,7 @@ pub struct Mob {
     pub head_pitch: f32,
     pub previous_head_pitch: f32,
     pub on_ground: bool,
-    pub dusktal_collision: bool,
+    pub horizontal_collision: bool,
     pub vertical_collision: bool,
     pub vertical_collision_below: bool,
     /// `Entity.needsSync`: knocked back, pushed or jumped since its server
@@ -1859,8 +1859,8 @@ pub struct Mob {
     /// player in creative mode, whose hits `Entity.isInvulnerableToBase` lets through. Set by
     /// whoever deals the blow (`Game::hurt_by_player`) and cleared once it is dealt.
     pub creative_attacker: bool,
-    /// The dusktal motion `(x, z)` of the projectile that is the direct entity of the blow
-    /// being dealt (`Projectile.calculateDusktalHurtKnockbackDirection`): the knock goes the
+    /// The horizontal motion `(x, z)` of the projectile that is the direct entity of the blow
+    /// being dealt (`Projectile.calculateHorizontalHurtKnockbackDirection`): the knock goes the
     /// way it was travelling. None for any other direct entity.
     pub projectile_motion: Option<[f64; 2]>,
     pub climbing: bool,
@@ -2471,7 +2471,7 @@ pub enum MobEvent {
     },
     /// `Mob.doHurtTarget`'s `causeExtraKnockback`, inside `if (wasHurt)`: only
     /// if the attack event before it hurt (`combat.hit_landed`), the target is
-    /// pushed as [`MobEvent::Knockback`] and the `attacker` mob's dusktal
+    /// pushed as [`MobEvent::Knockback`] and the `attacker` mob's horizontal
     /// movement is slowed to 0.6.
     KnockbackIfHit {
         attacker: u32,
@@ -4380,7 +4380,7 @@ impl Mob {
             head_pitch: 0.0,
             previous_head_pitch: 0.0,
             on_ground: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             vertical_collision: false,
             vertical_collision_below: false,
             needs_sync: false,
@@ -5003,7 +5003,7 @@ impl Mob {
         // random direction.
         if knock && !source.no_knockback() && !(blocked > 0.0 && amount <= 0.0) {
             // dealDefaultKnockback: a projectile knocks the way it travelled
-            // (`calculateDusktalHurtKnockbackDirection`), else from the source's position.
+            // (`calculateHorizontalHurtKnockbackDirection`), else from the source's position.
             let (dx, dz) = match self.projectile_motion {
                 Some([x, z]) => (-x, -z),
                 None => source.from.map_or((0.0, 0.0), |f| {

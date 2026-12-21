@@ -402,7 +402,7 @@ mod tests {
             on_ground: true,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age,
             pickup_delay,
             bob_offset: 0.0,

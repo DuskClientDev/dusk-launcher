@@ -107,7 +107,7 @@ pub fn try_resolve_step_movement_into<S: std::borrow::Borrow<VoxelShape>, E>(
                 step_box,
                 shapes.as_slice(),
             );
-            if candidate.dusktal_distance_squared() > resolved.dusktal_distance_squared() {
+            if candidate.horizontal_distance_squared() > resolved.horizontal_distance_squared() {
                 return Ok(candidate.subtract(Vec3::new(
                     0.0,
                     aabb.min(Axis::Y) - step_box.min(Axis::Y),
@@ -119,7 +119,7 @@ pub fn try_resolve_step_movement_into<S: std::borrow::Borrow<VoxelShape>, E>(
     Ok(resolved)
 }
 
-/// Resolve vanilla's Y-first, magnitude-dependent dusktal axis ordering.
+/// Resolve vanilla's Y-first, magnitude-dependent horizontal axis ordering.
 ///
 /// The caller must supply vanilla-equivalent block/entity/world-border shapes.
 /// This helper does not collect shapes, step up, set grounded flags, modify

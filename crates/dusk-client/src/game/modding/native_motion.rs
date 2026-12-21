@@ -157,7 +157,7 @@ impl Game<'_> {
         };
         let c = body.collision;
         Some(PlayerCollisionFlags::new(
-            c.dusktal,
+            c.horizontal,
             c.vertical,
             c.below,
             c.minor,
@@ -349,7 +349,7 @@ mod motion_tests {
         }
         // Bottom slab at (4, 64, 1) to test step-up (0.5 block <= 0.6 default step height).
         game.world.set(4, 64, 1, slab).unwrap();
-        // Solid wall at x = 6, y = 64..66 to test dusktal collision.
+        // Solid wall at x = 6, y = 64..66 to test horizontal collision.
         for z in 0..4 {
             game.world.set(6, 64, z, stone).unwrap();
             game.world.set(6, 65, z, stone).unwrap();
@@ -417,8 +417,8 @@ mod motion_tests {
         let p = game.player.as_ref().unwrap();
         assert!((p.position.x - 5.7).abs() < 1e-6, "pos={:?}", p.position);
         assert!((hit_wall[0] - 1.2).abs() < 1e-6, "hit_wall={hit_wall:?}");
-        assert!(p.collision.dusktal);
-        assert_eq!(p.velocity.x, 0.0, "dusktal collision zeroes velocity.x");
+        assert!(p.collision.horizontal);
+        assert_eq!(p.velocity.x, 0.0, "horizontal collision zeroes velocity.x");
 
         // Fall and land on the stone floor: `Entity.move` updates `on_ground`, zeros
         // `velocity.y`, and records movement history; since 26.4 fall distance accumulates
@@ -659,7 +659,7 @@ mod motion_tests {
                 let body = game.player.as_mut().expect("host body");
                 body.position = Vec3::new(0.9, 65.0, -0.2);
                 body.collision = CollisionFlags {
-                    dusktal: true,
+                    horizontal: true,
                     vertical: true,
                     below: true,
                     minor: false,
@@ -708,7 +708,7 @@ mod motion_tests {
             let mut guest_motion =
                 PlayerMotion::new(game.motion, Vec3::new(3.2, 70.0, -4.8)).unwrap();
             guest_motion.collision = CollisionFlags {
-                dusktal: true,
+                horizontal: true,
                 vertical: false,
                 below: false,
                 minor: true,
@@ -760,7 +760,7 @@ mod motion_tests {
             let mut fake_motion =
                 PlayerMotion::new(game.motion, Vec3::new(0.5, 65.0, 0.5)).unwrap();
             fake_motion.collision = CollisionFlags {
-                dusktal: false,
+                horizontal: false,
                 vertical: true,
                 below: true,
                 minor: false,
@@ -809,7 +809,7 @@ mod motion_tests {
                 let body = game.player.as_mut().expect("local player body");
                 body.position = Vec3::new(2.9, 64.5, 1.1);
                 body.collision = CollisionFlags {
-                    dusktal: true,
+                    horizontal: true,
                     vertical: false,
                     below: false,
                     minor: true,

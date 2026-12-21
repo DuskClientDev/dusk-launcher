@@ -132,7 +132,7 @@ struct Cells {
     y: [i32; 12],
     z: [i32; 12],
     /// `dx * dx + dz * dz` from the cell's location to the current column.
-    dusktal: [i32; 12],
+    horizontal: [i32; 12],
 }
 
 /// The same twelve candidates surround every block in a 16×12×16 band.
@@ -158,7 +158,7 @@ pub struct NoiseBasedAquifer<P, F, B> {
     surfaces: FxHashMap<i64, i32>,
     /// The anchor `cells` holds, once all 12 of its cells are in the grid.
     anchor: Option<[i32; 3]>,
-    /// The column `cells.dusktal` was computed for.
+    /// The column `cells.horizontal` was computed for.
     column: [i32; 2],
     cells: Cells,
     /// One recent neighborhood per vertical band, reused across columns.
@@ -245,7 +245,7 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> NoiseBasedAquif
                 x: [0; 12],
                 y: [0; 12],
                 z: [0; 12],
-                dusktal: [0; 12],
+                horizontal: [0; 12],
             },
             fluid_bands: Vec::new(),
             skip_above_y: 0,
@@ -415,7 +415,7 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> NoiseBasedAquif
                 cells.x[to] = cells.x[to - 2];
                 cells.y[to] = cells.y[to - 2];
                 cells.z[to] = cells.z[to - 2];
-                cells.dusktal[to] = cells.dusktal[to - 2];
+                cells.horizontal[to] = cells.horizontal[to - 2];
             }
             for (slot, dx, dz) in [(0, 0, 0), (1, 0, 1), (6, 1, 0), (7, 1, 1)] {
                 self.load_cell(slot, [dx, -1, dz], grid, column)?;
@@ -479,16 +479,16 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> NoiseBasedAquif
         self.cells.x[slot] = px;
         self.cells.y[slot] = py;
         self.cells.z[slot] = pz;
-        self.cells.dusktal[slot] = ax.wrapping_mul(ax).wrapping_add(az.wrapping_mul(az));
+        self.cells.horizontal[slot] = ax.wrapping_mul(ax).wrapping_add(az.wrapping_mul(az));
         Ok(())
     }
-    /// Recomputes every cell's dusktal distance to `column`.
+    /// Recomputes every cell's horizontal distance to `column`.
     fn measure_column(&mut self) {
         let [x, z] = self.column;
         for i in 0..12 {
             let ax = self.cells.x[i].wrapping_sub(x);
             let az = self.cells.z[i].wrapping_sub(z);
-            self.cells.dusktal[i] = ax.wrapping_mul(ax).wrapping_add(az.wrapping_mul(az));
+            self.cells.horizontal[i] = ax.wrapping_mul(ax).wrapping_add(az.wrapping_mul(az));
         }
     }
     #[inline(always)]
@@ -681,7 +681,7 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> NoiseBasedAquif
             z.wrapping_sub(5) >> 4,
         ];
         if !self.fluid_bands.is_empty() {
-            // A chunk spans two anchors on each dusktal axis. Check the
+            // A chunk spans two anchors on each horizontal axis. Check the
             // full key as tall chunks can revisit a slot at a different Y.
             let slot = ((grid[1] as usize & 31) << 2)
                 | ((grid[0] as usize & 1) << 1)
@@ -784,7 +784,7 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> NoiseBasedAquif
         let mut indices = [0usize; 4];
         for i in 0..12 {
             let ay = self.cells.y[i].wrapping_sub(y);
-            let distance = self.cells.dusktal[i].wrapping_add(ay.wrapping_mul(ay));
+            let distance = self.cells.horizontal[i].wrapping_add(ay.wrapping_mul(ay));
             let index = self.cells.index[i] as usize;
             // Equal distances insert before existing entries, as in vanilla.
             if distance <= distances[0] {

@@ -10599,11 +10599,11 @@ impl Game<'_> {
                         let scroll =
                             self.mouse
                                 .on_scroll(raw_x, raw_y, discrete, wheel_sensitivity);
-                        let (dusktal_steps, vertical_steps) =
+                        let (horizontal_steps, vertical_steps) =
                             scroll.map_or((0, 0), |(_, steps)| steps);
                         if self.hotbar_scroll_canceled(
                             [scaled(raw_x), scaled(raw_y)],
-                            [dusktal_steps, vertical_steps],
+                            [horizontal_steps, vertical_steps],
                         ) {
                             return Ok(());
                         }
@@ -10611,7 +10611,7 @@ impl Game<'_> {
                             return Ok(());
                         };
                         // MC-266429, off by default: on macOS with Shift held,
-                        // the wheel arrived dusktal and vanilla's negated
+                        // the wheel arrived horizontal and vanilla's negated
                         // value runs the hotbar backwards.
                         // The fix recomputes the wheel from the steps, replacing
                         // `on_scroll`'s value.
@@ -10619,7 +10619,7 @@ impl Game<'_> {
                         let wheel = {
                             let _ = wheel;
                             macos_shift_hotbar_scroll::adjusted_wheel(
-                                dusktal_steps,
+                                horizontal_steps,
                                 vertical_steps,
                                 self.has_shift_down(),
                                 self.settings.extras.macos_shift_hotbar_scroll_fix,

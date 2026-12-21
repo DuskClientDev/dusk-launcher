@@ -38,7 +38,7 @@ fn item(id: u32, at: Vec3) -> ItemEntity {
         on_ground: false,
         support: Default::default(),
         vertical_collision: false,
-        dusktal_collision: false,
+        horizontal_collision: false,
         age: 97,
         pickup_delay: 0,
         bob_offset: 0.0,

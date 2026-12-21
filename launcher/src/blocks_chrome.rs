@@ -150,7 +150,7 @@ impl Launcher {
             .gap(px(10.))
             .h(px(40.))
             .px(px(8.))
-            .child(crate::glass_ui::icon("more-dusktal", 24., t.accent))
+            .child(crate::glass_ui::icon("more-horizontal", 24., t.accent))
             .child(
                 shell::text(theme::night::TITLE, shell::c(n.ink))
                     .font_family(theme::DISPLAY_FONT)

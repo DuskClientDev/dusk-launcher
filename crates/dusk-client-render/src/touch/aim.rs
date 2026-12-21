@@ -68,7 +68,7 @@ pub fn projectile_crosshair(item: &str) -> bool {
 pub fn camera_delta(delta: [f32; 2], width: u32, height: u32, s: &Settings) -> [f32; 2] {
     let scale = width.max(height).max(1) as f32;
     [
-        delta[0] * width as f32 / scale * 180.0 * s.sensitivity * s.sensitivity_dusktal,
+        delta[0] * width as f32 / scale * 180.0 * s.sensitivity * s.sensitivity_horizontal,
         delta[1] * height as f32 / scale * 180.0 * s.sensitivity * s.sensitivity_vertical,
     ]
 }

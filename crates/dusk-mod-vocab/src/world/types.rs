@@ -56,10 +56,10 @@ pub struct FluidKey(pub(crate) u32);
 pub struct BiomeSearch {
     /// Centre of the sampled spiral, in block coordinates.
     pub origin: [i32; 3],
-    /// Maximum dusktal search radius in blocks.
+    /// Maximum horizontal search radius in blocks.
     pub radius: i32,
     /// Distance between sampled columns in blocks.
-    pub dusktal_step: i32,
+    pub horizontal_step: i32,
     /// Distance between sampled heights in blocks.
     pub vertical_step: i32,
 }
@@ -70,13 +70,13 @@ impl BiomeSearch {
     pub const MAX_SAMPLES: u64 = 65_536;
 
     /// The radius must be nonnegative and both sampling steps positive.
-    /// A search returns `None` if `(2 * (radius / dusktal_step) + 1)^2`
+    /// A search returns `None` if `(2 * (radius / horizontal_step) + 1)^2`
     /// times `((dimension_height - 1) / vertical_step + 1)` exceeds [`Self::MAX_SAMPLES`].
-    pub fn new(origin: [i32; 3], radius: i32, dusktal_step: i32, vertical_step: i32) -> Self {
+    pub fn new(origin: [i32; 3], radius: i32, horizontal_step: i32, vertical_step: i32) -> Self {
         Self {
             origin,
             radius,
-            dusktal_step,
+            horizontal_step,
             vertical_step,
         }
     }
@@ -1979,7 +1979,7 @@ pub trait LevelWriteHost: LevelTicksHost + LevelRandomHost {
 #[non_exhaustive]
 #[derive(dusk_mod_api_macros::Wire)]
 pub struct StructureSearch {
-    /// Where the search starts, in block coordinates; the distance is dusktal.
+    /// Where the search starts, in block coordinates; the distance is horizontal.
     pub origin: [i32; 3],
     /// How many rings of placement cells around the origin's are searched for
     /// random-spread structure sets (vanilla's `searchRadius`); `/locate` uses 100.

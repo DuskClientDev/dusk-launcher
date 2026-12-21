@@ -124,7 +124,7 @@ fn decode(
         bounciness: 0.0,
         friction_modifier: 1.0,
         air_drag_modifier: 1.0,
-        dusktal_power: float(&k["dusktal_power"])?,
+        horizontal_power: float(&k["horizontal_power"])?,
         vertical_power: float(&k["vertical_power"])?,
         hit_sound: sound(&s["hit_sound"], items)?,
         push_sound: sound(&s["push_sound"], items)?,

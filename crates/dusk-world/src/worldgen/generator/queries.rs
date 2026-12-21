@@ -20,7 +20,7 @@ pub struct BiomeSearch<'a> {
     pub allowed: &'a dyn Fn(&str) -> bool,
     pub origin: [i32; 3],
     pub radius: i32,
-    pub dusktal: i32,
+    pub horizontal: i32,
     pub vertical: i32,
     /// `level.getMinY()` and `level.getMaxY()`.
     pub min_y: i32,

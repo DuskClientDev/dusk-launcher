@@ -7953,7 +7953,7 @@ impl Hub {
             g.hover_excused = false;
             g.above_ground_ticks = 0;
             // PlayerList.respawn builds a fresh ServerPlayer, whose collision flags start false.
-            g.dusktal_collision = false;
+            g.horizontal_collision = false;
             g.vertical_collision = false;
             g.vertical_collision_below = false;
             if let Some(m) = g.motion.as_deref_mut() {
@@ -8021,7 +8021,7 @@ impl Hub {
                 g.loading = true;
                 g.sent_health = None;
                 g.sent_effects.clear();
-                g.dusktal_collision = false;
+                g.horizontal_collision = false;
                 g.vertical_collision = false;
                 g.vertical_collision_below = false;
                 if let Some(m) = g.motion.as_deref_mut() {
@@ -8910,7 +8910,7 @@ mod blatant_moved_too_quickly_tests {
             tp.as_deref()
                 .is_some_and(|s| s.contains("teleport distance"))
         );
-        // Ordinary ~10-15 block dusktal/downward lag bursts stay vanilla-only
+        // Ordinary ~10-15 block horizontal/downward lag bursts stay vanilla-only
         assert!(blatant_moved_too_quickly([9.86, -1.81, -0.30], 100.6, 1, false).is_none());
         assert!(blatant_moved_too_quickly([2.0, -1.4, -14.8], 225.0, 1, false).is_none());
         // Fall-flying (elytra) is exempt

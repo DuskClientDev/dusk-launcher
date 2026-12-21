@@ -139,10 +139,10 @@ fn a_tick_criterion_tests_the_players_movement() {
             "predicate": {"minecraft:movement": m}}})
     };
     let criteria = [
-        // A move of (0.3, -0.2, 0.4) a tick is (6, -4, 8) a second: dusktally 10, in all
+        // A move of (0.3, -0.2, 0.4) a tick is (6, -4, 8) a second: horizontally 10, in all
         // sqrt(116) = 10.77.
         ("axes", "minecraft:tick", movement(json!({"x": {"min": 5.99, "max": 6.01}, "y": {"min": -4.01, "max": -3.99}, "z": {"min": 7.99, "max": 8.01}}))),
-        ("dusktal", "minecraft:tick", movement(json!({"dusktal_speed": {"min": 9.99, "max": 10.01}}))),
+        ("horizontal", "minecraft:tick", movement(json!({"horizontal_speed": {"min": 9.99, "max": 10.01}}))),
         ("speed", "minecraft:tick", movement(json!({"speed": {"min": 10.7, "max": 10.8}}))),
         ("vertical", "minecraft:tick", movement(json!({"vertical_speed": {"min": 3.99, "max": 4.01}}))),
         ("fall", "minecraft:tick", movement(json!({"fall_distance": {"min": 2.5}}))),
@@ -155,7 +155,7 @@ fn a_tick_criterion_tests_the_players_movement() {
         p.position = Vec3::new(0.8, 69.8, 0.9);
         p.fall_distance = 3.0;
         game.tick_advancements();
-        for name in ["axes", "dusktal", "speed", "vertical", "fall"] {
+        for name in ["axes", "horizontal", "speed", "vertical", "fall"] {
             assert!(granted(game, name), "{name}");
         }
         assert!(!granted(game, "too_fast"));

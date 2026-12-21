@@ -255,7 +255,7 @@ impl Hub {
                         .filter(|&(_, at)| at == g.position)
                         .map(|(boundary, _)| boundary),
                     teleport: g.teleport_counter,
-                    dusktal_collision: g.dusktal_collision,
+                    horizontal_collision: g.horizontal_collision,
                     vertical_collision: g.vertical_collision,
                     vertical_collision_below: g.vertical_collision_below,
                     rests_on_ground: g.rests_on_ground,
@@ -276,8 +276,8 @@ impl Hub {
             g.glide_support = glide_support;
             // Entity.move's verticalCollisionBelow, which the check above reads of the last move.
             g.rests_on_ground = stands;
-            let dusktal_collision = flags & 2 != 0;
-            g.dusktal_collision = dusktal_collision;
+            let horizontal_collision = flags & 2 != 0;
+            g.horizontal_collision = horizontal_collision;
             if let Some((vertical, below)) = vertical_collision {
                 g.vertical_collision = vertical;
                 g.vertical_collision_below = below;
@@ -298,7 +298,7 @@ impl Hub {
                 from: g.previous_position,
                 to,
                 on_ground,
-                dusktal_collision,
+                horizontal_collision,
                 vertical_collision: g.vertical_collision,
                 vertical_collision_below: g.vertical_collision_below,
                 rests_on_ground: stands,

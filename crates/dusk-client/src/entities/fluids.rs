@@ -461,7 +461,7 @@ mod tests {
     }
     #[test]
     #[ignore = "daily"]
-    fn items_follow_flowing_water_but_still_water_has_no_dusktal_push() {
+    fn items_follow_flowing_water_but_still_water_has_no_horizontal_push() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../.local/dusk-client")
             .join(dusk_core::VANILLA_VERSION);
@@ -519,7 +519,7 @@ mod tests {
             on_ground: false,
             support: Default::default(),
             vertical_collision: false,
-            dusktal_collision: false,
+            horizontal_collision: false,
             age: 0,
             pickup_delay: 0,
             bob_offset: 0.0,
@@ -579,10 +579,10 @@ mod tests {
 
     /// `Entity.baseTick` pushes an experience orb by the current it sits in: an
     /// orb in flowing water gains velocity along the flow and moves, while an orb
-    /// in still source water does not gain dusktal velocity (#7442).
+    /// in still source water does not gain horizontal velocity (#7442).
     #[test]
     #[ignore = "daily"]
-    fn experience_orbs_follow_flowing_water_but_still_water_has_no_dusktal_push() {
+    fn experience_orbs_follow_flowing_water_but_still_water_has_no_horizontal_push() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../.local/dusk-client")
             .join(dusk_core::VANILLA_VERSION);

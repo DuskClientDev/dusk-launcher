@@ -342,7 +342,7 @@ impl Game<'_> {
                         true,
                     );
                 }
-                // causeExtraKnockback cuts the attacker's dusktal speed
+                // causeExtraKnockback cuts the attacker's horizontal speed
                 // to 0.6 and stops its sprint.
                 self.special_attack_slowdown(knockback);
             }

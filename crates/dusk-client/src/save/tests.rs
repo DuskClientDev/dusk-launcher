@@ -981,7 +981,7 @@ fn loaded_chunk_uses_saved_monument_from_its_referenced_start_chunk() {
         random::{LegacyRandom, WorldgenRandom},
     };
     use dusk_world::worldgen::structure::{
-        legacy::{LegacyPiece, random_dusktal},
+        legacy::{LegacyPiece, random_horizontal},
         monument::MonumentBuilding,
     };
     let root = PathBuf::from(std::env::var_os("DUSK_TEST_RESOURCES").expect("resources"));
@@ -1014,7 +1014,7 @@ fn loaded_chunk_uses_saved_monument_from_its_referenced_start_chunk() {
     // Vanilla reseeds, draws the default even with a saved orientation, then rebuilds.
     let mut random = WorldgenRandom::new(LegacyRandom::new(0));
     random.set_large_feature_seed(12345, -2, 3);
-    random_dusktal(&mut random);
+    random_horizontal(&mut random);
     let top = MonumentBuilding::new(&mut random, 100, -300, Direction::East);
     let expected = Tag::compound([
         ("id", string("minecraft:monument")),

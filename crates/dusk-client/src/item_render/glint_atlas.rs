@@ -214,12 +214,12 @@ fn stitch(entries: &[Entry], padding: u32, maximum: u32) -> Option<HashMap<Strin
             can_w && pow2(width) != next_w,
             can_h && pow2(height) != next_h,
         );
-        let dusktal = if grow_w != grow_h {
+        let horizontal = if grow_w != grow_h {
             grow_w
         } else {
             can_w && pow2(width) <= pow2(height)
         };
-        let mut region = if dusktal {
+        let mut region = if horizontal {
             if height == 0 {
                 height = next_h;
             }

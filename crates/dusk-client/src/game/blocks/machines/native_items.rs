@@ -789,7 +789,7 @@ mod tests {
                 level.has_item_capability([1, 64, 1], Some(Direction::North)),
                 Some(true)
             );
-            // Built-in composter offers on vertical / unsided, not dusktal.
+            // Built-in composter offers on vertical / unsided, not horizontal.
             assert_eq!(level.has_item_capability([2, 64, 2], None), Some(true));
             assert_eq!(
                 level.has_item_capability([2, 64, 2], Some(Direction::Up)),

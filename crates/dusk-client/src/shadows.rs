@@ -173,7 +173,7 @@ pub fn in_view(
 
 /// Conservative camera-relative bounds of the shadow's quads, independent of
 /// the caster's model bounds. The scan reaches at most `radius` below the feet;
-/// include its bottom block too. Every quad is clipped to the dusktal square
+/// include its bottom block too. Every quad is clipped to the horizontal square
 /// and block tops above the feet are rejected by [`shadow`].
 fn bounds(camera: DVec3, pos: DVec3, radius: f32) -> (glam::Vec3, glam::Vec3) {
     let r = f64::from(radius.clamp(0.0, 32.0));

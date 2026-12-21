@@ -4,7 +4,7 @@ use super::*;
 fn matches_the_executed_java_private_method() {
     // Actual 26.3 setUnderwaterMovement calls on server-level orbs,
     // captured by test_orb_water_parity.py (orb-water-reference.json).
-    // Cover both dusktal signs, falling/rising, and the vertical cap.
+    // Cover both horizontal signs, falling/rising, and the vertical cap.
     let cases: [([f64; 3], [u64; 3]); 6] = [
         (
             [0.0, 0.0, 0.0],

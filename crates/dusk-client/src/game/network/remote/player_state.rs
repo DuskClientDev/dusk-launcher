@@ -92,7 +92,7 @@ impl Game<'_> {
         let (pos, on_ground, collision, sprinting) = (
             [p.position.x, p.position.y, p.position.z],
             p.ground.on_ground,
-            p.collision.dusktal,
+            p.collision.horizontal,
             p.sprinting,
         );
         let (yaw, pitch) = (self.yaw, self.pitch);

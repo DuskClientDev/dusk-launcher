@@ -1051,7 +1051,7 @@ pub trait PlayersBackend {
     fn player_outbound_queue(&self, player: PlayerRef) -> Option<OutboundQueue>;
     /// Side: both.
     /// The four collision flags Java Edition 26.3 `Entity.move` leaves behind on a player:
-    /// dusktal, vertical, vertical below and minor dusktal. Copies retained player motion
+    /// horizontal, vertical, vertical below and minor horizontal. Copies retained player motion
     /// without rescanning collisions. Covers the local player's client prediction and a
     /// server-owned body (integrated-server host or fake player) that ran the local move path.
     /// Returns `None` for connected server guests (including during their turn: packet moves

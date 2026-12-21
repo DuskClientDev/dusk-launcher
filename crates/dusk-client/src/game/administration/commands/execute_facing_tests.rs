@@ -21,7 +21,7 @@ fn facing_wraps_and_uses_mth_atan2() {
     let pig = summoned_pig(&mut game);
     // `Entity.forceSetRotation` of a relative `~` gives back the source's
     // rotation, so the mob's yaw is the one `facing` computed. The bits are
-    // `CommandSourceStack.facing`'s output on vanilla 26.3. A dusktal
+    // `CommandSourceStack.facing`'s output on vanilla 26.3. A horizontal
     // target's pitch is not checked: `rotate ~ ~` adds +0.0 to it, which
     // vanilla does too and which turns -0.0 into +0.0.
     for (target, yaw, pitch) in [

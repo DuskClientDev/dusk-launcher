@@ -1824,10 +1824,10 @@ impl Game<'_> {
 fn look_at_rotation(from: [f64; 3], to: [f64; 3]) -> (f32, f32) {
     use dusk_core::geometry::trig::atan2;
     let (dx, dy, dz) = (to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-    let dusktal = (dx * dx + dz * dz).sqrt();
+    let horizontal = (dx * dx + dz * dz).sqrt();
     // `* 57.2957763671875` (`Mth.RAD_TO_DEG` widened) on the double.
     let degrees = |r: f64| r * f64::from(dusk_core::geometry::trig::RAD_TO_DEG);
-    let pitch = wrap_degrees((-degrees(atan2(dy, dusktal))) as f32);
+    let pitch = wrap_degrees((-degrees(atan2(dy, horizontal))) as f32);
     let yaw = wrap_degrees(degrees(atan2(dz, dx)) as f32 - 90.0);
     (yaw, pitch)
 }

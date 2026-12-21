@@ -34,8 +34,8 @@ pub struct SimulatedMove {
     pub velocity: [f64; 3],
     /// Whether the resulting body rests on ground.
     pub on_ground: bool,
-    /// It ran into a wall (`Entity.dusktalCollision`).
-    pub dusktal_collision: bool,
+    /// It ran into a wall (`Entity.horizontalCollision`).
+    pub horizontal_collision: bool,
     /// Whether it sprints after the tick (a wall or sneaking stops it).
     pub sprinting: bool,
 }

@@ -2,7 +2,7 @@
 use dusk_core::geometry::Vec3;
 
 /// `Player.getRopeHoldPosition` when fall-flying or spinning. Roll the hand
-/// offset by the signed dusktal angle between velocity and view before
+/// offset by the signed horizontal angle between velocity and view before
 /// the caller rotates it by pitch and body yaw.
 pub fn flight_offset(hand_dir: f64, movement: Vec3, look: Vec3) -> glam::DVec3 {
     let speed_len = movement.x * movement.x + movement.z * movement.z;

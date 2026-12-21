@@ -523,21 +523,21 @@ pub fn put_body(w: &mut W, body: &PlayerMotion) {
     teleported_delta.iter().for_each(|&v| w.bool(v));
     let dusk_world::ground_support::GroundState {
         on_ground,
-        dusktal_collision,
+        horizontal_collision,
         on_ground_no_blocks,
         supporting_block,
     } = *ground;
     w.bool(on_ground);
-    w.bool(dusktal_collision);
+    w.bool(horizontal_collision);
     w.bool(on_ground_no_blocks);
     w.opt(supporting_block, W::block_pos);
     let dusk_world::entity_move::CollisionFlags {
-        dusktal,
+        horizontal,
         vertical,
         below,
         minor,
     } = *collision;
-    [dusktal, vertical, below, minor]
+    [horizontal, vertical, below, minor]
         .into_iter()
         .for_each(|v| w.bool(v));
     w.len(history.records().len());
@@ -690,10 +690,10 @@ pub fn get_body(r: &mut R, body: &mut PlayerMotion) -> Result<()> {
     body.glider_wear = r.u32()?;
     body.teleported_delta = [r.bool()?, r.bool()?, r.bool()?];
     body.ground.on_ground = r.bool()?;
-    body.ground.dusktal_collision = r.bool()?;
+    body.ground.horizontal_collision = r.bool()?;
     body.ground.on_ground_no_blocks = r.bool()?;
     body.ground.supporting_block = r.opt(R::block_pos)?;
-    body.collision.dusktal = r.bool()?;
+    body.collision.horizontal = r.bool()?;
     body.collision.vertical = r.bool()?;
     body.collision.below = r.bool()?;
     body.collision.minor = r.bool()?;

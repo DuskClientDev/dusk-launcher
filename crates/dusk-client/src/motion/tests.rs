@@ -12,28 +12,28 @@ fn a_glide_hurts_by_what_a_collision_took_off_its_speed() {
 
 use super::*;
 
-/// `LocalPlayer.isDusktalCollisionMinor`: sliding along a wall at a
+/// `LocalPlayer.isHorizontalCollisionMinor`: sliding along a wall at a
 /// small angle to the input is minor; a sideways slide is not.
 #[test]
-fn dusktal_collision_minor_by_angle() {
+fn horizontal_collision_minor_by_angle() {
     // Yaw 0 looks along +z; forward input.
     let fwd = [0.0, 1.0];
-    assert!(dusktal_collision_minor(
+    assert!(horizontal_collision_minor(
         0.0,
         fwd,
         Vec3::new(0.02, 0.0, 0.2)
     ));
-    assert!(!dusktal_collision_minor(
+    assert!(!horizontal_collision_minor(
         0.0,
         fwd,
         Vec3::new(0.2, 0.0, 0.05)
     ));
-    assert!(!dusktal_collision_minor(
+    assert!(!horizontal_collision_minor(
         0.0,
         fwd,
         Vec3::new(0.0, 0.0, 0.0)
     ));
-    assert!(!dusktal_collision_minor(
+    assert!(!horizontal_collision_minor(
         0.0,
         [0.0, 0.0],
         Vec3::new(0.0, 0.0, 0.2)
@@ -66,7 +66,7 @@ fn a_glide_that_just_ended_moves_slowly_until_the_pose_changes() {
 
 #[test]
 #[ignore = "daily"]
-fn sword_sweep_requires_charge_ground_and_slow_dusktal_movement() {
+fn sword_sweep_requires_charge_ground_and_slow_horizontal_movement() {
     let Some(v) = crate::test_fixtures::vanilla() else {
         eprintln!("skipped sword sweep regression: prepared resources unavailable");
         return;
@@ -1460,7 +1460,7 @@ fn a_flying_passenger_keeps_its_server_velocity_without_the_flying_keep() {
 }
 
 /// `LivingEntity.handleFallFlyingCollisions`: a glide that meets a wall loses
-/// the dusktal speed it had, and the server's copy hurts by that loss,
+/// the horizontal speed it had, and the server's copy hurts by that loss,
 /// `(moveHorLength - newMoveHorLength) * 10 - 3`, as `minecraft:fly_into_wall`.
 /// The speed it starts the tick with is the client's own movement
 /// (`handleMovePlayer` gives the server copy its delta movement), so the
@@ -1577,7 +1577,7 @@ fn a_clients_own_glide_into_a_wall_plays_the_fall_sound_and_does_not_hurt_it() {
 
 #[test]
 #[ignore = "daily"]
-fn spectator_scroll_speed_controls_dusktal_and_vertical_flight() {
+fn spectator_scroll_speed_controls_horizontal_and_vertical_flight() {
     let Some(v) = crate::test_fixtures::vanilla() else {
         return;
     };
@@ -1882,7 +1882,7 @@ fn player_fire_damage_queues_hurt_sound_only_for_fresh_hits() {
             delay_seconds: 0.25,
             disable_scale: 1.0,
             reductions: vec![DamageReduction {
-                dusktal_angle: 90.0,
+                horizontal_angle: 90.0,
                 types: None,
                 base: 0.0,
                 factor: 1.0,
@@ -4035,13 +4035,13 @@ fn stationary_replayed_tick_fast_path_matches_full_local_tick() {
         assert_eq!(fast.ground, full.ground, "ground tick {tick}");
         assert_eq!(
             (
-                fast.collision.dusktal,
+                fast.collision.horizontal,
                 fast.collision.vertical,
                 fast.collision.below,
                 fast.collision.minor,
             ),
             (
-                full.collision.dusktal,
+                full.collision.horizontal,
                 full.collision.vertical,
                 full.collision.below,
                 full.collision.minor,

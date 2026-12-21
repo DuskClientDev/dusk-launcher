@@ -17,10 +17,10 @@ pub fn quad_center(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
 /// coordinates directly from `camera`. Compact sorting therefore preserves 100% bit-exact
 /// distance and tie-breaking parity with full-precision `f32` sorting. Non-dyadic coordinates
 /// (such as flowing fluid heights `k / 9` or `0.001` epsilon offsets) fall back to
-/// `Centers::Full`, while non-empty flat single-plane dusktal surfaces (such as ocean water)
+/// `Centers::Full`, while non-empty flat single-plane horizontal surfaces (such as ocean water)
 /// hit `Centers::Coplanar` (0 B/quad, no re-sort) before `Compact` is checked — but only via
 /// `SortState::from_quads`, which can verify quad spans (see
-/// `quads_are_coplanar_dusktal`); `SortState::new` sees centers alone and never selects it.
+/// `quads_are_coplanar_horizontal`); `SortState::new` sees centers alone and never selects it.
 const COMPACT_OFFSET: f32 = 8.0;
 const COMPACT_SCALE: f32 = 2048.0;
 const COMPACT_INV_SCALE: f32 = 1.0 / COMPACT_SCALE;
@@ -56,7 +56,7 @@ fn is_exact_compact(v: f32) -> bool {
 }
 
 /// Vertex-level coplanar check for `SortState::from_quads`: verifies that all
-/// four vertices of every quad lie on one dusktal plane `y = y0` inside the
+/// four vertices of every quad lie on one horizontal plane `y = y0` inside the
 /// section, closing the case where sloped flowing-water tops share a single
 /// quad-center height. Also requires every vertex within `centre ± 0.5` on X/Z:
 /// with a `.5`-fraction centre that confines each quad to one unit cell, so
@@ -66,7 +66,7 @@ fn is_exact_compact(v: f32) -> bool {
 /// way. Wider quads — whose vanilla distance order flips as the camera crosses
 /// them — are rejected and keep re-sorting. Rejects empty sections so viewpoint
 /// cache decisions keep vanilla parity with zero allocation.
-fn quads_are_coplanar_dusktal<T>(quads: &[[T; 4]], pos: &impl Fn(&T) -> [f32; 3]) -> bool {
+fn quads_are_coplanar_horizontal<T>(quads: &[[T; 4]], pos: &impl Fn(&T) -> [f32; 3]) -> bool {
     let Some(first) = quads.first() else {
         return false;
     };
@@ -224,7 +224,7 @@ impl Sorter {
 }
 
 enum Centers {
-    /// Flat single-plane dusktal surface (e.g., ocean water): identity order
+    /// Flat single-plane horizontal surface (e.g., ocean water): identity order
     /// is emitted once on first visibility and never re-sorted. Zero per-quad RAM.
     Coplanar(u32),
     /// Section-local dyadic coordinates in `[-8.0, 23.99951171875]` where every coordinate
@@ -276,7 +276,7 @@ impl SortState {
     /// flat. Avoids allocating an intermediate `Vec<[f32; 3]>` for coplanar or
     /// compact sections.
     pub fn from_quads<T>(quads: &[[T; 4]], pos: impl Fn(&T) -> [f32; 3]) -> Self {
-        let centers = if quads_are_coplanar_dusktal(quads, &pos) {
+        let centers = if quads_are_coplanar_horizontal(quads, &pos) {
             Centers::Coplanar(quads.len() as u32)
         } else if quads.iter().all(|q| {
             let c = quad_center(pos(&q[0]), pos(&q[2]));
@@ -504,7 +504,7 @@ mod tests {
 
     #[test]
     fn overlapping_flat_quads_still_resort() {
-        // Two 3x3 dusktal quads on y = 1 centred (0.5, 1, 0.5) and (1.5, 1, 0.5)
+        // Two 3x3 horizontal quads on y = 1 centred (0.5, 1, 0.5) and (1.5, 1, 0.5)
         // overlap each other, so their vanilla distance order flips with the camera;
         // treating them as Coplanar (identity once, never re-sorted) would draw the
         // overlap in the wrong order from one side. The span check must reject them.
@@ -898,7 +898,7 @@ mod tests {
                 .is_none()
         );
 
-        // Flat dusktal quads at y = 0.5 have all four vertices on y = 0.5 -> Coplanar.
+        // Flat horizontal quads at y = 0.5 have all four vertices on y = 0.5 -> Coplanar.
         let flat_half = [
             [
                 [0.0, 0.5, 0.0],

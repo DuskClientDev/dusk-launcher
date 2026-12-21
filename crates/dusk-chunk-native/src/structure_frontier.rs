@@ -54,7 +54,7 @@ impl StructureSaltFrontier {
             };
         }
 
-        // Pass 1: dusktal dilation by ±margin across 32-bit chunk rows.
+        // Pass 1: horizontal dilation by ±margin across 32-bit chunk rows.
         let m = margin as u32;
         let low_mask: u64 = if m == 0 { 0 } else { (1u64 << m) - 1 };
         let mut x_dilated: FxHashMap<(i32, i32), [u32; 32]> =

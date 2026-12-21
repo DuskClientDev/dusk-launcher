@@ -11,7 +11,7 @@ use dusk_core::geometry::Vec3;
 use dusk_core::random::LegacyRandom;
 use std::sync::Arc;
 
-/// The furthest block, dusktally, that a wandering allay walked to: the
+/// The furthest block, horizontally, that a wandering allay walked to: the
 /// stroll's target while it runs (nothing else of an allay with no item and
 /// no liked player moves it). `10 by 7` reaches ten blocks, `8 by 7`/`8 by 4`
 /// eight.

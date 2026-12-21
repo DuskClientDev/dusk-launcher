@@ -272,13 +272,13 @@ impl Block {
             .find(|c| c.starts_with(VANILLA_PACKAGE))
             .map_or("", String::as_str)
     }
-    /// The vanilla class a template must have. No vanilla block is a plain `DusktalDirectionalBlock`
+    /// The vanilla class a template must have. No vanilla block is a plain `HorizontalDirectionalBlock`
     /// (it is abstract); glazed terracotta adds the least to it, and faces the player when placed.
     fn template_class(&self) -> String {
         let class = self.vanilla_class();
         match class.strip_prefix(VANILLA_PACKAGE) {
-            Some(c) if c.ends_with("DusktalDirectionalBlock") => {
-                class.replace("DusktalDirectionalBlock", "GlazedTerracottaBlock")
+            Some(c) if c.ends_with("HorizontalDirectionalBlock") => {
+                class.replace("HorizontalDirectionalBlock", "GlazedTerracottaBlock")
             }
             _ => class.to_owned(),
         }
@@ -520,7 +520,7 @@ impl Facts {
         };
         let mut choice = self.choice(block, template, t, allowed);
         if class != block.vanilla_class() {
-            // Glazed terracotta can't be pulled by a piston; a plain dusktal block can.
+            // Glazed terracotta can't be pulled by a piston; a plain horizontal block can.
             let reaction = json!("PUSH_PULL");
             choice.properties.insert("push_reaction".into(), reaction);
         }
@@ -1191,7 +1191,7 @@ mod tests {
         let cube = json!([[0, 0, 0, 1, 1, 1]]);
         let ore = ["net.minecraft.world.level.block.DropExperienceBlock"];
         let pillar = ["net.minecraft.world.level.block.RotatedPillarBlock"];
-        let dusktal = "net.minecraft.world.level.block.DusktalDirectionalBlock";
+        let horizontal = "net.minecraft.world.level.block.HorizontalDirectionalBlock";
         let s = |h| state(h, "stone", cube.clone());
         let mut column = block(
             &["m.Column", pillar[0]],
@@ -1209,10 +1209,10 @@ mod tests {
                     json!({"lit=false": s(3.0), "lit=true": s(3.0)})),
                 "m:column": column,
                 "minecraft:white_glazed_terracotta": block(
-                    &["net.minecraft.world.level.block.GlazedTerracottaBlock", dusktal],
+                    &["net.minecraft.world.level.block.GlazedTerracottaBlock", horizontal],
                     json!({"facing": ["north", "south"]}),
                     json!({"facing=north": s(1.4), "facing=south": s(1.4)})),
-                "m:bridge": block(&["m.Bridge", dusktal],
+                "m:bridge": block(&["m.Bridge", horizontal],
                     json!({"facing": ["north", "south"], "joined": ["false", "true"]}),
                     json!({"facing=north,joined=false": s(1.0), "facing=south,joined=true": s(1.0)})),
                 "m:bad": block(&["m.Bad", ore[0]], json!({"Mode": ["A"]}), json!({"Mode=A": s(3.0)})),
@@ -1239,7 +1239,7 @@ mod tests {
             Value::Object(column.default_state),
             json!({"axis": "z", "stage": "1"})
         );
-        // No vanilla block is a plain dusktal block: the class is abstract.
+        // No vanilla block is a plain horizontal block: the class is abstract.
         let bridge = facts.template("m:bridge", &any).unwrap();
         assert_eq!(bridge.template, "minecraft:white_glazed_terracotta");
         assert_eq!(

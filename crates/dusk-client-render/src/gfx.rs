@@ -1502,7 +1502,7 @@ pub struct Frame<'a> {
     /// `Camera.depthFar`: the far plane (`crate::camera::depth_far`).
     pub depth_far: f32,
     pub underwater: bool,
-    /// The y of the dusktal water plane around the camera, in world blocks, while one
+    /// The y of the horizontal water plane around the camera, in world blocks, while one
     /// of Dusk's own packs reads the water mirror (`Game::water_plane`,
     /// `Renderer::wants_water_plane`).
     pub water_plane: Option<f32>,

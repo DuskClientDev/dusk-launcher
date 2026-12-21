@@ -1,4 +1,4 @@
-//! A level's dusktal coordinate map: where its noises are read for a block column.
+//! A level's horizontal coordinate map: where its noises are read for a block column.
 //!
 //! Vanilla reads every noise at the block's own X and Z. A level with a map reads its X/Z noise
 //! leaves (noise, shifted noise, shifts, blended noise, end islands, distance to point, X and Z

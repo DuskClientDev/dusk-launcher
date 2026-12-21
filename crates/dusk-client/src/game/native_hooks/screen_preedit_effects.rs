@@ -8,7 +8,7 @@ impl Game<'_> {
     /// width in GUI pixels right of the container, at least 32 (with no effect
     /// to show, or less room, vanilla draws nothing and this does not fire).
     /// `compact` picks icons over full panels (vanilla's choice is compact
-    /// under 120) and `dusktal_offset` shifts the stack right (negative
+    /// under 120) and `horizontal_offset` shifts the stack right (negative
     /// left). Set `canceled` and the panels are not drawn: draw your own with
     /// `native_screen_render_post`. Once a frame while the screen draws them,
     /// on the window only; if the effects space changes within a frame (the
@@ -19,14 +19,14 @@ impl Game<'_> {
         screen: &ScreenView<'_>,
         available_space: i32,
         compact: &mut bool,
-        dusktal_offset: &mut i32,
+        horizontal_offset: &mut i32,
         canceled: &mut bool,
     ) {
         self.fire_screen_render_inventory_mob_effects(
             screen,
             available_space,
             compact,
-            dusktal_offset,
+            horizontal_offset,
             canceled,
         );
     }

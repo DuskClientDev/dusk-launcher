@@ -223,7 +223,7 @@ fn a_horse_pressed_into_a_ladder_gains_no_height() {
                         Vec3::new(0.0, 0.0, 1.0),
                         &mut Vec::new(),
                     );
-                    pressed |= m.dusktal_collision;
+                    pressed |= m.horizontal_collision;
                 }
                 (pressed, m.position.y - start)
             };

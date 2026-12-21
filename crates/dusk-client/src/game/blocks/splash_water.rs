@@ -55,7 +55,7 @@ impl Game<'_> {
     /// `AbstractThrownPotion.onHitBlock` on the server: a potion (the stack's
     /// `potion_contents`) in `#douses_fire` douses the cell in front of the
     /// face it hit, the cell behind that (the block it hit) and the four
-    /// dusktal neighbours of the cell in front. `hit` is the block and
+    /// horizontal neighbours of the cell in front. `hit` is the block and
     /// `face` the face it was hit on.
     pub(super) fn potion_hit_block(
         &mut self,
@@ -75,7 +75,7 @@ impl Game<'_> {
         let effect = relative(hit, face);
         self.douse_fire(effect, owner);
         self.douse_fire(relative(effect, face.opposite()), owner);
-        // Direction.Plane.DUSKTAL.
+        // Direction.Plane.HORIZONTAL.
         for direction in [
             Direction::North,
             Direction::East,

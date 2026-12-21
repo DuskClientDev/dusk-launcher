@@ -584,9 +584,9 @@ pub struct Finder<'a, 'w> {
     /// its block states can give a neighbour a type.
     inert_section: Cell<Option<((i32, i32), usize, bool)>>,
     mob_on_rail: Cell<Option<bool>>,
-    /// `PathFinder.distance` costs a step by its dusktal distance only:
+    /// `PathFinder.distance` costs a step by its horizontal distance only:
     /// the warden's path finder (`Warden.createNavigation`).
-    dusktal_step_cost: bool,
+    horizontal_step_cost: bool,
     /// The mob's own random (`Mob.getRandom`), for the small flyer's start
     /// candidates. `None` for a finder that only classifies positions.
     random: Option<&'a mut EntityRandom>,
@@ -724,15 +724,15 @@ impl<'a, 'w> Finder<'a, 'w> {
             last_chunk: Cell::new(None),
             inert_section: Cell::new(None),
             mob_on_rail: Cell::new(None),
-            dusktal_step_cost: false,
+            horizontal_step_cost: false,
             random: None,
         }
     }
     /// `Warden.createNavigation`'s `PathFinder`, whose `distance` is
     /// `Node.distanceToXZ`: a step's walked distance and `g` cost leave its
     /// height out. The heuristic and the start cut-off stay 3D.
-    pub fn dusktal_step_cost(mut self, on: bool) -> Self {
-        self.dusktal_step_cost = on;
+    pub fn horizontal_step_cost(mut self, on: bool) -> Self {
+        self.horizontal_step_cost = on;
         self
     }
     /// Give the search the mob's own random, which vanilla's flying start
@@ -1503,7 +1503,7 @@ impl<'a, 'w> Finder<'a, 'w> {
             jump = self.mob.max_up_step.max(1.0).floor() as i32;
         }
         let height = self.floor_level(px, py, pz);
-        // Direction.Plane.DUSKTAL: north, east, south, west; 2D index S=0 W=1 N=2 E=3.
+        // Direction.Plane.HORIZONTAL: north, east, south, west; 2D index S=0 W=1 N=2 E=3.
         const DIRS: [(i32, i32, usize); 4] = [(0, -1, 2), (1, 0, 3), (0, 1, 0), (-1, 0, 1)];
         let mut by2d: [Option<u32>; 4] = [None; 4];
         for (dx, dz, i2) in DIRS {
@@ -1845,7 +1845,7 @@ impl<'a, 'w> Finder<'a, 'w> {
                     (c.x, c.y, c.z, c.g, c.walked)
                 };
                 // `PathFinder.distance(current, neighbor)`.
-                let distance = if self.dusktal_step_cost {
+                let distance = if self.horizontal_step_cost {
                     self.nodes[neighbor as usize].distance_xz(cx, cz)
                 } else {
                     self.nodes[neighbor as usize].distance(cx, cy, cz)
@@ -2331,7 +2331,7 @@ mod tests {
     /// path limit reaches the top; the shared finder walks it on 8·√2 ≈ 11.3.
     #[test]
     #[ignore = "daily"]
-    fn dusktal_step_cost_leaves_a_climbs_height_out_of_the_walked_distance() {
+    fn horizontal_step_cost_leaves_a_climbs_height_out_of_the_walked_distance() {
         let ran = crate::mobs::world::with_built_test_world(
             &[],
             |world, registry| {
@@ -2354,15 +2354,15 @@ mod tests {
             |w, _| {
                 let mob = test_path_mob(Vec3::new(2.5, 65.0, 2.5), 0.6, 1.8);
                 let top = [[10, 73, 2]];
-                let find = |dusktal: bool| {
+                let find = |horizontal: bool| {
                     Finder::new(w, &mob, Evaluator::Walk)
-                        .dusktal_step_cost(dusktal)
+                        .horizontal_step_cost(horizontal)
                         .find(&top, 10.0, 0, 512)
                 };
                 let shared = find(false).expect("a partial path");
                 assert!(!shared.reached, "3D steps walk past the 10-block limit");
                 let warden = find(true).expect("a path");
-                assert!(warden.reached, "dusktal steps stay inside the limit");
+                assert!(warden.reached, "horizontal steps stay inside the limit");
                 assert_eq!(warden.nodes.last().map(|n| [n.x, n.y, n.z]), Some(top[0]));
             },
         );

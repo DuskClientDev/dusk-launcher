@@ -11,7 +11,7 @@ use super::{
     required,
     state_provider::BlockStateProvider,
     tree::{TreeDecoder, TreeResult, kind, read, sample_optional, write},
-    tree_blocks::DUSKTAL,
+    tree_blocks::HORIZONTAL,
     value_provider::IntProvider,
 };
 use crate::{
@@ -186,7 +186,7 @@ impl CrevasseFeature {
         world: &mut W,
         position: [i32; 3],
     ) -> TreeResult<bool, W::Error> {
-        for direction in DUSKTAL {
+        for direction in HORIZONTAL {
             if world
                 .fluid_state(offset(position, direction))
                 .map_err(FeatureExecutionError::Query)?
@@ -243,7 +243,7 @@ impl CrevasseFeature {
 
     /// `CrevasseFeature.hasSteepNeighbor`.
     fn has_steep_neighbor(&self, columns: &Columns, column: CarveColumn) -> bool {
-        DUSKTAL.iter().any(|direction| {
+        HORIZONTAL.iter().any(|direction| {
             let neighbor_pos = offset(column.surface.pos, *direction);
             columns
                 .get(&[neighbor_pos[0], neighbor_pos[2]])
@@ -272,7 +272,7 @@ impl CrevasseFeature {
         while index < connected.len() {
             let column = connected[index];
             index += 1;
-            for direction in DUSKTAL {
+            for direction in HORIZONTAL {
                 let neighbor_pos = offset(column.surface.pos, direction);
                 let key = [neighbor_pos[0], neighbor_pos[2]];
                 let Some(&neighbor) = columns.get(&key) else {
@@ -383,7 +383,7 @@ impl CrevasseFeature {
         position: [i32; 3],
         placement_block: BlockStateId,
     ) -> TreeResult<(), W::Error> {
-        for direction in DUSKTAL {
+        for direction in HORIZONTAL {
             let neighbor = offset(position, direction);
             if self
                 .acceptable_barrier

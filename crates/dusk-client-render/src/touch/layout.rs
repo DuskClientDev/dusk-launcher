@@ -171,7 +171,7 @@ pub struct Settings {
     /// Camera turn speed for look drags; scales both axes.
     pub sensitivity: f32,
     /// Extra scale on the yaw (left and right) turn.
-    pub sensitivity_dusktal: f32,
+    pub sensitivity_horizontal: f32,
     /// Extra scale on the pitch (up and down) turn.
     pub sensitivity_vertical: f32,
     /// The sprint button toggles sprinting instead of holding it.
@@ -233,7 +233,7 @@ impl Default for Settings {
             button_visibility: [FOLLOW_SCHEME; CONTROLS],
             layouts,
             sensitivity: 1.0,
-            sensitivity_dusktal: 1.0,
+            sensitivity_horizontal: 1.0,
             sensitivity_vertical: 1.0,
             sprint_toggle: false,
             crosshair_gestures: false,
@@ -288,7 +288,7 @@ impl Settings {
         }
         for v in [
             &mut self.sensitivity,
-            &mut self.sensitivity_dusktal,
+            &mut self.sensitivity_horizontal,
             &mut self.sensitivity_vertical,
         ] {
             *v = finite_or(*v, 1.0).clamp(0.1, 3.0);
@@ -448,7 +448,7 @@ mod tests {
     fn sensitivity_stays_finite_and_in_range() {
         let mut s = Settings {
             sensitivity: f32::INFINITY,
-            sensitivity_dusktal: 9.0,
+            sensitivity_horizontal: 9.0,
             sensitivity_vertical: 0.0,
             ..Settings::default()
         };
@@ -456,7 +456,7 @@ mod tests {
         assert_eq!(
             [
                 s.sensitivity,
-                s.sensitivity_dusktal,
+                s.sensitivity_horizontal,
                 s.sensitivity_vertical
             ],
             [1.0, 3.0, 0.1]

@@ -85,7 +85,7 @@ impl Legend {
     }
 }
 
-/// Dusktal orientation and mirroring of a [`Pattern`] about its origin `[0, 0, 0]`.
+/// Horizontal orientation and mirroring of a [`Pattern`] about its origin `[0, 0, 0]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, dusk_mod_api_macros::Wire)]
 #[non_exhaustive]
 pub struct PatternPlacement {
@@ -121,7 +121,7 @@ impl PatternPlacement {
         }
     }
 
-    /// All four unmirrored dusktal rotations.
+    /// All four unmirrored horizontal rotations.
     pub const fn rotations() -> [Self; 4] {
         [
             Self::rotated(StructureRotation::None),
@@ -131,7 +131,7 @@ impl PatternPlacement {
         ]
     }
 
-    /// All eight dusktal placements (four rotations, unmirrored and mirrored).
+    /// All eight horizontal placements (four rotations, unmirrored and mirrored).
     pub const fn all() -> [Self; 8] {
         [
             Self::new(StructureRotation::None, false),

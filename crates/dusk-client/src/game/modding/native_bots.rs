@@ -65,7 +65,7 @@ fn simulated_move(body: &PlayerMotion) -> SimulatedMove {
     result.position = [p.x, p.y, p.z];
     result.velocity = [v.x, v.y, v.z];
     result.on_ground = body.ground.on_ground;
-    result.dusktal_collision = body.collision.dusktal;
+    result.horizontal_collision = body.collision.horizontal;
     result.sprinting = body.sprinting;
     result
 }

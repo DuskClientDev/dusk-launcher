@@ -1307,13 +1307,13 @@ impl Goal for Pounce {
             if v.y * v.y < f64::from(0.03f32) && m.head_pitch != 0.0 {
                 m.head_pitch += 0.2 * wrap(-m.head_pitch);
             } else {
-                let dusktal = v.dusktal_distance();
+                let horizontal = v.horizontal_distance();
                 let bias = if m.ai.jumping && v.y > 0.0 { 6.5 } else { 1.0 };
                 let y = v.y * bias;
-                let len = (dusktal * dusktal + y * y).sqrt();
+                let len = (horizontal * horizontal + y * y).sqrt();
                 if len > f64::from(1.0e-5f32) {
                     let pitch = signum(-y)
-                        * jmath::acos(dusktal / len)
+                        * jmath::acos(horizontal / len)
                         * f64::from(dusk_core::geometry::trig::RAD_TO_DEG);
                     m.head_pitch = (pitch as f32 % 360.0).clamp(-90.0, 90.0);
                 }

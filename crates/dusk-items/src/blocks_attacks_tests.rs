@@ -27,20 +27,20 @@ fn a_stacks_own_blocks_attacks_component_counts() {
     let b = parse(json!({
         "block_delay_seconds": 0.0,
         "disable_cooldown_scale": 0.0,
-        "damage_reductions": [{"dusktal_blocking_angle": 180.0, "base": -0.5, "factor": 0.5}],
+        "damage_reductions": [{"horizontal_blocking_angle": 180.0, "base": -0.5, "factor": 0.5}],
         "item_damage": {"threshold": 1.0e9, "base": 0.0, "factor": 0.0},
         "bypassed_by": "#minecraft:bypasses_armor",
     }));
     assert_eq!(b.delay_seconds, 0.0);
     assert_eq!(b.disable_scale, 0.0);
     assert_eq!(b.reductions.len(), 1);
-    assert_eq!(b.reductions[0].dusktal_angle, 180.0);
+    assert_eq!(b.reductions[0].horizontal_angle, 180.0);
     assert_eq!((b.reductions[0].base, b.reductions[0].factor), (-0.5, 0.5));
     assert_eq!(b.item_damage.0, 1.0e9);
     assert!(b.bypassed_by.is_some(), "the tag is kept");
     // An empty compound is the codec's defaults: a shield's 90 degrees.
     let b = parse(json!({}));
-    assert_eq!(b.reductions[0].dusktal_angle, 90.0);
+    assert_eq!(b.reductions[0].horizontal_angle, 90.0);
     assert_eq!(b.disable_scale, 1.0);
     assert_eq!(b.bypassed_by, None);
 }

@@ -208,7 +208,7 @@ fn classify(name: &str, prop: &dyn Fn(&str) -> Option<String>) -> Animate {
         "end_portal" => Animate::EndPortal,
         "lever" if powered => Animate::Lever {
             facing: facing(),
-            // FaceAttachedDusktalDirectionalBlock.getConnectedDirection.
+            // FaceAttachedHorizontalDirectionalBlock.getConnectedDirection.
             connected: match prop("face").as_deref() {
                 Some("ceiling") => [0, -1, 0],
                 Some("floor") => [0, 1, 0],
@@ -536,7 +536,7 @@ impl AnimateContext<'_> {
             ],
         ))
     }
-    /// The centre, in the dusktal plane, of the pick shape's bounds before
+    /// The centre, in the horizontal plane, of the pick shape's bounds before
     /// the model offset - a flower's own box, where its collision shape is
     /// empty. `WitherRoseBlock.animateTick` reads it off `getShape`.
     fn outline_center(&self, state: BlockStateId) -> [f64; 2] {
@@ -1649,7 +1649,7 @@ fn block_animate_tick(
         }
         Animate::RedstoneWire { power, sides } => {
             let color = redstone_color(power);
-            let dusktals = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
+            let horizontals = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
             let line = |engine: &mut ParticleEngine,
                         side: [i32; 3],
                         along: [i32; 3],
@@ -1669,7 +1669,7 @@ fn block_animate_tick(
                     );
                 }
             };
-            for (i, h) in dusktals.into_iter().enumerate() {
+            for (i, h) in horizontals.into_iter().enumerate() {
                 match sides[i] {
                     2 => {
                         line(engine, h, [0, 1, 0], -0.5, 0.5);

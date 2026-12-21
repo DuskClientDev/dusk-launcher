@@ -216,7 +216,7 @@ pub struct ModContainer {
     pub inputs: Vec<usize>,
     pub outputs: Vec<usize>,
     pub menu: Option<String>,
-    /// The block-state property `faces` turn with (`facing`, `dusktal_facing`, a mod's own
+    /// The block-state property `faces` turn with (`facing`, `horizontal_facing`, a mod's own
     /// direction-valued property), or none for faces fixed to the world. When set, the faces
     /// are written for the block facing north, the reference blockstate model rotations use,
     /// and each state reads them turned as its model would be: `east`, `south` and `west` by
@@ -258,7 +258,7 @@ pub struct ModFluidTanks {
     /// the tank to the fluids it names, so any other fluid answers capacity 0
     /// and inserts nothing. Contents already in the tank stay drainable.
     pub filters: Vec<Vec<String>>,
-    /// The block-state property `faces` turn with (`facing`, `dusktal_facing`, a mod's own
+    /// The block-state property `faces` turn with (`facing`, `horizontal_facing`, a mod's own
     /// direction-valued property), or none for faces fixed to the world. When set, the faces
     /// are written for the block facing north, the reference blockstate model rotations use,
     /// and each state reads them turned as its model would be: `east`, `south` and `west` by
@@ -286,7 +286,7 @@ pub struct ModEnergyBuffer {
     /// The faces a drain may leave by.
     pub extract_faces: [bool; 6],
     /// The block-state property `insert_faces` and `extract_faces` turn with (`facing`,
-    /// `dusktal_facing`, a mod's own direction-valued property), or none for faces fixed
+    /// `horizontal_facing`, a mod's own direction-valued property), or none for faces fixed
     /// to the world. When set, they are written for the block facing north, the reference
     /// blockstate model rotations use, and each state reads them turned as its model would
     /// be: `east`, `south` and `west` by `y` 90, 180 and 270, `up` and `down` by `x` 270 and

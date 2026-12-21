@@ -36,7 +36,7 @@ pub struct Face {
     pub pitch: f32,
 }
 
-/// The faces in file order: the four dusktal ones east to north, then up and down.
+/// The faces in file order: the four horizontal ones east to north, then up and down.
 pub const FACES: [Face; 6] = [
     Face {
         name: "south",
