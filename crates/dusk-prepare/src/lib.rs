@@ -1,7 +1,7 @@
 //! Prepares Dusk's resources from the player's own Minecraft Java Edition: imports the pinned
 //! client jar, libraries and version JSON from their official launcher install and the server
 //! jar they downloaded (each checked against research-lock.json), copies the game's assets and
-//! data, and runs the vanilla exporters (mods/dusk/src/test/java/dev/dusklab/parity), which
+//! data, and runs the vanilla exporters (mods/horizon/src/test/java/dev/horizonlab/parity), which
 //! call Mojang's own code and so stay Java. The result, `.local/dusk-client/<version>` with its
 //! `dusk-resources.json` manifest, is what the game's `--resources` and the launcher read.
 //!
@@ -463,7 +463,7 @@ struct Run<'a> {
     inputs: artifacts::Inputs,
 }
 
-const PARITY: &str = "mods/dusk/src/test/java/dev/dusklab/parity";
+const PARITY: &str = "mods/horizon/src/test/java/dev/horizonlab/parity";
 
 impl Run<'_> {
     /// Opens the next stage of `steps`.
@@ -518,7 +518,7 @@ impl Run<'_> {
         fs::File::create(path).map_err(|e| format!("{}: {e}", path.display()))
     }
 
-    /// `java -Xmx<heap> -cp <classes>:<classpath> dev.dusklab.parity.<main> <args>`, or the
+    /// `java -Xmx<heap> -cp <classes>:<classpath> dev.horizonlab.parity.<main> <args>`, or the
     /// same task on exporter JVM `worker`.
     #[allow(clippy::too_many_arguments)]
     fn run(
@@ -554,7 +554,7 @@ impl Run<'_> {
             format!("-Xmx{heap}"),
             "-cp".into(),
             format!("{}{separator}{classpath}", classes.display()),
-            format!("dev.dusklab.parity.{main}"),
+            format!("dev.horizonlab.parity.{main}"),
         ];
         all.extend_from_slice(args);
         // Vanilla's code in the exporters logs relative to the working directory (logs/): keep

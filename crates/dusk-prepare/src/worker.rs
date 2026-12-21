@@ -39,7 +39,7 @@ impl Worker {
                 if cfg!(windows) { ";" } else { ":" },
                 cp
             ),
-            "dev.dusklab.parity.PrepareWorker",
+            "dev.horizonlab.parity.PrepareWorker",
         ]);
         let log = run.local.join(format!("{name}-worker.log"));
         // Vanilla's code logs relative to the working directory (logs/): in the scratch, as
