@@ -1,5 +1,5 @@
 use super::*;
-use dusk_launcher::native_mods::prepare_first::{self, Next, Snapshot, Waiting};
+use dusk_core::native_mods::prepare_first::{self, Next, Snapshot, Waiting};
 
 pub(super) struct Pending {
     waiting: Waiting,
@@ -248,9 +248,9 @@ impl Launcher {
         self.native_stopping = false;
         self.native_progress = None;
         // The first build downloads the compiler: the card says so, with its size.
-        self.first_build = dusk_launcher::rust_toolchain::installed()
+        self.first_build = dusk_core::rust_toolchain::installed()
             .is_none()
-            .then(|| dusk_launcher::rust_toolchain::host().map(|h| h.download_bytes()))
+            .then(|| dusk_core::rust_toolchain::host().map(|h| h.download_bytes()))
             .flatten();
         self.native_done = None;
         let tx = self.tx.clone();
@@ -292,7 +292,7 @@ impl Launcher {
                     let _ = done.send(Msg::Native(result));
                 },
             );
-            dusk_launcher::storage::eviction::request_cleanup();
+            dusk_core::storage::eviction::request_cleanup();
         });
     }
 

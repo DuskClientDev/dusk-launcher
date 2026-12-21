@@ -302,7 +302,7 @@ impl Launcher {
         resolve_smp_action(SmpActionState {
             active_work,
             preview_owner: preview_owner(),
-            developer_offline: dusk_launcher::developer_offline::selected(),
+            developer_offline: dusk_core::developer_offline::selected(),
             owner: self.owner,
             can_join_selected: self.can_join_selected(),
             needs_prepare,

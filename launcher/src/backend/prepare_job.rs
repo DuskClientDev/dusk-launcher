@@ -192,19 +192,25 @@ fn run(
     output: Option<&mut Lines<'_>>,
     stop: &Stop<'_>,
 ) -> Result<ExitStatus, String> {
-    let (cmd, minecraft) = super::preparer(tag, minecraft, from, log, stop)?;
+    let (preparer, minecraft) = super::preparer(tag, minecraft, from, log)?;
     if stop.requested() {
         return Err(cancelled());
     }
     if output.is_some() {
-        super::sounds(tag, &minecraft, log, stop);
+        super::sounds(tag, &minecraft, log);
     } else {
-        super::sounds(tag, &minecraft, &|line| println!("{line}"), stop);
+        super::sounds(tag, &minecraft, &|line| println!("{line}"));
     }
     if stop.requested() {
         return Err(cancelled());
     }
     super::set_prepare_step(super::PrepareStep::Prepare);
+    let cmd = match preparer {
+        super::Preparer::Process(cmd) => cmd,
+        super::Preparer::InProcess(_) => {
+            return Err("In-process preparation is not supported by this launcher path".into());
+        }
+    };
     let (cmd, mut runtime) = super::prepare_command(cmd)?;
     if let Some(warning) = runtime.warning.take() {
         log(warning);

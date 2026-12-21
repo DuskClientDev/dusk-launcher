@@ -1388,7 +1388,10 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     &folder,
                     &output,
                     profile,
-                    allow_jar_downloads,
+                    native_mods::ServerExport {
+                        allow_jar_downloads,
+                        diagnostics: native_mods::Diagnostics::default(),
+                    },
                     steps,
                     registry_consent,
                 )?;
@@ -1430,6 +1433,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let asked = native_mods::Asked {
                 caller: native_mods::Caller::CommandLine,
                 back_up: back_up_worlds,
+                diagnostics: native_mods::Diagnostics::default(),
             };
             // The installed mods are staged once this build has its turn: never before a wait.
             let built = match folder {

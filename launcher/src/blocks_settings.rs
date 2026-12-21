@@ -31,30 +31,30 @@ impl Launcher {
             this.save_settings();
             cx.notify();
         }));
-        // Linux: the launcher's entry in the applications menu (`dusk_launcher::desktop`).
+        // Linux: the launcher's entry in the applications menu (`dusk_core::desktop`).
         let menu_entry = switch("desktop-entry", self.settings.desktop_entry(), &t).on_click(
             cx.listener(|this, _: &ClickEvent, _, cx| {
                 let on = !this.settings.desktop_entry();
                 this.settings.desktop_entry = Some(on);
                 this.save_settings();
                 let _ = if on {
-                    dusk_launcher::desktop::install(backend::exe_path()).map(|_| ())
+                    dusk_core::desktop::install(backend::exe_path()).map(|_| ())
                 } else {
-                    dusk_launcher::desktop::remove()
+                    dusk_core::desktop::remove()
                 };
                 cx.notify();
             }),
         );
-        // macOS: the launcher's command line tool on the PATH (`dusk_launcher::cli_path`).
+        // macOS: the launcher's command line tool on the PATH (`dusk_core::cli_path`).
         let cli_path = switch("cli-path", self.settings.cli_path(), &t).on_click(cx.listener(
             |this, _: &ClickEvent, _, cx| {
                 let on = !this.settings.cli_path();
                 this.settings.cli_path = Some(on);
                 this.save_settings();
                 let done = if on {
-                    dusk_launcher::cli_path::install(backend::exe_path()).map(|_| ())
+                    dusk_core::cli_path::install(backend::exe_path()).map(|_| ())
                 } else {
-                    dusk_launcher::cli_path::remove().map(|_| ())
+                    dusk_core::cli_path::remove().map(|_| ())
                 };
                 if let Err(error) = done {
                     // The switch shows what happened, not what was asked: the old
@@ -100,7 +100,7 @@ impl Launcher {
             SelfUpdate::Ready(v) => format!(
                 "{}  ·  {}",
                 backend::VERSION,
-                if dusk_launcher::update_handoff::installs_on_close() {
+                if dusk_core::update_handoff::installs_on_close() {
                     trf(
                         "{version} installs when you close Dusk",
                         &[("version", v)],
@@ -466,7 +466,7 @@ impl Launcher {
             })
             .filter(|name| !name.is_empty());
         let build = matches!(self.pending_consent, Some(PendingConsent::Build(..)));
-        let bytes = dusk_launcher::rust_toolchain::host().map(|host| host.download_bytes());
+        let bytes = dusk_core::rust_toolchain::host().map(|host| host.download_bytes());
         let size = bytes
             .map(storage::format_bytes)
             .unwrap_or_else(|| tr("Unavailable on this platform").into());
@@ -476,7 +476,7 @@ impl Launcher {
                 .child(div().text_size(px(24.)).font_weight(FontWeight::BOLD).child(tr("Allow native mods?")))
                 .children(name.map(|name| div().w_full().font_weight(FontWeight::BOLD).child(name)))
                 .child(tr("These mods are programs that run inside your game. Like any program you install, they can read and change your files. Allow them only if you trust who made them."))
-                .children(dusk_launcher::rust_toolchain::installed().is_none().then(|| trf("Dusk will first download a compiler ({size}) to build them.", &[("size", &size)])))
+                .children(dusk_core::rust_toolchain::installed().is_none().then(|| trf("Dusk will first download a compiler ({size}) to build them.", &[("size", &size)])))
                 .children(bytes.is_some().then(|| {
                     div().flex().flex_col().gap(px(4.))
                         .child(crate::location_page::data_path(tr("Build data"), &backend::build_dir()))
@@ -507,7 +507,7 @@ impl Launcher {
                                 PendingConsent::Install(request) => this.mods_install(request),
                                 PendingConsent::Github(found, only) => this.github_install(found, only),
                                 PendingConsent::Local(m) => {
-                                    this.mods.message = dusk_launcher::browser::java::set_enabled(&this.mods.home(), &m.id, true).err().map(Err);
+                                    this.mods.message = dusk_core::browser::java::set_enabled(&this.mods.home(), &m.id, true).err().map(Err);
                                     this.instance_mods_changed();
                                 }
                             } }
@@ -691,7 +691,7 @@ impl Launcher {
         // A half-typed address is no reason to complain; one left behind is.
         let detail = match (
             focused,
-            dusk_launcher::proxy::refuse(self.proxy_input.text()),
+            dusk_core::proxy::refuse(self.proxy_input.text()),
         ) {
             (false, Some(why)) => div().text_color(t.danger).child(why).into_any_element(),
             _ => div()
@@ -724,7 +724,7 @@ impl Launcher {
         let value = self.proxy_input.text().trim().to_owned();
         self.settings.proxy = (!value.is_empty()).then_some(value);
         self.save_settings();
-        dusk_launcher::proxy::announce(self.settings.proxy.clone());
+        dusk_core::proxy::announce(self.settings.proxy.clone());
     }
 
     /// Settings' Microsoft accounts: who is signed in and plays, the sign-in with its code. The

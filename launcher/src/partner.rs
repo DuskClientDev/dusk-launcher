@@ -31,7 +31,7 @@ pub fn hide_button(id: &'static str, t: &Theme) -> Stateful<Div> {
             crate::text(crate::theme::MICRO)
                 .text_color(t.muted)
                 .hover(move |s| s.text_color(t.ink))
-                .child(dusk_launcher::i18n::tr("HIDE")),
+                .child(dusk_core::i18n::tr("HIDE")),
         );
     crate::keyboard(hide, &t)
 }
@@ -63,7 +63,7 @@ pub fn banner(id: &'static str, width: f32, t: &Theme) -> Stateful<Div> {
             crate::text(crate::theme::MICRO)
                 .text_color(t.muted)
                 .group_hover(id, move |s| s.text_color(t.ink))
-                .child(dusk_launcher::i18n::tr("PARTNER")),
+                .child(dusk_core::i18n::tr("PARTNER")),
         )
         .child(
             div().relative().group_hover(id, |s| s.top(px(-2.))).child(
@@ -136,8 +136,8 @@ pub const TALL_HEIGHT: f32 = 410.;
 /// "Your Minecraft server, 24/7 online." with "24/7 online" in Sculk's cyan, in the launcher's
 /// language.
 fn headline() -> StyledText {
-    let online = dusk_launcher::i18n::tr("24/7 online");
-    let line = dusk_launcher::i18n::tr("Your Minecraft server, {online}.");
+    let online = dusk_core::i18n::tr("24/7 online");
+    let line = dusk_core::i18n::tr("Your Minecraft server, {online}.");
     let (before, after) = line.split_once("{online}").unwrap_or((line, ""));
     let text = format!("{before}{online}{after}");
     let lit = before.len()..before.len() + online.len();
@@ -176,7 +176,7 @@ fn code_chip(size: f32, height: f32, glass: bool) -> Div {
         .child(
             div()
                 .text_color(rgb(CYAN))
-                .child(dusk_launcher::i18n::tr("15% off")),
+                .child(dusk_core::i18n::tr("15% off")),
         )
 }
 
@@ -196,7 +196,7 @@ pub fn card(id: &'static str, width: f32, compact: bool, t: &Theme) -> Stateful<
     let label = crate::text(crate::theme::MICRO)
         .text_color(t.muted)
         .group_hover(id, move |s| s.text_color(t.ink))
-        .child(dusk_launcher::i18n::tr("PARTNER"));
+        .child(dusk_core::i18n::tr("PARTNER"));
     let face = div()
         .relative()
         .flex()
@@ -266,7 +266,7 @@ pub fn card(id: &'static str, width: f32, compact: bool, t: &Theme) -> Stateful<
             .text_color(rgb(ON_CYAN))
             .text_size(px(14.))
             .font_weight(FontWeight::SEMIBOLD)
-            .child(dusk_launcher::i18n::tr("Get my server"));
+            .child(dusk_core::i18n::tr("Get my server"));
         // The art stands out of the card's top; the text starts over its faded foot.
         face.mt(px(ART_TOP))
             .flex_col()
@@ -301,7 +301,7 @@ pub fn card(id: &'static str, width: f32, compact: bool, t: &Theme) -> Stateful<
                             .text_size(px(13.))
                             .line_height(px(18.))
                             .text_color(rgb(GREY))
-                            .child(dusk_launcher::i18n::tr("Ready in under a minute")),
+                            .child(dusk_core::i18n::tr("Ready in under a minute")),
                     )
                     .child(div().mt(px(16.)).child(button))
                     .child(

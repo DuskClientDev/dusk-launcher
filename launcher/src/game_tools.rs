@@ -3,7 +3,7 @@
 //! are offered as `game_<name>`, and calls go to it unchanged. `play` starts the game with
 //! the launcher's own control endpoint; a game the player started with Agent Control on answers
 //! on the game's default endpoint instead. The child talks to whichever of them answers.
-use dusk_launcher::backend;
+use dusk_core::backend;
 use serde_json::{json, Value};
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Write};
@@ -187,7 +187,7 @@ impl GameTools {
         if !ctl.exists() {
             return Err(format!("{tag} has no {CTL}"));
         }
-        let mut child = dusk_launcher::process::command(&ctl)
+        let mut child = dusk_core::process::command(&ctl)
             .arg("--socket")
             .arg(&endpoint)
             .arg("mcp")

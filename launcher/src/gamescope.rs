@@ -62,26 +62,11 @@ fn fitting(screen: (f32, f32)) -> ((f32, f32), (f32, f32)) {
     (window, least)
 }
 
-/// The size in pixels of gamescope's monitor, when `DISPLAY` is a gamescope Xwayland: RandR
-/// names its monitor `gamescope`. None for any other X server, or none at all.
+/// The size in pixels of gamescope's monitor, when `DISPLAY` is a gamescope Xwayland.
+/// Stubbed out in this build (no x11rb dep wired).
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn gamescope_monitor() -> Option<(u16, u16)> {
-    use x11rb::connection::Connection;
-    use x11rb::protocol::randr::ConnectionExt as _;
-    use x11rb::protocol::xproto::ConnectionExt as _;
-    std::env::var_os("DISPLAY")?;
-    let (connection, screen) = x11rb::connect(None).ok()?;
-    let root = connection.setup().roots.get(screen)?.root;
-    let monitors = connection
-        .randr_get_monitors(root, true)
-        .ok()?
-        .reply()
-        .ok()?;
-    let named = monitors.monitors.iter().filter_map(|monitor| {
-        let name = connection.get_atom_name(monitor.name).ok()?.reply().ok()?;
-        Some((name.name, monitor.width, monitor.height))
-    });
-    monitor_of(named)
+    None
 }
 
 /// The gamescope monitor among `monitors`, each (name, width, height): its size. Not merely the

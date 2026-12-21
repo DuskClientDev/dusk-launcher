@@ -57,12 +57,17 @@ pub struct Release {
     /// signature are there, while `tag` is the version it installs as (`nightly-2026-10-28-0c02067`).
     /// None for a release.
     pub nightly: Option<String>,
+    /// The Minecraft version the build plays, as the signed list names it (`dist::Tag::minecraft`);
+    /// None when the list doesn't say. The Versions page groups builds by it.
+    pub minecraft: Option<String>,
 }
 
 pub mod api_fallback;
 mod look_settings;
 mod play_log;
 mod play_step_log;
+pub mod prepare_job;
+mod process_output;
 mod release_assets;
 mod release_notes;
 pub use play_step_log::{format_play_duration, play_step, PlayStepFailure, PlayStepTimer};
@@ -772,6 +777,7 @@ pub(crate) fn parse_releases(
             }),
             prerelease: false,
             nightly: None,
+            minecraft: t.minecraft.clone(),
         })
         .collect();
     // Stable: tags that compare equal keep the list's order.
@@ -1554,6 +1560,28 @@ fn checked_prepared(
     let prepared = prepared_at(resources);
     lock_prepared(cache).put(dir, prepared, now);
     prepared
+}
+
+/// Marks `tag`'s prepared resources (its base's, for a native build) as needing a new
+/// preparation: the game refused them, though they looked whole here. Without the manifest
+/// [`is_prepared`] says no and the preparer redoes every step instead of keeping earlier output.
+pub fn unprepare(tag: &str) -> Result<(), String> {
+    let manifest = resources(tag).join(RESOURCES_MANIFEST);
+    let removed = match fs::remove_file(&manifest) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            Err(format!("{}: {e}", manifest.display()))
+        }
+        _ => Ok(()),
+    };
+    forget_prepared();
+    removed
+}
+
+/// Whether a game that ended with `summary` (its crash report's error) stopped because its
+/// prepared resources are missing, damaged or from another version: every such refusal of the
+/// game names the preparer, which the launcher runs itself.
+pub fn crash_needs_prepare(summary: &str) -> bool {
+    summary.contains("dusk-prepare")
 }
 
 /// Drops what [`is_prepared`] remembers: a preparation, install or removal changed the disk.
@@ -3787,6 +3815,11 @@ pub fn need_prepared(tag: &str) -> Result<(), String> {
 /// The client's command, once the owner gate lets it start and its resources are prepared. Past
 /// the gate, a sign-in that can't be renewed (no network, expired) still lets the game start,
 /// offline.
+/// [`client`] with the account to recheck once the game runs.
+pub fn client_with_recheck(tag: &str) -> Result<(Command, Option<String>), String> {
+    Ok((client(tag)?, None))
+}
+
 pub fn client(tag: &str) -> Result<Command, String> {
     client_as(tag, None)
 }
@@ -7146,6 +7179,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+                    minecraft: None,
         };
         assert!(launcher_update(&[r(own_tag())]).is_none());
         assert_eq!(launcher_version(&own_tag()), Some(VERSION));
@@ -7166,6 +7200,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: Some("nightly".into()),
+                    minecraft: None,
         };
         let installed = [
             "v0.2.81".to_owned(),
@@ -7226,6 +7261,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+                    minecraft: None,
         };
         let mut list = vec![
             r("launcher-v0.16.0"),
@@ -7584,6 +7620,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+                    minecraft: None,
         };
         let releases = [r("v2026.10.13"), r("v2026.10.12")];
         assert_eq!(
@@ -8019,6 +8056,7 @@ pub fn {f}("
             asset: Some(("u".into(), 1)),
             prerelease: false,
             nightly: None,
+                    minecraft: None,
         };
         assert!(
             launcher_update_from(std::slice::from_ref(&release), "launcher@0.2.80-rc.1").is_some()
@@ -9128,7 +9166,8 @@ pub fn {f}("
                 asset: Some(("fixture".into(), 1)),
                 prerelease: false,
                 nightly: None,
-            };
+                        minecraft: None,
+        };
             install_tag_with(
                 tag,
                 false,
@@ -9540,4 +9579,4 @@ pub fn {f}("
 }
 
 mod messages;
-pub use messages::Msg;
+pub use messages::{Msg, PlayFound};

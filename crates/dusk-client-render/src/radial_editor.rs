@@ -75,7 +75,10 @@ fn opener_row(s: &Settings, glyphs: Glyphs) -> Row<RadialRow> {
     };
     let binding = Binding {
         capture: Capture::Pad(OPENER),
-        shown: Shown::Pad { glyph },
+        shown: Shown::Pad {
+            glyph,
+            cancel: Glyph::menu(gamepad::MenuJob::Start, glyphs),
+        },
         shared: Vec::new(),
         // The default (D-pad Right) is refused with some sticks: no reset, only a new button.
         reset: Reset::None,

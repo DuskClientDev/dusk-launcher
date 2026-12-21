@@ -4,8 +4,8 @@
 //! is the last resort. Each is decoded once per size and kept in `Instances::icons`.
 use super::*;
 use gpui::RenderImage;
-use dusk_launcher::browser::images;
-use dusk_launcher::instances::{self, Instance, Kind as InstanceKind};
+use dusk_core::browser::images;
+use dusk_core::instances::{self, Instance, Kind as InstanceKind};
 use std::sync::Arc;
 
 /// The loaders' logos as the launcher mockup on playdusk.dev shows them, each its project's

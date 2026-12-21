@@ -13,7 +13,7 @@ use dusk_theme::glass::{ink, radius};
 
 /// A release's day as the mockup writes it ("Nov 1"), with its time in UTC when known.
 pub(super) fn published(date: &str, time: &str) -> String {
-    let day = dusk_launcher::nightly::day(date);
+    let day = dusk_core::nightly::day(date);
     if time.is_empty() {
         day
     } else {
@@ -144,7 +144,7 @@ pub(super) fn build_count_label(count: usize) -> String {
 ///
 /// A nightly's short commit, which only a tooltip shows; empty for any other version.
 fn commit_of(tag: &str) -> String {
-    dusk_launcher::nightly::label(tag)
+    dusk_core::nightly::label(tag)
         .and_then(|label| {
             label
                 .split_once(" · ")
@@ -238,14 +238,14 @@ fn version_rows(
             })
             .collect::<Vec<_>>()
     };
-    let Some(groups) = dusk_launcher::version_groups::groups(releases) else {
+    let Some(groups) = dusk_core::version_groups::groups(releases) else {
         return (
             builds(&(0..releases.len()).collect::<Vec<_>>(), true, false),
             false,
         );
     };
     let (groups, hidden_earlier) =
-        dusk_launcher::version_groups::filter_for_versions(groups, show_outdated, keep_build);
+        dusk_core::version_groups::filter_for_versions(groups, show_outdated, keep_build);
     let mut rows = vec![Row::Group {
         minecraft: groups.current.minecraft,
         builds: groups.current.builds,
@@ -265,10 +265,10 @@ fn version_rows(
 
 impl Launcher {
     /// Version `tag` as the Versions page titles it ("Nov 11 update", with its time when another
-    /// update came out the same day, [`dusk_launcher::nightly::same_day_time`]), for any screen
+    /// update came out the same day, [`dusk_core::nightly::same_day_time`]), for any screen
     /// that names it; the tag itself otherwise.
     pub(crate) fn version_name(&self, tag: &str) -> String {
-        match dusk_launcher::nightly::published(tag) {
+        match dusk_core::nightly::published(tag) {
             Some((date, time)) => trf(
                 "{date} update",
                 &[("date", &published(&date, &time.unwrap_or_default()))],
@@ -280,7 +280,7 @@ impl Launcher {
     /// The action Versions offers for this build on the instance Play starts.
     pub(super) fn use_version_action(&self, tag: &str) -> Option<(String, String)> {
         let instance = self.selected_instance().filter(|i| i.java.is_none())?;
-        let latest = dusk_launcher::nightly::latest_for(
+        let latest = dusk_core::nightly::latest_for(
             instance.channel,
             &self.installed,
             self.settings.selected.as_deref(),
@@ -698,7 +698,7 @@ impl Launcher {
         cx: &mut Context<Self>,
     ) -> Div {
         let release = release.clone();
-        let same_day = dusk_launcher::nightly::same_day_time(&release.tag).is_some();
+        let same_day = dusk_core::nightly::same_day_time(&release.tag).is_some();
         let (title, mut line) = nightly_card_text(&release, same_day).unwrap_or_else(|| {
             let title = release
                 .name
@@ -879,7 +879,7 @@ impl Launcher {
             return self.glass_version_actions(&tag, cx).into_any_element();
         }
         if release.asset.is_none() {
-            let (line, download) = dusk_launcher::refusals::no_build_card();
+            let (line, download) = dusk_core::refusals::no_build_card();
             let line = ui::text(13., FontWeight::NORMAL, ink::QUIET).child(line);
             return match download {
                 Some(url) => line
@@ -1051,7 +1051,7 @@ impl Launcher {
                     line.push(tag.clone());
                 }
                 if let Some(about) = build_import::about(&tag) {
-                    let base = dusk_launcher::nightly::label(&about.base).unwrap_or(about.base);
+                    let base = dusk_core::nightly::label(&about.base).unwrap_or(about.base);
                     line.push(trf("Game files from {base}", &[("base", &base)]));
                     line.push(about.file);
                 }
@@ -1065,7 +1065,7 @@ impl Launcher {
                 let title = if native_mods::is_native(&tag) {
                     self.version_label(&tag)
                 } else {
-                    dusk_launcher::nightly::label(&tag)
+                    dusk_core::nightly::label(&tag)
                         .or_else(|| build_import::label(&tag))
                         .unwrap_or_else(|| tag.trim_start_matches('v').to_string())
                 };

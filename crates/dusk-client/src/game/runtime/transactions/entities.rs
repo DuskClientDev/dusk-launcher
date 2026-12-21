@@ -250,6 +250,11 @@ impl Game<'_> {
     pub(in crate::game) fn removal_pending(&self, target: &Target) -> bool {
         self.removal_pending_in(self.dim, target)
     }
+    /// Whether no transaction is open and no root commit is being told, so
+    /// [`Self::removal_pending_in`] answers false for every target.
+    pub(in crate::game) fn no_removal_pending(&self) -> bool {
+        self.transactions.is_empty() && self.transactions.committing.is_empty()
+    }
     /// [`Self::removal_pending`] of the entity in `dimension`, parked or not: the transactions
     /// stay with the game when a level is swapped out.
     pub(in crate::game) fn removal_pending_in(&self, dimension: Dim, target: &Target) -> bool {
@@ -546,7 +551,7 @@ impl Game<'_> {
     pub(super) fn roll_back_in_flight(&mut self, level: &mut Level) {
         for (id, slot) in std::mem::take(&mut level.in_flight) {
             let holder = dusk_mod_runtime::attachments::Holder::Entity(id);
-            // Note: as in `journal_travel`, both are consumed and the travelled one, kept
+            // 🤖 Agent: as in `journal_travel`, both are consumed and the travelled one, kept
             // before the entity arrived under `id`, is the older and the one put back.
             let travelled = level.travelled.remove(&id);
             let kept = level.attachments.remove(&holder);
@@ -563,7 +568,7 @@ impl Game<'_> {
     pub(in crate::game) fn journal_travel(&mut self, source: u32, arrived: u32) {
         for level in self.transactions.iter_mut() {
             level.in_flight.remove(&source);
-            // Note: both are consumed, so nothing stays behind under `source`. A map that
+            // 🤖 Agent: both are consumed, so nothing stays behind under `source`. A map that
             // travelled to `source` was kept before anything kept it under `source`, so its
             // travelled entry is the older one, and the one an abort restores.
             let travelled = level.travelled.remove(&source);

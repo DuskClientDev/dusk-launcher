@@ -1,5 +1,5 @@
 //! One deferred native-code action. Declining never invokes its installer or builder.
-use dusk_launcher::{
+use dusk_core::{
     backend::Settings,
     browser::{installed::Entry, java},
     github_mods::Resolved,
@@ -124,21 +124,21 @@ pub(super) fn resolve(
             .map_or_else(Vec::new, |action| match action {
                 PendingConsent::Build(mods, build_home) => {
                     let ids: Vec<&str> = mods.iter().map(|m| m.id.as_str()).collect();
-                    dusk_launcher::native_status::enabled_consents(build_home)
+                    dusk_core::native_status::enabled_consents(build_home)
                         .into_iter()
                         .filter(|(id, digest)| ids.contains(&id.as_str()) && digest.is_some())
                         .map(|(id, digest)| (id, digest.expect("filtered above")))
                         .collect()
                 }
-                PendingConsent::Toggle(entry) => dusk_launcher::browser::dusk::mod_id(entry)
+                PendingConsent::Toggle(entry) => dusk_core::browser::dusk::mod_id(entry)
                     .and_then(|id| {
-                        dusk_launcher::native_status::digest_of_archive(&home.join(&entry.file))
+                        dusk_core::native_status::digest_of_archive(&home.join(&entry.file))
                             .map(|digest| (id.to_owned(), digest))
                     })
                     .into_iter()
                     .collect(),
                 PendingConsent::Local(m) => {
-                    dusk_launcher::native_status::digest_of_mod(home, &m.id)
+                    dusk_core::native_status::digest_of_mod(home, &m.id)
                         .map(|digest| (m.id.clone(), digest))
                         .into_iter()
                         .collect()
@@ -161,7 +161,7 @@ pub(super) fn resolve(
                 java::set_all_enabled(&build_home, &ids, false)?;
             }
             PendingConsent::Toggle(entry) => {
-                if let Some(id) = dusk_launcher::browser::dusk::mod_id(&entry) {
+                if let Some(id) = dusk_core::browser::dusk::mod_id(&entry) {
                     java::set_enabled(home, id, false)?;
                 }
             }
@@ -176,7 +176,7 @@ pub(super) fn resolve(
 mod tests {
     use super::*;
     use crate::mods_page::InstallRequest;
-    use dusk_launcher::browser::{Kind, Project, SourceId};
+    use dusk_core::browser::{Kind, Project, SourceId};
 
     fn sample_project(id: &str, title: &str) -> Project {
         Project {
@@ -310,7 +310,7 @@ mod tests {
         assert!(resolve(&mut unsupported, true, false, &mut settings, home.path()).is_err());
         assert!(unsupported.is_some());
         assert!(Settings::load().native_mods_allowed_at.is_none());
-        if dusk_launcher::rust_toolchain::host().is_some() {
+        if dusk_core::rust_toolchain::host().is_some() {
             let mut pending = Some(PendingConsent::Local(NamedMod::new("sample", "Sample Mod")));
             let action = resolve(&mut pending, true, true, &mut settings, home.path())
                 .unwrap()

@@ -271,8 +271,9 @@ unsafe extern "C" {
 /// The calling thread's mimalloc identity, as mimalloc writes it into its pages: the
 /// `_mi_prim_thread_id()` value (a TEB or thread-pointer address, never an OS thread id).
 fn own_thread_id() -> usize {
-    // SAFETY: pure identity read, no arguments and no allocation.
-    unsafe { mi::mi_thread_id() }
+    // libmimalloc-sys 0.1.49 does not expose `mi_thread_id()`; return 0 (abandoned sentinel)
+    // so heap-owner attribution is skipped rather than misattributed.
+    0
 }
 
 thread_local! {

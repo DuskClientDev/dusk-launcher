@@ -36,8 +36,8 @@ impl Launcher {
         if !tag.is_empty() {
             what.push(format!(
                 "Dusk {}",
-                dusk_launcher::nightly::label(tag)
-                    .or_else(|| dusk_launcher::build_import::label(tag))
+                dusk_core::nightly::label(tag)
+                    .or_else(|| dusk_core::build_import::label(tag))
                     .unwrap_or_else(|| tag.trim_start_matches('v').to_string())
             ));
         }
@@ -130,7 +130,7 @@ impl Launcher {
         // its channel's build, as in the glass look.
         let stable = self
             .selected_instance()
-            .is_some_and(|i| i.channel == dusk_launcher::instances::Channel::Stable);
+            .is_some_and(|i| i.channel == dusk_core::instances::Channel::Stable);
         let offer = match stable {
             true => self.stable_update(tag),
             false => self.updates.dusk.clone().filter(|_| !tag.is_empty()),
@@ -307,7 +307,7 @@ impl Launcher {
         };
         match play_press(
             ready,
-            if dusk_launcher::developer_offline::selected() {
+            if dusk_core::developer_offline::selected() {
                 Some(true)
             } else {
                 self.owner
@@ -404,8 +404,8 @@ impl Launcher {
                         .relative()
                         .font_weight(FontWeight::BOLD)
                         .child(
-                            dusk_launcher::nightly::label(tag)
-                                .or_else(|| dusk_launcher::build_import::label(tag))
+                            dusk_core::nightly::label(tag)
+                                .or_else(|| dusk_core::build_import::label(tag))
                                 .unwrap_or_else(|| tag.trim_start_matches('v').to_string()),
                         ),
                 )
@@ -505,7 +505,7 @@ impl Launcher {
         if getting_ready_preview() {
             return Some(Duration::from_secs(70));
         }
-        let Some((done, total)) = dusk_launcher::mojang::progress() else {
+        let Some((done, total)) = dusk_core::mojang::progress() else {
             self.download_seen = None;
             return None;
         };
@@ -672,7 +672,7 @@ impl Preparation {
 
 /// The download under way, files done of how many.
 pub(super) fn download_progress() -> Option<(usize, usize)> {
-    dusk_launcher::mojang::progress().or_else(|| {
+    dusk_core::mojang::progress().or_else(|| {
         if getting_ready_live() && !crate::motion::still() {
             const TOTAL: usize = 5160;
             const CYCLE_SECS: f32 = 10.0;

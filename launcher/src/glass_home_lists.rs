@@ -6,7 +6,7 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::{deferred, ExternalPaths};
-use dusk_launcher::worlds::World;
+use dusk_core::worlds::World;
 use dusk_theme::glass::{fill, ink, radius};
 use std::path::Path;
 use worlds_page::Action;
@@ -158,7 +158,7 @@ impl Launcher {
                 .child(ui::icon("arrow-right-01", 15., white(ink::FULL)))
         } else {
             ui::text(13., FontWeight::NORMAL, ink::QUIET)
-                .child(dusk_launcher::storage::format_bytes(w.size))
+                .child(dusk_core::storage::format_bytes(w.size))
         };
         let more = ui::icon_button(
             SharedString::from(format!("{key}-more")),
@@ -355,7 +355,7 @@ impl Launcher {
     fn glass_server_row(
         &mut self,
         i: usize,
-        server: dusk_launcher::server_list::Server,
+        server: dusk_core::server_list::Server,
         icon: Option<std::sync::Arc<gpui::Image>>,
         pictures: bool,
         cx: &mut Context<Self>,
@@ -401,7 +401,7 @@ impl Launcher {
         );
         // Signed out, Join signs in first, as Play does; otherwise a dimmed Join says why.
         let signed_out =
-            self.owner == Some(false) && !dusk_launcher::developer_offline::selected();
+            self.owner == Some(false) && !dusk_core::developer_offline::selected();
         let join = if signed_out && !offline {
             join.tooltip(ui::tip(tr("Sign in to join")))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

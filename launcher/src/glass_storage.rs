@@ -1,7 +1,7 @@
 //! Cached storage inventory; filesystem work never runs on the render thread.
 use super::*;
 use crate::glass_ui as ui;
-use dusk_launcher::browser;
+use dusk_core::browser;
 use storage::Category;
 
 /// What a Clear click asks to confirm, and what answering does: `Some(clear)` starts that

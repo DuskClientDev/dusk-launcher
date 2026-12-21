@@ -12,10 +12,10 @@ use gpui::{
     div, prelude::*, px, size, App, Bounds, Context, QuitMode, Render, Window, WindowBounds,
     WindowHandle, WindowOptions,
 };
-use dusk_launcher::backend::Appearance;
-use dusk_launcher::i18n::{tr, trf};
-use dusk_launcher::relocation::{Progress, Step, Worker};
-use dusk_launcher::themes::Accent;
+use dusk_core::backend::Appearance;
+use dusk_core::i18n::{tr, trf};
+use dusk_core::relocation::{Progress, Step, Worker};
+use dusk_core::themes::Accent;
 use std::cell::{Cell, RefCell};
 use std::io::Write;
 use std::path::PathBuf;

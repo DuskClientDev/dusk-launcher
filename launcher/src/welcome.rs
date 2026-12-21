@@ -165,7 +165,7 @@ impl Launcher {
                 button("welcome-calm", "Fewer effects", Kind::Secondary, &t)
                     .tooltip(ui::tip(tr("Turns off glow, gradients and shine")))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        this.settings.effects = dusk_launcher::effects::Effects::CALM;
+                        this.settings.effects = dusk_core::effects::Effects::CALM;
                         this.save_settings();
                         cx.notify();
                     })),

@@ -33,7 +33,7 @@ impl Launcher {
 
     /// The launcher's default resolution for screens that need a Dusk build without an instance.
     pub(crate) fn launcher_version(&self) -> Option<&String> {
-        let version = dusk_launcher::nightly::latest_for(
+        let version = dusk_core::nightly::latest_for(
             instances::Channel::Nightly,
             &self.installed,
             self.settings.selected.as_deref(),
@@ -139,7 +139,7 @@ impl Launcher {
                 return;
             }
             // Home's Stable update: one press, even when `nightly` moved on since the offer.
-            let (done, result) = dusk_launcher::nightly::install_stable(
+            let (done, result) = dusk_core::nightly::install_stable(
                 release,
                 backend::releases_from_network,
                 |list, next| {
@@ -625,7 +625,7 @@ impl Launcher {
                 cmd.envs(vars.iter().map(|(k, v)| (k, v)));
                 let launch = &instance.launch;
                 Ok((
-                    dusk_launcher::launch::wrap_stoppable(cmd, launch, &stop)?,
+                    dusk_core::launch::wrap_stoppable(cmd, launch, &stop)?,
                     vars,
                 ))
             });
@@ -651,7 +651,7 @@ impl Launcher {
     /// ([`Self::pre_launch_stoppable`]) when Windows runs a pre-launch command.
     pub(crate) fn pre_launch_stop_for(
         &mut self,
-        launch: &dusk_launcher::launch::Launch,
+        launch: &dusk_core::launch::Launch,
     ) -> std::sync::Arc<std::sync::atomic::AtomicBool> {
         let stop = std::sync::Arc::default();
         self.pre_launch_stop = (cfg!(windows) && !launch.pre_launch.trim().is_empty())
@@ -819,7 +819,7 @@ impl Launcher {
         // (`developer_play::command`): a pack's own launch, not the default, so its saved
         // pre-launch command can be stopped from the window on Windows too.
         let launch = match &self.starting_pack {
-            Some(work) => dusk_launcher::instances::pack_for_launch(work)
+            Some(work) => dusk_core::instances::pack_for_launch(work)
                 .map(|i| i.launch)
                 .unwrap_or_default(),
             None => selected.map(|i| i.launch.clone()).unwrap_or_default(),
@@ -841,7 +841,7 @@ impl Launcher {
             // main's stderr timers (#23001), so a step ends here with its done line as its
             // timer did, before the untimed-by-`steps` index sync below.
             let mut steps = play_step::Steps::new(&tx);
-            let mut found = dusk_launcher::backend::PlayFound::default();
+            let mut found = dusk_core::backend::PlayFound::default();
             steps.say(
                 "assets",
                 "checking the game's assets",
@@ -852,15 +852,15 @@ impl Launcher {
             // The game folder this start uses gets the index the launcher verified last, found as the start finds
             // it (`handle_game_session`), not by the window's list.
             let home_result = match (&pack, launched.as_deref()) {
-                (Some(work), _) => Some(dusk_launcher::instances::pack_for_launch(work)),
-                (None, Some(id)) => Some(dusk_launcher::instances::for_launch_id(id)),
+                (Some(work), _) => Some(dusk_core::instances::pack_for_launch(work)),
+                (None, Some(id)) => Some(dusk_core::instances::for_launch_id(id)),
                 (None, None) => None,
             };
             if let Some(result) = home_result {
                 let step = backend::PlayStepTimer::start("syncing the registry index");
                 match result {
                     Ok(instance) => {
-                        let synced = dusk_launcher::browser::dusk::sync_copy(&instance.home);
+                        let synced = dusk_core::browser::dusk::sync_copy(&instance.home);
                         step.done_with(if synced.is_some() {
                             "synced"
                         } else {
@@ -900,7 +900,7 @@ impl Launcher {
                 "reading the sign-in",
                 tr("Reading the sign-in…").into(),
             );
-            let session = if dusk_launcher::developer_offline::enabled(&tag) {
+            let session = if dusk_core::developer_offline::enabled(&tag) {
                 steps.end_with("offline");
                 Ok(None)
             } else {
@@ -1095,7 +1095,7 @@ impl Launcher {
         self.cancel_sign_in();
         // The code page offers a private window: find the default browser meanwhile.
         std::thread::spawn(|| {
-            dusk_launcher::private_window::detected();
+            dusk_core::private_window::detected();
         });
         self.sign_in = Some(match &target {
             Some(account) => SignIn::start_for(account.clone()),

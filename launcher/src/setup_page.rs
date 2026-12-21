@@ -1,6 +1,6 @@
 //! The Windows setup window: `dusk-launcher-setup.exe` installs, `dusk-launcher.exe
 //! uninstall` removes. The launcher's own sky and plates (docs/design-system.md, "Night"); the
-//! work is `dusk_launcher::installer`, on a thread, reported over a channel.
+//! work is `dusk_core::installer`, on a thread, reported over a channel.
 use crate::scene;
 use crate::shell::{c, text};
 use crate::sky::Sky;
@@ -12,10 +12,10 @@ use gpui::{
     div, prelude::*, px, size, App, Bounds, ClickEvent, Context, Div, PathPromptOptions, Render,
     Task, Window, WindowBounds, WindowOptions,
 };
-use dusk_launcher::backend::{self, Settings};
-use dusk_launcher::data_location::Roots;
-use dusk_launcher::i18n::{self, tr};
-use dusk_launcher::installer::{self, Mode, Options, Step};
+use dusk_core::backend::{self, Settings};
+use dusk_core::data_location::Roots;
+use dusk_core::i18n::{self, tr};
+use dusk_core::installer::{self, Mode, Options, Step};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
@@ -524,7 +524,7 @@ mod data_folder_tests {
         const CHILD: &str = "DUSK_SETUP_DATA_TEST_CHILD";
         const LOCATION_FILE: &str = "DUSK_LAUNCHER_LOCATION_FILE";
         if env::var_os(CHILD).is_some() {
-            let roots = dusk_launcher::data_location::configured_roots()
+            let roots = dusk_core::data_location::configured_roots()
                 .unwrap()
                 .unwrap();
             assert_ne!(roots.launcher, roots.build);

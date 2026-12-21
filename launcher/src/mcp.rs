@@ -4,10 +4,10 @@
 //! come from its `dusk-ctl` as `game_*` (game_tools.rs).
 use crate::cli_tools;
 use crate::game_tools::{self, GameTools};
-use dusk_launcher::account::{self, Accounts, SignIn, SignInState};
-use dusk_launcher::backend::{self, Job, Logged};
-use dusk_launcher::instances;
-use dusk_launcher::jars::{self, Permission};
+use dusk_core::account::{self, Accounts, SignIn, SignInState};
+use dusk_core::backend::{self, Job, Logged};
+use dusk_core::instances;
+use dusk_core::jars::{self, Permission};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -144,8 +144,8 @@ impl Session {
                     backend::join_friend(&mut cmd, code)?;
                 }
                 if let Some(server) = arg_str(args, "server") {
-                    let list = dusk_launcher::server_list::List::load(&instance.home);
-                    let ip = dusk_launcher::server_list::find(&list, server)
+                    let list = dusk_core::server_list::List::load(&instance.home);
+                    let ip = dusk_core::server_list::find(&list, server)
                         .map_or_else(|_| server.to_string(), |(_, s)| s.ip);
                     cmd.arg("--server").arg(ip);
                 }

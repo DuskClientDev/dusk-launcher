@@ -1,11 +1,11 @@
-//! The selected instance's screenshots on Home (`dusk_launcher::screenshots`): the newest as
+//! The selected instance's screenshots on Home (`dusk_core::screenshots`): the newest as
 //! thumbnails, all of them on request, and a viewer (← and → step through) with Copy, Open,
 //! Show in folder and Delete (to the trash, after a confirmation). Pictures are made at their
 //! shown size (`picture_cache`), never decoded whole.
 use super::*;
 use crate::picture_cache::Look;
 use gpui::{ClipboardItem, Image, ImageFormat};
-use dusk_launcher::screenshots::{self, Shot};
+use dusk_core::screenshots::{self, Shot};
 use std::path::PathBuf;
 
 /// Thumbnails shown before "Show all".

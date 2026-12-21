@@ -752,6 +752,10 @@ pub fn keep_background(dir: &Path, file: &Path) -> Result<String, String> {
     Ok(name)
 }
 
+/// Compatibility alias kept for settings/tests that still reference the old snow theme name.
+pub const TAIGA: Theme = FROSTBOUND;
+pub const TAIGA_NIGHT: Night = FROSTBOUND_NIGHT;
+
 /// Home's background, if the player keeps one and it is still there.
 pub fn background(dir: &Path, name: Option<&str>) -> Option<PathBuf> {
     let name = name.filter(|n| n.starts_with("background-") && !n.contains(['/', '\\']))?;

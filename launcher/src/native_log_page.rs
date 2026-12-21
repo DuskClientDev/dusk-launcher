@@ -8,7 +8,7 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::{ClipboardItem, ScrollHandle, SharedString};
-use dusk_launcher::native_mods;
+use dusk_core::native_mods;
 use dusk_theme::glass::{ink, radius};
 
 /// How much of the log the panel shows: its last lines. Copy log still copies all of it.

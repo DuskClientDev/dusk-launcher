@@ -8,7 +8,7 @@ fn env_value(key: &str) -> Option<String> {
 }
 
 pub(super) fn startup_error() -> Option<String> {
-    dusk_launcher::data_location::startup_error()
+    dusk_core::data_location::startup_error()
         .map(|error| {
             trf(
                 "Could not open the data folder: {error}",
@@ -124,7 +124,7 @@ impl Launcher {
                 if this.location_error.is_none() {
                     match result {
                         Ok(Some(path)) => {
-                            match dusk_launcher::data_location::reusable_destination(&path) {
+                            match dusk_core::data_location::reusable_destination(&path) {
                                 Ok(true) => this.location_target = Some(path),
                                 Ok(false) => {
                                     this.location_error = Some(
@@ -148,7 +148,7 @@ impl Launcher {
     /// Try the configured folder again. A success restarts the launcher, because paths already
     /// resolved to the fallback folders cannot be swapped under a running window.
     fn retry_location(&mut self, cx: &mut Context<Self>) {
-        match dusk_launcher::data_location::retry() {
+        match dusk_core::data_location::retry() {
             Ok(()) => {
                 self.location_error = Some(backend::restart());
             }
@@ -160,7 +160,7 @@ impl Launcher {
     /// Keep the default folders: the pointer is kept beside the old one as `location.json.old`,
     /// and nothing in the moved folders is deleted.
     fn use_default_location(&mut self, cx: &mut Context<Self>) {
-        match dusk_launcher::data_location::use_default_folder() {
+        match dusk_core::data_location::use_default_folder() {
             Ok(()) => {
                 self.location_error = Some(backend::restart());
             }
@@ -172,7 +172,7 @@ impl Launcher {
     fn use_real_location(&mut self, cx: &mut Context<Self>) {
         self.location_error = self.location_blocked();
         if self.location_error.is_none() {
-            match dusk_launcher::data_location::use_real_data_folder() {
+            match dusk_core::data_location::use_real_data_folder() {
                 Ok(()) => self.location_error = Some(backend::restart()),
                 Err(error) => self.location_error = Some(open_error(&error)),
             }
@@ -201,7 +201,7 @@ impl Launcher {
             return;
         };
         let result = std::env::current_exe().and_then(|exe| {
-            dusk_launcher::process::command(exe)
+            dusk_core::process::command(exe)
                 .arg("--relocate-data")
                 .arg(target)
                 .arg("--restart")
@@ -210,7 +210,7 @@ impl Launcher {
         match result {
             Ok(_) => {
                 // No installer while the worker copies the data folder its stage is in.
-                dusk_launcher::update_handoff::forget();
+                dusk_core::update_handoff::forget();
                 cx.quit()
             }
             Err(error) => {
@@ -308,7 +308,7 @@ impl Launcher {
                     &[("path", &backend::build_dir().display().to_string())],
                 )),
         );
-        if dusk_launcher::data_location::startup_error().is_some() {
+        if dusk_core::data_location::startup_error().is_some() {
             body = body.child(
                 div()
                     .flex()

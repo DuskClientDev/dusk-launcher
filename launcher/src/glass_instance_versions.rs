@@ -4,9 +4,9 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use glass_instance::{choice_text, list_box, list_choice, section, tick};
-use dusk_launcher::instances::Channel;
-use dusk_launcher::nightly::StableBuild;
-use dusk_launcher::version_groups::{Group, Groups};
+use dusk_core::instances::Channel;
+use dusk_core::nightly::StableBuild;
+use dusk_core::version_groups::{Group, Groups};
 use dusk_theme::glass::{fill, ink, radius};
 
 /// Which Minecraft version bucket a Dusk draft currently targets when the release list is
@@ -184,7 +184,7 @@ fn other_builds<'a>(
                 if builds.contains(t) {
                     return false;
                 }
-                if dusk_launcher::nightly::date_of(t).is_none() {
+                if dusk_core::nightly::date_of(t).is_none() {
                     return true;
                 }
                 has_groups
@@ -336,7 +336,7 @@ impl Launcher {
             Load::Ready(r) => r,
             _ => &[],
         };
-        let groups = dusk_launcher::version_groups::groups(releases);
+        let groups = dusk_core::version_groups::groups(releases);
         let followed_stable = self.followed_version(Channel::Stable);
         let followed_nightly = self.followed_version(Channel::Nightly);
         let followed = match channel {
@@ -354,7 +354,7 @@ impl Launcher {
         };
         let is_current_mc = matches!(selected_mc, SelectedMinecraft::Current);
         let is_earlier_mc = matches!(selected_mc, SelectedMinecraft::Earlier { .. });
-        let nightly = |tag: &String| dusk_launcher::nightly::date_of(tag).is_some();
+        let nightly = |tag: &String| dusk_core::nightly::date_of(tag).is_some();
         let current = groups.as_ref().map(|g| g.current.minecraft.clone());
         let show_outdated = self.settings.show_outdated_versions;
         // This version's builds: an earlier one's own (eligible on this platform, plus any
@@ -495,7 +495,7 @@ impl Launcher {
                 SelectedMinecraft::Earlier { minecraft, .. } => Some(minecraft.as_str()),
                 _ => None,
             };
-            let visible_earlier = dusk_launcher::version_groups::visible_earlier_for_instance(
+            let visible_earlier = dusk_core::version_groups::visible_earlier_for_instance(
                 g,
                 show_outdated,
                 selected_earlier_mc,
@@ -639,7 +639,7 @@ impl Launcher {
                 pin.as_ref() == Some(tag),
                 name(tag),
                 (!is_current_mc).then(glass_versions::outdated_tag),
-                dusk_launcher::nightly::commit_of(tag)
+                dusk_core::nightly::commit_of(tag)
                     .unwrap_or_default()
                     .to_string(),
                 PickAction::Pin(Some(tag.clone())),
@@ -714,7 +714,7 @@ impl Launcher {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dusk_launcher::version_groups;
+    use dusk_core::version_groups;
 
     fn release(
         tag: &str,

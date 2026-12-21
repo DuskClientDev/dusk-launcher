@@ -22,7 +22,7 @@ pub(super) fn instance_json(i: &instances::Instance, selected: bool) -> serde_js
         "version_label": i
             .version
             .as_deref()
-            .and_then(dusk_launcher::developer_install::label),
+            .and_then(dusk_core::developer_install::label),
         "channel": channel,
         "pinned": pinned,
         "java": i.java,
@@ -53,10 +53,10 @@ pub(super) fn instance_line(i: &instances::Instance, selected: bool) -> String {
         },
         (None, Some(v), true) => format!(
             "  {}",
-            dusk_launcher::developer_install::label(v).unwrap_or_else(|| v.clone())
+            dusk_core::developer_install::label(v).unwrap_or_else(|| v.clone())
         ),
         (None, Some(v), false) => {
-            let label = dusk_launcher::developer_install::label(v).unwrap_or_else(|| v.clone());
+            let label = dusk_core::developer_install::label(v).unwrap_or_else(|| v.clone());
             format!(
                 "  {}",
                 trf("not played yet; stays on {version}", &[("version", &label)])

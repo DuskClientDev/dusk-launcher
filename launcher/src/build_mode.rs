@@ -316,9 +316,9 @@ impl Launcher {
         let t = self.theme;
         let current = native_mods::about(plays).map_or_else(|| plays.to_owned(), |a| a.base);
         // Two updates of one day share a name: the button then says it keeps what is played.
-        let same_name = dusk_launcher::nightly::update_name(&current).is_some()
-            && dusk_launcher::nightly::update_name(&current)
-                == dusk_launcher::nightly::update_name(&check.to);
+        let same_name = dusk_core::nightly::update_name(&current).is_some()
+            && dusk_core::nightly::update_name(&current)
+                == dusk_core::nightly::update_name(&check.to);
         let stay = button(
             "native-update-stay",
             match same_name {
@@ -684,7 +684,7 @@ impl Launcher {
     /// Linux lacks the system's build tools: Install adds them with the distribution's package
     /// manager (the system asks for the password), then builds again.
     fn install_tools_button(&self, error: &str, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
-        let command = dusk_launcher::rust_toolchain::tools_install_command(error)?.to_owned();
+        let command = dusk_core::rust_toolchain::tools_install_command(error)?.to_owned();
         Some(
             button(
                 "native-install-tools",
@@ -704,7 +704,7 @@ impl Launcher {
                 this.native_tools_install = request.clone();
                 this.native_error = Some(tr("Installing the build tools…").into());
                 let work = cx.background_executor().spawn(async move {
-                    dusk_launcher::rust_toolchain::install_tools(&command)
+                    dusk_core::rust_toolchain::install_tools(&command)
                 });
                 cx.spawn(async move |this, cx| {
                     let installed = work.await;
@@ -747,7 +747,7 @@ impl Launcher {
         )
         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.mods.message =
-                dusk_launcher::browser::java::set_enabled(&this.mods.home(), &mod_id, false)
+                dusk_core::browser::java::set_enabled(&this.mods.home(), &mod_id, false)
                     .err()
                     .map(Err);
             this.native_error = None;
@@ -1180,7 +1180,7 @@ impl Launcher {
                 if this.native_step.is_some() || named {
                     return;
                 }
-                this.mods.message = dusk_launcher::browser::java::set_enabled(&home, &id, false)
+                this.mods.message = dusk_core::browser::java::set_enabled(&home, &id, false)
                     .err()
                     .map(Err);
                 this.mods.route_open = None;

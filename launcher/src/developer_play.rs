@@ -2,7 +2,7 @@
 //! window knew when Play was pressed ([`Plan`]) and the owner gate's answer make the game's
 //! command, and the window hears back once, when the game can start.
 use super::*;
-use dusk_launcher::backend::PlayFound;
+use dusk_core::backend::PlayFound;
 
 /// What Play takes from the window when it is pressed.
 pub(crate) struct Plan {
@@ -20,7 +20,7 @@ pub(crate) type Profile = Box<dyn FnOnce(&mut std::process::Command) -> Result<(
 /// The game's command past the gate, before the instance's profile is applied to it.
 pub(crate) struct Ready {
     pub(crate) cmd: std::process::Command,
-    pub(crate) launch: dusk_launcher::launch::Launch,
+    pub(crate) launch: dusk_core::launch::Launch,
     pub(crate) profile: Profile,
     pub(crate) run: Option<String>,
 }
@@ -69,9 +69,9 @@ pub(crate) fn command(
             None => account::take_unsaved(),
         };
     } else {
-        dusk_launcher::developer_offline::require_capability(&tag)?;
-        dusk_launcher::developer_offline::mark(&mut cmd);
-        found.notice = Some(tr(dusk_launcher::developer_offline::NOTICE).into());
+        dusk_core::developer_offline::require_capability(&tag)?;
+        dusk_core::developer_offline::mark(&mut cmd);
+        found.notice = Some(tr(dusk_core::developer_offline::NOTICE).into());
     }
     let instance = match (&pack, instance_id.as_deref()) {
         (Some(work), _) => instances::pack_for_launch(work),
@@ -114,7 +114,7 @@ pub(crate) fn command(
     // A pack's carried mods are read whole for its profile.
     let profile = move |cmd: &mut std::process::Command| {
         match &pack {
-            Some(work) => dusk_launcher::modpacks::apply_profile(cmd, work)?,
+            Some(work) => dusk_core::modpacks::apply_profile(cmd, work)?,
             None => instances::apply(cmd, &instance)?,
         }
         cmd.args(after);

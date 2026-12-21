@@ -3,7 +3,7 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use home_tabs::HomeTab;
-use dusk_launcher::packs::Kind as PackKind;
+use dusk_core::packs::Kind as PackKind;
 use dusk_theme::glass::ink;
 
 /// The tabbed panel's body is at least this tall (`min-h-[340px]`).

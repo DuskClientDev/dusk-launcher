@@ -71,7 +71,7 @@ pub(super) fn after_first_frame(window: &mut Window, work: impl FnOnce() + Send 
 
 fn run_launcher() {
     // First, before any other thread reads the environment.
-    dusk_launcher::update_handoff::take_min_restarted_env();
+    dusk_core::update_handoff::take_min_restarted_env();
     if let Some(code) = backend::prepare_job::worker() {
         std::process::exit(code);
     }
@@ -92,10 +92,10 @@ fn run_launcher() {
     // Windows setup: `setup --quiet` / `uninstall --quiet` run here without a window, and never
     // reach the CLI parser below (so neither the MCP tools nor the completions list them).
     #[cfg(windows)]
-    if let Some(code) = dusk_launcher::installer::run_quiet() {
+    if let Some(code) = dusk_core::installer::run_quiet() {
         std::process::exit(code);
     }
-    if let Some(worker) = dusk_launcher::relocation::Worker::from_args() {
+    if let Some(worker) = dusk_core::relocation::Worker::from_args() {
         let code = if worker.restarts() {
             move_window::run(worker)
         } else {
@@ -106,37 +106,37 @@ fn run_launcher() {
     // A broken location must still open a window: startup() falls back to the default
     // folders and records the error, which Settings shows with Retry and Use the default folder.
     // It keeps the migration lease for the life of the process.
-    let _location_error = dusk_launcher::data_location::startup();
+    let _location_error = dusk_core::data_location::startup();
     perf::process_started();
     backend::exe_path();
-    if let Some(code) = dusk_launcher::update_handoff::run() {
+    if let Some(code) = dusk_core::update_handoff::run() {
         std::process::exit(code);
     }
     // What the launcher downloads goes through the player's proxy, if they set one: the parts
     // that build their own agents (`dusk-port-pack`) are told before anything starts.
-    dusk_launcher::proxy::announce(dusk_launcher::backend::Settings::load().proxy);
+    dusk_core::proxy::announce(dusk_core::backend::Settings::load().proxy);
     // The setup wizard and `dusk-launcher.exe uninstall` (what Control Panel runs) are windows,
     // not CLI commands: asked of the CLI parser first, `uninstall` was refused as an unknown
     // subcommand, with the error going to the console that Control Panel's start doesn't have.
     #[cfg(windows)]
-    let setup_window = dusk_launcher::installer::window_mode();
+    let setup_window = dusk_core::installer::window_mode();
     #[cfg(not(windows))]
-    let setup_window: Option<dusk_launcher::setup_args::Mode> = None;
+    let setup_window: Option<dusk_core::setup_args::Mode> = None;
     if setup_window.is_none() {
         if let Some(code) = cli::run() {
             std::process::exit(code);
         }
         // No subcommand, even with global flags: this is a desktop launch. CLI operations
         // opt in separately so reading the log never appends to it.
-        dusk_launcher::launcher_log::start();
-        dusk_launcher::launcher_log::info("Opening the launcher window");
+        dusk_core::launcher_log::start();
+        dusk_core::launcher_log::info("Opening the launcher window");
     }
     // Steam's Game Mode: a scale for its screen, not the one gamescope's made-up monitor size
     // gives. After the CLI/compiler-wrapper exits above, so those non-GUI invocations never
     // probe X11, and still before GPUI reads the environment.
     crate::gamescope::set_scale();
     // The GPU's texture limit, which caps the pictures made from disk (`picture_cache`).
-    dusk_launcher::pictures::probe_gpu_limit();
+    dusk_core::pictures::probe_gpu_limit();
     gpui_platform::application()
         .with_assets(blocks::Assets)
         // `move`: the closure owns `setup_window`; `run` wants it to outlive this frame.

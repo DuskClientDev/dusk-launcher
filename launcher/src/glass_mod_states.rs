@@ -4,7 +4,7 @@
 //! Nothing here runs in a release build, and nothing is written to the player's data.
 use super::*;
 use build_mode::ModKind;
-use dusk_launcher::native_mods::{
+use dusk_core::native_mods::{
     self as nm,
     fit::{self, Age, Verdict},
     sdk_cache::Refusal as Sdk,
@@ -32,7 +32,7 @@ const MADE_FOR: &str = "the Nov 10 update";
 
 /// The compiler's download, as the build card and the trust question say it.
 fn compiler_bytes() -> u64 {
-    dusk_launcher::rust_toolchain::host().map_or(0, |host| host.download_bytes())
+    dusk_core::rust_toolchain::host().map_or(0, |host| host.download_bytes())
 }
 
 fn misfits(count: usize) -> Vec<Misfit> {

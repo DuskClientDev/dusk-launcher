@@ -4,7 +4,7 @@
 //! settings they are and what device the game sees; which controller drives which player stays
 //! the splitscreen router's.
 use crate::{
-    gamepad::{self, GlyphOf, GlyphStyle, PadSettings},
+    gamepad::{self, GlyphOf, GlyphStyle, MenuJob, PadSettings},
     lang,
     options_ui::Event,
     pad_glyph::{Glyph, Glyphs},
@@ -495,6 +495,7 @@ fn binding(action: &'static str, pad: &PadSettings, glyphs: Glyphs) -> Binding {
         capture: Capture::Pad(action),
         shown: Shown::Pad {
             glyph: Glyph::of(GlyphOf::Bound(action), pad, glyphs),
+            cancel: Glyph::menu(MenuJob::Start, glyphs),
         },
         shared,
         reset: if pad.is_default(action) {

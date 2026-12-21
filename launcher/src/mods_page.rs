@@ -4,17 +4,17 @@
 //! always come from Modrinth, for its version), see where each comes
 //! from and how well it runs (a Java mod's jar is checked first; a Dusk mod says whether it is
 //! signed and what it may do), install it with its checksum checked, turn Dusk mods on and
-//! off, and update or remove what was installed (`dusk_launcher::browser`). Imported modpacks
+//! off, and update or remove what was installed (`dusk_core::browser`). Imported modpacks
 //! are listed on its Modpacks tab.
 mod installed_cull;
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
-use dusk_launcher::browser::{
+use dusk_core::browser::{
     self, dusk, installed, java, java_instance, Kind as PackKind, Project, Query, SourceId,
     Support,
 };
-use dusk_launcher::modpacks;
-use dusk_launcher::native_status;
+use dusk_core::modpacks;
+use dusk_core::native_status;
 use dusk_port_pack::check::Check;
 use java_instance::Target;
 use std::collections::HashMap;
@@ -341,7 +341,7 @@ impl Mods {
     /// Reads the instance's worlds again; the world picked for data packs stays when it is
     /// still there, else the last played.
     fn read_worlds(&mut self) {
-        self.worlds = dusk_launcher::worlds::list(&self.home())
+        self.worlds = dusk_core::worlds::list(&self.home())
             .into_iter()
             .map(|w| (w.path, w.name))
             .collect();
@@ -1160,7 +1160,7 @@ impl Launcher {
         let (tx, search) = (m.tx.clone(), m.search);
         std::thread::spawn(move || {
             let instance =
-                (source == SourceId::Dusk).then(dusk_launcher::instances::selected);
+                (source == SourceId::Dusk).then(dusk_core::instances::selected);
             if let Some(i) = &instance {
                 query.for_instance(source, i);
             }
@@ -1701,7 +1701,7 @@ impl Launcher {
                     if modpack && p.source == SourceId::Dusk {
                         let pack = dusk::pack::install(&p.id, &progress)?;
                         if let Some(url) = &p.icon {
-                            dusk_launcher::instances::adopt_icon(
+                            dusk_core::instances::adopt_icon(
                                 &dusk::pack::home(&pack.work),
                                 url,
                             );
@@ -1735,7 +1735,7 @@ impl Launcher {
                         let log = |line: String| progress(&line, 1.);
                         let pack = modpacks::import_and_port(&file, resources.as_deref(), &log)?;
                         if let Some(url) = &p.icon {
-                            dusk_launcher::instances::adopt_icon(
+                            dusk_core::instances::adopt_icon(
                                 &modpacks::profile_home(&pack.work),
                                 url,
                             );
@@ -2053,7 +2053,7 @@ impl Launcher {
             ..Query::new(text, PackKind::Mod)
         };
         std::thread::spawn(move || {
-            query.for_instance(SourceId::Dusk, &dusk_launcher::instances::selected());
+            query.for_instance(SourceId::Dusk, &dusk_core::instances::selected());
             let found = browser::source(SourceId::Dusk)
                 .ok_or_else(|| "not set up".to_string())
                 .and_then(|s| s.search(&query))

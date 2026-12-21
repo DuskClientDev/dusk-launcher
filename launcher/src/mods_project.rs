@@ -1,4 +1,4 @@
-//! The Mods page's project page, search filters and project icons (`dusk_launcher::browser`:
+//! The Mods page's project page, search filters and project icons (`dusk_core::browser`:
 //! `details` for the data, `images` for the icons and gallery). Drawn only with the launcher's
 //! shared components, so a restyle of those restyles this.
 //!
@@ -13,7 +13,7 @@ use super::mods_page::{Checking, Event};
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::img;
-use dusk_launcher::browser::{
+use dusk_core::browser::{
     self,
     details::{self, Dependency, DependencyKind, Details, Environment, Filters, Image, Sort, Tags},
     images, java, Kind as PackKind, Project, SourceId, Support, Version,

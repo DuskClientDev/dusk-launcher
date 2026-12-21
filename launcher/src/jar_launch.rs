@@ -1,6 +1,6 @@
 //! The GUI bridge: preparation off the UI thread, one consent for the complete missing set.
 use gpui::{AnyWindowHandle, AppContext, Context, PromptLevel};
-use dusk_launcher::{
+use dusk_core::{
     backend::Msg,
     i18n::{tr, trf},
     jars::{self, Permission},
@@ -32,7 +32,7 @@ pub(crate) fn prepare(
         tr("Applying the instance's profile…").into(),
     );
     if let Err(error) = profile(&mut command) {
-        steps.fail(dusk_launcher::backend::PlayStepFailure::Failed);
+        steps.fail(dusk_core::backend::PlayStepFailure::Failed);
         return Err(error);
     }
     steps.say(
@@ -45,7 +45,7 @@ pub(crate) fn prepare(
     })
     .map_err(|error| error.to_string());
     if let Err(error) = jars {
-        steps.fail(dusk_launcher::backend::PlayStepFailure::Failed);
+        steps.fail(dusk_core::backend::PlayStepFailure::Failed);
         return Err(error);
     }
     steps.say(
@@ -56,7 +56,7 @@ pub(crate) fn prepare(
     match launch::wrap_stoppable(command, launch, stop) {
         Ok(cmd) => Ok(cmd),
         Err(error) => {
-            steps.fail(dusk_launcher::backend::PlayStepFailure::Failed);
+            steps.fail(dusk_core::backend::PlayStepFailure::Failed);
             Err(error)
         }
     }

@@ -90,6 +90,8 @@ pub struct Settings {
     /// pinned older version) is shown unless the player opts in.
     #[serde(default)]
     pub show_outdated_versions: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub palette_version: Option<u32>,
     /// How many of the newest release versions pruning keeps. Unset means [`KEEP_NEWEST`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keep_versions: Option<usize>,

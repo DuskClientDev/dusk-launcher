@@ -1,4 +1,4 @@
-//! The owner gate in the window (`dusk_launcher::account::launch`): the screen that asks for a
+//! The owner gate in the window (`dusk_core::account::launch`): the screen that asks for a
 //! Microsoft account that owns Minecraft: Java Edition. It covers the launcher once for players
 //! without one (those who played offline before the gate), and again whenever Play is refused.
 //! The sign-in runs on it, code and all.
@@ -8,7 +8,7 @@ impl Launcher {
     /// Whether the screen covers the window: no owner, and either Play was refused or the player
     /// hasn't read it yet. The data question comes first.
     pub(crate) fn asking_owner(&self) -> bool {
-        (!dusk_launcher::developer_offline::selected() || sign_in_preview())
+        (!dusk_core::developer_offline::selected() || sign_in_preview())
             && (self.owner == Some(false) || sign_in_preview())
             && (self.owner_screen_open || !self.settings.owner_notice_seen || sign_in_preview())
             && !self.asking_consent()

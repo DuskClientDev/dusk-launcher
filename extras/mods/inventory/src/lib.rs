@@ -28,7 +28,7 @@ pub const BUILT: mod_api::__private::native::BuiltMod = mod_api::__private::nati
 
 /// Construct the `ModEntry` for `horizon_inventory`.
 pub fn entry() -> ModEntry {
-    ModEntry::new(settings::MOD_ID, Box::new(HorizonInventory::default()))
+    ModEntry::new(settings::MOD_ID, Box::new(DuskInventory::default()))
 }
 
 #[derive(Default)]
@@ -38,12 +38,12 @@ struct State {
 }
 
 #[derive(Default)]
-pub struct HorizonInventory {
+pub struct DuskInventory {
     state: Mutex<State>,
 }
 
-#[mod_api::horizon_mod]
-impl Hooks for HorizonInventory {
+#[mod_api::dusk_mod]
+impl Hooks for DuskInventory {
     fn register(&self, reg: &mut dyn Registrar, _cx: &RegistrationContext) {
         settings::register(reg);
     }

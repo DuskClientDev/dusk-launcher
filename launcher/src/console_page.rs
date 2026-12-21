@@ -1,10 +1,10 @@
 //! Home's Console: live game and launcher logs with search, Follow and Copy. Only the game
-//! log can be shared, and only after confirmation (`dusk_launcher::game_log`).
+//! log can be shared, and only after confirmation (`dusk_core::game_log`).
 use super::servers_page::Field;
 use super::*;
 use crate::scrollbar::TakeWheel;
 use gpui::ClipboardItem;
-use dusk_launcher::game_log::{self, Shared};
+use dusk_core::game_log::{self, Shared};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Source {
@@ -325,7 +325,7 @@ impl Launcher {
     fn console_view(&mut self, cx: &mut Context<Self>) -> View {
         let launcher = self.console.source == Source::Launcher;
         let latest = if launcher {
-            dusk_launcher::launcher_log::path()
+            dusk_core::launcher_log::path()
         } else {
             self.client_home
                 .clone()

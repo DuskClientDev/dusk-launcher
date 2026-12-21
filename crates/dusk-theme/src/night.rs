@@ -67,6 +67,8 @@ pub enum Land {
     Plain,
     /// A line of light along each skyline's top (far, near).
     Neon([u32; 2]),
+    /// Grass along each skyline's top (far, near), leafy trees, and a square sun or moon.
+    Blocks { grass: [u32; 2], leaves: u32 },
     /// Spruce woods on snowy hills: snow along each skyline's top (far, near), trees capped too.
     Taiga { snow: [u32; 2] },
 }

@@ -135,6 +135,7 @@ fn added_shell_row(
                 capture: Capture::Pad(action),
                 shown: Shown::Pad {
                     glyph: Glyph::of(gamepad::GlyphOf::Bound(action), &s.controller, glyphs),
+                    cancel: Glyph::menu(gamepad::MenuJob::Start, glyphs),
                 },
                 shared,
                 reset: Reset::None,

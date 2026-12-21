@@ -1,11 +1,11 @@
-//! Files dropped anywhere on the window (`dusk_launcher::import`): a shared instance becomes
+//! Files dropped anywhere on the window (`dusk_core::import`): a shared instance becomes
 //! a new instance, a Java modpack goes to the Modpacks import, a resource or shader pack into
 //! the selected instance, a game build (a `dusk-client` program, or an archive or an Actions
 //! artifact holding one) installed as its own version. The Packs section and the world rows take
 //! their own drops first.
 use super::*;
 use gpui::ExternalPaths;
-use dusk_launcher::import::{self, Dropped};
+use dusk_core::import::{self, Dropped};
 use std::path::PathBuf;
 
 #[derive(Default)]
@@ -53,7 +53,7 @@ impl Launcher {
                 Ok(Dropped::Modpack) => {
                     self.clear_build_import_notice();
                     self.show_modpack(None);
-                    self.pack_job(move |log| dusk_launcher::modpacks::import(&file, log));
+                    self.pack_job(move |log| dusk_core::modpacks::import(&file, log));
                     self.importing.note = Some(Ok(trf(
                         "{name} is a Java modpack: importing it on the Modpacks page.",
                         &[("name", &name)],
@@ -65,7 +65,7 @@ impl Launcher {
                         continue;
                     };
                     self.importing.note =
-                        Some(dusk_launcher::packs::add(&i.home, &file).map(|p| {
+                        Some(dusk_core::packs::add(&i.home, &file).map(|p| {
                             trf(
                                 "Added {title} to {instance}'s packs: switch it on under Packs.",
                                 &[("title", &p.title), ("instance", &i.name)],

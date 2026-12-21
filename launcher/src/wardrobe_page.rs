@@ -1,5 +1,5 @@
 //! The Wardrobe page (top bar, between Servers and Versions), in the glass look, shown when the
-//! cosmetics service has a founder set to show (`dusk_launcher::shop`, `watch_shop`), or with
+//! cosmetics service has a founder set to show (`dusk_core::shop`, `watch_shop`), or with
 //! `DUSK_COSMETICS=1`: the signed-in Microsoft account's skin wearing its items in 3D
 //! (`viewer`: drag to turn, scroll to zoom, a hovered card tries its item on), a
 //! row per slot, what the account owns for the chosen slot, the purchase history, one plain button
@@ -12,13 +12,13 @@
 //!
 //! It opens on the outfit kept on disk (`wardrobe::Saved`), so it shows offline and when the
 //! service fails; a change shows at once and waits on disk until the service takes it. The talking
-//! is `dusk_launcher::wardrobe`'s, on a background thread.
+//! is `dusk_core::wardrobe`'s, on a background thread.
 use super::*;
 use crate::glass_ui as ui;
 use gpui::RenderImage;
 use dusk_cosmetics::prefs::{self, Others, Prefs};
 use dusk_cosmetics::{Item, Slot, Texture};
-use dusk_launcher::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
+use dusk_core::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
 use dusk_theme::glass::{fill, ink, radius};
 use servers_page::Field;
 use std::collections::HashMap;
@@ -102,7 +102,7 @@ fn dir() -> std::path::PathBuf {
 
 /// The game language whose item names the launcher's language reads.
 fn game_language() -> &'static str {
-    match dusk_launcher::i18n::current().code() {
+    match dusk_core::i18n::current().code() {
         "fr" => "fr_fr",
         "de" => "de_de",
         _ => "en_us",
@@ -115,11 +115,11 @@ fn game_language() -> &'static str {
 fn skin(account: &account::Account, resources: &std::path::Path) -> Option<(Arc<Texture>, bool)> {
     let own = account.skin.as_ref().and_then(|(url, model)| {
         let cache = backend::data_dir().join("profile-heads");
-        let png = dusk_launcher::heads::cached_skin(url, &cache)?;
+        let png = dusk_core::heads::cached_skin(url, &cache)?;
         Some((skin_texture(&png)?, model == "slim"))
     });
     own.or_else(|| {
-        let (file, slim) = dusk_launcher::heads::default_skin_file(resources, &account.uuid)?;
+        let (file, slim) = dusk_core::heads::default_skin_file(resources, &account.uuid)?;
         Some((skin_texture(&std::fs::read(file).ok()?)?, slim))
     })
 }
@@ -488,7 +488,7 @@ impl Launcher {
             .and_then(|w| w.saved.me.as_ref())
             .map(|m| &m.claim)
             .or(self.shop_kept.as_ref());
-        dusk_launcher::shop::in_top_bar(
+        dusk_core::shop::in_top_bar(
             dusk_cosmetics::forced(),
             self.shop_status.as_ref(),
             own,
@@ -744,7 +744,7 @@ impl Launcher {
     /// `DUSK_WARDROBE_STATE=offline|failed|empty|no_paddle` shows that state instead, and
     /// `DUSK_COSMETICS_CATALOGUE=<file>` the shop of a saved `GET /v1/catalogue`.
     pub(super) fn wardrobe_preview(&mut self) {
-        use dusk_launcher::wardrobe::{Claim, Entry, Me, Purchase};
+        use dusk_core::wardrobe::{Claim, Entry, Me, Purchase};
         let Some(dir) = std::env::var_os("DUSK_COSMETICS_LOCAL") else {
             return;
         };

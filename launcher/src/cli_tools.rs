@@ -295,7 +295,7 @@ impl Tool {
     pub fn call(&self, args: &Value) -> Result<String, String> {
         let words = self.argv(args)?;
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        let out = dusk_launcher::process::command(exe)
+        let out = dusk_core::process::command(exe)
             .arg("--json")
             .args(&words)
             .stdin(std::process::Stdio::null())

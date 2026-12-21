@@ -1,8 +1,8 @@
 //! Identity hashing and row retention helpers for the installed mods culled list.
 use crate::cull::Cull;
 use gpui::{Div, IntoElement, ScrollHandle};
-use dusk_launcher::browser::installed;
-use dusk_launcher::native_status;
+use dusk_core::browser::installed;
+use dusk_core::native_status;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
