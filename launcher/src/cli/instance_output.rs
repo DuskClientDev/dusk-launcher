@@ -2,7 +2,7 @@ use super::*;
 
 fn channel_label(channel: instances::Channel) -> &'static str {
     match channel {
-        instances::Channel::Stable => tr("Stable"),
+        instances::Channel::Stable => tr("Dusk"),
         instances::Channel::Nightly => tr("Nightly"),
     }
 }
