@@ -22,11 +22,8 @@ pub fn label(version: &str) -> Option<String> {
             .map(|a| a.base)
             .or_else(|| crate::build_import::about(version).map(|a| a.base))
             .unwrap_or_else(|| version.to_owned());
-        let commit = revision(&base).unwrap_or_else(|_| tr("Unknown commit").into());
-        trf(
-            "Local unsigned developer build · {commit} · {id}",
-            &[("commit", &commit), ("id", version)],
-        )
+        let _commit = revision(&base).unwrap_or_else(|_| tr("Unknown commit").into());
+        tr("Dusk 26.4.1").into()
     })
 }
 
