@@ -1,0 +1,13 @@
+[package]
+name = "zoom"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+dusk-mod-api = { path = "../../crates/dusk-mod-api" }
+
+[workspace]
