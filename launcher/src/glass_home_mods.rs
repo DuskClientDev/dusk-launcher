@@ -34,10 +34,24 @@ impl Launcher {
             return body.child(
                 ui::empty()
                     .flex()
-                    .gap(px(4.))
-                    .child(trf("No mods in {name} yet.", &[("name", &name)]))
+                    .flex_col()
+                    .items_start()
+                    .gap(px(10.))
+                    .child(ui::text(15., FontWeight::MEDIUM, ink::FULL).child(trf(
+                        "No mods in {name} yet.",
+                        &[("name", &name)],
+                    )))
+                    .child(ui::text(13., FontWeight::NORMAL, ink::QUIET).child(tr(
+                        "Browse the Dusk mod catalog to add mods, or drop a .hmod file into this instance's mods folder.",
+                    )))
                     .child(
-                        ui::link("instance-mods-find", tr("Find mods"), &t).on_click(find_mods(cx)),
+                        ui::button(
+                            "instance-mods-find".into(),
+                            tr("Find mods").into(),
+                            Kind::Primary,
+                            &t,
+                        )
+                        .on_click(find_mods(cx)),
                     ),
             );
         }
