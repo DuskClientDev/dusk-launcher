@@ -5,7 +5,7 @@ sandboxed WebAssembly `.hmod` package (Dusk API 0.2, client side, MIT licensed).
 
 ## Included mods
 
-- **`zoom/`** — hold **C** to zoom in far and hold **V** to zoom out far.
+- **`zoom/`** — hold **C** to zoom, then use the mouse wheel or **Up/Down** arrow keys to zoom in/out.
 - **`coords_hud/`** — HUD panel with position, block coordinates, facing direction, biome and world day/time.
 - **`fps_hud/`** — smoothed FPS and frame-time readout in the top-right corner of the HUD.
 - **`fullbright_toggle/`** — press **G** to toggle fullbright, with action-bar feedback (listed under

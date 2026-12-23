@@ -1,7 +1,7 @@
 id = "zoom"
 name = "Zoom"
 version = "0.1.0"
-description = "Hold C to zoom in far and V to zoom out far."
+description = "Hold C to zoom, then scroll or use Up/Down arrows to adjust zoom."
 authors = ["Dusk"]
 license = "MIT"
 api = "0.2"
@@ -9,5 +9,5 @@ side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "9b5a52bcdfd083976fa30d8bd286469497ac8d6a5e133c6af8411bca2838479da170587b8d96a24dd0549d362b8213241b05488b04c0e042d001b7a0edc7a743"
+sha512 = "f8184d2ec5e18a77266b29cdface7468b8ab6b1569016e7b59f949c9b67f493ff84a9f67874075256393ec590de83259dd81371e89bd9b615e5676ac65cb3ab9"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
