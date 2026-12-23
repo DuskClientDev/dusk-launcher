@@ -1,0 +1,13 @@
+id = "coords_hud"
+name = "Coords HUD"
+version = "0.1.0"
+description = "Shows coordinates, facing direction, biome and world time in the corner of the HUD."
+authors = ["Dusk"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "33eeadeb2acadfc5528adbaa051737a878bd7d22ea213b53e53aa017da4b6d6001b214ed3ec2b45c4fada4837fb980ce41b3af4c03095e91acac1159a9e0c9f6"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

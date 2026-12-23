@@ -1,8 +1,12 @@
-use mod_api::{self, ClientHost, ComputeFovEvent, Hooks, KeyRegistration, Registrar, RegistrationContext, Zoom, ZoomEvent};
+//! Far zoom: hold C to zoom in and V to zoom out.
+use mod_api::{
+    self, ClientHost, ComputeFovEvent, Hooks, KeyRegistration, Registrar, RegistrationContext,
+    Zoom, ZoomEvent,
+};
 
-/// Extreme zoom-in target FOV in degrees (lower = farther zoom). 
+/// Extreme zoom-in target field of view in degrees.
 const ZOOM_IN_FOV: f32 = 1.0;
-/// Zoom-out target FOV in degrees.
+/// Extreme zoom-out target field of view in degrees.
 const ZOOM_OUT_FOV: f32 = 170.0;
 
 #[derive(Default)]
@@ -19,22 +23,14 @@ impl Hooks for Mod {
         );
     }
 
-    /// Provides turn-scaling when zooming in far (the engine also applies FOV
-    /// scaling from this, but we override the final FOV in `compute_fov` for
-    /// an extreme range).
     fn zoom(&self, host: &dyn ClientHost, _event: &mut ZoomEvent) -> Option<Zoom> {
-        if host.is_down("zoom", "zoom_in") {
-            Some(Zoom {
-                factor: 10.0,
-                smooth: true,
-                turn: 0.1,
-            })
-        } else {
-            None
-        }
+        host.is_down("zoom", "zoom_in").then_some(Zoom {
+            factor: 10.0,
+            smooth: true,
+            turn: 0.1,
+        })
     }
 
-    /// Applies extreme zoom in/out by overriding the final world FOV.
     fn compute_fov(&self, host: &dyn ClientHost, event: &mut ComputeFovEvent) {
         if host.is_down("zoom", "zoom_in") {
             event.degrees = ZOOM_IN_FOV;

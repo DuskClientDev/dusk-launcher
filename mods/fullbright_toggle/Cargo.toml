@@ -1,0 +1,16 @@
+[package]
+name = "fullbright_toggle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+dusk-mod-api = { path = "../../crates/dusk-mod-api" }
+
+[package.metadata.dusk]
+sdk = "243689845b85b411533474ef41a91a852e818968"
+
+[workspace]

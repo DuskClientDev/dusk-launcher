@@ -1,0 +1,13 @@
+id = "fps_hud"
+name = "FPS HUD"
+version = "0.1.0"
+description = "Shows smoothed FPS and frame time in the corner of the HUD."
+authors = ["Dusk"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "863d4175bac53bd9b991e492f6986d594192830be91795f570e1c198d8465ed4c5fd4cd3ce3e12d07c842569b869aeb82e9aacc0635344ec9e34757f48d4c38e"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

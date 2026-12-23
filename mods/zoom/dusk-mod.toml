@@ -1,0 +1,13 @@
+id = "zoom"
+name = "Zoom"
+version = "0.1.0"
+description = "Hold C to zoom in far and V to zoom out far."
+authors = ["Dusk"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "9b5a52bcdfd083976fa30d8bd286469497ac8d6a5e133c6af8411bca2838479da170587b8d96a24dd0549d362b8213241b05488b04c0e042d001b7a0edc7a743"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

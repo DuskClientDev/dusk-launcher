@@ -1,0 +1,13 @@
+id = "fullbright_toggle"
+name = "Fullbright Toggle"
+version = "0.1.0"
+description = "Toggles fullbright with G and reports the new state on the action bar."
+authors = ["Dusk"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "6e35e5136fd60741154325edc3d26f6e79ed1f203cac18856e72bc2f5195c85be8d0f12bcddba0c9954868a6ef80c35f1ba6abebbd695f4ebce68e0ad1c24e5f"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
