@@ -24,7 +24,7 @@ NOW = "2026-10-28T12:00:00+00:00"
 PATTERNS = ns.guarded_patterns((Path(__file__).resolve().parents[1] / ".github/CODEOWNERS").read_text())
 
 
-def pr(n, head="h", state="open", files=("crates/horizon-world/src/lib.rs",), base="main"):
+def pr(n, head="h", state="open", files=("crates/dusk-world/src/lib.rs",), base="main"):
     return ns.PullRequest(n, state, f"{head}{n}", f"Fix {n}", f"dev{n}", base, list(files))
 
 
@@ -40,7 +40,7 @@ def run(state, text, login="kacpherek", *prs):
 T = dt.datetime(2026, 10, 28, 12, 0, tzinfo=dt.timezone.utc)
 
 
-def merged_pr(n, title, labels, issues=(), paths=("crates/horizon-world/src/lib.rs",)):
+def merged_pr(n, title, labels, issues=(), paths=("crates/dusk-world/src/lib.rs",)):
     return {"number": n, "title": title, "labels": labels, "issues": list(issues), "author": f"dev{n}",
             "paths": list(paths)}
 
@@ -87,12 +87,12 @@ class NightlyTests(unittest.TestCase):
 
     def test_notes_open_with_the_way_to_the_launcher(self):
         # A raw HTML line that launchers skip, as on a game release.
-        with mock.patch.object(nightly.train, "REPO", "horizon-rust/horizon"):
+        with mock.patch.object(nightly.train, "REPO", "dusk-rust/dusk"):
             self.assertTrue(notes().startswith(nightly.train.PLAYERS + "\n\nNightly 2026-10-28 · bbbbbbb: "))
             self.assertIn(nightly.PLAYERS, notes())
 
     def test_other_repositories_keep_the_upstream_intro(self):
-        with mock.patch.object(nightly.train, "REPO", "another/horizon"):
+        with mock.patch.object(nightly.train, "REPO", "another/dusk"):
             self.assertTrue(notes().startswith(nightly.train.PLAYERS + "\n\n"))
             self.assertIn(nightly.PLAYERS, notes())
 
@@ -139,7 +139,7 @@ class RotateTests(unittest.TestCase):
 
         with mock.patch.object(nightly, "gh", fake_gh), \
                 mock.patch.object(nightly, "dt", fake_dt), \
-                patched_environment({"GITHUB_REPOSITORY": "horizon-rust/horizon"}):
+                patched_environment({"GITHUB_REPOSITORY": "dusk-rust/dusk"}):
             nightly.rotate()
 
         rename = next(a for a in calls if a[:3] == ("release", "edit", "nightly"))
@@ -180,7 +180,7 @@ class RotateTests(unittest.TestCase):
             return ""
 
         with mock.patch.object(nightly, "gh", gh), mock.patch.object(nightly.subprocess, "run") as verify, \
-                patched_environment({"GITHUB_REPOSITORY": "horizon-rust/horizon"}):
+                patched_environment({"GITHUB_REPOSITORY": "dusk-rust/dusk"}):
             nightly.rotate()
             nightly.rotate()
             saved["sdk.json"] = b"different"
@@ -435,7 +435,7 @@ class UntrustedBuildTests(unittest.TestCase):
         # The Linux legs on Blacksmith's Ubuntu 22.04 image: glibc 2.35 baseline kept.
         self.assertEqual((legs["linux"]["os"], legs["linux-musl"]["os"]),
                          ("blacksmith-16vcpu-ubuntu-2204", "blacksmith-16vcpu-ubuntu-2204"))
-        for change in ({"runs-on": ["self-hosted", "macOS", "horizon-nightly"]}, {"runs-on": "${{ vars.MAC_RUNNER }}"}):
+        for change in ({"runs-on": ["self-hosted", "macOS", "dusk-nightly"]}, {"runs-on": "${{ vars.MAC_RUNNER }}"}):
             with self.subTest(change=change):
                 mutated = copy.deepcopy(game)
                 mutated["jobs"]["exporters"].update(change)
@@ -451,7 +451,7 @@ class UntrustedBuildTests(unittest.TestCase):
         adhoc = build["steps"][names.index("Signed ad hoc")]
         developer_id = "vars.MACOS_SIGN_IDENTITY != '' && inputs.developer_id"
         self.assertEqual(adhoc["if"], f"runner.os == 'macOS' && !({developer_id})")
-        self.assertIn('codesign --force --sign - --identifier "dev.horizon.${binary#horizon-}" "$BIN/$binary"',
+        self.assertIn('codesign --force --sign - --identifier "dev.dusk.${binary#dusk-}" "$BIN/$binary"',
                       adhoc["run"])
         self.assertIn('codesign --verify --strict --verbose=2 "$BIN/$binary"', adhoc["run"])
         # Before the programs are run or packaged, and still signed once packaged.
@@ -471,7 +471,7 @@ class UntrustedBuildTests(unittest.TestCase):
         steps = {step.get("name"): step for step in smoke["steps"]}
         self.assertEqual(steps["The game runs (offscreen, a new world, 1500 frames)"],
                          {"name": "The game runs (offscreen, a new world, 1500 frames)",
-                          "env": {"BIN": "${{ runner.temp }}/linux/horizon-linux-x86_64"},
+                          "env": {"BIN": "${{ runner.temp }}/linux/dusk-linux-x86_64"},
                           "run": "bash tools/ci/game_smoke.sh"})
         uploads = [step for job in game["jobs"].values() for step in job["steps"]
                    if step.get("with", {}).get("name") == "smoke-test.json"]
@@ -488,7 +488,7 @@ class UntrustedBuildTests(unittest.TestCase):
         self.assertEqual(job["runs-on"], "windows-latest")
         self.assertEqual(job["env"]["RUSTFLAGS"], "-C target-feature=+crt-static")
         self.assertEqual(job["steps"][-1]["run"].strip(),
-                         "cargo test --release --locked -p horizon-client-render --lib particles::polytone::tests::")
+                         "cargo test --release --locked -p dusk-client-render --lib particles::polytone::tests::")
         self.assertEqual(polytone_gate_bypasses(game, nightly_build), [])
         # Each way around the gate is caught: a step or job allowed to fail, a skipped test, a publishing job that
         # runs after a failed build.
@@ -528,7 +528,7 @@ class UntrustedBuildTests(unittest.TestCase):
                       {"name": "guard", "if": "runner.environment == 'self-hosted'", "run": SETUP_RUN},
                       {"run": "bash tools/ci/runner-env.sh", "env": {"HORIZON_NO_SCCACHE": "1"}},
                       {"run": "bash tools/ci/vanilla-data.sh"},
-                      {"run": "cargo build --release --locked -p horizon-prepare"},
+                      {"run": "cargo build --release --locked -p dusk-prepare"},
                       {"run": CLEANUP_RUN, "if": "always()"}],
         }
         self.assertEqual(machine_cache_problems({"jobs": {"mac": protected}}), [])
@@ -558,7 +558,7 @@ class UntrustedBuildTests(unittest.TestCase):
             "setup script changed": lambda job: setup(job).update({"run": "true"}),
             "setup gets env": lambda job: setup(job).update({"env": {"PYTHONPATH": "x"}}),
             "setup after the cargo calls": lambda job: job["steps"].append(job["steps"].pop(job["steps"].index(setup(job)))),
-            "cargo before setup": before_setup({"run": "cargo build --release --locked -p horizon-prepare"}),
+            "cargo before setup": before_setup({"run": "cargo build --release --locked -p dusk-prepare"}),
             "xtask before setup": before_setup({"run": "cargo xtask package"}),
             "script before setup": before_setup({"run": "bash tools/ci/vanilla-data.sh"}),
             "step overrides RUSTC_WRAPPER": lambda job: later(job).setdefault("env", {}).update(RUSTC_WRAPPER="sccache"),
@@ -657,7 +657,7 @@ class UntrustedBuildTests(unittest.TestCase):
                     tool.chmod(0o755)
                 environ = {key: value for key, value in os.environ.items() if not cargo_isolation.forbidden(key)}
                 environ.update(RUNNER_TEMP=str(runner_temp), GITHUB_ENV=str(runner_temp / "github-env"),
-                               GITHUB_WORKSPACE=str(checkout), GITHUB_REPOSITORY="horizon-rust/horizon",
+                               GITHUB_WORKSPACE=str(checkout), GITHUB_REPOSITORY="dusk-rust/dusk",
                                GITHUB_WORKFLOW_SHA="abc123")
                 # The ancestor walk ends at the temporary folder: a developer machine may hold configs above it.
                 run = (SETUP_RUN.replace("/usr/bin/curl", str(curl)).replace("/usr/bin/python3", str(python))
@@ -701,12 +701,12 @@ class PruneBuildsTests(unittest.TestCase):
     def test_the_source_is_archived_from_git_signed_attached_and_tagged(self):
         build = (WORKFLOWS / "nightly-build.yml").read_text()
         pick = build.split("\n  build:", 1)[0]
-        self.assertIn('git archive --format=tar.gz --prefix="horizon-${SHA:0:7}/" -o horizon-source.tar.gz "$SHA"',
+        self.assertIn('git archive --format=tar.gz --prefix="dusk-${SHA:0:7}/" -o dusk-source.tar.gz "$SHA"',
                       pick)
         sign = build.split("\n  sign:", 1)[1].split("\n  publish:", 1)[0]
-        self.assertIn("dist/horizon-source.tar.gz", sign.split("sign_release.sh nightly", 1)[1])
+        self.assertIn("dist/dusk-source.tar.gz", sign.split("sign_release.sh nightly", 1)[1])
         publish = build.split("\n  publish:", 1)[1].split("\n  answer:", 1)[0]
-        self.assertIn('"dist/horizon-source.tar.gz#Source of this Nightly', publish)
+        self.assertIn('"dist/dusk-source.tar.gz#Source of this Nightly', publish)
         self.assertIn('nightly.py keep-source "$SHA" "$DATE"', publish)
 
     def test_the_workflow_prunes_on_schedule_only(self):
@@ -798,18 +798,18 @@ class SdkPairTests(unittest.TestCase):
                 mock.patch.object(nightly, "sdk_ready", side_effect=AssertionError("asked")), \
                 mock.patch.object(nightly, "is_ancestor", return_value=True), \
                 mock.patch.object(nightly, "git", side_effect=["a" * 40, NOW]):
-            self.assertEqual(nightly.green_base("horizon-rust/horizon", "").sha, "a" * 40)
+            self.assertEqual(nightly.green_base("dusk-rust/dusk", "").sha, "a" * 40)
             automatic.assert_called_once_with(parity=True)
         with patched_environment({"NIGHTLY_BASE": "b" * 40}), \
                 mock.patch.object(nightly.train, "green_main_head") as automatic, \
                 mock.patch.object(nightly, "is_ancestor", return_value=False), \
                 mock.patch.object(nightly, "stop", side_effect=SystemExit):
             with self.assertRaises(SystemExit):
-                nightly.green_base("horizon-rust/horizon", "")
+                nightly.green_base("dusk-rust/dusk", "")
             automatic.assert_not_called()
 
     def test_a_final_source_that_is_not_mains_commit_stops_before_pushing(self):
-        with patched_environment({"GITHUB_REPOSITORY": "horizon-rust/horizon"}), \
+        with patched_environment({"GITHUB_REPOSITORY": "dusk-rust/dusk"}), \
                 mock.patch.object(nightly.ns, "fetch_heads", return_value=[]), \
                 mock.patch.object(nightly.ns, "assemble", return_value="b" * 40), \
                 mock.patch.object(nightly.ns, "push") as push:
@@ -818,7 +818,7 @@ class SdkPairTests(unittest.TestCase):
             push.assert_not_called()
 
     def test_publication_checks_fresh_inventory_for_the_current_repository(self):
-        with patched_environment({"GITHUB_REPOSITORY": "horizon-rust/horizon"}), \
+        with patched_environment({"GITHUB_REPOSITORY": "dusk-rust/dusk"}), \
                 mock.patch.object(nightly, "ready_sdk_shas", side_effect=[{"a" * 40}, set()]) as inventory, \
                 mock.patch.object(nightly, "published_index") as index:
             nightly.require_sdk("a" * 40)
@@ -826,7 +826,7 @@ class SdkPairTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "publication refused"):
                 nightly.require_sdk("a" * 40)
             self.assertEqual(inventory.call_count, 2)
-        with mock.patch.object(nightly.train, "REPO", "someone/horizon"), \
+        with mock.patch.object(nightly.train, "REPO", "someone/dusk"), \
                 mock.patch.object(nightly, "sdk_ready", return_value=True) as sdk, \
                 mock.patch.object(nightly, "published_index") as index:
             nightly.require_sdk("a" * 40)
@@ -854,11 +854,11 @@ class SdkPairTests(unittest.TestCase):
 
     def test_an_sdk_asset_is_trusted_only_under_the_forks_signature_for_its_own_tag(self):
         folder = Path.cwd() / "SDK assets"
-        with mock.patch.object(nightly.train, "REPO", "someone/horizon"):
+        with mock.patch.object(nightly.train, "REPO", "someone/dusk"):
             command = nightly.signature_check("a" * 40, folder, ["sdk.json"])
-        self.assertEqual(command[:6], ["cargo", "run", "--locked", "--quiet", "-p", "horizon-release-sign"])
+        self.assertEqual(command[:6], ["cargo", "run", "--locked", "--quiet", "-p", "dusk-release-sign"])
         arguments = command[command.index("--") + 1:]
-        self.assertEqual(arguments, ["verify", "--repository", "someone/horizon", "--tag", "sdk-" + "a" * 40,
+        self.assertEqual(arguments, ["verify", "--repository", "someone/dusk", "--tag", "sdk-" + "a" * 40,
                                      "--only", "sdk.json", str(folder)])
         self.assertNotIn("--publishing", command, "an unsigned SDK is refused, as the launcher refuses it")
 
@@ -911,7 +911,7 @@ class SdkPairTests(unittest.TestCase):
         main = nightly.Ref("main", "a" * 40, T)
         saved = [{"number": 17, "head": "b" * 40}]
         explicit = [{"number": 19, "head": "c" * 40}]
-        for repo in ("horizon-rust/horizon", "another/fork"):
+        for repo in ("dusk-rust/dusk", "another/fork"):
             for spec in ("", "19"):
                 with self.subTest(repo=repo, spec=spec), \
                         patched_environment({"GITHUB_REPOSITORY": repo, "NIGHTLY_PRS": spec,
@@ -922,7 +922,7 @@ class SdkPairTests(unittest.TestCase):
                         mock.patch.object(nightly.ns, "lookup"), \
                         mock.patch.object(nightly, "requested", return_value=explicit) as requested, \
                         mock.patch.object(nightly, "build_set") as build:
-                    if repo == "horizon-rust/horizon" and spec:
+                    if repo == "dusk-rust/dusk" and spec:
                         with self.assertRaises(SystemExit):
                             nightly.pick(False)
                         build.assert_not_called()
@@ -930,9 +930,9 @@ class SdkPairTests(unittest.TestCase):
                         state.assert_not_called()
                     else:
                         nightly.pick(False)
-                        expected = [] if repo == "horizon-rust/horizon" else explicit if spec else saved
+                        expected = [] if repo == "dusk-rust/dusk" else explicit if spec else saved
                         self.assertEqual(build.call_args.args[:3], (main, expected, []))
-                        if repo == "horizon-rust/horizon":
+                        if repo == "dusk-rust/dusk":
                             state.assert_not_called()
                             requested.assert_not_called()
 
@@ -982,7 +982,7 @@ class OffMainDryRunTests(unittest.TestCase):
                    "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
         with contextlib.chdir(clone), patched_environment(environ), \
                 mock.patch.object(nightly, "stop", side_effect=stop):
-            return nightly.green_base("horizon-rust/horizon", "")
+            return nightly.green_base("dusk-rust/dusk", "")
 
     def test_only_a_dry_run_marked_off_main_builds_a_dry_run_branch(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -1160,7 +1160,7 @@ class PrebuiltGameBaseTests(unittest.TestCase):
                   "false", "GH_TOKEN": "", "RELEASES_PAUSED": ""}
         text = ""
         for step in (s for s in steps if "run" in s):
-            env = {**os.environ, **self.GIT, "GITHUB_OUTPUT": str(output), "GITHUB_REPOSITORY": "horizon-rust/horizon",
+            env = {**os.environ, **self.GIT, "GITHUB_OUTPUT": str(output), "GITHUB_REPOSITORY": "dusk-rust/dusk",
                    **{key: values[key] for key in step["env"]}}
             # The steps call nested `bash tools/ci/...` and `python3` as a runner resolves them; on
             # Windows both names can be stubs (WSL, the Store), so the harness bash's folder and a

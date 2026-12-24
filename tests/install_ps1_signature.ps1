@@ -1,7 +1,7 @@
-# PURPOSE: proves packaging/server/install.ps1 installs only what Horizon's signed releases list pins
+# PURPOSE: proves packaging/server/install.ps1 installs only what Dusk's signed releases list pins
 # (docs/security.md, "Signed lists").
 # WHY: the first install on Windows used to trust the SHA-256 GitHub publishes, and GitHub's API no longer answers.
-# REFS: tests/install_sh_signature.sh (the same cases for install.sh), crates/horizon-release-sign/src/dist.rs (the
+# REFS: tests/install_sh_signature.sh (the same cases for install.sh), crates/dusk-release-sign/src/dist.rs (the
 # envelope signed here).
 # LOGS: prints one ok/FAIL line per case; exit 1 when any case fails.
 # READS-BY: tests/test_install_ps1_signature.py (unittest wrapper), by hand: pwsh -File tests/install_ps1_signature.ps1
@@ -29,13 +29,13 @@ function Find-TestOpenSsl {
 $Ssl = Find-TestOpenSsl
 if (-not $Ssl) { Write-Output "skip: OpenSSL 3 needed"; exit 77 }
 
-$W = Join-Path ([IO.Path]::GetTempPath()) ("horizon-ps1-test-" + [Guid]::NewGuid())
+$W = Join-Path ([IO.Path]::GetTempPath()) ("dusk-ps1-test-" + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $W | Out-Null
 # The installer always picks the x64 archive, the one these releases hold, whatever this machine is.
 $env:PROCESSOR_ARCHITECTURE = "AMD64"
 $env:PROCESSOR_ARCHITEW6432 = $null
 $SavedPath = $env:PATH
-$Asset = "horizon-windows-x64.zip"
+$Asset = "dusk-windows-x64.zip"
 $script:Fails = 0
 
 # The user's PATH stays as it is: the copies of install.ps1 write through this class instead of [Environment].
@@ -72,11 +72,11 @@ function New-Key([string]$Name) {
     [Convert]::ToBase64String($Pub[($Pub.Length - 32)..($Pub.Length - 1)])
 }
 
-# A zip holding horizon-server.exe under hosts\<host>\<tag>\.
+# A zip holding dusk-server.exe under hosts\<host>\<tag>\.
 function New-Archive([string]$HostName, [string]$Tag) {
-    $Src = Join-Path $W "src\$Tag\horizon-server-x"
+    $Src = Join-Path $W "src\$Tag\dusk-server-x"
     New-Item -ItemType Directory -Force -Path $Src | Out-Null
-    Write-Ascii (Join-Path $Src "horizon-server.exe") $Tag
+    Write-Ascii (Join-Path $Src "dusk-server.exe") $Tag
     $Dir = Join-Path (Get-Host $HostName) $Tag; New-Item -ItemType Directory -Force -Path $Dir | Out-Null
     Compress-Archive -Force -Path $Src -DestinationPath (Join-Path $Dir $Asset)
 }
@@ -92,13 +92,13 @@ function Publish([string[]]$Tags, [string[]]$Signers = @("good"), [string]$Kind 
         [ordered]@{ tag = $Tag; title = $Tag; sums = ("0" * 64); files = @($File) }
     }
     # The newest-dated Nightly has no archive for this computer, so it is never the newest one installed.
-    $Linux = [ordered]@{ name = "horizon-server-linux-x86_64.tar.gz"; sha256 = ("0" * 64); size = 1 }
+    $Linux = [ordered]@{ name = "dusk-server-linux-x86_64.tar.gz"; sha256 = ("0" * 64); size = 1 }
     $Entries = @($Entries) + [ordered]@{ tag = "nightly-2099-01-01-0000000"; title = "x"; sums = ("0" * 64); files = @($Linux) }
     $Payload = [ordered]@{ format = $Format; role = $Role; epoch = 1; seq = 1; issued_at = "2026-12-07"
         tags = @($Entries); objects = @{}; bases = @("https://one.test/{tag}/{file}", "https://two.test/{tag}/{file}") }
     $Bytes = [Text.Encoding]::UTF8.GetBytes(($Payload | ConvertTo-Json -Depth 8))
     $Message = Join-Path $W "message"
-    [IO.File]::WriteAllBytes($Message, [byte[]]([Text.Encoding]::ASCII.GetBytes("horizon dist v2 $Kind`n") + $Bytes))
+    [IO.File]::WriteAllBytes($Message, [byte[]]([Text.Encoding]::ASCII.GetBytes("dusk dist v2 $Kind`n") + $Bytes))
     $Signatures = foreach ($Signer in $Signers) {
         & $Ssl pkeyutl -sign -rawin -inkey (Join-Path $W "$Signer.key") -keyform DER -in $Message -out (Join-Path $W "sig.bin")
         [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $W "sig.bin")))
@@ -143,9 +143,9 @@ function Test-Case([string]$Name, [bool]$WantOk, [string]$Pattern, $Result) {
 function Test-That([string]$Name, [bool]$Condition) {
     if (-not $Condition) { Write-Output "FAIL $Name"; $script:Fails++ }
 }
-# The tag the case installed, from its horizon-server.exe (which holds it), or nothing.
+# The tag the case installed, from its dusk-server.exe (which holds it), or nothing.
 function Get-Installed($Result) {
-    $Exe = Join-Path $Result.Dir "inst\current\horizon-server.exe"
+    $Exe = Join-Path $Result.Dir "inst\current\dusk-server.exe"
     if (Test-Path -LiteralPath $Exe) { [IO.File]::ReadAllText($Exe) }
 }
 
@@ -165,9 +165,9 @@ try {
     Test-That "installed $(Get-Installed $r), not $Later" ((Get-Installed $r) -eq $Later)
 
     # 2. A listed tag by name; an unlisted one is refused.
-    $r = Invoke-Case "listed" $P @{ Version = $Old }; Test-Case "a listed older Nightly installs by name" $true "Downloading Horizon $Old " $r
+    $r = Invoke-Case "listed" $P @{ Version = $Old }; Test-Case "a listed older Nightly installs by name" $true "Downloading Dusk $Old " $r
     Test-That "$Old not installed" ((Get-Installed $r) -eq $Old)
-    $r = Invoke-Case "unlisted" $P @{ Version = "nightly-2026-11-01-1111111" }; Test-Case "an unlisted tag is refused" $false "isn't in Horizon's releases list" $r
+    $r = Invoke-Case "unlisted" $P @{ Version = "nightly-2026-11-01-1111111" }; Test-Case "an unlisted tag is refused" $false "isn't in Dusk's releases list" $r
     $r = Invoke-Case "url" $P @{ Version = "v1/../x" }; Test-Case "a version that isn't a tag is refused" $false "isn't a release tag" $r
     $r = Invoke-Case "dots" $P @{ Version = ".." }; Test-Case "a version starting with a dot is refused" $false "isn't a release tag" $r
     $r = Invoke-Case "empty" $P @{ Version = "" }; Test-Case "an empty version is refused" $false "isn't a release tag" $r
@@ -177,14 +177,14 @@ try {
     Publish @($Old); $Signed = [IO.File]::ReadAllText($ListFile); $OldPayload = [Convert]::ToBase64String($script:Payload)
     Publish @($Later) @(); $NewPayload = [Convert]::ToBase64String($script:Payload)
     Write-Ascii $ListFile $Signed.Replace($OldPayload, $NewPayload)
-    $r = Invoke-Case "tampered" $P; Test-Case "a payload changed after signing is refused" $false "isn't signed by a Horizon release key" $r
+    $r = Invoke-Case "tampered" $P; Test-Case "a payload changed after signing is refused" $false "isn't signed by a Dusk release key" $r
     Test-That "a tampered list installed something" (-not (Get-Installed $r))
     Publish @($Old) @("other")
-    $r = Invoke-Case "wrongkey" $P; Test-Case "a list signed by another key is refused" $false "isn't signed by a Horizon release key" $r
+    $r = Invoke-Case "wrongkey" $P; Test-Case "a list signed by another key is refused" $false "isn't signed by a Dusk release key" $r
     Publish @($Old) @("good") "registry"
-    $r = Invoke-Case "prefix" $P; Test-Case "a signature for another kind of list is refused" $false "isn't signed by a Horizon release key" $r
+    $r = Invoke-Case "prefix" $P; Test-Case "a signature for another kind of list is refused" $false "isn't signed by a Dusk release key" $r
     Publish @($Old) @("other", "good")
-    $r = Invoke-Case "twosigs" $P; Test-Case "one trusted signature among others is enough" $true "Downloading Horizon $Old " $r
+    $r = Invoke-Case "twosigs" $P; Test-Case "one trusted signature among others is enough" $true "Downloading Dusk $Old " $r
     # The signed header must say what the list is: format 2, for releases.
     Publish @($Old) -Format 1
     $r = Invoke-Case "format" $P; Test-Case "a signed list of another format is refused" $false "isn't a format 2 releases list" $r
@@ -210,7 +210,7 @@ try {
     # The same size as the pinned archive, so only its SHA-256 tells it apart.
     $Wrong = Join-Path (Get-Host "one.test") "$New\$Asset"
     $Bytes = [IO.File]::ReadAllBytes($Wrong); $Bytes[0] = $Bytes[0] -bxor 1; [IO.File]::WriteAllBytes($Wrong, $Bytes)
-    $r = Invoke-Case "fallback" $P; Test-Case "a wrong copy is passed over for the next host's" $true "Downloading Horizon $New " $r
+    $r = Invoke-Case "fallback" $P; Test-Case "a wrong copy is passed over for the next host's" $true "Downloading Dusk $New " $r
     Test-That "the second host's copy wasn't installed" ((Get-Installed $r) -eq $New)
     Add-Content -LiteralPath (Join-Path $Second $Asset) -Value "x"
     $r = Invoke-Case "badarchive" $P; Test-Case "an archive that matches no pin is refused" $false "doesn't match its SHA-256" $r

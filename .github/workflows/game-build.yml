@@ -49,7 +49,7 @@ permissions:
 jobs:
   wasm-std:
     # One shared std member, built without credentials or shared caches. Its symbol names don't depend on the host
-    # (cargo-horizon-mod gives std crates a host-free disambiguator; wasm-std-hosts.yml checks Windows against Linux).
+    # (cargo-dusk-mod gives std crates a host-free disambiguator; wasm-std-hosts.yml checks Windows against Linux).
     runs-on: blacksmith-16vcpu-ubuntu-2204
     timeout-minutes: 30
     steps:
@@ -67,11 +67,11 @@ jobs:
       - name: Build the shared wasm standard library
         run: |
           mkdir -p wasm-std
-          cargo run --locked -p cargo-horizon-mod -- wasm-std wasm-std/horizon-wasm-std.wasm
+          cargo run --locked -p cargo-dusk-mod -- wasm-std wasm-std/dusk-wasm-std.wasm
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wasm-std
-          path: wasm-std/horizon-wasm-std.wasm
+          path: wasm-std/dusk-wasm-std.wasm
           if-no-files-found: error
           retention-days: 3
 
@@ -155,7 +155,7 @@ jobs:
           [[ "$java" =~ ^[0-9]+$ ]] || { echo "::error::no java_major in research-lock.json"; exit 1; }
           echo "java=$java" >> "$GITHUB_OUTPUT"
 
-  # The preparer (horizon-prepare), built from `ref` with no secret, no data and no cache, as parity-fuzz builds
+  # The preparer (dusk-prepare), built from `ref` with no secret, no data and no cache, as parity-fuzz builds
   # it: the data jobs run this program and build nothing, so no build script runs beside the maintainers' files.
   preparer:
     name: preparer (no secret, no data)
@@ -175,10 +175,10 @@ jobs:
       - name: The preparer
         run: |
           set -euo pipefail
-          cargo build --release --locked -p horizon-prepare
+          cargo build --release --locked -p dusk-prepare
           mkdir "$RUNNER_TEMP/built"
-          cp target/release/horizon-prepare "$RUNNER_TEMP/built/"
-      # Not named horizon-*: the callers' sign and publish jobs take every horizon-* artifact as a release file.
+          cp target/release/dusk-prepare "$RUNNER_TEMP/built/"
+      # Not named dusk-*: the callers' sign and publish jobs take every dusk-* artifact as a release file.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: preparer-built
@@ -290,7 +290,7 @@ jobs:
       - name: Compile and validate original exporters against the pinned jars
         run: |
           set -euo pipefail
-          preparer="$RUNNER_TEMP/built/horizon-prepare"
+          preparer="$RUNNER_TEMP/built/dusk-prepare"
           chmod +x "$preparer"
           # The data, linked from outside the checkout as tools/ci/vanilla-data.sh links it.
           mkdir -p .local
@@ -345,7 +345,7 @@ jobs:
           toolchain: ${{ steps.rust.outputs.version }}
       - name: Windows x64 Polytone path regressions
         run: |
-          cargo test --release --locked -p horizon-client-render --lib particles::polytone::tests::
+          cargo test --release --locked -p dusk-client-render --lib particles::polytone::tests::
 
   build:
     needs: [exporters, wasm-std]
@@ -361,20 +361,20 @@ jobs:
         include:
           - name: linux
             os: blacksmith-16vcpu-ubuntu-2204
-            dir: horizon-linux-x86_64
-            asset: horizon-linux-x86_64.tar.gz
+            dir: dusk-linux-x86_64
+            asset: dusk-linux-x86_64.tar.gz
             # The server build too: packaging/server/install.sh installs it on Linux.
-            server_dir: horizon-server-linux-x86_64
-            server_asset: horizon-server-linux-x86_64.tar.gz
+            server_dir: dusk-server-linux-x86_64
+            server_asset: dusk-server-linux-x86_64.tar.gz
           - name: linux-musl
             os: blacksmith-16vcpu-ubuntu-2204
             musl: true
-            dir: horizon-linux-musl-x86_64
-            asset: horizon-linux-musl-x86_64.tar.gz
+            dir: dusk-linux-musl-x86_64
+            asset: dusk-linux-musl-x86_64.tar.gz
           - name: windows
             os: windows-latest
-            dir: horizon-windows-x64
-            asset: horizon-windows-x64.zip
+            dir: dusk-windows-x64
+            asset: dusk-windows-x64.zip
             exe: .exe
             pe_arch: x64
             # The C runtime linked in, so the game runs without the Visual C++ redistributable.
@@ -382,8 +382,8 @@ jobs:
           - name: windows-arm64
             os: windows-11-vs2026-arm
             target: aarch64-pc-windows-msvc
-            dir: horizon-windows-arm64
-            asset: horizon-windows-arm64.zip
+            dir: dusk-windows-arm64
+            asset: dusk-windows-arm64.zip
             exe: .exe
             pe_arch: arm64
             # The ARM64 runner builds and runs native ARM64 executables; keep the C runtime in the archive.
@@ -391,16 +391,16 @@ jobs:
           - name: macos
             os: macos-15
             mac: true
-            dir: horizon-macos-arm64
-            asset: horizon-macos-arm64.zip
+            dir: dusk-macos-arm64
+            asset: dusk-macos-arm64.zip
           # Intel Macs: built on the same Apple Silicon runner for another target, as launcher.yml builds the
           # launcher; its checks run the x86_64 programs under Rosetta 2.
           - name: macos-x64
             os: macos-15
             mac: true
             target: x86_64-apple-darwin
-            dir: horizon-macos-x64
-            asset: horizon-macos-x64.zip
+            dir: dusk-macos-x64
+            asset: dusk-macos-x64.zip
     runs-on: ${{ matrix.os }}
     # Notarizing the zip can take a few minutes. The hosted Windows and Linux release builds alone took 35–40 min
     # on 2026-11-18 (run 44227464218), past the old 40. Windows x64 took 76-77 min on 2026-11-19/20 with the Polytone
@@ -409,7 +409,7 @@ jobs:
     timeout-minutes: ${{ matrix.mac && 120 || startsWith(matrix.name, 'windows') && 90 || 75 }}
     env:
       RUSTFLAGS: ${{ matrix.rustflags }}
-      # The release's version, built in (horizon_core::release): --version, user agents, crash reports and
+      # The release's version, built in (dusk_core::release): --version, user agents, crash reports and
       # telemetry say it. No version-bump commits.
       HORIZON_VERSION: ${{ inputs.version }}
       # A nightly's date and commit ("2026-10-28 0c02067"), which the game shows; empty for a release.
@@ -440,40 +440,40 @@ jobs:
       - name: ALSA and udev headers
         if: runner.os == 'Linux' && !matrix.musl
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev
-      - name: Build the official game, horizon-ctl, horizon-prepare and horizon-server
+      - name: Build the official game, dusk-ctl, dusk-prepare and dusk-server
         if: ${{ !matrix.musl }}
-        run: cargo build --release --locked ${{ matrix.target && format('--target {0}', matrix.target) || '' }} -p horizon-official --bin horizon-official -p horizon-ctl --bin horizon-ctl -p horizon-prepare --bin horizon-prepare -p horizon-server --bin horizon-server
+        run: cargo build --release --locked ${{ matrix.target && format('--target {0}', matrix.target) || '' }} -p dusk-official --bin dusk-official -p dusk-ctl --bin dusk-ctl -p dusk-prepare --bin dusk-prepare -p dusk-server --bin dusk-server
       - name: The official game is the game players get, under its name
-        # horizon-official: horizon-client's game with Horizon's own parts plugged in (docs/layers.md, "How a
-        # Horizon crate plugs in"). Everything below, the launcher and players know it as horizon-client.
+        # dusk-official: dusk-client's game with Dusk's own parts plugged in (docs/layers.md, "How a
+        # Dusk crate plugs in"). Everything below, the launcher and players know it as dusk-client.
         if: ${{ !matrix.musl }}
-        run: cp -f "$BIN/horizon-official${{ matrix.exe }}" "$BIN/horizon-client${{ matrix.exe }}"
+        run: cp -f "$BIN/dusk-official${{ matrix.exe }}" "$BIN/dusk-client${{ matrix.exe }}"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: wasm-std
           path: wasm-std
       - name: Install the shared wasm standard library beside the game
         if: ${{ !matrix.musl }}
-        run: cp wasm-std/horizon-wasm-std.wasm "$BIN/horizon-wasm-std.wasm"
+        run: cp wasm-std/dusk-wasm-std.wasm "$BIN/dusk-wasm-std.wasm"
       - name: Every program the release folder takes was built
         if: ${{ !matrix.musl }}
         run: |
-          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+          for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do
             test -f "$BIN/$binary${{ matrix.exe }}" || { echo "::error::$BIN/$binary${{ matrix.exe }} is missing"; exit 1; }
           done
       - name: Verify Windows executable architecture
         if: runner.os == 'Windows'
         run: |
           python tools/check_pe_arch.py "${{ matrix.pe_arch }}" \
-            "$BIN/horizon-client${{ matrix.exe }}" "$BIN/horizon-ctl${{ matrix.exe }}" \
-            "$BIN/horizon-prepare${{ matrix.exe }}" "$BIN/horizon-server${{ matrix.exe }}"
+            "$BIN/dusk-client${{ matrix.exe }}" "$BIN/dusk-ctl${{ matrix.exe }}" \
+            "$BIN/dusk-prepare${{ matrix.exe }}" "$BIN/dusk-server${{ matrix.exe }}"
       - name: Signed ad hoc
         # Every Nightly (no Developer ID): each program gets an ad hoc signature, the Intel build's as well as Apple
         # Silicon's (whose linker signs arm64 programs ad hoc anyway). Before the checks below, which run them signed.
         if: runner.os == 'macOS' && !(vars.MACOS_SIGN_IDENTITY != '' && inputs.developer_id)
         run: |
-          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
-            codesign --force --sign - --identifier "dev.horizon.${binary#horizon-}" "$BIN/$binary"
+          for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do
+            codesign --force --sign - --identifier "dev.dusk.${binary#dusk-}" "$BIN/$binary"
             codesign --verify --strict --verbose=2 "$BIN/$binary"
           done
       - name: The signing keychain, unlocked
@@ -487,9 +487,9 @@ jobs:
         env:
           MACOS_SIGN_IDENTITY: ${{ vars.MACOS_SIGN_IDENTITY }}
         run: |
-          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+          for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do
             codesign --force --options runtime --timestamp --keychain "$MACOS_SIGN_KEYCHAIN" \
-              --identifier "dev.horizon.${binary#horizon-}" --sign "$MACOS_SIGN_IDENTITY" "$BIN/$binary"
+              --identifier "dev.dusk.${binary#dusk-}" --sign "$MACOS_SIGN_IDENTITY" "$BIN/$binary"
             codesign --verify --strict --verbose=2 "$BIN/$binary"
           done
       - name: Only system libraries
@@ -497,7 +497,7 @@ jobs:
         # Windows: no non-system DLL (a "DLL not found" dialog on some players' machines). Linux: the standard
         # loader and libraries every desktop distribution has. macOS: only the system's own libraries.
         run: |
-          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+          for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do
             file="$BIN/$binary${{ matrix.exe }}"
             if [[ "$RUNNER_OS" == macOS ]]; then
               others=$(otool -L "$file" | tail -n +2 | awk '{print $1}' | grep -v -E '^(/usr/lib/|/System/Library/)' || true)
@@ -514,17 +514,17 @@ jobs:
           set -euo pipefail
           rustup component add llvm-tools
           ${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/check_cpu_baseline.py \
-            $(for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do echo "$BIN/$binary${{ matrix.exe }}"; done)
+            $(for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do echo "$BIN/$binary${{ matrix.exe }}"; done)
       - name: Every program starts
         if: ${{ !matrix.musl }}
         run: |
           set -euo pipefail
           bin=$BIN
-          "$bin/horizon-client${{ matrix.exe }}" --help | grep -q -- '--resources'
-          "$bin/horizon-ctl${{ matrix.exe }}" --help > /dev/null
-          "$bin/horizon-prepare${{ matrix.exe }}" --help | grep -q -- '--minecraft-dir'
+          "$bin/dusk-client${{ matrix.exe }}" --help | grep -q -- '--resources'
+          "$bin/dusk-ctl${{ matrix.exe }}" --help > /dev/null
+          "$bin/dusk-prepare${{ matrix.exe }}" --help | grep -q -- '--minecraft-dir'
           # The version is the release's.
-          for binary in horizon-prepare horizon-server; do
+          for binary in dusk-prepare dusk-server; do
             out=$("$bin/$binary${{ matrix.exe }}" --version | tr -d '\r')
             echo "$out"
             [[ "$out" == "$binary $HORIZON_VERSION" ]] || { echo "::error::expected $binary $HORIZON_VERSION"; exit 1; }
@@ -533,7 +533,7 @@ jobs:
         # Print only, never fails the leg: a dry run shows the glibc baseline the 22.04 image gives (2.35).
         if: runner.os == 'Linux' && !matrix.musl
         run: |
-          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+          for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do
             newest=$(objdump -T "$BIN/$binary" 2>/dev/null | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n 1 || true)
             echo "$binary: ${newest:-no GLIBC symbols}"
           done
@@ -553,7 +553,7 @@ jobs:
         if: ${{ !matrix.musl }}
         run: |
           set -euo pipefail
-          cargo run --locked -p xtask -- package "$BIN/horizon-client${{ matrix.exe }}" "dist/${{ matrix.dir }}"
+          cargo run --locked -p xtask -- package "$BIN/dusk-client${{ matrix.exe }}" "dist/${{ matrix.dir }}"
           # Windows x64: Microsoft's DXC, pinned and checksummed, which DirectX 12 uses on integrated GPUs
           # (gfx/dx12_compiler.rs), with its licence. ARM64 keeps FXC (THIRD_PARTY_NOTICES.md says why).
           if [[ "${{ matrix.name }}" == windows ]]; then
@@ -577,14 +577,14 @@ jobs:
       - name: The packaged programs keep their signatures
         if: runner.os == 'macOS'
         run: |
-          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+          for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do
             codesign --verify --strict "dist/${{ matrix.dir }}/$binary"
           done
       - name: Notarized
         # A zip of programs can't be stapled: Gatekeeper asks Apple the first time each one runs.
         if: runner.os == 'macOS' && vars.MACOS_SIGN_IDENTITY != '' && inputs.developer_id
         run: |
-          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+          for binary in dusk-client dusk-ctl dusk-prepare dusk-server; do
             codesign --verify --strict "dist/${{ matrix.dir }}/$binary"
           done
           packaging/macos/notarize.sh "dist/${{ matrix.asset }}"
@@ -594,17 +594,17 @@ jobs:
           path: dist/${{ matrix.asset }}
           if-no-files-found: error
           retention-days: 3
-      - name: The server build (the game without sound or controllers, as horizon-engine)
+      - name: The server build (the game without sound or controllers, as dusk-engine)
         if: matrix.server_asset
         run: |
           set -euo pipefail
-          # The dedicated executable belongs to horizon-game, not the gameplay library.
-          cargo build --release --locked -p horizon-game --no-default-features --bin horizon-client
-          cargo run --locked -p xtask -- package-server target/release/horizon-client "dist/${{ matrix.server_dir }}"
+          # The dedicated executable belongs to dusk-game, not the gameplay library.
+          cargo build --release --locked -p dusk-game --no-default-features --bin dusk-client
+          cargo run --locked -p xtask -- package-server target/release/dusk-client "dist/${{ matrix.server_dir }}"
           folder="dist/${{ matrix.server_dir }}"
-          python3 tools/check_imports.py --server "$folder/horizon-engine" "$folder/horizon-server" "$folder/horizon-prepare"
-          "$folder/horizon-engine" --help | grep -q -- '--resources'
-          [[ "$("$folder/horizon-server" --version)" == "horizon-server $HORIZON_VERSION" ]]
+          python3 tools/check_imports.py --server "$folder/dusk-engine" "$folder/dusk-server" "$folder/dusk-prepare"
+          "$folder/dusk-engine" --help | grep -q -- '--resources'
+          [[ "$("$folder/dusk-server" --version)" == "dusk-server $HORIZON_VERSION" ]]
           cd dist
           rm -f "${{ matrix.server_asset }}"
           tar czf "${{ matrix.server_asset }}" "${{ matrix.server_dir }}"
@@ -613,7 +613,7 @@ jobs:
         if: matrix.server_asset
         run: |
           folder="dist/${{ matrix.server_dir }}"
-          for binary in horizon-engine horizon-server horizon-prepare; do
+          for binary in dusk-engine dusk-server dusk-prepare; do
             newest=$(objdump -T "$folder/$binary" 2>/dev/null | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n 1 || true)
             echo "$binary: ${newest:-no GLIBC symbols}"
           done
@@ -741,16 +741,16 @@ jobs:
           echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: horizon-linux-x86_64.tar.gz
+          name: dusk-linux-x86_64.tar.gz
           path: ${{ runner.temp }}/linux
       - name: The Linux build, unpacked
-        run: tar xzf "$RUNNER_TEMP/linux/horizon-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/linux"
+        run: tar xzf "$RUNNER_TEMP/linux/dusk-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/linux"
       # The resources, prepared here from the data by the build's own preparer: no Cargo build beside the data.
       - name: Vanilla data, and resources prepared by the build's preparer
-        run: HORIZON_PREPARE_BINARY="$RUNNER_TEMP/linux/horizon-linux-x86_64/horizon-prepare" bash tools/ci/vanilla-data.sh
+        run: HORIZON_PREPARE_BINARY="$RUNNER_TEMP/linux/dusk-linux-x86_64/dusk-prepare" bash tools/ci/vanilla-data.sh
       - name: The game runs (offscreen, a new world, 1500 frames)
         env:
-          BIN: ${{ runner.temp }}/linux/horizon-linux-x86_64
+          BIN: ${{ runner.temp }}/linux/dusk-linux-x86_64
         run: bash tools/ci/game_smoke.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

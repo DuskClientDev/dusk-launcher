@@ -381,7 +381,7 @@ class GameBuildDataTests(unittest.TestCase):
         self.assertIn("plan", self.game["jobs"]["smoke"]["needs"])
 
     def test_nothing_of_the_runs_own_reaches_the_releases_files(self):
-        # The callers' sign and publish jobs download every artifact named horizon-*: only the build legs' archives.
+        # The callers' sign and publish jobs download every artifact named dusk-*: only the build legs' archives.
         uploads = {step["with"]["name"]: job for job in self.game["jobs"] for step in steps(self.game, job)
                    if step.get("uses", "").startswith("actions/upload-artifact@")}
         self.assertEqual({name: job for name, job in uploads.items() if not name.startswith("${{")},
@@ -410,7 +410,7 @@ class GameBuildDataTests(unittest.TestCase):
                 stub.chmod(0o755)
                 result = subprocess.run([BASH, "-c", run], capture_output=True, text=True, env={
                     **os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}", "REF": ref, "MAIN": main,
-                    "GITHUB_REPOSITORY": "horizon-rust/horizon"})
+                    "GITHUB_REPOSITORY": "dusk-rust/dusk"})
                 return result.returncode
 
         self.assertEqual(checked({main: "identical"}), 0)

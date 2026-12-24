@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Nightly, the only build Horizon ships (.github/workflows/nightly-build.yml, docs/release-flow.md "Nightly").
+"""The Nightly, the only build Dusk ships (.github/workflows/nightly-build.yml, docs/release-flow.md "Nightly").
 
     nightly.py pick [--force]      which commit tonight's nightly builds: GitHub outputs and nightly-notes.md
     nightly.py rotate              renames the current `nightly` pre-release to nightly-<its date>, frees the tag
@@ -21,12 +21,12 @@ in their order and pushed as nightly/build-<date>-<n>; with no set, main alone. 
 this repository's checks passed (`checks` and `parity-main`), as for a release
 (release_train.green_main_head), or NIGHTLY_BASE when the caller gives that commit. It is published as the
 `nightly` pre-release; the previous one stays a week as nightly-<date>.
-On horizon-rust/horizon the Nightly is exactly main's commit (PR picks are refused), and the SDK built for that commit
+On dusk-rust/dusk the Nightly is exactly main's commit (PR picks are refused), and the SDK built for that commit
 (`sdk-<sha>`, published first by nightly-build.yml) is its pair: its sdk.json goes into the Nightly's signed sums.
 Its notes list what reached main since the previous nightly, then the picked pull requests. Runs from main's
 checkout with `gh`; it reads and merges the branches with git and never runs anything from them.
 
-Each nightly ships its exact source: horizon-source.tar.gz (`git archive` of the commit, signed with the builds) on
+Each nightly ships its exact source: dusk-source.tar.gz (`git archive` of the commit, signed with the builds) on
 the release, and the tag nightly-source/<date>-<short>, which no prune deletes. Native mods pin a nightly's commit
 (docs/native-mods.md), so that commit must stay downloadable after its release and build branch are gone.
 """
@@ -96,7 +96,7 @@ def source_tag(today: str, sha: str) -> str:
 
 
 def source_line(today: str, sha: str) -> str:
-    return (f"Source: commit {sha}, kept for good as the tag `{source_tag(today, sha)}`; horizon-source.tar.gz is "
+    return (f"Source: commit {sha}, kept for good as the tag `{source_tag(today, sha)}`; dusk-source.tar.gz is "
             "its tree. Native mods built for this Nightly pin that commit.")
 
 
@@ -195,7 +195,7 @@ def build_set(main: Ref, prs: list[dict], left_out: list[str], today: str, force
         state, _, _ = ns.load_state()
         asked_in = issue or next((x["issue"] for x in reversed(state.get("log", [])) if x.get("issue")), "")
         stop(repo, asked_in, f"the build stopped: {c.text()}")
-    if repo == "horizon-rust/horizon" and sha != main.sha:
+    if repo == "dusk-rust/dusk" and sha != main.sha:
         stop(repo, issue, f"the build stopped: final source {sha} is not main's commit {main.sha}, the one an SDK is built for.")
     previous = git("ls-remote", "--tags", "origin", "refs/tags/nightly").split("\t")[0] or None
     build = force or previous != sha
@@ -235,7 +235,7 @@ def build_set(main: Ref, prs: list[dict], left_out: list[str], today: str, force
 
 def package_format() -> int:
     """The prebuilt package's layout number, from its one place; anything but a number fails."""
-    return int((Path(__file__).resolve().parents[2] / "crates/horizon-mod-package/src/sdk/package-format").read_text().rstrip())
+    return int((Path(__file__).resolve().parents[2] / "crates/dusk-mod-package/src/sdk/package-format").read_text().rstrip())
 
 
 # The SDK's packing legs (prebuilt-game-build.yml's matrix): each target, and the Linux server's side.
@@ -249,7 +249,7 @@ SDK_ARCHIVES = tuple(f"{kind}-{target}{side}.tar.xz" for target, side in SDK_LEG
 # SDKs published before the calls boundary became an asset remain usable as historical baselines. Their calls are
 # reconstructed from the source commit when a surface comparison needs them.
 LEGACY_SDK_ARCHIVES = tuple(name for name in SDK_ARCHIVES if name != "calls.json")
-# Beside them in the release: the index and the signed sums (`horizon_mod_package::sdk::BESIDE_ASSETS`).
+# Beside them in the release: the index and the signed sums (`dusk_mod_package::sdk::BESIDE_ASSETS`).
 SDK_INDEX = "sdk.json"
 SDK_ASSETS = SDK_ARCHIVES + (SDK_INDEX, "SHA256SUMS", "SHA256SUMS.sig")
 LEGACY_SDK_ASSETS = LEGACY_SDK_ARCHIVES + (SDK_INDEX, "SHA256SUMS", "SHA256SUMS.sig")
@@ -288,9 +288,9 @@ def listed(name: str, data: bytes, sums: str) -> bool:
 
 
 def signature_check(sha: str, folder: Path, names: list[str]) -> list[str]:
-    """The command that checks sdk-<sha>'s SHA256SUMS signature in `folder` as the launcher does (horizon-release-sign,
+    """The command that checks sdk-<sha>'s SHA256SUMS signature in `folder` as the launcher does (dusk-release-sign,
     with this repository's keys and the tag the signature must name), and the bytes of `names` against it."""
-    return ["cargo", "run", "--locked", "--quiet", "-p", "horizon-release-sign", "--", "verify",
+    return ["cargo", "run", "--locked", "--quiet", "-p", "dusk-release-sign", "--", "verify",
             "--repository", train.REPO, "--tag", f"sdk-{sha}",
             *(argument for name in names for argument in ("--only", name)), str(folder)]
 
@@ -330,8 +330,8 @@ def reconstruct_calls(sha: str) -> bytes:
         source.mkdir()
         subprocess.run(["tar", "-xf", str(archive)], cwd=source, stdout=sys.stderr, stderr=sys.stderr, check=True)
         calls = folder / "calls.json"
-        subprocess.run(["cargo", "run", "--locked", "--release", "-q", "-p", "horizon-stage", "--bin",
-                        "horizon-stage", "--", "surface", str(source), str(folder / "surface.json"), "--calls",
+        subprocess.run(["cargo", "run", "--locked", "--release", "-q", "-p", "dusk-stage", "--bin",
+                        "dusk-stage", "--", "surface", str(source), str(folder / "surface.json"), "--calls",
                         str(calls)], cwd=root, stdout=sys.stderr, stderr=sys.stderr, check=True)
         return calls.read_bytes()
 
@@ -447,7 +447,7 @@ def pick(force: bool) -> None:
     repo, token = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GH_TOKEN", "")
     main = green_base(repo, os.environ.get("NIGHTLY_ISSUE", ""))
     dry_run = os.environ.get("DRY_RUN") == "true"
-    if repo == "horizon-rust/horizon":
+    if repo == "dusk-rust/dusk":
         if os.environ.get("NIGHTLY_PRS", "").strip():
             stop(repo, os.environ.get("NIGHTLY_ISSUE", ""), "a Nightly builds main's commit, the one its SDK is built for, not PR picks")
         return build_set(main, [], [], today, force, dry_run)
@@ -478,7 +478,7 @@ def archive_mod_index(dated: str) -> None:
            *(arg for name in names for arg in ("--pattern", name)))
 
     def verify(version: str, folder: Path) -> None:
-        subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "horizon-release-sign", "--", "verify",
+        subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "dusk-release-sign", "--", "verify",
                         "--repository", train.REPO, "--tag", version, "--signature", "SHA256SUMS.v2.sig",
                         "--only", SDK_INDEX, str(folder)], check=True)
 

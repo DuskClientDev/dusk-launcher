@@ -47,10 +47,10 @@ REVIEWERS = ".github/trusted-reviewers.txt"
 COUNCIL = ".github/council.txt"
 CODEOWNERS = ".github/CODEOWNERS"
 # What CODEOWNERS guards today, refused even if the file moved: what builds, signs and checks releases.
-ALWAYS_GUARDED = ["/.github/", "/tools/ci/", "/crates/horizon-release-sign/", "/crates/horizon-server/src/update.rs",
+ALWAYS_GUARDED = ["/.github/", "/tools/ci/", "/crates/dusk-release-sign/", "/crates/dusk-server/src/update.rs",
                   "/launcher/src/backend.rs", "/launcher/links.json", "/launcher/src/backend/release_selection.rs",
                   "/launcher/src/update_handoff.rs", "/launcher/src/native_mods/sdk_cache.rs",
-                  "/crates/cargo-horizon-mod/src/sdk_fetch.rs", "/xtask/", "/.cargo/"]
+                  "/crates/cargo-dusk-mod/src/sdk_fetch.rs", "/xtask/", "/.cargo/"]
 # `pulls/N/files` stops here however many files the pull request changes.
 LISTING_CAP = 3000
 STATE_BRANCH = "nightly-state"

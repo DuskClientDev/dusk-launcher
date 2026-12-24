@@ -1,8 +1,8 @@
 #!/bin/bash
-# PURPOSE: proves packaging/server/install.sh installs only what Horizon's signed releases list pins
+# PURPOSE: proves packaging/server/install.sh installs only what Dusk's signed releases list pins
 # (docs/security.md, "Signed lists").
 # WHY: the first install used to trust the SHA-256 GitHub publishes, and GitHub's API no longer answers.
-# REFS: crates/horizon-release-sign/src/dist.rs (the envelope and payload format signed here).
+# REFS: crates/dusk-release-sign/src/dist.rs (the envelope and payload format signed here).
 # LOGS: prints one ok/FAIL line per case; exit 1 when any case fails.
 # READS-BY: tests/test_install_sh_signature.py (unittest wrapper), by hand: bash tests/install_sh_signature.sh
 # ENDS-WHEN: it ends by itself; leaves nothing outside its own mktemp folder.
@@ -13,7 +13,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 openssl version | grep -Eq '^OpenSSL [3-9]\.' || { echo "skip: OpenSSL 3 needed"; exit 77; }
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 fails=0
-SERVER=horizon-server-linux-x86_64.tar.gz
+SERVER=dusk-server-linux-x86_64.tar.gz
 check() {  # name, expected exit (0 or 1), output grep (may be empty), then the case's exit and output files
   local name=$1 want=$2 pat=$3 rc=$4 out=$5
   local exit_ok=no
@@ -31,12 +31,12 @@ for k in good other; do
   openssl pkey -inform DER -in "$W/$k.key" -pubout -outform DER | tail -c 32 | b64 > "$W/$k.pub"
 done
 
-# An archive holding horizon-server that prints its tag, under hosts/<host>/<tag>/<file>.
+# An archive holding dusk-server that prints its tag, under hosts/<host>/<tag>/<file>.
 archive() {  # host tag
   local d=$W/src/$2
-  mkdir -p "$d/horizon-server-x" "$W/hosts/$1/$2"
-  printf '#!/bin/sh\necho %s\n' "$2" > "$d/horizon-server-x/horizon-server"; chmod +x "$d/horizon-server-x/horizon-server"
-  tar -czf "$W/hosts/$1/$2/$SERVER" -C "$d" horizon-server-x
+  mkdir -p "$d/dusk-server-x" "$W/hosts/$1/$2"
+  printf '#!/bin/sh\necho %s\n' "$2" > "$d/dusk-server-x/dusk-server"; chmod +x "$d/dusk-server-x/dusk-server"
+  tar -czf "$W/hosts/$1/$2/$SERVER" -C "$d" dusk-server-x
 }
 
 # A releases payload as serde_json pretty-prints it (sorted keys), for tags given as "<tag>:<file>"; each file's
@@ -76,7 +76,7 @@ payload() {  # tag:file ...
 # The envelope of a payload file, signed with each key named (prefix: the signed kind).
 envelope() {  # payload-file out-file kind key...
   local p=$1 out=$2 kind=$3; shift 3
-  { printf 'horizon dist v2 %s\n' "$kind"; cat "$p"; } > "$W/message"
+  { printf 'dusk dist v2 %s\n' "$kind"; cat "$p"; } > "$W/message"
   printf '{\n  "payload": "%s",\n  "signatures": [' "$(b64 < "$p")" > "$out"
   local sep=
   for k in "$@"; do
@@ -117,8 +117,8 @@ run() {  # name, path-dir, ...install args: a fresh install from the hosts as th
   echo $? > "$d/rc"
 }
 verdict() { check "$2" "$3" "$4" "$(cat "$W/case/$1/rc")" "$W/case/$1/out"; }
-installed() {  # case: the tag the installed horizon-server prints, or nothing
-  [ -x "$W/case/$1/inst/current/horizon-server" ] && "$W/case/$1/inst/current/horizon-server"
+installed() {  # case: the tag the installed dusk-server prints, or nothing
+  [ -x "$W/case/$1/inst/current/dusk-server" ] && "$W/case/$1/inst/current/dusk-server"
 }
 publish() {  # payload-maker args... : signs the list with the good key onto the primary host
   payload "$@" > "$W/payload"; envelope "$W/payload" "$W/hosts/one.test/dist/releases.json" releases good
@@ -129,49 +129,49 @@ OLD=nightly-2026-12-05-0123456; NEW=nightly-2026-12-06-89abcde; LATER=nightly-20
 for t in v0.2.97 $OLD $NEW $LATER; do archive one.test "$t"; done
 # A later-dated tag that isn't a Nightly ("preview-" is as long as "nightly-") is never the newest Nightly.
 archive one.test preview-2099-01-01-0000000
-publish v0.2.97:$SERVER $OLD:$SERVER $NEW:$SERVER $LATER:$SERVER $MAC:horizon-macos-arm64.zip "sdk-0123:$SERVER" \
+publish v0.2.97:$SERVER $OLD:$SERVER $NEW:$SERVER $LATER:$SERVER $MAC:dusk-macos-arm64.zip "sdk-0123:$SERVER" \
   preview-2099-01-01-0000000:$SERVER
 
 # 1. The newest listed Nightly for this computer: of one day's two the later, never a newer one for another
 # computer, never an SDK or a release tag.
 run newest "$P"; verdict newest "the newest listed Nightly installs" 0 "Release list signature OK"
 [ "$(installed newest)" = "$LATER" ] || { echo "FAIL installed $(installed newest), not $LATER"; fails=$((fails+1)); }
-run nightly "$P" --version nightly; verdict nightly "--version nightly is the newest listed" 0 "Downloading Horizon $LATER "
+run nightly "$P" --version nightly; verdict nightly "--version nightly is the newest listed" 0 "Downloading Dusk $LATER "
 
 # 2. A listed tag by name; an unlisted one is refused.
-run listed "$P" --version $OLD; verdict listed "a listed older Nightly installs by name" 0 "Downloading Horizon $OLD "
+run listed "$P" --version $OLD; verdict listed "a listed older Nightly installs by name" 0 "Downloading Dusk $OLD "
 [ "$(installed listed)" = "$OLD" ] || { echo "FAIL $OLD not installed"; fails=$((fails+1)); }
-run unlisted "$P" --version nightly-2026-11-01-1111111; verdict unlisted "an unlisted tag is refused" 1 "isn't in Horizon's releases list"
+run unlisted "$P" --version nightly-2026-11-01-1111111; verdict unlisted "an unlisted tag is refused" 1 "isn't in Dusk's releases list"
 run url "$P" --version 'v1/../x'; verdict url "a version that isn't a tag is refused" 1 "isn't a release tag"
 run dots "$P" --version ..; verdict dots "a version starting with a dot is refused" 1 "isn't a release tag"
 
 # 2b. The wrappers run the release however odd the install folder's name.
 odd="$W/case/odd/it's \$HOME \`x\`"
-run quoted "$P" --dir "$odd"; verdict quoted "an install folder with quotes and \$ installs" 0 "Downloading Horizon $LATER "
-[ "$("$W/case/quoted/bin/horizon-server")" = "$LATER" ] || { echo "FAIL the wrapper didn't run the release in $odd"; fails=$((fails+1)); }
+run quoted "$P" --dir "$odd"; verdict quoted "an install folder with quotes and \$ installs" 0 "Downloading Dusk $LATER "
+[ "$("$W/case/quoted/bin/dusk-server")" = "$LATER" ] || { echo "FAIL the wrapper didn't run the release in $odd"; fails=$((fails+1)); }
 
 # 3. The same list with its fields in another order reads the same.
 REVERSED=yes publish $OLD:$SERVER $LATER:$SERVER
-run order "$P"; verdict order "field order doesn't matter" 0 "Downloading Horizon $LATER "
+run order "$P"; verdict order "field order doesn't matter" 0 "Downloading Dusk $LATER "
 [ "$(installed order)" = "$LATER" ] || { echo "FAIL reversed fields installed $(installed order)"; fails=$((fails+1)); }
 
 # 4. A large list (a payload line of hundreds of KB) still decodes and verifies.
 many=; for i in $(seq 1 3000); do many="$many v9.$i.0:$SERVER"; done
 # shellcheck disable=SC2086
 publish $many $OLD:$SERVER
-run large "$P"; verdict large "a 3000-tag list installs" 0 "Downloading Horizon $OLD "
+run large "$P"; verdict large "a 3000-tag list installs" 0 "Downloading Dusk $OLD "
 
 # 5. Tampering: a payload changed after signing, a key install.sh doesn't trust, the registry's prefix.
 payload $OLD:$SERVER > "$W/payload"; envelope "$W/payload" "$W/signed" releases good
 p64=$(b64 < "$W/payload"); payload $LATER:$SERVER > "$W/payload2"
 sed "s|$p64|$(b64 < "$W/payload2")|" "$W/signed" > "$W/hosts/one.test/dist/releases.json"
-run tampered "$P"; verdict tampered "a payload changed after signing is refused" 1 "isn't signed by a Horizon release key"
+run tampered "$P"; verdict tampered "a payload changed after signing is refused" 1 "isn't signed by a Dusk release key"
 envelope "$W/payload" "$W/hosts/one.test/dist/releases.json" releases other
-run wrongkey "$P"; verdict wrongkey "a list signed by another key is refused" 1 "isn't signed by a Horizon release key"
+run wrongkey "$P"; verdict wrongkey "a list signed by another key is refused" 1 "isn't signed by a Dusk release key"
 envelope "$W/payload" "$W/hosts/one.test/dist/releases.json" registry good
-run prefix "$P"; verdict prefix "a signature for another kind of list is refused" 1 "isn't signed by a Horizon release key"
+run prefix "$P"; verdict prefix "a signature for another kind of list is refused" 1 "isn't signed by a Dusk release key"
 envelope "$W/payload" "$W/hosts/one.test/dist/releases.json" releases other good
-run twosigs "$P"; verdict twosigs "one trusted signature among others is enough" 0 "Downloading Horizon $OLD "
+run twosigs "$P"; verdict twosigs "one trusted signature among others is enough" 0 "Downloading Dusk $OLD "
 # The signed header must say what the list is: format 2, for releases.
 FORMAT=1 publish $OLD:$SERVER
 run format "$P"; verdict format "a signed list of another format is refused" 1 "isn't a format 2 releases list"
@@ -198,7 +198,7 @@ publish $NEW:$SERVER
 mkdir -p "$W/hosts/two.test/$NEW"; cp "$W/hosts/one.test/$NEW/$SERVER" "$W/hosts/two.test/$NEW/"
 # The same size as the pinned archive, so only its SHA-256 tells it apart.
 printf 'x' | dd of="$W/hosts/one.test/$NEW/$SERVER" bs=1 conv=notrunc 2>/dev/null
-run fallback "$P"; verdict fallback "a wrong copy is passed over for the next host's" 0 "Downloading Horizon $NEW "
+run fallback "$P"; verdict fallback "a wrong copy is passed over for the next host's" 0 "Downloading Dusk $NEW "
 [ "$(installed fallback)" = "$NEW" ] || { echo "FAIL the second host's copy wasn't installed"; fails=$((fails+1)); }
 printf 'x' >> "$W/hosts/two.test/$NEW/$SERVER"
 run badarchive "$P"; verdict badarchive "an archive that matches no pin is refused" 1 "doesn't match its SHA-256"
