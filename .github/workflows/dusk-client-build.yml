@@ -1,0 +1,91 @@
+name: dusk client build
+# Tag-triggered build of the Dusk game client (game-v*), using the same shared
+# game-build.yml pipeline as the Nightly. The archives and their SHA256SUMS are
+# left as workflow artifacts; this workflow does not publish a GitHub Release,
+# so the Nightly stays the release stream that installers follow.
+on:
+  push:
+    tags: ['game-v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit or tag to build
+        type: string
+        required: true
+      version:
+        description: Version built in (HORIZON_VERSION); empty to derive from ref
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: dusk-client-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ref: ${{ steps.values.outputs.ref }}
+      version: ${{ steps.values.outputs.version }}
+    steps:
+      - id: values
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            ref="$INPUT_REF"
+            version="$INPUT_VERSION"
+            [ -n "$version" ] || version="${ref#game-v}"
+          else
+            ref="$SHA"
+            version="${TAG#game-v}"
+          fi
+          [ "$version" != "$ref" ] || { echo "::error::version could not be derived from $ref"; exit 1; }
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    uses: ./.github/workflows/game-build.yml
+    with:
+      ref: ${{ needs.prepare.outputs.ref }}
+      version: ${{ needs.prepare.outputs.version }}
+      nightly: ''
+      trusted: false
+      developer_id: false
+    # Only the vanilla data's two secrets, which game-build.yml's `exporters` and `smoke` need; no signing key.
+    secrets:
+      VANILLA_DATA_DEPLOY_KEY: ${{ secrets.VANILLA_DATA_DEPLOY_KEY }}
+      VANILLA_DATA_PASSPHRASE_26_4_1: ${{ secrets.VANILLA_DATA_PASSPHRASE_26_4_1 }}
+
+  collect:
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          pattern: dusk-*
+          merge-multiple: true
+      - name: Summarize the archives
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd dist
+          ls -l
+          [ -f dusk-linux-x86_64.tar.gz ] || { echo "::error::the Linux archive is missing"; exit 1; }
+          sha256sum dusk-* > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dusk-client-${{ needs.prepare.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
