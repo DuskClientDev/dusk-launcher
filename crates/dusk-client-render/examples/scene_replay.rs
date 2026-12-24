@@ -225,6 +225,7 @@ fn replay(window: Arc<Window>) -> Result<(), Box<dyn std::error::Error>> {
         (&zero[..], 1, 1),
         (&zero[..], 1),
         Arc::new(Faces::colour([0, 0, 0, 255])),
+        Arc::new(dusk_client_render::gfx::title_scene::Textures::fallback()),
         Some(prepared),
         None,
         settings.graphics_api(),

@@ -230,7 +230,7 @@ mod tests {
         // python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())'
         assert_eq!(
             r.key(),
-            "c07fffc296cf14c5c496a016a930f84b0d0ac028a63c667c2bdf47657788445d"
+            "d772f91ad05afef5ec4249f189a24a2330e772d6324df82a3a2524f76351ffed"
         );
     }
 

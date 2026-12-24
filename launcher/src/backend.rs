@@ -2458,7 +2458,7 @@ fn download_for(
         // An owner by its last answer, who can't be asked now.
         Ok(pass) => Err(format!(
             "\n  • Downloading {v} from Mojang needs your Microsoft account, which could not be \
-             checked: {}",
+             checked: {}. Check your internet connection and try signing in again.",
             pass.offline.unwrap_or_default()
         )),
         Err(_) if signed_in => Err(

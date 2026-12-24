@@ -794,9 +794,11 @@ pub(super) fn stage_pack(
     let mut atlas = atlas.unwrap_or_else(|p| std::panic::resume_unwind(p))?;
     atlas.font.uniform = force_unicode;
     atlas.font.japanese = japanese;
+    let title_scene_textures = dusk_client::gfx::title_scene::Textures::load(&source);
     let gui = UiResources {
         atlas,
         panorama: Arc::new(panorama.unwrap_or_else(|p| std::panic::resume_unwind(p))),
+        title_scene_textures: Arc::new(title_scene_textures),
         // `Game::apply_staged_pack` fills it with the client's setting.
         splashes: Arc::from(""),
     };

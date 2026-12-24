@@ -1807,6 +1807,7 @@ mod tests {
             panorama: Arc::new(dusk_client::gfx::panorama::Faces::colour([
                 96, 110, 111, 255,
             ])),
+            title_scene_textures: Arc::new(dusk_client::gfx::title_scene::Textures::fallback()),
             splashes: Arc::from(""),
         }
     }

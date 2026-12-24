@@ -179,6 +179,7 @@ fn projection(width: u32, height: u32, yaw: f32, pitch: f32) -> Mat4 {
         * Mat4::from_rotation_y(yaw.to_radians())
 }
 
+#[allow(dead_code)]
 pub(super) struct Panorama {
     pipeline: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
@@ -189,6 +190,7 @@ pub(super) struct Panorama {
     cube: Option<wgpu::BindGroup>,
 }
 
+#[allow(dead_code)]
 impl Panorama {
     pub(super) fn new(
         device: &wgpu::Device,

@@ -71,6 +71,7 @@ pub(super) fn build_renderer(
         ),
         (&pack.forcefield.2, pack.forcefield.0),
         gui.panorama.clone(),
+        gui.title_scene_textures.clone(),
         prepared,
         previous,
         api,
@@ -140,6 +141,7 @@ pub(super) fn loading_renderer(
     offscreen: bool,
     atlas: Option<&dusk_client::hud::HudAtlas>,
     panorama: Option<&Arc<dusk_client::gfx::panorama::Faces>>,
+    title_scene_textures: Option<&Arc<dusk_client::gfx::title_scene::Textures>>,
     previous: Option<&Renderer>,
     api: dusk_client::graphics::GraphicsApi,
     rays: bool, // The startup pick declares `[ray_tracing]`: the world renderer keeps this device.
@@ -151,6 +153,9 @@ pub(super) fn loading_renderer(
     let panorama = panorama
         .cloned()
         .unwrap_or_else(|| Arc::new(dusk_client::gfx::panorama::Faces::colour([0; 4])));
+    let title_scene_textures = title_scene_textures
+        .cloned()
+        .unwrap_or_else(|| Arc::new(dusk_client::gfx::title_scene::Textures::fallback()));
     // `pixels()`: the loading screen keeps them compressed once its renderer has them.
     let (pixels, width, height) = atlas.map_or((EMPTY_HUD.as_slice().into(), 1, 1), |a| {
         (a.pixels(), a.width, a.height)
@@ -179,6 +184,7 @@ pub(super) fn loading_renderer(
         (glint_pixels, glint_width, glint_height),
         (&FORCEFIELD[..], 1),
         panorama,
+        title_scene_textures,
         None,
         previous,
         api,

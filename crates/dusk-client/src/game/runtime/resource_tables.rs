@@ -133,6 +133,8 @@ pub struct UiResources {
     pub atlas: HudAtlas,
     /// The title screen's panorama faces.
     pub panorama: Arc<dusk_client::gfx::panorama::Faces>,
+    /// Block textures for the Dusk 3D title scene.
+    pub title_scene_textures: Arc<dusk_client::gfx::title_scene::Textures>,
     /// The title screen's splashes (`dusk_client::splashes::pool`).
     pub splashes: Arc<str>,
 }
@@ -164,6 +166,11 @@ impl UiResources {
                     dusk_client::gfx::panorama::Faces::load(root, root)
                 })
             });
+            let title_scene_textures = named_scope(scope, "title_scene_textures", || {
+                startup::time("ui.title_scene_textures", || {
+                    dusk_client::gfx::title_scene::Textures::load(root)
+                })
+            });
             let mod_image = mod_image_slot();
             let atlas = startup::time("ui.atlas", || {
                 HudAtlas::build_over_with_image(root, root, mod_image)
@@ -171,9 +178,13 @@ impl UiResources {
             let panorama = panorama
                 .join()
                 .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            let title_scene_textures = title_scene_textures
+                .join()
+                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
             Ok(Self {
                 atlas: atlas?,
                 panorama: Arc::new(panorama),
+                title_scene_textures: Arc::new(title_scene_textures),
                 splashes: Arc::from(""),
             })
         })
@@ -194,6 +205,7 @@ impl UiResources {
         Ok(Self {
             atlas: HudAtlas::fonts(root)?,
             panorama: Arc::new(dusk_client::gfx::panorama::Faces::colour([0; 4])),
+            title_scene_textures: Arc::new(dusk_client::gfx::title_scene::Textures::fallback()),
             splashes: Arc::from(""),
         })
     }

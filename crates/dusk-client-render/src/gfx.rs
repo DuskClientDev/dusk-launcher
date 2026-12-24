@@ -822,6 +822,7 @@ mod not_drawn;
 pub use not_drawn::NotDrawn;
 mod page_runs;
 pub mod panorama;
+pub mod title_scene;
 mod readback;
 mod resident;
 mod reuse;
@@ -2155,6 +2156,7 @@ pub struct Renderer {
     /// The glowing entities' outline (`LevelRenderer.entityOutlineTarget`).
     entity_outline: entity_outline::EntityOutline,
     panorama: panorama::Panorama,
+    title_scene: title_scene::TitleScene,
     /// `RenderPipelines.WORLD_BORDER` and its buffers.
     border_pipeline: wgpu::RenderPipeline,
     border_group: wgpu::BindGroup,
@@ -3231,6 +3233,7 @@ impl Renderer {
         glint_armor: (&[u8], u32, u32),
         forcefield: (&[u8], u32),
         panorama_faces: Arc<panorama::Faces>,
+        title_scene_textures: Arc<title_scene::Textures>,
         prepared: Option<PreparedTextures>,
         previous: Option<&Self>,
         api: GraphicsApi,
@@ -5550,6 +5553,7 @@ impl Renderer {
             overlay_format,
         );
         let panorama = panorama::Panorama::new(&device, frame_format, panorama_faces);
+        let title_scene = title_scene::TitleScene::new(&device, &queue, frame_format, &title_scene_textures);
         drop(pipelines_step);
         reuse.finish(generation);
         if previous.is_some() {
@@ -5715,6 +5719,7 @@ impl Renderer {
             custom_sky_draws: Vec::new(),
             entity_outline,
             panorama,
+            title_scene,
             border_pipeline,
             border_group,
             border_uniform,
@@ -10416,14 +10421,26 @@ impl Renderer {
         );
         let jittered = jitter * view_proj;
         if frame.title {
-            self.panorama.prepare(
-                &self.device,
-                &self.queue,
-                self.config.width,
-                self.config.height,
-                frame.yaw,
-                frame.pitch,
-            );
+            if title_scene::dusk_title_scene_enabled() {
+                self.title_scene.prepare(
+                    &self.queue,
+                    self.config.width,
+                    self.config.height,
+                    frame.yaw,
+                    frame.pitch,
+                );
+                // Keep panorama resources released during normal title; panorama capture uses its own path.
+                self.panorama.release();
+            } else {
+                self.panorama.prepare(
+                    &self.device,
+                    &self.queue,
+                    self.config.width,
+                    self.config.height,
+                    frame.yaw,
+                    frame.pitch,
+                );
+            }
         } else {
             self.panorama.release();
         }
@@ -13708,7 +13725,11 @@ impl Renderer {
                     }
                 }
                 if frame.title {
-                    self.panorama.draw(&mut pass);
+                    if title_scene::dusk_title_scene_enabled() {
+                        self.title_scene.draw(&mut pass);
+                    } else {
+                        self.panorama.draw(&mut pass);
+                    }
                     pass.set_bind_group(0, &self.group, &[]);
                 } else if celestial_vertices > 0 || frame.end_sky {
                     pass.set_pipeline(&self.celestial.added);

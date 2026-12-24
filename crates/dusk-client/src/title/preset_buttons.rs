@@ -29,14 +29,16 @@ impl Title {
         };
         match &self.mode {
             Mode::Main => {
-                let cx = (w / 2.0).floor();
+                // Left-anchored so the 3D title scene stays visible.
+                let cx = 120.0_f32;
                 let added = self.added_buttons();
                 let extra = added.len() as f32;
-                let mut y = (h / 4.0).floor() + 48.0;
+                let mut y = h - 160.0 - extra * 24.0;
                 if !added.is_empty() {
                     // Lift on short screens so Options/Quit stay clear of the copyright line.
                     y = y.min(h - 128.0 - extra * 24.0);
                 }
+                y = y.max(80.0);
                 let shift = extra * 24.0;
                 let mut buttons = vec![
                     b(

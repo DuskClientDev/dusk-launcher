@@ -162,6 +162,7 @@ fn fixture(window: Arc<Window>, out: &Path) -> Result<(), Box<dyn std::error::Er
         (&zero, 1, 1),
         (&zero, 1),
         Arc::new(client::gfx::panorama::Faces::colour([0, 0, 0, 255])),
+        Arc::new(dusk_client_render::gfx::title_scene::Textures::fallback()),
         None,
         None,
         GraphicsApi::Vulkan,

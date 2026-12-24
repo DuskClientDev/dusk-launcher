@@ -65,6 +65,7 @@ fn fixture(window: Arc<Window>) -> Result<(), Box<dyn std::error::Error>> {
         (&white, 1, 1),
         (&white, 1),
         panorama,
+        Arc::new(dusk_client_render::gfx::title_scene::Textures::fallback()),
         None,
         None,
         GraphicsApi::Vulkan,
