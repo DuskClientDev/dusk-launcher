@@ -1,0 +1,51 @@
+name: dusk client build (no data)
+# Manual/build-tag fallback that compiles the Dusk client on GitHub without the
+# vanilla-data exporters/smoke pipeline. Useful when vanilla-data secrets are not
+# configured. Produces a Linux x86_64 client binary artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit or tag to build
+        type: string
+        required: true
+  push:
+    tags: ['game-nodata-v*']
+permissions:
+  contents: read
+concurrency:
+  group: dusk-client-build-nodata-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - id: rust
+        run: echo "version=$(cat tools/ci/rust-version)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+      - name: Build dusk-client
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "false"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          HORIZON_VERSION: ${{ github.ref_name }}
+        run: cargo build --release -p dusk-game --bin dusk-client
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp target/release/dusk-client dist/dusk-client
+          chmod +x dist/dusk-client
+          (cd dist && sha256sum dusk-client > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dusk-client-linux-x86_64-nodata
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
