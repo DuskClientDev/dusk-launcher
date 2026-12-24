@@ -1657,7 +1657,12 @@ fn login_once(
             }
             continue;
         }
-        match login::Clientbound::decode(id, &payload).map_err(e)? {
+        let packet = if id == dusk_protocol::ids::login::clientbound::LOGIN_FINISHED {
+            login::Clientbound::LoginFinished(decode_login_finished(&payload).map_err(e)?)
+        } else {
+            login::Clientbound::decode(id, &payload).map_err(e)?
+        };
+        match packet {
             // ClientboundSetupCompressionPacket: the threshold is applied with the login finished
             // packet's options, not before.
             login::Clientbound::SetupCompression(p) => pending_compression = Some(p.threshold),
@@ -1761,6 +1766,31 @@ fn login_once(
             rate_limited.expect("a login that broke without a profile was rate limited"),
         )),
     }
+}
+
+/// `ClientboundLoginFinishedPacket` in 26.4 ends with a connection options byte. A hub that
+/// advertises the 26.4 protocol while still writing the 26.3 layout (profile and session id,
+/// no options) used to fail with `needed 1 bytes, 0 left` before it could transfer the player
+/// to its backend: with no options named, nothing is switched on, so an absent byte is zero.
+fn decode_login_finished(payload: &[u8]) -> dusk_protocol::Result<login::LoginFinished> {
+    use dusk_protocol::{buf::Codec, ids::login::clientbound as ids};
+    let mut r = dusk_protocol::buf::Reader::new(payload);
+    let profile = login::GameProfile::read(&mut r)?;
+    let session = r.uuid()?;
+    let options = if r.remaining() == 0 { 0 } else { r.u8()? };
+    if r.remaining() != 0 {
+        return Err(dusk_protocol::Error::new(format!(
+            "packet {} ({}) was larger than expected: {} extra bytes",
+            ids::LOGIN_FINISHED,
+            "LoginFinished",
+            r.remaining()
+        )));
+    }
+    Ok(login::LoginFinished {
+        profile,
+        session,
+        options,
+    })
 }
 
 /// `ClientHandshakePacketListenerImpl.handleHello`: the whole connection.
@@ -4287,6 +4317,30 @@ mod tests {
             exception(dusk_protocol::Error::new("Bad VarInt")).as_deref(),
             Some("Bad VarInt")
         );
+    }
+
+    #[test]
+    fn login_finished_accepts_options_or_the_hubs_shorter_layout() {
+        use dusk_protocol::buf::Writer;
+        let mut w = Writer::new();
+        w.uuid(7);
+        w.string("DuskProbe");
+        w.varint(0); // no profile properties
+        w.uuid(9);
+        let short = w.data;
+
+        let p = decode_login_finished(&short).unwrap();
+        assert_eq!((p.profile.uuid, p.profile.name.as_str()), (7, "DuskProbe"));
+        assert_eq!((p.session, p.options), (9, 0));
+
+        let mut full = short.clone();
+        full.push(OPTION_COMPRESSION | OPTION_ENCRYPTION);
+        let p = decode_login_finished(&full).unwrap();
+        assert_eq!(p.options, OPTION_COMPRESSION | OPTION_ENCRYPTION);
+
+        full.push(0);
+        assert!(decode_login_finished(&full).is_err());
+        assert!(decode_login_finished(&short[..short.len() - 1]).is_err());
     }
 
     #[test]
