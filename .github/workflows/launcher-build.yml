@@ -78,7 +78,11 @@ jobs:
       - name: Build launcher
         env:
           DUSK_MSA_CLIENT_ID: ${{ secrets.DUSK_MSA_CLIENT_ID || '6784c18c-7e31-4bba-b60a-c19c36c001a4' }}
-        run: cargo build --release --manifest-path launcher/Cargo.toml -p dusk --bin dusk --target ${{ matrix.target }}
+          DUSK_LAUNCHER_VERSION: ${{ github.ref_type == 'tag' && github.ref_name && '' || '' }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#launcher-v}"
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then VERSION=""; fi
+          DUSK_LAUNCHER_VERSION="$VERSION" cargo build --release --manifest-path launcher/Cargo.toml -p dusk --bin dusk --target ${{ matrix.target }}
 
       - name: Package Linux launcher
         if: matrix.package == 'linux'
