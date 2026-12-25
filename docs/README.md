@@ -61,8 +61,8 @@ To play, use [the launcher](../launcher/README.md); the project site is [github.
 - [Shader packs](shaders.md): Dusk's own WGSL shader packs, how to make and check one (`horizon-shader`).
 - [Upgrading a 26.2 data pack](datapack-upgrade.md): `horizon-port-pack upgrade-datapack` rewrites a 26.2 worldgen pack in 26.3's formats, and how the rewrite is checked against vanilla.
 - [Modpacks](modpacks.md): porting whole packs (ATM10 and smaller): import, inventory, carry-over, an agent per mod with a harness against the Java original, coverage, and how "10x" is measured.
-- [Agent control](agent-control.md): what external tools can drive in the launcher and the game, and the design of the control socket, `horizon-ctl` and MCP.
-- [horizon-ctl commands](horizon-ctl-commands.md): every command `horizon-ctl` takes, its CLI arguments, and the corresponding MCP tools for driving the game.
+- [Agent control](agent-control.md): what external tools can drive in the launcher and the game, and the design of the control socket, `horizon-ctl`.
+- [horizon-ctl commands](horizon-ctl-commands.md): every command `horizon-ctl` takes, its CLI arguments, and the corresponding tools for driving the game.
 
 ## Performance and telemetry
 
@@ -77,7 +77,7 @@ To play, use [the launcher](../launcher/README.md); the project site is [github.
 
 ## Launcher and platforms
 
-- [Launcher](../launcher/README.md): installs, updates and starts builds; its CLI and MCP server; releasing it.
+- [Launcher](../launcher/README.md): installs, updates and starts builds; its CLI server; releasing it.
 - [Launcher commands](launcher-commands.md): every command of `horizon-launcher`, CLI arguments, and the tools `horizon-launcher mcp` offers for driving launcher actions.
 - [Moving launcher data](launcher-data-location.md): moving launcher data, worlds and build caches to another drive (including spaces and Unicode paths on Windows).
 - [The launcher's mod browser](mod-browser.md): searching Modrinth and the Dusk registry for mods, modpacks, resource packs and shader packs, compatibility checks before install, and checksum verification.

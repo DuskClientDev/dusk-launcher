@@ -146,7 +146,7 @@ it has its own Cargo workspace and is not part of the game's builds.
   launcher. On Windows a wrapper that is a shell (`cmd` or PowerShell) can't join
   a server or open a world: it would read their names as commands. Both the window's Play
   and `play` use them. `dusk instance launch <instance> [--pre-launch …]
-  [--wrapper …] [--env …]` (an MCP agent needs `confirm: true`: it sets commands Play runs).
+  [--wrapper …] [--env …]` (an agent needs `confirm: true`: it sets commands Play runs).
   On Linux the panel also has switches for what the computer has: **GameMode** (`gamemoderun`
   on the PATH), **MangoHud** (`mangohud`), and, with two graphics cards under
   `/sys/class/drm`, the **dedicated graphics card** (`DRI_PRIME=1`, or NVIDIA's
@@ -400,7 +400,7 @@ files at build time and install them in the corresponding system directories.
 
 The same binary is a command-line tool; without a subcommand it opens the window. On Windows it
 is a windowed program, so a desktop start opens no terminal; a subcommand writes to the terminal
-it was typed in, or to the pipes and files it was given (MCP keeps its stdio). Interactive `cmd`
+it was typed in, or to the pipes and files it was given (keeps its stdio). Interactive `cmd`
 and PowerShell don't wait for a windowed program: they show the prompt again before its output
 and don't set `%ERRORLEVEL%` / `$LASTEXITCODE`. Scripts that need the exit code use
 `start /wait dusk …` or `Start-Process -Wait`, or read its output through a pipe.
@@ -479,10 +479,10 @@ home remains a managed lease requirement, so a late game cannot start after clea
 game builds still block shared-cache deletion, and a running game's leases prevent deletion
 until its final owner exits.
 
-## MCP
+##
 
 `dusk mcp` is a Model Context Protocol server over stdio. `dusk
-agent-config` prints config for MCP clients and the command that adds it:
+agent-config` prints config for clients and the command that adds it:
 
     dusk agent-config
 
@@ -494,7 +494,7 @@ output. Tools that delete something (`remove`, `mods_remove`, `modpack_remove`,
 `servers_forget`, `account_sign_out`, `data_delete`) need `confirm: true`. The session runs a few
 itself, under the CLI's names: `play`, `server` with `server_command`, `server_log` and
 `server_stop`, `account_list` and `account_sign_in` (returns the link and code for the player;
-the sign-in finishes in the background). A server started through MCP stops (cleanly, with
+the sign-in finishes in the background). A server started through stops (cleanly, with
 `stop`) when the session ends. Starting one needs `accept_eula`, which should only be passed
 with the player's consent.
 
@@ -510,7 +510,7 @@ error saying to call `play`.
 feature: `mcp` and `agent-config` refuse, the game opens no control socket and `dusk-ctl`
 refuses. Every other command keeps working.
 
-The window, the command line and the MCP server all call the same core, `src/backend.rs`.
+The window, the command line and the server all call the same core, `src/backend.rs`.
 
 ## Microsoft accounts
 

@@ -794,7 +794,7 @@ horizon-perf mcp                                                       §8
 | `spans` | `--names a,b`, `--slow` | per span: ms/tick, cpu, waited, seen; one column per capture | `slowticks.py`, `spikes.py`, `s1a_spans.py` |
 | `ticks` | `--worst N`, `--over MS` | worst ticks/frames with span trees, from `spans.worst`, `slow_history` and `slow` | worst-ticks lines |
 | `tick` | `k:ID` | one tick's span tree, and `hot`: the top 30 functions of the samples in the 1 s blocks overlapping the tick (slow samples only when the tick is slow), with `samples_from`/`samples_to` for the window used; a second's worth, not the tick's own samples | |
-| `series` | `FIELD…` (`h:` fields, `span:NAME`, `x:` counters), `--every S` | time series, resampled; `--from` before 0 reaches into `history`; the web UI and MCP can add `stats` (min, mean over the window, median, p95, max, last) to each series | `s3_windows.py`, `s3_counters.py` |
+| `series` | `FIELD…` (`h:` fields, `span:NAME`, `x:` counters), `--every S` | time series, resampled; `--from` before 0 reaches into `history`; the web UI can add `stats` (min, mean over the window, median, p95, max, last) to each series | `s3_windows.py`, `s3_counters.py` |
 | `world`, `net`, `gpu`, `gpu_frames`, `meta`, `bench`, `marks`, `warnings` | section filters | the section, filtered and ranked | `s3a_table.py`, `s1b_table.py` |
 | `memory` | `--diff [LABEL_A LABEL_B]`, `--min-mb X` | a snapshot, or spec D's diff of two (`grew_mb`, `shrank_mb`, `counts`, `only_in_a/b`) | spec D's `memory-diff` |
 | `memory_labels` (`memory-labels`) | | every snapshot as `{label, t, side, rows}` in time order | |
@@ -999,10 +999,10 @@ Same conventions as the site's API: JSON replies, `cache-control: no-store` on e
 
 ## 8. `horizon-perf mcp`
 
-`horizon-perf mcp` is an MCP server on stdio, in the dev tool, registered by a developer or agent with for example
+`horizon-perf mcp` is an server on stdio, in the dev tool, registered by a developer or agent with for example
 `claude mcp add horizon-perf -- horizon-perf mcp`. It is a small JSON-RPC loop of its own, in the style of
 `crates/horizon-server/src/mcp.rs`, without depending on that crate. Each tool calls the same library function as the
-CLI subcommand of the same name, so CLI and MCP replies are identical.
+CLI subcommand of the same name, so CLI replies are identical.
 
 | Tool | Params | Returns |
 |---|---|---|
@@ -1016,7 +1016,7 @@ The tools open only files ending in `.hzperf`; `perf_diff` also takes benchmark-
 
 What leaves the game: there are no `profile-summary`, `-query`, `-diff`, `-list` or `-export` rows in `horizon-ctl`
 (`crates/horizon-ctl/src/commands.rs:314-617`). There are no such tools in `horizon-server mcp`
-(`crates/horizon-server/src/mcp.rs:32-207`), and no `game_profile_*` tools in the launcher's MCP
+(`crates/horizon-server/src/mcp.rs:32-207`), and no `game_profile_*` tools in the launcher's
 (`launcher/src/game_tools.rs:1-4`). An agent drives the game with `horizon-ctl profile …`, as with every other
 `horizon-ctl` command, and reads the result with `horizon-perf`.
 
@@ -1078,7 +1078,7 @@ prints it, and adds a warning when a budget is exceeded.
 | Q1 | All three audiences (agents, server owners, developers) from day one; built by volunteers, no number stated. |
 | Q2 | Protobuf, extension `.hzperf`. Chosen for schema-as-contract, decode speed and memory, and timeline scale (the 2-min profile is 547 KB as columnar JSON, 120 KB deflated). |
 | Q3 | Files only in v1; the counter registry is label-ready, so a Prometheus exporter is one small PR later. |
-| Q4 | The game ships only `horizon-perf-format` (generated types, gzip writer, health recorder; Q4's original "framed writer" is superseded by Q9). Everything that reads lives in the dev-only `horizon-perf`, including `horizon-perf mcp` and the wasm build. No reading commands or MCP tools in horizon-ctl or horizon-server; the game prints the path and the web UI's address. |
+| Q4 | The game ships only `horizon-perf-format` (generated types, gzip writer, health recorder; Q4's original "framed writer" is superseded by Q9). Everything that reads lives in the dev-only `horizon-perf`, including `horizon-perf mcp` and the wasm build. No reading commands tools in horizon-ctl or horizon-server; the game prints the path and the web UI's address. |
 | Q5 | Local files first: nothing uploads unless the player presses Share (§7.3). |
 | Q9 | One gzip stream holding one protobuf `Capture`; no frames, index, crash recovery or partial reads; our tools only. The live-follow rules (§3.2) are part of the contract. |
 | Q10 | Whole-file gzip/deflate, pure Rust (`flate2`). |
@@ -1094,7 +1094,7 @@ prints it, and adds a warning when a budget is exceeded.
 | Q21 | The web UI loads `horizon-perf` as wasm for reading, queries and statistics; the UI only draws. |
 | Q22, Q24 | `horizon-ctl profile server\|client`; no side means both, in one capture. A dedicated or remote server needs operator level 4 (as vanilla's `/perf`; this refines Q22's "admin"). The capture is sent back in rate-limited chunks over a Horizon-only channel, a copy stays in the server's `reports/`, and the server logs who profiled and when. Non-Horizon servers: "this server isn't running Horizon". |
 | B | `horizon-perf` is built from source by whoever needs it (agents included); no published dev artifact. |
-| C | The `horizon-ctl profile` trigger is exposed over MCP (`mcp: true`). |
+| C | The `horizon-ctl profile` trigger is exposed over (`mcp: true`). |
 | D | `ab_bench.py`'s relaunch mode calls `horizon-perf diff` instead of the dropped `bench_stats.py`. |
 | E | New dependencies `prost`, `prost-build`, `protox` accepted. |
 | G | No CODEOWNERS: the contract changes through review like any other code. |

@@ -9,9 +9,9 @@ section has one page per surface, plus the rules every surface follows:
 | --- | --- | --- | --- | --- |
 | [Mods](../mods.md) | mod authors | content mods: manifest `api` 0.2; native mods: a horizon-mixins bundle ([native-mods.md](../native-mods.md)) | preview (content), experimental (native) | [mods.md](../mods.md) |
 | [Shaders](shaders.md) | shader authors | API 0.2 (sky, vertex, material, weather, post and tonemap stages in linear light, coloured block light, options, hot reload) | preview (final) | [shaders-reference-0.2.md](shaders-reference-0.2.md) |
-| [Agent control](agent-control.md) | agents, scripts, tests | `horizon-ctl`, its MCP server, the game's control socket | preview | [horizon-ctl-commands.md](../horizon-ctl-commands.md) (generated) |
+| [Agent control](agent-control.md) | agents, scripts, tests | `horizon-ctl`, its server, the game's control socket | preview | [horizon-ctl-commands.md](../horizon-ctl-commands.md) (generated) |
 | [Servers](server.md) | hosts, panels, bots | `horizon-server` commands, `server.toml`, control API `/api/v1` | stable | [server-reference.md](server-reference.md) (generated) |
-| [Launcher](launcher.md) | players' agents, pack makers | `horizon-launcher` commands and its MCP server | preview | [launcher-commands.md](../launcher-commands.md) (generated) |
+| [Launcher](launcher.md) | players' agents, pack makers | `horizon-launcher` commands and its server | preview | [launcher-commands.md](../launcher-commands.md) (generated) |
 | [Launch](launch.md) | other launchers | `horizon-client`'s launch options, the session JSON, exit codes; `horizon-prepare`'s output, `--check` and `--progress json` | experimental | [launch-reference.md](launch-reference.md) (generated) |
 | [Content](content.md) | other launchers, pack tools | content folders under `--game-dir`, on/off files, pre-install verification and `content` in `--launch-api` | experimental | on that page |
 | [Data formats](data-formats.md) | tools that read Horizon's files | benchmark reports, settings files, signed checksums | stable or preview, per format | on that page |

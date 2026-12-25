@@ -4,7 +4,7 @@
 
 Every command of `horizon-launcher`, and the tool `horizon-launcher mcp` offers for it. A tool's arguments are the command's, in snake_case. A tool runs the command with `--json` and returns what it printed. The tools that change the player's things for good need `confirm: true`. The tools that send something or reach other people say "only when the player asks". The game's own tools, `game_*`, are in [horizon-ctl-commands.md](horizon-ctl-commands.md). For unsigned developer installations only, `HORIZON_LAUNCHER_DEVELOPER_OFFLINE=1` enables account-free Play. Only the exact value `1` enables it. The installed base must have persisted developer provenance, and the selected game must advertise `--developer-single-player` through `--launch-api`; older games must be rebuilt and reinstalled. Signed releases, Nightlies and their native descendants keep the account check. This mode supplies no session, blocks normal external connections and LAN hosting, and preserves managed launch leases, instance settings and unsigned labels. It is not a sandbox for native mods. If the game says a folder isn't registered by the launcher, start it with Play from the same launcher data directory, with the intended instance and installed version (`horizon-launcher play --instance <instance> --version <tag>`).
 
-With No AI on, `mcp` and `agent-config` are hidden and refuse; every other command stays. See [agent-control.md](agent-control.md#no-ai).
+With No AI on, `mcp` and `agent-config` are hidden and refuse; every other command stays. See the control interface.
 
 ## `horizon-launcher completions`
 
@@ -1089,22 +1089,22 @@ Serve the Model Context Protocol on stdin and stdout, for AI agents (refused whi
 
     horizon-launcher mcp
 
-MCP: none: this command is the MCP server.
+MCP: none: this command is the server.
 
 ## `horizon-launcher agent-config`
 
-How to connect an AI agent (Claude Code, Codex, Cursor, any MCP client) to `mcp`: the config to paste and the command that adds it (refused while No AI is on).
+How to connect an AI agent (Claude Code, Codex, Cursor, any client) to `mcp`: the config to paste and the command that adds it (refused while No AI is on).
 
     horizon-launcher agent-config
 
 - `--client` (claude-code, codex, cursor, generic): Only this client
-- `--test`: Start the MCP server as a client would and say whether it answered
+- `--test`: Start the server as a client would and say whether it answered
 
 MCP: none: it prints how to connect a client to `mcp`.
 
 ## `horizon-launcher no-ai`
 
-Show or set No AI: on hides and turns off every AI feature (the companion, agent control, horizon-ctl and both MCP servers); off, the default, makes them available.
+Show or set No AI: on hides and turns off every AI feature (the companion, agent control, horizon-ctl and both servers); off, the default, makes them available.
 
     horizon-launcher no-ai [STATE]
 

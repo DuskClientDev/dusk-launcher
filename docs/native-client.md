@@ -316,10 +316,10 @@ generated `data_component_type` module of `pinned_ids.rs` (every component in
 report order, with its `NAMES` table), so a bump that registers, renames or
 renumbers components shows up there rather than in a hand-typed list.
 
-### Agent control (`horizon-ctl` and MCP)
+### Agent control (`horizon-ctl`)
 
 AI agents and scripts play Horizon through `horizon-ctl`, a command line that
-reads the game as JSON and acts like a player, and `horizon-ctl mcp`, an MCP
+reads the game as JSON and acts like a player, and `horizon-ctl mcp`, an
 server with the same commands. `--control` makes the game accept them on a
 local socket; under control, losing window focus does not pause the game or
 release held keys, so a script can play while you use other windows.
@@ -346,7 +346,7 @@ $C quit                                      # save and exit
 explains one with examples; `horizon-ctl help --game` lists what the running
 game accepts, test hooks included. The widget IDs above are independent of the
 client language; use `ui` to discover IDs for other widgets
-([agent-control.md](agent-control.md#the-widget-tree)).
+(the control interface)..
 
 - **Observe:** `state` (position, rotation, velocity, health, food, saturation,
   XP, effects, game mode, dimension, time, weather, the screen and what the
@@ -369,7 +369,7 @@ client language; use `ui` to discover IDs for other widgets
   and slots are `slot-ID`. `click ID [right] [shift]` clicks one as the mouse
   would and `set ID VALUE` moves a slider to 0..1; after a click, the next
   `ui`, `click` or `set` waits for the screen to be redrawn. Design and plans:
-  [agent-control.md](agent-control.md).
+  the control interface.
 - **Options:** `options-get [KEY...]` gives every `options.txt` option by its
   vanilla key with its value and what it accepts (`{"type": "int", "min": 30,
   "max": 110, "value": 70}`; enums with `choices`, key bindings as
@@ -420,7 +420,7 @@ stderr as before. A panic on the main thread or a fatal error writes
 the machine, the GPU, render settings, resource packs, the open world and the
 last 50 log lines) and the game exits with a non-zero code. `horizon-ctl logs
 [--lines N]` prints the end of latest.log and `horizon-ctl logs --crash` the
-newest report (the `logs` MCP tool returns the same). F3 + C held for ten
+newest report (the `logs` tool returns the same). F3 + C held for ten
 seconds crashes the game on purpose, as in vanilla (the world is saved first);
 development builds also crash with `HORIZON_DEBUG_CRASH=SECONDS`, that long
 after the first frame.
@@ -428,7 +428,7 @@ after the first frame.
 **MCP.** `horizon-ctl mcp` serves the Model Context Protocol over stdin and
 stdout (JSON-RPC 2.0, one message per line), with one tool per command and a
 JSON schema for each; `screenshot` returns the frame as an image. Register it
-in an MCP client as a stdio server with the command `horizon-ctl` and the
+in an client as a stdio server with the command `horizon-ctl` and the
 argument `mcp` (`--socket PATH` before `mcp` to pick a socket).
 
 **Transport.** On Linux and macOS the endpoint is a Unix socket:
@@ -447,7 +447,7 @@ selects that transport on Linux and macOS too.
 
 `tools/agent_control_e2e.py` checks it all on a virtual screen: it creates a
 world through the title menus, walks to a tree, breaks a log, crafts planks in
-the inventory screen and places one, through the CLI and through MCP.
+the inventory screen and places one, through the CLI and through.
 
 `fly X1 Y1 Z1 X2 Y2 Z2 SECONDS [PITCH]` moves the camera along a line at
 constant speed and replies with the same summary as `bench` (avg/1%-low FPS and

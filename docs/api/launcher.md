@@ -1,19 +1,19 @@
 # Launcher API
 
 What a player's agent, a script or a pack maker can do with `horizon-launcher`: install and run versions, manage
-accounts, settings, mods, modpacks and hosted servers, from a terminal or over MCP. The launcher itself:
+accounts, settings, mods, modpacks and hosted servers, from a terminal or over. The launcher itself:
 [launcher/README.md](../../launcher/README.md).
 
 ## Overview
 
-Every page of the launcher has a command, and every command but three has an MCP tool with the same arguments; a tool
+Every page of the launcher has a command, and every command but three has an tool with the same arguments; a tool
 runs the command with `--json`. Tools that change the player's things for good need `confirm: true`; with No AI on,
-the MCP server is off.
+the server is off.
 
 | | Count |
 | --- | --- |
-| Commands | 46: versions, installs, play, the server, notes, links, accounts, settings, logs, updates, data collection, modpacks, mods, hosted servers, MCP, benchmark |
-| MCP tools | 43, plus the game's tools as `game_<tool>` ([agent-control.md](agent-control.md)) |
+| Commands | 46: versions, installs, play, the server, notes, links, accounts, settings, logs, updates, data collection, modpacks, mods, hosted servers,, benchmark |
+| tools | 43, plus the game's tools as `game_<tool>`  |
 | Modpack formats it imports | 3: a Modrinth `.mrpack`, a CurseForge zip, an instance folder |
 
 ## Guide
@@ -26,7 +26,7 @@ the MCP server is off.
 ## Reference
 
 [launcher-commands.md](../launcher-commands.md), generated from `launcher/src/cli.rs`: every command, its arguments
-and its MCP tool.
+and its tool.
 
 ## Examples
 
@@ -38,7 +38,7 @@ horizon-launcher servers create --name "Weekend" --player Alex --json
 
 ## Stability
 
-Preview ([stability.md](stability.md)): command names, arguments and MCP tool names are the contract; `--json`
+Preview ([stability.md](stability.md)): command names, arguments tool names are the contract; `--json`
 output shapes are not yet described in the reference.
 
 ## Not there yet
@@ -48,8 +48,8 @@ output shapes are not yet described in the reference.
   where to download it, client, server or both); resource packs; default settings; and whether it has a server side.
   One manifest serves the launcher, `horizon-server` (a server installs the server side of the same pack) and the mod
   browser. Designed from what a pack maker does, versioned per [stability.md](stability.md), with a schema test.
-- **JSON output schemas** for every command, in the generated reference, so MCP tools declare their output.
-- **A version** in MCP `serverInfo` and `--json` output, as for agent control.
+- **JSON output schemas** for every command, in the generated reference, so tools declare their output.
+- **A version** in `serverInfo` and `--json` output, as for agent control.
 - **Compatibility tests**: golden `--json` output per command.
 
 ## Changelog

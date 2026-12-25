@@ -55,7 +55,7 @@ secure_chat server_dimension_players server_player_combat server_player_damage`.
 ## 2. Architecture: a supervisor and an engine
 
 ```
- owner ──► horizon-server (CLI, TUI)          browser ──► web panel           AI ──► MCP (stdio)
+ owner ──► horizon-server (CLI, TUI)          browser ──► web panel           AI ──► (stdio)
                  │                                │                               │
                  └────────── control API: HTTP + JSON on 127.0.0.1, token ────────┘
                                                   │
@@ -781,7 +781,7 @@ horizon-server service install|uninstall|print [--system]
 horizon-server panel                     the panel's address and a one-time login link
 horizon-server update [--check [--json]] [--version vX.Y.Z] [--timeout S]     rollback [--timeout S]
 horizon-server update --archive FILE --version NAME     an archive you have (your own build)
-horizon-server mcp                       MCP server on stdio (section 8)
+horizon-server mcp                       server on stdio (section 8)
 horizon-server import-resources <dir>    copy game files prepared elsewhere into place (checked first)
 
 Planned:
@@ -824,7 +824,7 @@ runtime or new dependency. Server-sent events can replace the polling later if a
   (100.64.0.0/10 or Tailscale's fd7a:115c:a1e0::/48) or another loopback address. Any other address, such as
   0.0.0.0, a LAN address or a public IP, is refused with no override: the panel is plain HTTP, so a public
   bind would expose sign-in in cleartext. `panel.allow_public` is kept only so older files still parse.
-- **Who may act.** The API token in `.horizon/api.json` (file mode 0600) is what the CLI and MCP use. Browsers
+- **Who may act.** The API token in `.horizon/api.json` (file mode 0600) is what the CLI use. Browsers
   get a one-time login link from `horizon-server panel`: a code good for 10 minutes, swapped for a session
   that the page keeps for its tab and sends in the `X-Horizon-Session` header (no cookie: a new tab needs a
   new link). Anyone who can read the server folder can manage the server, and no one else can. A session
@@ -851,7 +851,7 @@ runtime or new dependency. Server-sent events can replace the polling later if a
   with it). The server stops. The current world is moved to `backups/replaced-<time>/` (never deleted), the
   backup is unpacked into a temporary folder and checked (`level.dat` is there), then moved in, and the server
   starts again if it was running. One command, or one click with confirmation in the panel. `restore NAME
-  --dimension minecraft:the_nether` (API: `dimension` in the body; MCP: `dimension`) brings back only that
+  --dimension minecraft:the_nether` (API: `dimension` in the body;: `dimension`) brings back only that
   dimension's folder (`dimensions/<namespace>/<path>`), the same way, and leaves the other dimensions,
   `level.dat` and the players as they are; the folder it replaces goes to `backups/replaced-<time>/`.
 - **Stopped game.** A `stop` that reaches the game in game, over RCON or through `horizon-server cmd` leaves the
@@ -895,7 +895,7 @@ runtime or new dependency. Server-sent events can replace the polling later if a
   from, and the `updates.keep` newest of the others (1 by default) stay. A release that can't be deleted (a
   program still running from it on Windows) is left for the next update.
 
-## 8. Control API and MCP
+## 8. Control API
 
 - **Control API.** The control API is the panel's HTTP API, documented as stable (`/api/v1/...`). The
   supervisor serves it on `127.0.0.1` at a port of the system's choosing, written with the token to
@@ -923,16 +923,16 @@ runtime or new dependency. Server-sent events can replace the polling later if a
   tailnet address only — the API is plain HTTP, so no setting (`api.allow_public` is legacy and ignored)
   opens it to a LAN or the internet, where the bearer token would travel in cleartext. The `Host` check
   always applies.
-- **MCP** (built, `mcp.rs`). `horizon-server mcp` is an MCP server on stdio, for Claude Code or any MCP client
+- **MCP** (built, `mcp.rs`). `horizon-server mcp` is an server on stdio, for Claude Code or any client
   run as the same OS user. It reads the token itself, and its tools map one to one onto the API: `status`,
   `players`, `run_command`, `logs`, `events`, `kick`, `ban`, `pardon`, `ban_ip`, `pardon_ip`, `op`, `deop`,
   `whitelist`, `list_backups`, `backup`, `delete_backup` and `restore`, `get_config`,
   `set_config`, `start`, `restart` and `stop`. Every tool that sends someone away, can't be undone,
   runs as the console or grants op (`run_command`, `kick`, `ban`, `ban_ip`, `op`, `deop`,
-  `delete_backup`, `restore`, `restart`, `stop`) needs `confirm: true` and carries MCP's
+  `delete_backup`, `restore`, `restart`, `stop`) needs `confirm: true` and carries's
   `destructiveHint`. While No AI is on in the server folder's `horizon-extras.txt` (`noAi:true`),
-  `mcp` refuses to start and a running session refuses each call (docs/agent-control.md). It's the
-  same idea as the game's `horizon-ctl` (docs/agent-control.md): an AI can run and diagnose a
+  `mcp` refuses to start and a running session refuses each call . It's the
+  same idea as the game's `horizon-ctl` : an AI can run and diagnose a
   server, and every action it takes shows in the log.
 - **RCON.** `enable-rcon`, `rcon.port` and `rcon.password` turn on vanilla's remote console, for the hosting panels,
   Discord bridges and scripts written for it. The supervisor serves it (`rcon.rs`, std only like `http.rs`), so it
