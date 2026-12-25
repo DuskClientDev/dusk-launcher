@@ -351,13 +351,13 @@ as `--glass-*`.
   `.font_features(...)` for other OpenType features (`case`, `liga`, `frac`) in bundled TrueType
   fonts.
 - **Proxy field** (Settings → Network): the address uses the full padded width of the
-  field and scrolls dusktally to keep the caret visible.
+  field and scrolls horizontally to keep the caret visible.
 - **Icons**: Hugeicons' free set (MIT), the ones the mockup uses, stroked 1.6 in the text colour
   (`crates/dusk-theme/icons/glass/`, served as `icons/glass/<name>.svg`).
 
 ## The mark
 
-**Dusk line.** A sun half set below a dusk, drawn as three dusktal bars of 4, 8 and
+**Dusk line.** A sun half set below a dusk, drawn as three horizontal bars of 4, 8 and
 10 units over a 12 unit line, on a 16 unit grid. The bars are the sun cut by the dusk into
 slices, which also reads as layers of terrain and as a nod to voxels without drawing a block. It
 is built on whole units of the 16 px grid so it stays sharp at 16 px, and it scales without

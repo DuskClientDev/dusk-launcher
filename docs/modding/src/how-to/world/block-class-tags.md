@@ -138,7 +138,7 @@ Use `block_part_tag("dusk:class/fence", part)` to attach a part to every block i
 | `dusk:class/flower` | `FlowerBlock` |
 | `dusk:class/eyeblossom` | `EyeblossomBlock` |
 | `dusk:class/wither_rose` | `WitherRoseBlock` |
-| `dusk:class/face_attached_dusktal_directional` | `FaceAttachedDusktalDirectionalBlock` |
+| `dusk:class/face_attached_horizontal_directional` | `FaceAttachedDusktalDirectionalBlock` |
 | `dusk:class/farmland` | `FarmlandBlock` |
 | `dusk:class/fence` | `FenceBlock` |
 | `dusk:class/fence_gate` | `FenceGateBlock` |
@@ -164,7 +164,7 @@ Use `block_part_tag("dusk:class/fence", part)` to attach a part to every block i
 | `dusk:class/hanging_roots` | `HangingRootsBlock` |
 | `dusk:class/hay` | `HayBlock` |
 | `dusk:class/hopper` | `HopperBlock` |
-| `dusk:class/dusktal_directional` | `DusktalDirectionalBlock` |
+| `dusk:class/horizontal_directional` | `DusktalDirectionalBlock` |
 | `dusk:class/huge_mushroom` | `HugeMushroomBlock` |
 | `dusk:class/infested` | `InfestedBlock` |
 | `dusk:class/infested_rotated_pillar` | `InfestedRotatedPillarBlock` |

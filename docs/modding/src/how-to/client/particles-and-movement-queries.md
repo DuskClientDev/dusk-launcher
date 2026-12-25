@@ -119,7 +119,7 @@ and world, for non-finite numbers and for more than 256 explosions.
 `PlayerRef::simulate_move` predicts one server player's or fake player's movement tick from
 `PlayerInput`, using the game's movement implementation without replacing the
 live player's body. It returns `SimulatedMove` with position, velocity, ground,
-dusktal-collision and sprinting results. It refuses stale or inaccessible players,
+horizontal-collision and sprinting results. It refuses stale or inaccessible players,
 dead players, spectators, riders and invalid numeric input. A supplied velocity is
 input to the prediction, not a write to the player.
 

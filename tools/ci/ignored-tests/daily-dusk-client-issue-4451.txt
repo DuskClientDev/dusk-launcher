@@ -308,7 +308,7 @@ dusk-client game::commands::summon_item_orb_tests::a_summoned_orb_keeps_the_posi
 dusk-client game::commands::summon_item_orb_tests::summon_item_succeeds_with_and_without_nbt_without_leaving_an_entity lib daily resources
 dusk-client game::commands::teleport_item_tests::an_item_teleported_into_another_level_arrives_there_still lib daily resources
 dusk-client game::commands::teleport_item_tests::portal_arrival_effects_command_items_merge_immediately lib daily resources
-dusk-client game::commands::teleport_item_tests::relative_item_teleports_keep_only_relative_dusktal_motion lib daily resources
+dusk-client game::commands::teleport_item_tests::relative_item_teleports_keep_only_relative_horizontal_motion lib daily resources
 dusk-client game::commands::teleport_level_tests::a_mod_sends_a_firework_to_another_level_with_its_owner_and_motion lib daily resources
 dusk-client game::commands::teleport_level_tests::a_mod_sends_a_minecart_to_another_level_with_its_known_movement lib daily resources
 dusk-client game::commands::teleport_level_tests::a_mod_sends_a_primed_tnt_to_another_level_with_its_fuse_and_motion lib daily resources
@@ -1457,7 +1457,7 @@ dusk-client game::native_hanging_tests::a_frame_turns_to_every_direction_and_its
 dusk-client game::native_hanging_tests::a_frames_item_turns_with_vanillas_wrap_and_other_kinds_are_refused lib daily resources
 dusk-client game::native_hanging_tests::a_hanging_entity_is_valid_until_it_is_gone lib daily resources
 dusk-client game::native_hanging_tests::a_hanging_entity_turned_back_to_south_is_sent_south lib daily resources
-dusk-client game::native_hanging_tests::a_painting_turns_only_to_a_dusktal_direction lib daily resources
+dusk-client game::native_hanging_tests::a_painting_turns_only_to_a_horizontal_direction lib daily resources
 dusk-client game::native_hanging_tests::the_facing_is_read_back_and_other_kinds_answer_none lib daily resources
 dusk-client game::native_held_out_tests::boat_tick_refuses_a_write_from_a_leash_drop_hook lib daily resources
 dusk-client game::native_held_out_tests::cart_tick_refuses_a_write_from_a_mount_hook lib daily resources

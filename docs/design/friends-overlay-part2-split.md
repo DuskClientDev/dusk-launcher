@@ -134,7 +134,7 @@ Screen. Test/preview consumers must exercise the actual modules without exposing
 - **Old region:**409-442,543-550,669-676,730-772,895-907,1085-1174,1253-1351.
 - **Reference:** `AddFriendWidget` constructor/state/send paths and `EditBox` behaviour.
 - **Acceptance:** maximum32 characters; empty/trimmed name, self/existing friend/pending
-  validation; Enter and button use identical send path; selection/paste/caret dusktal
+  validation; Enter and button use identical send path; selection/paste/caret horizontal
   scrolling/blink; SENDING disables editing and duplicate send; successful result clears input
   and follows vanilla LOADING/refresh transition, failed result preserves it. Profile copy
   includes tooltip and the vanilla RTL profile-row ordering.
@@ -180,7 +180,7 @@ Screen. Test/preview consumers must exercise the actual modules without exposing
   footer wraps and affects scroll height; only actual styled link spans are clickable, including
   wrapped RTL text; cropped spans cannot be clicked; footer activation uses the correct sound.
 - **Regression gate:** old substring-based link positioning (`old1732-1736`) is not a styled,
-  bidi-aware Component hit-test. Long presence text dusktal scrolling is assigned here,
+  bidi-aware Component hit-test. Long presence text horizontal scrolling is assigned here,
   not silently left out while claiming complete text parity.
 - **Exclude:** performing browser actions; emit a typed link request to U7/host.
 

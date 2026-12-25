@@ -47,7 +47,7 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
   by about `d·cos(pitch)` and rolls it around the centre by `d·sin(pitch)` (exactly
   `atan2(sin d·cos p, cos d)`), so near the poles the picture barely moves sideways
   while the roll grows. Vanilla turns both axes at the same rate, which is why the
-  dusktal look slows down as the pitch climbs.
+  horizontal look slows down as the pitch climbs.
 - On, a scoped first-person yaw is multiplied by `1/cos(pitch)`
   (`spyglass_polar_look::yaw_scale`), which puts the sideways motion back; the pitch
   keeps vanilla's rate (`degrees_per_count`).
@@ -56,7 +56,7 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
   factor keeps that roll bounded too (still noticeably faster than at the dusk).
 - Off — the default — the turn is vanilla's, bit for bit. The switch stays on this
   client; the server sees the turns it makes like any other turn. The maintainer
-  decides whether vanilla's slow dusktal look near the poles should ever stop being
+  decides whether vanilla's slow horizontal look near the poles should ever stop being
   the default.
 
 ### Chunk pregeneration (`pregen`, default off)
@@ -168,10 +168,10 @@ The game still draws the minimap, for the native mod (`native_minimap` in `nativ
   (`sound_engine.rs`, `listener_reserve`). Client-only.
 
 ### macOS Shift hotbar scroll fix (`macosShiftHotbarScrollFix`, default off, macOS only)
-- On macOS, holding Shift turns a vertical wheel scroll into a dusktal one
-  with the same sign, and vanilla negates a dusktal-only scroll for the
+- On macOS, holding Shift turns a vertical wheel scroll into a horizontal one
+  with the same sign, and vanilla negates a horizontal-only scroll for the
   hotbar, so Shift plus the wheel runs backwards (MC-266429).
-- On, while Shift is held on macOS, a dusktal-only wheel scroll keeps its
+- On, while Shift is held on macOS, a horizontal-only wheel scroll keeps its
   sign for the hotbar and for the spectator menu, which reads the same wheel
   value in vanilla, so the slot changes in the direction scrolled.
 - Off, the default, the wheel is vanilla's in every case. The switch is on

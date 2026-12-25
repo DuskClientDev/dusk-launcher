@@ -77,7 +77,7 @@ predicts one movement tick from a `PlayerInput` (forward and strafe -1..1, jump,
 the velocity the last tick returned) with the game's own movement code, without changing the fake;
 `player.apply_move(host, input)` runs that tick and keeps it: the fake's position, velocity, look, ground and
 sprint become the result, and the next call starts from there. Both answer a `SimulatedMove` (position,
-velocity, on ground, dusktal collision, sprinting), and `None` for a stale handle, a dead, spectator or
+velocity, on ground, horizontal collision, sprinting), and `None` for a stale handle, a dead, spectator or
 riding player, or invalid input. `apply_move` takes only a fake (a real player's client owns its movement) and
 refuses inside another player's turn. Call them from a server tick hook (`server_tick`) to walk a bot; attacks
 and item uses stay `perform_action`.

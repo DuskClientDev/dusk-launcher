@@ -54,7 +54,7 @@ turn added before the move:
   `push = max(speed, air speed, 0.1)`. A turn makes at most two: travel's, and one of a jump (a
   rabbit's hop, a mob's push forward in water) or a swimmer's climb (`0.1 * speed`).
 - A jump sets the vertical velocity to the jump power: the jump strength times the block's jump
-  factor (at most 1), plus 0.1 per Jump Boost level. A sprinting jump adds 0.2 dusktally, a
+  factor (at most 1), plus 0.1 per Jump Boost level. A sprinting jump adds 0.2 horizontally, a
   ridden horse's jump 0.4 forward, a ridden camel's dash `22.2222 * movement speed` along its look
   and 0.6 up (`Camel.executeRidersJump`).
 - `speed` is at most `max(|speed now|, modifier * max(walk, fly))`: the move control's value from
@@ -93,7 +93,7 @@ the ordered draws allow as a turn that draws less.
 ## Owner teleports
 
 `TamableAnimal.tryToTeleportToOwner` (`FollowOwnerGoal`, `TamableAnimalPanicGoal`) puts a pet on
-a block within 3 of its owner's on each dusktal axis and 1 vertically, feet at the block's
+a block within 3 of its owner's on each horizontal axis and 1 vertically, feet at the block's
 bottom centre. The owner is a player, and players are read-only during the mob loop, so the plan
 knows where each stands: the host's player and the guests a mob can see. For each player the pet's
 owner can be (`tame::owned_by`), the destination box (the pet's body over those blocks), grown by
