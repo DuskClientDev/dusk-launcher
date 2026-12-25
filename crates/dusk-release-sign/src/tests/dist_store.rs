@@ -119,7 +119,7 @@ fn title(snapshot: &Snapshot) -> String {
 
 #[test]
 fn the_built_in_root_is_the_one_root_key() {
-    let keys = crate::parse_keys("7kRRRTGlLQUV3Lb9tkkTrlZG0JtEGVA90d6j6TreTK4=").unwrap();
+    let keys = crate::parse_keys("YGKamzsLiZoJnpDDwtRByS89ykAY8uJhjlpkBBtdxFc=").unwrap();
     assert_eq!(root(), Root::new(keys, 1).unwrap());
     // With nothing stored and nothing embedded, the start is the built-in root at epoch 0.
     let bare = Anchor {
@@ -137,7 +137,7 @@ fn the_built_in_roles_are_the_published_bytes() {
     assert_eq!(BUILT_IN_CHAIN.len(), 1);
     assert_eq!(
         crate::sha256_hex(BUILT_IN_CHAIN[0]),
-        "e2fc2ed217e1b93d2bb85ef1c70fd2c722bd6d4cd7a72e99fc79d10f674984e1"
+        "a20c28b62f744d4f6b69f9239f5d0325634986e3d03bc4ab7d93582a6151107f"
     );
 }
 
@@ -152,7 +152,7 @@ fn the_built_in_chain_verifies_and_names_the_epoch_1_keys() {
     assert_eq!(roles.root, root());
     assert_eq!(
         roles.releases,
-        key("m++JJAsVOqwwVfOArWR4yvwctB7mxJbeapvFs2ZcUfw=")
+        key("8bWIfBQLr7LUCwF2NRkJdfe42iCGtSEd6+TbQTKs8m8=\nVPunckfUCD+CmF4AYtjqzj+Q6GkVz220yOF966ZPyuI=")
     );
     assert_eq!(
         roles.registry,
