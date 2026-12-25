@@ -70,7 +70,7 @@ pub struct Theme {
     pub look: Look,
 }
 
-/// Dusk: The signature Dusk experience: deep teal skies, quiet forests and a warm fading horizon.
+/// Dusk: The signature Dusk experience: deep teal skies, quiet forests and a warm fading skyline.
 pub const DUSK_DEFAULT_NIGHT: Night = Night {
     sky: [0x071923, 0x0a2830, 0x104044, 0x17615b, 0x398a76, 0xe9a36e],
     page: 0x09151b,
@@ -108,7 +108,7 @@ pub const DUSK_DEFAULT_NIGHT: Night = Night {
 pub const DUSK_DEFAULT: Theme = Theme {
     id: "dusk_default",
     name: "Dusk",
-    description: "The signature Dusk experience: deep twilight skies, quiet horizons and a pixel-art backdrop.",
+    description: "The signature Dusk experience: deep twilight skies, quiet skylines and a pixel-art backdrop.",
     sky: DEFAULT_BACKDROP_NIGHT.sky,
     accent: ThemeAccent::Colour(0xD98E4A),
     palette: Some(&DEFAULT_BACKDROP_NIGHT),
@@ -431,7 +431,7 @@ pub const SUNSET_HARBOR: Theme = Theme {
 };
 
 /// Dusk's own theme's line in Settings.
-pub const DUSK_DESCRIPTION: &str = "Deep twilight skies, crimson horizon and a pixel-art backdrop";
+pub const DUSK_DESCRIPTION: &str = "Deep twilight skies, crimson skyline and a pixel-art backdrop";
 
 pub const THEMES: [Theme; 8] = [
     DUSK_DEFAULT,

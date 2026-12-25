@@ -47,7 +47,7 @@ const USAGE: &str = "usage: cargo run -p xtask -- package BINARY OUTDIR | packag
 /// both beside the program) and the MIT notice of the code released before the change.
 const ARCHIVED: [&str; 6] = [
     "tools",
-    "mods/horizon/src/test/java",
+    "mods/dusk/src/test/java",
     "crates/dusk-prepare",
     "research-lock.json",
     "LICENSE",

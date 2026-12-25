@@ -143,10 +143,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
-name = "horizon-core"
+name = "dusk-core"
 version = "0.1.0"
 dependencies = [
- "horizon-simd",
+ "dusk-simd",
  "libm",
  "lz4_flex",
  "rustix",
@@ -156,10 +156,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-game-discovery"
+name = "dusk-game-discovery"
 version = "0.1.0"
 dependencies = [
- "horizon-mod-source",
+ "dusk-mod-source",
  "proc-macro2",
  "quote",
  "serde_json",
@@ -167,29 +167,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-mod-api"
+name = "dusk-mod-api"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
  "glam",
- "horizon-core",
- "horizon-mod-api-gen",
- "horizon-mod-api-macros",
- "horizon-mod-runtime",
- "horizon-mod-vocab",
+ "dusk-core",
+ "dusk-mod-api-gen",
+ "dusk-mod-api-macros",
+ "dusk-mod-runtime",
+ "dusk-mod-vocab",
  "log",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "horizon-mod-api-gen"
+name = "dusk-mod-api-gen"
 version = "0.1.0"
 dependencies = [
  "heck",
- "horizon-game-discovery",
- "horizon-mod-source",
- "horizon-mod-surface",
+ "dusk-game-discovery",
+ "dusk-mod-source",
+ "dusk-mod-surface",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -202,7 +202,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-mod-api-macros"
+name = "dusk-mod-api-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
@@ -211,24 +211,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-mod-runtime"
+name = "dusk-mod-runtime"
 version = "0.1.0"
 dependencies = [
- "horizon-core",
+ "dusk-core",
 ]
 
 [[package]]
-name = "horizon-mod-source"
+name = "dusk-mod-source"
 version = "0.1.0"
 dependencies = [
- "horizon-mod-surface",
+ "dusk-mod-surface",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
 ]
 
 [[package]]
-name = "horizon-mod-surface"
+name = "dusk-mod-surface"
 version = "0.1.0"
 dependencies = [
  "libc",
@@ -241,22 +241,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-mod-vocab"
+name = "dusk-mod-vocab"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
  "glam",
- "horizon-core",
- "horizon-mod-api-gen",
- "horizon-mod-api-macros",
- "horizon-mod-runtime",
+ "dusk-core",
+ "dusk-mod-api-gen",
+ "dusk-mod-api-macros",
+ "dusk-mod-runtime",
  "log",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "horizon-simd"
+name = "dusk-simd"
 version = "0.1.0"
 
 [[package]]
@@ -538,7 +538,7 @@ dependencies = [
 name = "terrain-view-fixture"
 version = "0.1.0"
 dependencies = [
- "horizon-mod-api",
+ "dusk-mod-api",
 ]
 
 [[package]]
