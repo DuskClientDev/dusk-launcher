@@ -135,12 +135,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: |
-            tools/ci/sign_release.sh
-            crates/dusk-release-sign
-            Cargo.toml
-            Cargo.lock
-          sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - name: Download artifacts
