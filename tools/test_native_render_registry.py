@@ -38,7 +38,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+dusk-mod-api = { path = ".dusk/sdk/api/crates/dusk-mod-api" }
 '''
 MANIFEST = f'''id = "fnr_render_registry"
 name = "Native render registry canary"
@@ -49,7 +49,7 @@ capabilities = ["registries"]
 
 [native]
 game = "{lab.VERSION}"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 '''
@@ -62,7 +62,7 @@ MIXIN = '''
 [[native.mixin]]
 id = "{writer}"
 kind = "HEAD"
-target = "horizon_client::game::mods::{writer}"
+target = "dusk_client::game::mods::{writer}"
 helper = "src/mixins/{writer}.rs"
 '''
 PATCH = '''fn enter_{writer}() {{
@@ -87,7 +87,7 @@ const RGB: u32 = 0x12_AB34;
 #[derive(Default)]
 struct Mod(OnceLock<ColorResolver>);
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Mod {
     fn register_color_resolvers(
         &self,
@@ -196,10 +196,10 @@ def check_install(engine):
     ):
         raise RuntimeError(f"not the installed engine route with {MOD}: {engine}")
     if sys.platform == "win32":
-        host = engine / "horizon_mod_host.dll"
+        host = engine / "dusk_mod_host.dll"
         imports = lambda path: set(map(str.lower, check_imports.pe_imports(path.read_bytes())))
     elif sys.platform.startswith("linux"):
-        host = engine / "libhorizon_mod_host.so"
+        host = engine / "libdusk_mod_host.so"
         imports = lambda path: set(check_imports.elf_needs(path.read_bytes())[1])
     else:
         return
@@ -278,7 +278,7 @@ def play(engine, work, resources):
     private = work / "control"
     private.mkdir(mode=0o700)
     control = private / "native-render.json"
-    executable = engine / ("horizon-client.exe" if sys.platform == "win32" else "horizon-client")
+    executable = engine / ("dusk-client.exe" if sys.platform == "win32" else "dusk-client")
     cmd = [str(executable), "--game-dir", str(work), "--resources", str(resources),
            "--control-socket", str(control), "--offscreen", "--no-pause",
            "--world", "RenderRegistry", "--seed", "5", "--creative",
@@ -310,7 +310,7 @@ def main():
         parser.add_argument(name, type=lambda path: Path(path).resolve())
     parser.add_argument("--target", required=True, help="exact SDK target for this machine")
     args = parser.parse_args()
-    if not (args.resources / "horizon-resources.json").is_file():
+    if not (args.resources / "dusk-resources.json").is_file():
         parser.error("RESOURCES must be the private prepared client version folder")
     source = args.scratch / "source"
     build = args.scratch / "install"

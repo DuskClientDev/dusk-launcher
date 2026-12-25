@@ -67,7 +67,7 @@ def main():
         return
     actual = warnings(build / 'rust.log')
     if actual != expected:
-        sys.exit(f'Entity decode warnings differ:\nVanilla: {expected}\nHorizon: {actual}')
+        sys.exit(f'Entity decode warnings differ:\nVanilla: {expected}\nDusk: {actual}')
     print(f'Entity data decode: {len(expected)} warnings, {sum(map(len, expected))} field errors matched')
 
 

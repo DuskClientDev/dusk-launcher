@@ -6,7 +6,7 @@
 
 The controllers are evdev ones made through /dev/uinput (`tools/uinput_pad.py`), so gilrs reads
 them as plugged in and presses, unplugs and presses within one poll reach the splitscreen router,
-which `horizon-ctl pad` doesn't. Needs write access to /dev/uinput (`sudo setfacl -m u:$USER:rw
+which `dusk-ctl pad` doesn't. Needs write access to /dev/uinput (`sudo setfacl -m u:$USER:rw
 /dev/uinput`, until the next reboot). Every program that reads controllers sees them: close other
 games, and unplug real controllers.
 
@@ -301,7 +301,7 @@ CASES = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--only', nargs='+', choices=CASES, help='the cases to run')
-    parser.add_argument('--ctl', type=Path, help='horizon-ctl, beside the game it starts')
+    parser.add_argument('--ctl', type=Path, help='dusk-ctl, beside the game it starts')
     parser.add_argument('--resources', type=Path, help='the prepared resources')
     options = parser.parse_args()
     if not uinput_pad.available():

@@ -11,7 +11,7 @@ against targets just across x=16 in chunk (1, 0) -- loaded at the forced ticket'
 block ticking but never entity ticking: an ordinary zombie target takes no push motion, while the
 parrot and horse targets take the pusher's push east (their own Motion, since they never tick there).
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each load a copy of one flat world
+A vanilla dedicated server and Dusk's (`dusk-client --dedicated --nogui`) each load a copy of one flat world
 vanilla generated first. Ticking is frozen, the cases are built (mobs with no movement speed, so no random goal
 moves them; each in a sealed cell), and
 the server steps one tick at a time; after each step every case mob's exact Pos and Motion are read with
@@ -146,17 +146,17 @@ def proves(vanilla):
 
 
 def main():
-    lock, build, vanilla_server, horizon_server, _client = locator.sides(NAME)
+    lock, build, vanilla_server, dusk_server, _client = locator.sides(NAME)
     world = locator.generate_world(vanilla_server, build)
     vanilla = run('vanilla', vanilla_server, world, build)
     why = proves(vanilla)
     if why:
         raise AssertionError(f'vanilla is no proof: {why}:\n' + '\n'.join(vanilla))
-    horizon = run('horizon', horizon_server, world, build)
-    for label, lines in (('vanilla', vanilla), ('horizon', horizon)):
+    dusk = run('dusk', dusk_server, world, build)
+    for label, lines in (('vanilla', vanilla), ('dusk', dusk)):
         (build / f'{label}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    if vanilla != horizon:
-        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, horizon) if v != h]
+    if vanilla != dusk:
+        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, dusk) if v != h]
         raise AssertionError(f'{len(differ)} lines differ from vanilla:\n' + '\n'.join(differ[:20]))
     print(f'mob climbable push: {len(vanilla)} lines identical')
 

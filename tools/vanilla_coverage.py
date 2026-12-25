@@ -202,7 +202,7 @@ def fingerprint_paths(root=None):
     if tools.is_dir():
         paths.update(tools.rglob("*.py"))
         paths.update(tools.rglob("*.json"))
-    oracle_tree = root / "mods" / "horizon" / "src" / "test" / "java"
+    oracle_tree = root / "mods" / "dusk" / "src" / "test" / "java"
     if oracle_tree.is_dir():
         paths.update(oracle_tree.rglob("*.java"))
     crates = root / "crates"

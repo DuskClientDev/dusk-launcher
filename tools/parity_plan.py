@@ -34,7 +34,7 @@ except ImportError:
 # runner time per harness, nearly all of it in the vanilla oracle. other: probes nothing recorded names.
 GROUPS = ("game", "client", "world", "other")
 SHARD_SIZES = {"game": 50, "client": 100, "world": 150, "other": 50}
-GAME_PACKAGES = {"horizon-game", "horizon-client", "horizon-client-lib"}
+GAME_PACKAGES = {"dusk-game", "dusk-client", "dusk-client-lib"}
 # GitHub starts at most 256 jobs from one matrix.
 MATRIX_LIMIT = 256
 # The lines parity.py --list prints for what it leaves out (a test pins them to parity.py's own wording).
@@ -85,9 +85,9 @@ def probe_group(built):
         return "game"
     names = {artifact[1] for artifact in built}
     every = set().union(*map(packages, built)) if built else set()
-    if "client_probe" in names or every & {"horizon-client", "horizon-client-lib"}:
+    if "client_probe" in names or every & {"dusk-client", "dusk-client-lib"}:
         return "client"
-    if "world_probe" in names or "horizon-world" in every:
+    if "world_probe" in names or "dusk-world" in every:
         return "world"
     return "other"
 
@@ -210,7 +210,7 @@ def plan(names, groups, count, seconds=None):
 
 def hosted_left_out(names, config, known_failing=False):
     """{name: reason} for the selected harnesses hosted runners don't run: those the "hosted" entry of
-    tools/parity_hosts.json excludes (data their runners lack), left out as playhorizon's excludes are there, the
+    tools/parity_hosts.json excludes (data their runners lack), left out as playdusk's excludes are there, the
     local-only and named-only ones, and the differences registry's known-failing ones unless known_failing (main's
     full runs take them, so a pass says which can come off the registry)."""
     reasons = {**{name: f"named only: {why}" for name, why in parity.named_only(config).items()},

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import tools.horizon_mod_binstall as binstall
+import tools.dusk_mod_binstall as binstall
 
 
 def _manifest_with_pkg_url(directory, pkg_url):

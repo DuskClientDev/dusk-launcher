@@ -25,9 +25,9 @@ def method(source, name):
 
 
 def program(root):
-    gfx = (root / "crates/horizon-client-render/src/gfx.rs").read_text()
-    post = (root / "crates/horizon-client-render/src/gfx/pack_post.rs").read_text()
-    game = (root / "crates/horizon-client/src/game.rs").read_text()
+    gfx = (root / "crates/dusk-client-render/src/gfx.rs").read_text()
+    post = (root / "crates/dusk-client-render/src/gfx/pack_post.rs").read_text()
+    game = (root / "crates/dusk-client/src/game.rs").read_text()
     geometry = game.index("fn entity_geometry(")
     start = game.index("let pack_shadows =", geometry)
     end = game.index("if let Some(sprite) = shadow_sprite", start)
@@ -119,7 +119,7 @@ fn scene(kind: &str, dim: Dim, enabled: bool, sprite: bool) -> Game {
         ("no_pack", [73, 73, 73]),
         ("no_renderer", [73, 73, 73]),
         ("native", [None, 73, 73]),
-        # A Horizon pack whose `[shadow] entities_option` is off draws no entities: the blob stays.
+        # A Dusk pack whose `[shadow] entities_option` is off draws no entities: the blob stays.
         ("native_no_entities", [73, 73, 73]),
         ("pack_hides", [None, None, None]),
     ]
@@ -140,7 +140,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="horizon-shadow-ownership-") as folder:
+    with tempfile.TemporaryDirectory(prefix="dusk-shadow-ownership-") as folder:
         source = Path(folder) / "ownership.rs"
         source.write_text(program(args.source_root))
         binary = Path(folder) / "ownership"

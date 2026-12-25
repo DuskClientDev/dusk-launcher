@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check #1527: per-dimension /forceload add/remove across normal restarts.
 
-Build horizon-client and horizon-ctl with the fast profile first, then run:
+Build dusk-client and dusk-ctl with the fast profile first, then run:
   python3 tools/singleplayer_forced_chunks_audit.py --case force-save
 Runs singleplayer on its server thread, using scratch homes.
 """
@@ -51,8 +51,8 @@ def run(bin_dir, resources):
             if previous is not None:
                 shutil.copytree(previous, home / 'saves')
             socket = work / f'{stage}.sock'
-            cli = Cli(lab.binary(bin_dir, 'horizon-ctl'), socket, home, env)
-            args = [str(lab.binary(bin_dir, 'horizon-client')), '--resources', str(resources),
+            cli = Cli(lab.binary(bin_dir, 'dusk-ctl'), socket, home, env)
+            args = [str(lab.binary(bin_dir, 'dusk-client')), '--resources', str(resources),
                     '--world', 'forced', '--creative', '--seed', '4242', '--offscreen',
                     '--render-distance', '4', '--control', '--control-socket', str(socket)]
             with (work / f'{stage}.log').open('w') as log:

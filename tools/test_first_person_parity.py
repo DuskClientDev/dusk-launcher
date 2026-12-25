@@ -248,9 +248,9 @@ def main():
              'lag behind the view, and rests them while the player does not control the camera.')
     harness.differential(
         'rust-first-person-parity', 'VanillaFirstPersonOracle', 'first_person_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/horizon-client/src/first_person.rs', lab.ROOT / 'crates/horizon-client/src/attack_strength.rs',
-                 lab.ROOT / 'crates/horizon-client-render/src/camera.rs',
-                 lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java'])
+        sources=[lab.ROOT / 'crates/dusk-client/src/first_person.rs', lab.ROOT / 'crates/dusk-client/src/attack_strength.rs',
+                 lab.ROOT / 'crates/dusk-client-render/src/camera.rs',
+                 lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/ParityData.java'])
 
 
 if __name__ == '__main__':

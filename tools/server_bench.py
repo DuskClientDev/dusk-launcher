@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Server benchmark: the same bots on Horizon's server and on vanilla 26.3's (docs/server.md, section 9).
+"""Server benchmark: the same bots on Dusk's server and on vanilla 26.3's (docs/server.md, section 9).
 
 Every run starts a fresh server from the same server.properties (seed, view and simulation distance 10,
-offline, creative so the bots can fly), waits for `Done`, lets `horizon-bots` join one a second, warms up,
+offline, creative so the bots can fly), waits for `Done`, lets `dusk-bots` join one a second, warms up,
 then measures for a while:
 
 - MSPT (average, P50, P95, P99) from each server's own `/tick query`, asked every 5 seconds on the console:
-  vanilla's ServerTickRateManager numbers, which Horizon reproduces, so both measure themselves the same way;
+  vanilla's ServerTickRateManager numbers, which Dusk reproduces, so both measure themselves the same way;
 - RSS and CPU of the server's whole process tree, once a second; on Linux also its anonymous memory, peak RSS and
-  job pool workers (threads named `horizon-worker-*`: how many, and their CPU over the window), Horizon's own memory
+  job pool workers (threads named `dusk-worker-*`: how many, and their CPU over the window), Dusk's own memory
   report (`memory` on the engine's control endpoint) and the resident part of the guest-sized thread stacks at the end
   of the window, and the seconds until the bots' different chunks reach 98 % of the run's most (a full view, for
   `stand` bots); `--linger N` keeps measuring for N seconds after the bots leave (what the server gives back);
@@ -19,10 +19,10 @@ then measures for a while:
   and send `/msg`: a block log's and chat moderation's load);
 - the start time to `Done`, and every bot that failed to join or was dropped.
 
-    python3 tools/server_bench.py --servers horizon,vanilla --bots 1,10,25 --behaviour walk,explore
+    python3 tools/server_bench.py --servers dusk,vanilla --bots 1,10,25 --behaviour walk,explore
 
 The bots can run on another machine, so they don't take the server's CPU: `--bots-via 'ssh macmini'` with
-`--bots-bin` naming horizon-bots there and `--connect` the address it reaches this machine at. `--nice 19`
+`--bots-bin` naming dusk-bots there and `--connect` the address it reaches this machine at. `--nice 19`
 runs every server at the lowest priority (a shared machine). The explore bots fly as fast as each server
 sends them chunks, so a faster server gets more terrain to generate; `--explore-speed` slows them to a rate
 both servers keep up with, for equal work. After the runs, the work table compares the servers at each bot
@@ -30,8 +30,8 @@ count: chunks sent and new chunks generated a second, against the busiest server
 than 10 % apart isn't a fair comparison of its tick times.
 
 The vanilla side runs the pinned server jar from tools/lab.py prepare (your own copy). It needs Java 25. The
-Horizon side runs target/release/horizon-server with the engine beside it; build both first:
-    cargo build --release -p horizon-game --bin horizon-client -p horizon-server -p horizon-bots
+Dusk side runs target/release/dusk-server with the engine beside it; build both first:
+    cargo build --release -p dusk-game --bin dusk-client -p dusk-server -p dusk-bots
 
 Two more Java servers, both dev-only downloads into .local/server-bench/jars (never committed or shipped):
 - `paper`: Paper's newest build for the pinned version, from PaperMC's download API, checked against the
@@ -48,16 +48,16 @@ benchmark's own: offline mode, bound to 127.0.0.1 (unless `--bots-via` is on), a
 webhook or other secret (only the world folder is copied, never the server's settings). `--clone-players` gives
 `Bot0..BotN-1` the saved data of the world's N most recently active players (tools/world_players.py), so the bots
 stand where those players stood. The bots are held to `--ready-timeout`: the measure window starts, after
-`--warmup`, only once every bot holds the chunks round it (`ready` in horizon-bots' line), and the run reports
+`--warmup`, only once every bot holds the chunks round it (`ready` in dusk-bots' line), and the run reports
 how long that took (`load_seconds`). `--regions alternate` with `--repeat N` runs regions off and on, one after
 the other in the opposite order every second round; the report gives each regions-on run's split ticks and
 the reasons regions came home (`region_windows`).
 
 Three more load shapes for the chunk senders (`--churn`, `--slow`, `--hop`, below) run beside the main bots; with
-`DUSK_CHUNK_STATS=10` Horizon logs how its chunk caches did (`chunk_cache` in each run), and
+`DUSK_CHUNK_STATS=10` Dusk logs how its chunk caches did (`chunk_cache` in each run), and
 `DUSK_CHUNK_CACHE=...` changes their policy (src/lan/chunk_cache.rs).
 
-`--profile[=ARGS]` has Horizon record its measure window with `horizon-report ARGS` and attaches the run's record with `horizon-perf attach` (docs/hosting.md).
+`--profile[=ARGS]` has Dusk record its measure window with `dusk-report ARGS` and attaches the run's record with `dusk-perf attach` (docs/hosting.md).
 
 `--spread N` measures a server whose players are spread out (#11755): once the bots are in, the console teleports
 each to a random point in an N × N square centred on the spawn, as high above it as the bots fly, before the
@@ -99,11 +99,11 @@ except ImportError:
 
 ROOT = lab.ROOT
 EXE = '.exe' if os.name == 'nt' else ''
-# Where horizon-server and horizon-bots are (the engine is found beside horizon-server or on the PATH).
+# Where dusk-server and dusk-bots are (the engine is found beside dusk-server or on the PATH).
 BIN = Path(os.environ.get('DUSK_BENCH_BIN', ROOT / 'target/release'))
 
-PERF = BIN / f'horizon-perf{EXE}'
-# The longest window horizon-report records.
+PERF = BIN / f'dusk-perf{EXE}'
+# The longest window dusk-report records.
 REPORT_MAX_SECONDS = 600
 # What a run's record is called inside the capture it is attached to.
 RUN_RECORD = 'server-bench-run'
@@ -178,7 +178,7 @@ def tree_pids(root):
 
 def tree_detail(root, region_profile=False):
     """Linux only, else None: the tree's anonymous resident bytes (RssAnon), the sum of each process's peak
-    resident set (VmHWM), and its job pool workers (threads named `horizon-worker-*`): how many and their
+    resident set (VmHWM), and its job pool workers (threads named `dusk-worker-*`): how many and their
     CPU seconds."""
     if not Path('/proc/self/status').exists():
         return None
@@ -211,7 +211,7 @@ def tree_detail(root, region_profile=False):
                             (int(fields[11]) + int(fields[12])) / CLOCK_TICKS,
                             switches['voluntary_ctxt_switches'], switches['nonvoluntary_ctxt_switches'])
                     continue
-                if not name.startswith('horizon-worker'):
+                if not name.startswith('dusk-worker'):
                     continue
                 fields = (task / 'stat').read_text(errors='replace').rpartition(')')[2].split()
             except OSError:
@@ -227,7 +227,7 @@ GUEST_STACK = (128 + 8) * 1024 * 1024
 
 
 def stack_rss(root):
-    """The guest-sized thread stacks of the tree (horizon_guest_stack, 136 MiB reserved each) from
+    """The guest-sized thread stacks of the tree (dusk_guest_stack, 136 MiB reserved each) from
     /proc/<pid>/smaps: how many, and the bytes of them resident. Linux only, else None."""
     count = rss = 0
     for pid in tree_pids(root):
@@ -251,10 +251,10 @@ def stack_rss(root):
 
 
 def engine_memory(directory):
-    """Horizon's own memory report (`horizon-ctl memory`, the engine's control endpoint), or None."""
+    """Dusk's own memory report (`dusk-ctl memory`, the engine's control endpoint), or None."""
     import socket
     try:
-        endpoint = json.loads((directory / '.horizon/engine.json').read_text())
+        endpoint = json.loads((directory / '.dusk/engine.json').read_text())
         with socket.create_connection(('127.0.0.1', endpoint['port']), timeout=30) as conn:
             stream = conn.makefile('rw', encoding='utf-8')
             stream.write(f'auth {endpoint["token"]}\n')
@@ -398,7 +398,7 @@ class Server:
         self.log.close()
 
 
-# The line every server logs once it is up: vanilla, Fabric and Horizon `[time] [Server thread/INFO]: Done (`,
+# The line every server logs once it is up: vanilla, Fabric and Dusk `[time] [Server thread/INFO]: Done (`,
 # Paper `[time INFO]: Done (`.
 DONE = r'INFO\]: Done \('
 # Pumpkin's, once it listens.
@@ -417,7 +417,7 @@ def paper_jar():
     lock, _ = lab.config()
     version = lock['minecraft']['version']
     request = urllib.request.Request(PAPER_API.format(version=version),
-                                     headers={'User-Agent': 'horizon-server-bench (github.com/DuskClientDev/dusk-launcher)'})
+                                     headers={'User-Agent': 'dusk-server-bench (github.com/DuskClientDev/dusk-launcher)'})
     with urllib.request.urlopen(request, timeout=30) as response:
         build = json.load(response)
     download = build['downloads']['server:default']
@@ -811,7 +811,7 @@ def server_command(kind, directory, args):
             (directory / name).parent.mkdir(parents=True, exist_ok=True)
             (directory / name).write_text(pumpkin_config(text, args.port, args) if '[networking.java]' in text else text)
         return [args.pumpkin]
-    server = BIN / f'horizon-server{EXE}'
+    server = BIN / f'dusk-server{EXE}'
     subprocess.run([server, '--dir', directory, 'import', directory / 'server.properties'], check=True,
                    capture_output=True)
     toml = directory / 'server.toml'
@@ -842,7 +842,7 @@ def server_command(kind, directory, args):
 
 def report_line(seconds, extra=''):
     """The console line that records the measure window; the game ends a report at REPORT_MAX_SECONDS."""
-    return ' '.join(['horizon-report', str(min(seconds, REPORT_MAX_SECONDS)), *extra.split()])
+    return ' '.join(['dusk-report', str(min(seconds, REPORT_MAX_SECONDS)), *extra.split()])
 
 
 def saved_capture(lines, directory):
@@ -854,15 +854,15 @@ def saved_capture(lines, directory):
 
 
 def attach_run(capture, record, directory, run=subprocess.run):
-    """Adds the run's record to the capture as an attachment, with horizon-perf."""
+    """Adds the run's record to the capture as an attachment, with dusk-perf."""
     body = directory / 'run-record.json'
     body.write_text(json.dumps(record))
     run([PERF, 'attach', capture, '--name', RUN_RECORD, '--body', body], check=True, capture_output=True, text=True)
 
 
 def start_profile(server, kind, args):
-    """Has Horizon's console record the measure window; true when it was asked to (only Horizon writes captures)."""
-    if args.profile is None or kind != 'horizon':
+    """Has Dusk's console record the measure window; true when it was asked to (only Dusk writes captures)."""
+    if args.profile is None or kind != 'dusk':
         return False
     server.console(report_line(args.seconds, args.profile))
     return True
@@ -880,19 +880,19 @@ def finish_profile(server, directory, result, run=subprocess.run):
 
 
 def flag_count(directory):
-    """The lines of Horizon's anticheat log: one a flag (none when it is off)."""
+    """The lines of Dusk's anticheat log: one a flag (none when it is off)."""
     log = directory / 'logs/anticheat.log'
     return len(log.read_text().splitlines()) if log.exists() else 0
 
 
 def bots_command(args):
-    """horizon-bots here, or through `--bots-via` (for example `ssh macmini`) on another machine."""
+    """dusk-bots here, or through `--bots-via` (for example `ssh macmini`) on another machine."""
     if args.bots_via:
-        return [*args.bots_via.split(), args.bots_bin or 'horizon-bots']
-    return [args.bots_bin or BIN / f'horizon-bots{EXE}']
+        return [*args.bots_via.split(), args.bots_bin or 'dusk-bots']
+    return [args.bots_bin or BIN / f'dusk-bots{EXE}']
 
 
-# How far above the spawn the bots fly: horizon-bots' default --height (--ground passes 0; fight bots keep the
+# How far above the spawn the bots fly: dusk-bots' default --height (--ground passes 0; fight bots keep the
 # spawn's height). --spread puts them there, as high as they fly at the spawn: lower, a hill would bury them and
 # the server refuse their moves.
 BOT_HEIGHT = 24
@@ -900,7 +900,7 @@ BOT_HEIGHT = 24
 
 def drain(stream, keep=40):
     """Reads a process's stream to its end on a thread of its own, so the process never blocks on a full pipe
-    (horizon-bots' stderr), and keeps its last `keep` lines to explain a failure. Returns the lines and the
+    (dusk-bots' stderr), and keeps its last `keep` lines to explain a failure. Returns the lines and the
     thread, which ends with the stream."""
     tail = collections.deque(maxlen=keep)
     thread = threading.Thread(target=lambda: tail.extend(line.rstrip('\n') for line in stream), daemon=True)
@@ -917,7 +917,7 @@ def spread_points(bots, size, seed):
 
 
 def bots_status(lines):
-    """From horizon-bots' stdout so far: the first bot's spawn position and the bots online and failed in the
+    """From dusk-bots' stdout so far: the first bot's spawn position and the bots online and failed in the
     latest second's line."""
     spawn, online, failed = None, 0, 0
     for line in lines:
@@ -934,7 +934,7 @@ def bots_status(lines):
 
 def spread(server, bot_lines, bots, size, seed, wait, height=0):
     """Teleports Bot0, Bot1... to their spread points around the first bot's spawn, `height` blocks above it,
-    once horizon-bots says every bot is online or failed, or after `wait` seconds. A bot takes a far teleport as
+    once dusk-bots says every bot is online or failed, or after `wait` seconds. A bot takes a far teleport as
     its position and the new centre of its walk, not as a pull-back. Returns how many bots were online."""
     deadline = time.time() + wait
     while True:
@@ -982,12 +982,12 @@ def populate(server, spec, seed):
             server.console(f'execute at @r run summon {kind} ~{dx} ~3 ~{dz} {data}'.rstrip())
 
 
-def horizon_memory(directory):
-    """The game's `memory` report (`horizon-ctl memory`), asked on its control endpoint
-    (`.horizon/engine.json`: a port and a token), cut to what a benchmark compares; None if it can't be asked."""
+def dusk_memory(directory):
+    """The game's `memory` report (`dusk-ctl memory`), asked on its control endpoint
+    (`.dusk/engine.json`: a port and a token), cut to what a benchmark compares; None if it can't be asked."""
     import socket
     try:
-        endpoint = json.loads((directory / '.horizon' / 'engine.json').read_text())
+        endpoint = json.loads((directory / '.dusk' / 'engine.json').read_text())
         with socket.create_connection(('127.0.0.1', int(endpoint['port'])), timeout=60) as sock:
             lines = sock.makefile('rw', encoding='utf-8')
             replies = []
@@ -1100,8 +1100,8 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
     if args.world:
         # A fresh copy of the world every run; the copy is deleted when the run is over.
         try:
-            if kind != 'horizon':
-                raise RuntimeError('--world is for the Horizon server')
+            if kind != 'dusk':
+                raise RuntimeError('--world is for the Dusk server')
             result['world_copy_seconds'] = copy_world(args.world, directory / 'world')
             if args.clone_players:
                 cloned = world_players.assign(directory / 'world', bots)
@@ -1118,7 +1118,7 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
     if args.nice:
         command = ['nice', '-n', str(args.nice), *command]
     started = time.time()
-    env = lab.game_env(DUSK_TRACE_MOVEMENT=1) if kind == 'horizon' else None
+    env = lab.game_env(DUSK_TRACE_MOVEMENT=1) if kind == 'dusk' else None
     if env is not None and args.region_profile:
         env['DUSK_REGION_PROFILE'] = '1'
     server = Server(command, directory, out / f'{name}.log', env=env)
@@ -1184,10 +1184,10 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
             time.sleep(2)
         stop_sidecars = threading.Event()
         args.bots_hopping = bots
-        sidecars = start_sidecars(server, args, port, bot_lines, stop_sidecars) if kind == 'horizon' else ([], [])
+        sidecars = start_sidecars(server, args, port, bot_lines, stop_sidecars) if kind == 'dusk' else ([], [])
         profiling = start_profile(server, kind, args)
-        # Horizon's chunk caches' counters as the measured window starts (the server logs them every few seconds).
-        cache_before = chunk_cache_stats(server.since(0)) if kind == 'horizon' else None
+        # Dusk's chunk caches' counters as the measured window starts (the server logs them every few seconds).
+        cache_before = chunk_cache_stats(server.since(0)) if kind == 'dusk' else None
         measure_start = time.time()
         measure_lines = server.count()
         bot_start = len(bot_lines)
@@ -1253,14 +1253,14 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
             lines = server.since(measure_lines)
             result['region_windows'] = region_windows(lines, skip_partial=True)
             result['regions_profile'] = [line for line in lines if REGION_WINDOW.search(line)][-6:]
-        if kind == 'horizon':
+        if kind == 'dusk':
             # What holds the server's memory as the window ends (memory.rs): the columns by part, the
             # generation caches and the process, from the game's own census on its control endpoint.
-            result['memory'] = horizon_memory(directory)
+            result['memory'] = dusk_memory(directory)
         # Only a snapshot taken while the bots are still connected is loaded memory: the sampling
         # loop's tick queries can run past the end of the bot run, and the bots can also disconnect
         # while the snapshot request itself is in progress, so check again after it returns.
-        memory_loaded = engine_memory(directory) if kind == 'horizon' and bot_process.poll() is None else None
+        memory_loaded = engine_memory(directory) if kind == 'dusk' and bot_process.poll() is None else None
         if memory_loaded is not None and bot_process.poll() is not None:
             memory_loaded = None
         if memory_loaded is not None:
@@ -1288,12 +1288,12 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
                 'rss_mb_end': round(linger_rss[-1] / 1e6, 1),
                 'rss_mb_min': round(min(linger_rss) / 1e6, 1),
                 'anon_mb_end': round(linger_anon[-1] / 1e6, 1) if linger_anon else None,
-                'memory': engine_memory(directory) if kind == 'horizon' else None,
+                'memory': engine_memory(directory) if kind == 'dusk' else None,
             }
         time.sleep(0.5)
         errors_read.join(timeout=5)
         if bot_process.returncode and bot_errors:
-            # Why horizon-bots stopped, or which bots failed.
+            # Why dusk-bots stopped, or which bots failed.
             result['bots_stderr'] = list(bot_errors)
         measured, window, rest = [], [], []
         for index, line in enumerate(list(bot_lines)):
@@ -1306,7 +1306,7 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
                 if bot_start <= index < bot_end:
                     window.append(sample)
             elif isinstance(sample, dict) and set(sample) == {'spawn'}:
-                # The first bot's spawn position (horizon-bots prints it for perf_bench --server-bots).
+                # The first bot's spawn position (dusk-bots prints it for perf_bench --server-bots).
                 continue
             else:
                 rest.append(line)
@@ -1363,7 +1363,7 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
             'bots_bytes_in': summary.get('bytes_in'),
             'bots_bytes_out': summary.get('bytes_out'),
             'chunk_cache_before': cache_before,
-            'chunk_cache': chunk_cache_stats(server.since(0)) if kind == 'horizon' else None,
+            'chunk_cache': chunk_cache_stats(server.since(0)) if kind == 'dusk' else None,
             # From the bot's first packet to its spawn position, in ms.
             'join_ms': summary.get('join_time'),
             'bots_failed': [b for b in summary.get('per_bot', []) if b.get('error')],
@@ -1371,7 +1371,7 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
             **({'save_all_seconds': saves} if args.save_every else {}),
             **save_stats(server.since(0)),
         })
-        if kind == 'horizon' and args.regions != 'off':
+        if kind == 'dusk' and args.regions != 'off':
             result.update(region_cost(result, window, extra_players=bool(args.churn or args.slow)))
         if args.region_profile and first_detail:
             result['region_threads'] = region_thread_usage([first_detail, *details])
@@ -1446,17 +1446,17 @@ def region_cost(run, window, *, extra_players=False):
 
 
 def region_pairs(runs):
-    """Compare the two Horizon runs in each alternate round only when both did comparable work."""
+    """Compare the two Dusk runs in each alternate round only when both did comparable work."""
     pairs = {}
     for run in runs:
-        if run['server'] in ('horizon-regions-on', 'horizon-regions-off'):
+        if run['server'] in ('dusk-regions-on', 'dusk-regions-off'):
             key = (run['behaviour'], run['bots'], run['round'])
             pairs.setdefault(key, {})[run['server']] = run
     rows = []
     for (behaviour, bots, round_), pair in pairs.items():
         if len(pair) != 2:
             continue
-        off, on = pair['horizon-regions-off'], pair['horizon-regions-on']
+        off, on = pair['dusk-regions-off'], pair['dusk-regions-on']
         row = {'behaviour': behaviour, 'bots': bots, 'round': round_}
         rows.append(row)
         if any('error' in r or r.get('problems') for r in (off, on)):
@@ -1480,9 +1480,9 @@ def region_pairs(runs):
 
 
 def sides(kind, regions, round_):
-    """The runs one server makes in a round: one, or with `--regions alternate` the two of Horizon (None: the
+    """The runs one server makes in a round: one, or with `--regions alternate` the two of Dusk (None: the
     setting doesn't apply). Regions off goes first in even rounds, on first in odd ones."""
-    if kind != 'horizon' or regions != 'alternate':
+    if kind != 'dusk' or regions != 'alternate':
         return [None]
     return [False, True] if round_ % 2 == 0 else [True, False]
 
@@ -1536,35 +1536,35 @@ def versions(kinds):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--servers', default='horizon,vanilla', help='horizon, vanilla, paper, fabric (Lithium), pumpkin')
+    parser.add_argument('--servers', default='dusk,vanilla', help='dusk, vanilla, paper, fabric (Lithium), pumpkin')
     parser.add_argument('--bots', default='1,10,25,50')
     parser.add_argument('--behaviour', default='walk,explore', help='one pass per behaviour (comma-separated)')
     parser.add_argument('--join-every', type=float, default=1.0)
     parser.add_argument('--chat-every', type=int, default=0,
-                        help='every bot says a line in chat every N ticks (Horizon bots); 0, the default, never')
+                        help='every bot says a line in chat every N ticks (Dusk bots); 0, the default, never')
     parser.add_argument('--capture', type=Path, help='capture first bot play packets for protocol replay (overwritten each run)')
     parser.add_argument('--warmup', type=int, default=60)
     parser.add_argument('--view-distance', type=int, default=int(PROPERTIES['view-distance']),
                         help='server.properties view-distance (every server)')
     parser.add_argument('--save-every', type=int, default=0,
                         help='run `save-all flush` every N seconds of the measure window and report how long each takes; '
-                             'the Horizon save-palette counters in the report also need DUSK_SAVE_STATS=1 in the environment')
+                             'the Dusk save-palette counters in the report also need DUSK_SAVE_STATS=1 in the environment')
     parser.add_argument('--seconds', type=int, default=300)
     parser.add_argument('--seed', type=int, default=12345)
     parser.add_argument('--explore-speed', type=float, default=0,
                         help='blocks a second the explore bots fly (default: the bots\' 22, as fast as chunks '
                              'come); a speed both servers keep up with makes the explore pass equal work')
     parser.add_argument('--gamerule', default='',
-                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: Horizon has "
+                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: Dusk has "
                              "no locator bar yet)")
     parser.add_argument('--entities', default='', metavar='ITEMS,CARTS,MOBS',
                         help='fill the level with this many dropped items, minecarts and chickens once the bots are in')
     parser.add_argument('--churn', default='', metavar='N,SECONDS',
-                        help='horizon only: N more bots that leave and rejoin (as new players) every SECONDS')
+                        help='dusk only: N more bots that leave and rejoin (as new players) every SECONDS')
     parser.add_argument('--slow', type=int, default=0, metavar='N',
-                        help='horizon only: N more bots that connect and never read what they are sent')
+                        help='dusk only: N more bots that connect and never read what they are sent')
     parser.add_argument('--hop', type=int, default=0, metavar='SECONDS',
-                        help='horizon only: every SECONDS half the bots go to the End and back')
+                        help='dusk only: every SECONDS half the bots go to the End and back')
     parser.add_argument('--spread', type=int, default=0, metavar='N',
                         help='once the bots are in, teleport them to random points (from --seed) in an N × N square '
                              'centred on the spawn: a server whose players are spread out')
@@ -1572,23 +1572,23 @@ def parse_args(argv=None):
     parser.add_argument('--out', type=Path, default=None, help='the report (JSON)')
     parser.add_argument('--nice', type=int, default=0, help='run the servers under nice -n N')
     parser.add_argument('--dab', action='store_true',
-                        help="turn Horizon's mob AI throttling on (server.toml [entities] dab); Horizon only")
+                        help="turn Dusk's mob AI throttling on (server.toml [entities] dab); Dusk only")
     parser.add_argument('--farm', type=int, default=0,
                         help='summon this many mobs ~100 blocks from the spawn, away from the bots (the DAB fixture)')
     parser.add_argument('--anticheat', action='store_true',
-                        help="turn Horizon's anticheat on (server.toml [anticheat]); its flags are counted")
+                        help="turn Dusk's anticheat on (server.toml [anticheat]); its flags are counted")
     parser.add_argument('--grid', type=int, default=os.environ.get('DUSK_BENCH_GRID', '0'), metavar='BLOCKS',
                         help='teleport bots to a grid this many blocks apart after warmup, then settle for 45 s')
     parser.add_argument('--grid-group', type=int, default=1, metavar='N', help='bots per grid location')
     parser.add_argument('--region-profile', action='store_true',
                         help='record detailed region phase CPU/wall clocks and deadline counters with --regions')
     parser.add_argument('--regions', nargs='?', const='on', default='off', choices=['on', 'off', 'alternate'],
-                        help="tick the world by regions (server.toml [regions] enabled); Horizon only. 'alternate' "
+                        help="tick the world by regions (server.toml [regions] enabled); Dusk only. 'alternate' "
                              'runs regions off and on, one after the other (the other way round every second '
                              '--repeat round). Use --grid 1024 to separate players')
     parser.add_argument('--world', type=Path, default=None, metavar='DIR',
                         help='a world folder (it holds level.dat): every run gets a fresh copy of it, deleted after the '
-                             'run; the original is never written. Horizon only')
+                             'run; the original is never written. Dusk only')
     parser.add_argument('--clone-players', action='store_true',
                         help="with --world: Bot0..BotN-1 get the saved data of the world's N most recently active "
                              'players (tools/world_players.py), to start where those players were')
@@ -1608,11 +1608,11 @@ def parse_args(argv=None):
                         help='a flat survival world, the bots walking on its ground and saying so in every move '
                              "(what the anticheat's ground check judges)")
     parser.add_argument('--bots-via', default='', help="a command prefix to run the bots elsewhere ('ssh host')")
-    parser.add_argument('--bots-bin', default='', help='horizon-bots (on the --bots-via machine)')
+    parser.add_argument('--bots-bin', default='', help='dusk-bots (on the --bots-via machine)')
     parser.add_argument('--connect', default='127.0.0.1', help='the address the bots reach the server at')
     parser.add_argument('--pumpkin', type=Path, default=None, help='the Pumpkin binary (--servers pumpkin)')
     parser.add_argument('--profile', nargs='?', const='', default=None, metavar='ARGS',
-                        help="record Horizon's measure window with horizon-report (ARGS: its flags, as "
+                        help="record Dusk's measure window with dusk-report (ARGS: its flags, as "
                              "--profile=--no-samples) and attach the run's record to the capture")
     parser.add_argument('--linger', type=int, default=0, metavar='SECONDS',
                         help='after the bots leave, measure the memory the server gives back for this long')
@@ -1652,7 +1652,7 @@ def main():
                         runs.append(result)
                         print(json.dumps(result), flush=True)
     report = {
-        'kind': 'horizon-server-benchmark',
+        'kind': 'dusk-server-benchmark',
         'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
         'machine': {'system': platform.system(), 'machine': platform.machine(), 'cpus': os.cpu_count()},
         'commit': subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip(),

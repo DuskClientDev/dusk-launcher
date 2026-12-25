@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare stationary 26.3 cauldron effects with Horizon's server entity ticks."""
+"""Compare stationary 26.3 cauldron effects with Dusk's server entity ticks."""
 import json
 import os
 from pathlib import Path
@@ -41,10 +41,10 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     report = work / 'report.json'
     report.unlink(missing_ok=True)
-    java = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
-    rust = lab.ROOT / 'crates/horizon-client/src'
+    java = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity'
+    rust = lab.ROOT / 'crates/dusk-client/src'
     sources = [Path(__file__), java / (ORACLE + '.java'), java / 'VanillaLavaCauldronItemOracle.java',
-               java / 'ParityData.java', lab.ROOT / 'Cargo.lock', lab.ROOT / 'crates/horizon-gameplay/src/minecarts.rs',
+               java / 'ParityData.java', lab.ROOT / 'Cargo.lock', lab.ROOT / 'crates/dusk-gameplay/src/minecarts.rs',
                *(rust / path for path in ('entities.rs', 'motion/fluids.rs', 'falling_block.rs', 'game/world/ordered_tick.rs',
                  'game/blocks/falling_blocks.rs', 'game/entities/boats/mod.rs', 'game/entities/minecarts.rs',
                  'game/entities/minecart_moves.rs', 'game/entities/minecarts/block_effects.rs',
@@ -56,20 +56,20 @@ def main():
     expected.unlink(missing_ok=True)
     actual.unlink(missing_ok=True)
     classes, cp, _ = harness.compile_oracle(work, ORACLE, jars, libraries, lock['minecraft']['java_major'])
-    with tempfile.TemporaryDirectory(prefix='horizon-cauldron-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='dusk-cauldron-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         env.update(DUSK_TEST_RESOURCES=str(lab.RESOURCES.resolve()), DUSK_CAULDRON_OUTPUT=str(actual))
         with (work / 'java.log').open('w') as log:
             subprocess.run(['java', '-Xmx1g', '-Djava.awt.headless=true', '-Duser.home=' + scratch,
-                            '-cp', str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.' + ORACLE,
+                            '-cp', str(classes) + os.pathsep + cp, 'dev.dusklab.parity.' + ORACLE,
                             inputs, expected], cwd=scratch, env=env, stdout=log, stderr=subprocess.STDOUT,
                            check=True, timeout=120)
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', '--no-run',
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib', '--no-run',
                             '--message-format=json'], work, 'compile-rust', timeout=1200)
         messages = (json.loads(line) for line in (work / 'compile-rust.log').read_text().splitlines()
                     if line.startswith('{'))
         binary, = [m['executable'] for m in messages if m.get('executable') and
-                   m['target']['name'] == 'horizon_client' and m['profile']['test']]
+                   m['target']['name'] == 'dusk_client' and m['profile']['test']]
         with (work / 'rust.log').open('w') as log:
             subprocess.run([binary, FIXTURE, '--ignored', '--exact', '--nocapture'], cwd=scratch, env=env,
                            stdout=log, stderr=subprocess.STDOUT, check=True, timeout=300)

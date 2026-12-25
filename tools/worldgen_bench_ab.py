@@ -88,16 +88,16 @@ def default_resources():
 
 def box_resources_rel():
     """Resources path on the box, relative to $HOME (derived from pinned version)."""
-    return f".local/horizon-client/{lab_module().VERSION}"
+    return f".local/dusk-client/{lab_module().VERSION}"
 
 # bench name -> (cargo package, needs game resources, oracle kind)
 PROFILES = {
-    "chunkgen_bench": ("horizon-world", True, "snapshot-sha256"),
-    "deco_order_bench": ("horizon-world", False, "none"),
-    "palette_bench": ("horizon-world", False, "none"),
-    "region_write_bench": ("horizon-world", False, "bench-sha256"),
-    "gen_light_bench": ("horizon-client-lib", True, "bench-checksum"),
-    "perlin_volume_bench": ("horizon-core", False, "none"),
+    "chunkgen_bench": ("dusk-world", True, "snapshot-sha256"),
+    "deco_order_bench": ("dusk-world", False, "none"),
+    "palette_bench": ("dusk-world", False, "none"),
+    "region_write_bench": ("dusk-world", False, "bench-sha256"),
+    "gen_light_bench": ("dusk-client-lib", True, "bench-checksum"),
+    "perlin_volume_bench": ("dusk-core", False, "none"),
 }
 
 

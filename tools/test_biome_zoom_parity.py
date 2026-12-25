@@ -41,9 +41,9 @@ def main():
     report_path=build/"report.json";report_path.unlink(missing_ok=True)
     if args.prepare:lab.prepare()
     lock,jars,libraries=base.verify_artifacts()
-    oracle=lab.ROOT/"mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBiomeZoomOracle.java"
-    sources=[oracle,Path(__file__),lab.ROOT/"tools/test_worldgen_parity.py",lab.ROOT/"tools/test_rust_parity.py",lab.ROOT/"tools/lab.py",lab.ROOT/"Cargo.toml",lab.ROOT/"Cargo.lock",lab.ROOT/"crates/horizon-core/Cargo.toml",lab.ROOT/"crates/horizon-world/Cargo.toml",
-             *sorted((lab.ROOT/"crates/horizon-core/src").rglob("*.rs")),*sorted((lab.ROOT/"crates/horizon-world/src").rglob("*.rs")),lab.ROOT/"crates/horizon-core/examples/biome_zoom_fixture.rs"]
+    oracle=lab.ROOT/"mods/dusk/src/test/java/dev/dusklab/parity/VanillaBiomeZoomOracle.java"
+    sources=[oracle,Path(__file__),lab.ROOT/"tools/test_worldgen_parity.py",lab.ROOT/"tools/test_rust_parity.py",lab.ROOT/"tools/lab.py",lab.ROOT/"Cargo.toml",lab.ROOT/"Cargo.lock",lab.ROOT/"crates/dusk-core/Cargo.toml",lab.ROOT/"crates/dusk-world/Cargo.toml",
+             *sorted((lab.ROOT/"crates/dusk-core/src").rglob("*.rs")),*sorted((lab.ROOT/"crates/dusk-world/src").rglob("*.rs")),lab.ROOT/"crates/dusk-core/examples/biome_zoom_fixture.rs"]
     tested_sources=base.source_hashes(sources)
     fixtures=list(corpus());inputs=build/"inputs.txt";inputs.write_text("\n".join(fixtures)+"\n",encoding="utf-8")
     fixture_paths=[inputs];tested_fixtures=base.source_hashes(fixture_paths);classes=build/"classes";classes.mkdir(exist_ok=True)
@@ -51,7 +51,7 @@ def main():
         with (build/(name+".log")).open("w",encoding="utf-8") as log:base.run(list(map(str,command)),stdout=log,stderr=subprocess.STDOUT)
     dependency_path=os.pathsep.join(map(str,libraries))
     run(["javac","--release",lock["minecraft"]["java_major"],"-proc:none","-cp",str(jars["server"])+os.pathsep+dependency_path,"-d",classes,oracle],"compile-java")
-    run(["cargo","build","--profile","fast","-p","horizon-core","--example","biome_zoom_fixture"],"compile-rust")
+    run(["cargo","build","--profile","fast","-p","dusk-core","--example","biome_zoom_fixture"],"compile-rust")
     metadata=json.loads(subprocess.check_output(["cargo","metadata","--no-deps","--format-version","1"],cwd=lab.ROOT,text=True))
     binary=Path(metadata["target_directory"])/"fast/examples"/("biome_zoom_fixture.exe" if os.name=="nt" else "biome_zoom_fixture")
     run([binary,build],"rust")
@@ -67,7 +67,7 @@ def main():
         (build/f"{side}.txt").unlink(missing_ok=True)  # the layout before: the reference beside the work files
         folder=oracle_folders.folder(build/f"oracle-{side}",*fixture_paths,call=(classes,jar,side))
         reference=folder/f"{side}.txt"
-        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.horizonlab.parity.VanillaBiomeZoomOracle",side,folder],side)
+        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.dusklab.parity.VanillaBiomeZoomOracle",side,folder],side)
         matched=base.compare(reference,build/"rust.txt")
         references.append({"side":side,"jar_sha256":lab.digest(jar,"sha256"),"output_sha256":lab.digest(reference,"sha256"),"matched_output_lines":matched})
         print(f"{side}: {matched:,} biome-zoom output lines match Rust",flush=True)

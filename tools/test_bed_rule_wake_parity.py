@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Compare vanilla `Player.tick`'s bed-rule wake with Horizon's host sleep tick.
+"""Compare vanilla `Player.tick`'s bed-rule wake with Dusk's host sleep tick.
 
 The Java oracle (the sleeper mode of `VanillaPlayerTickOracle`) ticks a shipped
 `Player` in bed at sleep counter 10 under a constant `BedRule`: a standing bed
 whose rule refuses, a missing bed at refusal time, and a standing bed whose
 rule allows. It prints whether the player still sleeps and the sleep counter
-after the tick. Horizon runs the same three setups through the host's own
+after the tick. Dusk runs the same three setups through the host's own
 `tick_sleep` and prints the same words. Vanilla's dawn night-skip, hurt/death
 wakes and the guest sleep tick are outside this comparison.
 """
@@ -46,10 +46,10 @@ def main():
         'tools/oracle_harness.py',
         'tools/test_rust_parity.py',
         'tools/lab.py',
-        'crates/horizon-client/src/game.rs',
-        'crates/horizon-client/src/game/blocks/beds.rs',
-        'crates/horizon-client/src/game/native_hooks/player_bed_leave.rs',
-        f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java')]
+        'crates/dusk-client/src/game.rs',
+        'crates/dusk-client/src/game/blocks/beds.rs',
+        'crates/dusk-client/src/game/native_hooks/player_bed_leave.rs',
+        f'mods/dusk/src/test/java/dev/dusklab/parity/{ORACLE}.java')]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
@@ -57,16 +57,16 @@ def main():
                      [build / 'world-edge.json', build / 'tick-counts.json', build / 'java.json'], 'java')
     env = lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve(),
                        DUSK_BED_RULE_WAKE_OUTPUT=run)
-    harness.run_logged(['cargo', 'test', '--locked', '--profile', 'fast', '-p', 'horizon-client', '--lib',
+    harness.run_logged(['cargo', 'test', '--locked', '--profile', 'fast', '-p', 'dusk-client', '--lib',
                         TEST, '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     if not run.is_file():
         raise AssertionError(f'the Rust probe wrote no trace: {build / "rust.log"}')
     vanilla = json.loads((build / 'java.json').read_text())
     rust = json.loads(run.read_text())
     if len(vanilla) != CASES or len(rust) != CASES:
-        raise AssertionError(f'{CASES} sleep cases expected: vanilla {vanilla}; Horizon {rust}')
+        raise AssertionError(f'{CASES} sleep cases expected: vanilla {vanilla}; Dusk {rust}')
     if rust != vanilla:
-        raise AssertionError(f'the bed-rule wake differs: vanilla {vanilla}; Horizon {rust}')
+        raise AssertionError(f'the bed-rule wake differs: vanilla {vanilla}; Dusk {rust}')
     base.ensure_sources_unchanged(sources, hashes)
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], cases=len(vanilla),

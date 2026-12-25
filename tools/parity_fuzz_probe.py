@@ -103,7 +103,7 @@ def complete(found):
                     and isinstance(group.get('seeds'), list) and all(type(seed) is int for seed in group['seeds'])
                     and isinstance(group.get('where'), list) and group['where']
                     # One seed's place: the seed, its command, and (what `cluster` reads) its differences, each
-                    # a named field with vanilla's value and Horizon's. The values are of any kind: text of a tag,
+                    # a named field with vanilla's value and Dusk's. The values are of any kind: text of a tag,
                     # nothing where one engine has no such field, two lists' lengths, a witness's results.
                     and all(isinstance(where, list) and where and type(where[0]) is int
                             and (len(where) < 3 or isinstance(where[2], list)
@@ -211,12 +211,12 @@ def cluster(signature, where):
     kind = 'value'
     first = where[2][0] if len(where) > 2 and where[2] and isinstance(where[2][0], list) else None
     if first and len(first) > 2:
-        field, vanilla, horizon = first[:3]
+        field, vanilla, dusk = first[:3]
         number = re.compile(r'(-?[\d.]+?)(?:\.0)?[bsLfd]?')
-        if vanilla is None or horizon is None:
-            kind = 'only horizon' if vanilla is None else 'only vanilla'
-        elif (isinstance(vanilla, str) and isinstance(horizon, str) and number.fullmatch(vanilla)
-              and number.fullmatch(horizon) and number.fullmatch(vanilla)[1] == number.fullmatch(horizon)[1]):
+        if vanilla is None or dusk is None:
+            kind = 'only dusk' if vanilla is None else 'only vanilla'
+        elif (isinstance(vanilla, str) and isinstance(dusk, str) and number.fullmatch(vanilla)
+              and number.fullmatch(dusk) and number.fullmatch(vanilla)[1] == number.fullmatch(dusk)[1]):
             kind = 'tag type'
     field = re.sub(r'[\[(]\d+[\])]', '[]', str(field))
     return f'{family}|{subject}|{field}|{kind}'
@@ -279,7 +279,7 @@ def main():
     run_slices.add_argument('--slices', type=int, default=8)
     run_slices.add_argument('--shrink-rounds', type=int, default=0)
     run_slices.add_argument('--ordinary', action='store_true')
-    run_slices.add_argument('--binary', type=Path, required=True, help='the built Horizon game')
+    run_slices.add_argument('--binary', type=Path, required=True, help='the built Dusk game')
     run_slices.add_argument('--out', type=Path, required=True)
     run_slices.add_argument('--limit', type=int, default=4200, help='seconds before a slice is stopped')
     args = parser.parse_args()
@@ -288,7 +288,7 @@ def main():
     merged = merge(args.logs)
     print(json.dumps({'totals': merged['totals'], 'counted': merged['counted'], 'lost': merged['lost'],
                       'distinct': len(merged['groups'])}))
-    print('clusters (family, step, field, how it differs): seeds, then one seed with its command, vanilla, Horizon')
+    print('clusters (family, step, field, how it differs): seeds, then one seed with its command, vanilla, Dusk')
     for key, members in merged['clusters'].items():
         print(f'{len(members):5d}  {key}  seeds {sorted({m[0] for m in members})[:6]}')
         print(f'         {json.dumps(members[0])[:400]}')

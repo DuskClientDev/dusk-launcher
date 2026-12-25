@@ -32,24 +32,24 @@ def main():
         path.unlink(missing_ok=True)
     sources = [Path(__file__), *(lab.ROOT / path for path in (
         'tools/oracle_harness.py', 'tools/test_rust_parity.py', 'tools/lab.py',
-        'crates/horizon-client/src/game/network/remote/tick.rs',
-        'crates/horizon-client/src/game/network/remote/movement_input_tests.rs',
-        'crates/horizon-client/src/game/network/remote/player_state.rs',
-        'crates/horizon-client/src/game/blocks/piston_push.rs', 'crates/horizon-client/src/motion.rs',
-        'crates/horizon-world/src/entity_move.rs', 'crates/horizon-world/src/piston_movement.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPlayerTickOracle.java',
-        f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java'))]
+        'crates/dusk-client/src/game/network/remote/tick.rs',
+        'crates/dusk-client/src/game/network/remote/movement_input_tests.rs',
+        'crates/dusk-client/src/game/network/remote/player_state.rs',
+        'crates/dusk-client/src/game/blocks/piston_push.rs', 'crates/dusk-client/src/motion.rs',
+        'crates/dusk-world/src/entity_move.rs', 'crates/dusk-world/src/piston_movement.rs',
+        'mods/dusk/src/test/java/dev/dusklab/parity/VanillaPlayerTickOracle.java',
+        f'mods/dusk/src/test/java/dev/dusklab/parity/{ORACLE}.java'))]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, ORACLE, [java], 'java')
     env = lab.game_env(DUSK_TEST_RESOURCES=os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES),
                        DUSK_PLAYER_PISTON_TRACE=rust)
-    harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+    harness.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                         TEST, '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     expected, actual = json.loads(java.read_text()), json.loads(rust.read_text())
     if len(expected) != 4 or actual != expected:
-        raise AssertionError(f'player piston reports: vanilla {expected}; Horizon {actual}')
+        raise AssertionError(f'player piston reports: vanilla {expected}; Dusk {actual}')
     base.ensure_sources_unchanged(sources, hashes)
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'], cases=len(actual),
                                 sources_sha256=hashes, client_jar_sha256=lab.digest(jars['client'], 'sha256'),

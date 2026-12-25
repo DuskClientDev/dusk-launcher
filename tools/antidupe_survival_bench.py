@@ -1,4 +1,4 @@
-"""Run matched survival-bot workloads on a local headless Horizon build.
+"""Run matched survival-bot workloads on a local headless Dusk build.
 
 Each invocation retains its worlds, raw tick samples, RSS, logs and bot
 reports in a new scratch directory. It binds only to loopback.
@@ -225,7 +225,7 @@ def arm(args, root, world, name):
     game = root / name
     game.mkdir()
     shutil.copytree(world, game / "world")
-    ledger = game / "world" / "horizon-antidupe"
+    ledger = game / "world" / "dusk-antidupe"
     server_port = port()
     properties(game, server_port, args.bots, args.seed, ARMS[name])
     report = game / "bot-report.json"

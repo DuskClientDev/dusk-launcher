@@ -2,7 +2,7 @@
 """Give load-test bots the saved data of a world copy's N most recently active players.
 
 A server benchmark on a copy of a real world is only fair when the bots stand where players stood, in the same
-dimensions, with the same inventories: `horizon-bots` log in offline as Bot0, Bot1... and the server loads
+dimensions, with the same inventories: `dusk-bots` log in offline as Bot0, Bot1... and the server loads
 `players/data/<offline uuid>.dat` for each. This copies the saved data (position, dimension, inventory,
 advancements, statistics) of the N players whose files changed last (the most recently active) to the bots' own
 offline UUIDs, in a COPY of the world:

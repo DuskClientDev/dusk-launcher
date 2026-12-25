@@ -30,7 +30,7 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPortalPersistenceOracle.java'
+    source = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaPortalPersistenceOracle.java'
     reference = build / 'reference.json'
     dependency_path = os.pathsep.join(map(str, [jars['server'], *libraries]))
     def run(command, name, env=None):
@@ -40,7 +40,7 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
          '-cp', dependency_path, '-d', classes, source], 'compile-java')
     run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependency_path,
-         'dev.horizonlab.parity.VanillaPortalPersistenceOracle', reference], 'java')
+         'dev.dusklab.parity.VanillaPortalPersistenceOracle', reference], 'java')
     observed = json.loads(reference.read_text())
     if len(observed['contact']) != 5 or any(len(row) != 4 for row in observed['contact']):
         raise SystemExit('actual vanilla reference shape failed')
@@ -53,7 +53,7 @@ def main():
     env = lab.game_env(inherited, DUSK_TELEMETRY_URL="off", DUSK_TEST_RESOURCES=args.resources.resolve(strict=True),
                        DUSK_PORTAL_REFERENCE=reference.resolve(),
                        DUSK_PORTAL_REPORT=(build / 'native.json').resolve())
-    run(['cargo', 'test', '-p', 'horizon-client', '--lib', '--no-run',
+    run(['cargo', 'test', '-p', 'dusk-client', '--lib', '--no-run',
          '--message-format=json'], 'build-native', env)
     records = (json.loads(line) for line in (build / 'build-native.log').read_text(encoding='utf-8').splitlines()
                if line.startswith('{'))
@@ -61,7 +61,7 @@ def main():
                    and row.get('executable') and row.get('profile', {}).get('test')]
     if len(executables) != 1:
         raise SystemExit(f'expected one production test binary, got {executables}')
-    with tempfile.TemporaryDirectory(prefix='horizon-portal-cooldown-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='dusk-portal-cooldown-') as scratch:
         with (build / 'native.log').open('w', encoding='utf-8') as log:
             subprocess.run([executables[0], TEST, '--ignored', '--exact', '--nocapture'],
                            cwd=scratch, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)

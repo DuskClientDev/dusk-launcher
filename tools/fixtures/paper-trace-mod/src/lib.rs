@@ -49,7 +49,7 @@ fn record(name: &str, fields: serde_json::Value, cancelled: bool) {
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Mod {
     fn server_tick(&self, host: &mut dyn ServerHost, e: &mut mod_api::ServerTickEvent<'_>) {
         if !matches!(e.phase, mod_api::ServerTickPhase::ServerTickStart { .. }) {

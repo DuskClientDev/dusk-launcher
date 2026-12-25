@@ -173,9 +173,9 @@ def main():
     if args.compare:
         compare(*args.compare)
         return
-    ctl = lab.binary(Path(args.build).resolve(), "horizon-ctl")
+    ctl = lab.binary(Path(args.build).resolve(), "dusk-ctl")
     if not ctl.exists():
-        sys.exit(f"{ctl} missing: cargo build --release -p horizon-game -p horizon-ctl --bins")
+        sys.exit(f"{ctl} missing: cargo build --release -p dusk-game -p dusk-ctl --bins")
     cwd = ROOT / ".local/graphics-bench"
     shutil.rmtree(cwd / "saves" / WORLD, ignore_errors=True)
     cwd.mkdir(parents=True, exist_ok=True)

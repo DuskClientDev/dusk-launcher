@@ -6,7 +6,7 @@ LargeFireball, causing entity a player, isReflectedFireball) takes 1000
 damage; every other hit goes through isInvulnerableTo, and a ghast is fire
 immune, so ownerless fireballs and player small fireballs alike are refused.
 The corpus runs on both integrated servers (the command-exec oracle and
-Horizon's command-script fixture, player named Player on both). Check the
+Dusk's command-script fixture, player named Player on both). Check the
 ghast's health or death after direct impacts, splash damage and explicit
 sources whose `from` entity need not be the projectile's saved owner.
 

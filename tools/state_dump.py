@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Shared state dump: run one small deterministic scene on vanilla and Horizon and diff their per-tick dumps
+"""Shared state dump: run one small deterministic scene on vanilla and Dusk and diff their per-tick dumps
 (docs/shared-state-dump.md), or diff two dumps: `state_dump.py diff A.jsonl B.jsonl [--strict]`,
-`state_dump.py run --binary <state-digest horizon-client> --out OUT [--ticks N]`. Not a parity harness:
+`state_dump.py run --binary <state-digest dusk-client> --out OUT [--ticks N]`. Not a parity harness:
 run by hand, like tools/parity_fuzz.py."""
 import argparse
 import json
@@ -84,7 +84,7 @@ def entity_key(entity):
 
 
 def diff_tick(a, b, strict):
-    """Field-level differences between two dumps of one tick, as (path, vanilla, horizon)."""
+    """Field-level differences between two dumps of one tick, as (path, vanilla, dusk)."""
     out = []
     for field in sorted(set(a) | set(b)):
         if field in ('entities', 'block_entities', 'scheduled_ticks', 'dimension', 'tick'):
@@ -281,7 +281,7 @@ def setup_commands():
 
 
 def dump_agent_jar(work, lock, jars, libraries):
-    parity = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+    parity = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity'
     sources = [parity / 'StateDumpAgent.java', parity / 'StateDump.java']
     classes = Path(work) / 'state-dump-agent'
     shutil.rmtree(classes, ignore_errors=True)
@@ -289,7 +289,7 @@ def dump_agent_jar(work, lock, jars, libraries):
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-cp', classpath, '-d', str(classes), *map(str, sources)], check=True)
     jar = Path(work) / 'state-dump-agent.jar'
-    manifest = 'Manifest-Version: 1.0\r\nPremain-Class: dev.horizonlab.parity.StateDumpAgent\r\n\r\n'
+    manifest = 'Manifest-Version: 1.0\r\nPremain-Class: dev.dusklab.parity.StateDumpAgent\r\n\r\n'
     with zipfile.ZipFile(jar, 'w') as archive:
         archive.writestr(zipfile.ZipInfo('META-INF/MANIFEST.MF', seed_agent.STAMP), manifest)
         for path in sorted(classes.rglob('*.class')):
@@ -429,31 +429,31 @@ def run_scene(binary, resources, out, ticks):
     finally:
         vanilla.stop()
 
-    # horizon, on its dedicated server with the state-digest feature's dump
-    horizon_dir = out / 'horizon'
-    prepare_dir(horizon_dir)
+    # dusk, on its dedicated server with the state-digest feature's dump
+    dusk_dir = out / 'dusk'
+    prepare_dir(dusk_dir)
     home = out / 'home'
-    horizon_dump = (out / 'horizon.jsonl').resolve()
-    env = lab.game_env(DUSK_HOME=home / 'horizon-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
+    dusk_dump = (out / 'dusk.jsonl').resolve()
+    env = lab.game_env(DUSK_HOME=home / 'dusk-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
                        XDG_DATA_HOME=home / 'xdg-data', XDG_CONFIG_HOME=home / 'xdg-config',
-                       DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(horizon_dump), DISPLAY=':99')
-    horizon = Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'], horizon_dir, env)
+                       DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(dusk_dump), DISPLAY=':99')
+    dusk = Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'], dusk_dir, env)
     try:
-        horizon.wait_for('Done (')
-        horizon.freeze()
-        horizon_before = horizon.game_time()
-        horizon.run([f'digest-sync {SYNC[0]} {SYNC[1]} {SYNC[2]}'] + setup_commands())
+        dusk.wait_for('Done (')
+        dusk.freeze()
+        dusk_before = dusk.game_time()
+        dusk.run([f'digest-sync {SYNC[0]} {SYNC[1]} {SYNC[2]}'] + setup_commands())
         time.sleep(0.3)
-        horizon.step(ticks)
-        wait_for_ticks(horizon, horizon_before, ticks, 'horizon')
+        dusk.step(ticks)
+        wait_for_ticks(dusk, dusk_before, ticks, 'dusk')
     finally:
-        horizon.stop()
-    for name, dump in (('vanilla', vanilla_dump), ('horizon', horizon_dump)):
+        dusk.stop()
+    for name, dump in (('vanilla', vanilla_dump), ('dusk', dusk_dump)):
         if not dump.exists() or dump.stat().st_size == 0:
             raise SystemExit(f'{name} wrote no dump at {dump}')
     # The frozen game time each side's setup ran at: the alignment bases for the diff. When the
     # freeze took effect differs by a tick between engines, so absolute game times are not comparable.
-    return vanilla_dump, horizon_dump, vanilla_before, horizon_before
+    return vanilla_dump, dusk_dump, vanilla_before, dusk_before
 
 
 def main():
@@ -468,7 +468,7 @@ def main():
     diff_parser.add_argument('--base-a', type=int, default=0, help='rebase A ticks (and tick triggers) by this')
     diff_parser.add_argument('--base-b', type=int, default=0, help='rebase B ticks (and tick triggers) by this')
     run_parser = sub.add_parser('run', help='run the scene on both engines and diff')
-    run_parser.add_argument('--binary', type=Path, required=True, help='horizon-client built with --features state-digest')
+    run_parser.add_argument('--binary', type=Path, required=True, help='dusk-client built with --features state-digest')
     run_parser.add_argument('--resources', type=Path, default=lab.RESOURCES)
     run_parser.add_argument('--out', type=Path, default=lab.LOCAL / 'state-dump')
     run_parser.add_argument('--ticks', type=int, default=20)
@@ -476,11 +476,11 @@ def main():
     args = parser.parse_args()
     if args.command == 'diff':
         return run_diff(args.a, args.b, args.dimension, args.strict, args.base_a, args.base_b)
-    vanilla_dump, horizon_dump, vanilla_base, horizon_base = run_scene(
+    vanilla_dump, dusk_dump, vanilla_base, dusk_base = run_scene(
         args.binary, args.resources, args.out, args.ticks)
     print(f'vanilla dump: {vanilla_dump} (base tick {vanilla_base})')
-    print(f'horizon dump: {horizon_dump} (base tick {horizon_base})')
-    return run_diff(vanilla_dump, horizon_dump, [], args.strict, vanilla_base, horizon_base,
+    print(f'dusk dump: {dusk_dump} (base tick {dusk_base})')
+    return run_diff(vanilla_dump, dusk_dump, [], args.strict, vanilla_base, dusk_base,
                     window=args.ticks)
 
 

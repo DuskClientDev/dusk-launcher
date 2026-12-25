@@ -94,7 +94,7 @@ def corpus(facts, placement):
 
     for field, values in {
         "base_block": [None, "missing", {"id": "oak_log", "properties": {"axis": "invalid"}}],
-        "replaceable_blocks": [None, [], "stone", "#minecraft:large_icicle_replaceable", "#horizon:missing"],
+        "replaceable_blocks": [None, [], "stone", "#minecraft:large_icicle_replaceable", "#dusk:missing"],
         "column_radius": [None, 0, 17, {"type": "uniform", "min_inclusive": 1, "max_inclusive": 17}],
         "height_scale": [None, -0.1, 20.1],
         "max_column_radius_to_cave_height_ratio": [None, 0.09, 1.01],

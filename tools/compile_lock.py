@@ -49,7 +49,7 @@ file with a multi-slot job: the compiles running at once never exceed the larges
 `priority` and `waiting` stay shared, so the admission order above is unchanged: a pull request job is admitted
 only while no priority job is here, and gives a slot back when a priority job waits. The bound is per role as
 before, and every wait still fails open. Measured 2026-12-15 on a 16-core Linux box (standing in for the Mac's
-CPUs), 8 concurrent `cargo check -p horizon-core` workers in separate target dirs through this lock: wall
+CPUs), 8 concurrent `cargo check -p dusk-core` workers in separate target dirs through this lock: wall
 31.6 s at 1 slot, 22.6 s at 2 and 16.7 s at 3 (every interleaved pair faster, beyond the within-config spread),
 at peak summed cargo+rustc RSS 1.9 / 3.9 / 5.5 GB respectively, roughly 1.9 GB per concurrent compile of that
 crate. The default stays 1: a large crate's single compile already fills the cores (cargo's own -j, and
@@ -77,14 +77,14 @@ import sys
 import threading
 import time
 
-LOCK_DIR = "/Users/Shared/horizon-compile-lock"
+LOCK_DIR = "/Users/Shared/dusk-compile-lock"
 # Each role's longest wait, in seconds: for a priority role, all of a job's waits together (BUDGET_FILE); for a pull
 # request, all waits of one Turn (a prebuild's first and those after giving the turn back). parity-main 20 min of its
 # job's 360; a Mac build job 60 (Mac build legs 180, exporters 150, the launcher's Mac leg on main 90); a pull
 # request's parity job 60 per prebuild of its 240 (the frame_identity step is a second prebuild).
 WAIT = {"main": 20 * 60, "build": 60 * 60, "pr": 60 * 60}
 PRIORITY = {"main", "build"}
-BUDGET_FILE = "horizon-compile-lock-waited"  # under RUNNER_TEMP: the seconds this job's priority waits took
+BUDGET_FILE = "dusk-compile-lock-waited"  # under RUNNER_TEMP: the seconds this job's priority waits took
 BUDGET_MAX = 16  # bytes a budget record may have
 PROBE_TIMEOUT = 5.0  # seconds a ps listing of a process group may take
 HURRIED_KILL_WAIT = 2.0  # seconds a hurried group stop waits after SIGKILL, its probes included

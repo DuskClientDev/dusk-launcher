@@ -46,13 +46,13 @@ def vanilla():
         lock['minecraft']['java_major'])
     return subprocess.check_output([
         'java', '-cp', str(classes) + os.pathsep + dependencies,
-        'dev.horizonlab.parity.VanillaChunkEntityOrderOracle'], text=True)
+        'dev.dusklab.parity.VanillaChunkEntityOrderOracle'], text=True)
 
 
 def engine():
     resources = os.environ.get('DUSK_TEST_RESOURCES') or str(lab.RESOURCES)
     return subprocess.check_output([
-        'cargo', 'test', '-p', 'horizon-client', '--lib', TEST,
+        'cargo', 'test', '-p', 'dusk-client', '--lib', TEST,
         '--', '--ignored', '--exact', f'game::persist::lookup_order_tests::{TEST}',
         '--nocapture'],
         cwd=lab.ROOT, text=True, env={**os.environ, 'DUSK_TEST_RESOURCES': resources})

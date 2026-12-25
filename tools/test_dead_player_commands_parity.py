@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Commands run by a dead player and commands that select one, on a dedicated server, against vanilla's.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and Dusk's (`dusk-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, with Alice an operator in survival. LocatorBarClient (a player made of vanilla's protocol
 code) runs /kill on itself and stays on the death screen. A dead player keeps its connection and its `ServerPlayer`:
 it still sends commands, and its commands still run as it (`CommandSourceStack.getEntity`). Whether a selector finds
@@ -11,7 +11,7 @@ world-limited `@a[distance=..]` and an entity UUID look in the level, which no l
 LivingEntity.tickDeath removed it at its twentieth tick.
 
 A few ticks after her death, while her body lies there, Alice asks the forms whose answer changes with its removal;
-after the removal she asks every form, then respawns. Her chat replies to those questions are compared exactly. The kill's own step is not compared: Horizon
+after the removal she asks every form, then respawns. Her chat replies to those questions are compared exactly. The kill's own step is not compared: Dusk
 applies a player's death on the player's next tick, after the command's feedback, and vanilla inside the command.
 """
 import hashlib
@@ -47,7 +47,7 @@ PROBES = ([f'cmd Alice execute if entity {test}' for test, _ in FORMS]
           + [f'cmd Alice experience query {who} levels' for who in ('@s', '@p', '@r', 'Alice')]
           # The dead sender's own source: where it runs.
           + ['cmd Alice data get entity @s Pos', 'cmd Alice data get entity @s Dimension'])
-# While the body lies there, only the forms whose answer changes with its removal are asked: in one run Horizon took
+# While the body lies there, only the forms whose answer changes with its removal are asked: in one run Dusk took
 # about a tick for each of a batch of commands, so more of them could reach past the twentieth tick.
 BODY_PROBES = ['cmd Alice execute if entity @a[distance=..5]', f'cmd Alice execute if entity {ALICE}',
                'cmd Alice data get entity @s Health', 'cmd Alice data get entity Alice Health']

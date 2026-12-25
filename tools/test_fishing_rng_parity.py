@@ -30,7 +30,7 @@ def prepare_reference(work):
     for path in (reference, casts):
         path.unlink(missing_ok=True)
     env = lab.game_env(
-        JAVA_TOOL_OPTIONS=os.environ.get("JAVA_TOOL_OPTIONS", "") + " -Dhorizon.fishingReference=true",
+        JAVA_TOOL_OPTIONS=os.environ.get("JAVA_TOOL_OPTIONS", "") + " -Ddusk.fishingReference=true",
         DUSK_HOME=work / "home",
         DUSK_LAUNCHER_HOME=work / "launcher",
         XDG_DATA_HOME=work / "data",
@@ -104,7 +104,7 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="fishing-rng-", dir=lab.LOCAL))
     java_options = os.environ.get("JAVA_TOOL_OPTIONS", "")
     env = lab.game_env(
-        JAVA_TOOL_OPTIONS=java_options + " -Dhorizon.fishingReference=true",
+        JAVA_TOOL_OPTIONS=java_options + " -Ddusk.fishingReference=true",
         CARGO_TARGET_DIR=str(lab.cargo_target()),
         DUSK_FISHING_TICK_REFERENCE=str(work / "rust-fishing-ticks.json"),
         DUSK_FISHING_BOBBING_REFERENCE=str(work / "rust-fishing-bobbing.json"),
@@ -113,9 +113,9 @@ def main():
         XDG_DATA_HOME=str(work / "data"),
         XDG_CONFIG_HOME=str(work / "config"),
     )
-    subprocess.run(fast_bins.command("horizon-client"),
+    subprocess.run(fast_bins.command("dusk-client"),
                    cwd=lab.ROOT, env=env, check=True)
-    binary = lab.cargo_target() / "fast" / ("horizon-client.exe" if os.name == "nt" else "horizon-client")
+    binary = lab.cargo_target() / "fast" / ("dusk-client.exe" if os.name == "nt" else "dusk-client")
     subprocess.run([sys.executable, str(Path(__file__).resolve()), "--cast-effects-only",
                     "--binary", str(binary), "--work-dir", str(work / "cast-effects")],
                    cwd=lab.ROOT, check=True)
@@ -129,7 +129,7 @@ def main():
     if reference != actual:
         for expected, got in zip(reference, actual):
             if expected != got:
-                raise SystemExit(f"fishing tick differs: vanilla {expected}; Horizon {got}")
+                raise SystemExit(f"fishing tick differs: vanilla {expected}; Dusk {got}")
         raise SystemExit(f"fishing tick record count differs: {len(reference)} vs {len(actual)}")
     expected_bobbing = json.loads((work / "fishing-bobbing-reference.json").read_text())
     actual_bobbing = json.loads((work / "rust-fishing-bobbing.json").read_text())
@@ -143,16 +143,16 @@ def main():
                 raise SystemExit(f"fishing ground case differs: {expected}; {actual}")
             for field in ("position", "motion"):
                 if len(actual[field]) != 3 or any(not abs(a - b) <= 1e-12 for a, b in zip(expected[field], actual[field])):
-                    raise SystemExit(f"fishing ground differs: vanilla {expected}; Horizon {actual}")
+                    raise SystemExit(f"fishing ground differs: vanilla {expected}; Dusk {actual}")
         elif expected != actual:
-            raise SystemExit(f"fishing bobbing differs: vanilla {expected}; Horizon {actual}")
+            raise SystemExit(f"fishing bobbing differs: vanilla {expected}; Dusk {actual}")
     fallback = work / "fallback"
     fallback_env = env.copy()
     fallback_env.pop("DUSK_FISHING_TICK_REFERENCE", None)
     fallback_env.pop("DUSK_FISHING_BOBBING_REFERENCE", None)
     fallback_env["DUSK_FISHING_FALLBACK_REFERENCE"] = str(fallback / "rust-fishing-fallback.json")
     fallback_env["DUSK_FISHING_FALLBACK_FIXTURE"] = "1"
-    fallback_env["JAVA_TOOL_OPTIONS"] = java_options + " -Dhorizon.fishingFallback=true"
+    fallback_env["JAVA_TOOL_OPTIONS"] = java_options + " -Ddusk.fishingFallback=true"
     subprocess.run([sys.executable, str(lab.ROOT / "tools/test_command_exec_parity.py"),
                     "--only", "scoreboard", "--allow-gaps", "--binary", str(binary), "--work-dir", str(fallback)],
                    cwd=lab.ROOT, env=fallback_env, check=True)
@@ -163,12 +163,12 @@ def main():
     if expected != actual:
         for reference_row, actual_row in zip(expected, actual):
             if reference_row != actual_row:
-                raise SystemExit(f"fishing fallback differs: vanilla {reference_row}; Horizon {actual_row}")
+                raise SystemExit(f"fishing fallback differs: vanilla {reference_row}; Dusk {actual_row}")
         raise SystemExit(f"fishing fallback record count differs: {len(expected)} vs {len(actual)}")
     env["DUSK_FISHING_RESOURCES"] = str(lab.RESOURCES)
     env["DUSK_FISHING_REFERENCE"] = str(work / "fishing-reference.json")
     env["DUSK_FISHING_CAST_REFERENCE"] = str(work / "fishing-casts-reference.json")
-    subprocess.run(["cargo", "test", "-p", "horizon-client", "--lib",
+    subprocess.run(["cargo", "test", "-p", "dusk-client", "--lib",
                     "game::fishing::tests::fishing_retrieve_reference", "--", "--exact", "--ignored"],
                    cwd=lab.ROOT, env=env, check=True)
     print("fishing: ground prediction, bobbing, seeded catch timers, loot and XP match vanilla")

@@ -3,6 +3,6 @@
  "kind": "known-failing",
  "name": "save_roundtrip",
  "harness": "save_roundtrip",
- "reason": "#18133: level.dat gains fml and horizon keys",
+ "reason": "#18133: level.dat gains fml and dusk keys",
  "contributing": null
 }

@@ -5,7 +5,7 @@ per connection. A tick counts preceding ClientTickEnd packets, not wall time.
 Each chain starts at 32 zero bytes. Integers in the chain are big endian.
 Only the small, typed packets below retain field bytes. Everything else is
 compared by SHA-256; diagnostics never print payloads. See also the writer
-in horizon-protocol/src/fixture.rs. Never publish fixture captures.
+in dusk-protocol/src/fixture.rs. Never publish fixture captures.
 """
 import hashlib
 import itertools

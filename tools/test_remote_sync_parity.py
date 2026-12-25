@@ -1,4 +1,4 @@
-"""Compare a connected Horizon window with 26.3 before server corrections arrive.
+"""Compare a connected Dusk window with 26.3 before server corrections arrive.
 
 The Java fixture runs screen close, merchant and combiner menus, mining, the
 post-placement bucket choice and death removal. The Rust probe also feeds the
@@ -28,8 +28,8 @@ def main():
     for path in (report, vanilla, rust):
         path.unlink(missing_ok=True)
     sources = [Path(__file__).resolve(), lab.ROOT / 'tools/oracle_harness.py',
-               lab.ROOT / f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java']
-    sources.extend(lab.ROOT / 'crates/horizon-client/src' / name for name in (
+               lab.ROOT / f'mods/dusk/src/test/java/dev/dusklab/parity/{ORACLE}.java']
+    sources.extend(lab.ROOT / 'crates/dusk-client/src' / name for name in (
         'menu.rs', 'menu/crafting_take.rs', 'motion.rs', 'game/blocks/stations.rs',
         'game/blocks/stations/draw.rs', 'game/network/remote_stations.rs', 'game/interface/play_keys.rs',
         'game/interface/debug_options.rs', 'game/items/hand.rs', 'game/items/use_hand.rs',
@@ -43,12 +43,12 @@ def main():
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, ORACLE, [vanilla], 'java')
     env = lab.game_env(DUSK_TEST_RESOURCES=lab.RESOURCES.resolve(), DUSK_REMOTE_SYNC_TRACE=rust)
-    harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+    harness.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                         TEST, '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     expected = json.loads(vanilla.read_text())
     actual = json.loads(rust.read_text())
     if expected != actual:
-        raise AssertionError(f'client sync differs: vanilla {expected}; Horizon {actual}')
+        raise AssertionError(f'client sync differs: vanilla {expected}; Dusk {actual}')
     base.ensure_sources_unchanged(sources, hashes)
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'],
                                 sources_sha256=hashes, client_jar_sha256=lab.digest(jars['client'], 'sha256'),

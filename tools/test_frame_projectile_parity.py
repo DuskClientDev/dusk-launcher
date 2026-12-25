@@ -197,9 +197,9 @@ def ops():
     # centres are blockY+0.5. Read presence only, after a few ticks.
     # (tag, variant, blockY, centreY, stays)
     # The 2-tall cases sit where both engines agree on stay/discard: their
-    # loaded centres differ by a block (vanilla blockY+2, Horizon blockY+1 —
+    # loaded centres differ by a block (vanilla blockY+2, Dusk blockY+1 —
     # a pre-existing load-convention difference for even heights; placed
-    # paintings agree). At blockY=-129 both stay (Horizon centre exactly on
+    # paintings agree). At blockY=-129 both stay (Dusk centre exactly on
     # the line), at -131 both discard.
     below_paintings = [
         ('bw_above', 'kebab', -128, -127.5, 1),

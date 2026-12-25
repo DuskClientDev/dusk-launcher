@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""RNG tape: record a vanilla session's random draws as a tape, replay the tape into Horizon, and
+"""RNG tape: record a vanilla session's random draws as a tape, replay the tape into Dusk, and
 name the first divergent draw (docs/rng-tape.md).
 
 The tape is derived from a vanilla shared-state dump (tools/state_dump.py): each tick's segment
 for a source holds the generator state at both tick ends and the number of primitive LCG steps
 between them, which fixes every draw value in between (a legacy draw is its step's 48-bit state
 shifted). `derive DUMP --base N --out TAPE` writes a tape; `check TAPE DUMP --base N` verifies a
-Horizon dump against one offline; `run --binary B --out OUT` records the tape from vanilla, then
-replays it into a state-digest Horizon dedicated server (`rng-tape-load`, while frozen after the
+Dusk dump against one offline; `run --binary B --out OUT` records the tape from vanilla, then
+replays it into a state-digest Dusk dedicated server (`rng-tape-load`, while frozen after the
 setup) and reports the replay result and the state diff. Not a parity harness: run by hand, like
 tools/state_dump.py.
 """
@@ -164,27 +164,27 @@ def divergence(segment, actual, cum_before):
     actual_steps = lcg_steps(segment['from']['state'], actual['state'], 1_000_000)
     expected = segment['steps']
     if actual_steps is None:
-        return (f"draw index unknown: horizon state {actual['state']:012x} is unreachable from the segment start "
+        return (f"draw index unknown: dusk state {actual['state']:012x} is unreachable from the segment start "
                 f"{segment['from']['state']:012x} (a reseed, or a stream the tape does not cover)")
     def index(within):
         return f'unknown cumulative (within-tick draw {within})' if cum_before is None else str(cum_before + within)
 
     if expected is not None and actual_steps < expected:
-        return f'first divergent draw index {index(actual_steps)}: horizon drew {actual_steps} of the {expected} primitive steps taped for this tick'
+        return f'first divergent draw index {index(actual_steps)}: dusk drew {actual_steps} of the {expected} primitive steps taped for this tick'
     if expected is not None and actual_steps > expected:
-        return f'first divergent draw index {index(expected)}: the tape has {expected} primitive steps this tick, horizon drew {actual_steps}'
+        return f'first divergent draw index {index(expected)}: the tape has {expected} primitive steps this tick, dusk drew {actual_steps}'
     if actual['state'] == segment['to']['state']:
         return (f"the LCG state matches after {actual_steps} steps; the cached gaussian differs "
-                f"(taped {segment['to'].get('cached_gaussian_bits')}, horizon {actual.get('cached_gaussian_bits')})")
+                f"(taped {segment['to'].get('cached_gaussian_bits')}, dusk {actual.get('cached_gaussian_bits')})")
     reseeded_note = '; this segment is reseeded, so its taped step count is unknown' if expected is None else ''
-    return (f'first divergent draw index {index(actual_steps)}: horizon state after {actual_steps} primitive steps '
-            f"differs from the taped end state (taped {segment['to']['state']:012x}, horizon {actual['state']:012x}){reseeded_note}")
+    return (f'first divergent draw index {index(actual_steps)}: dusk state after {actual_steps} primitive steps '
+            f"differs from the taped end state (taped {segment['to']['state']:012x}, dusk {actual['state']:012x}){reseeded_note}")
 
 
 def check_tape(tape_path, dump_path, base_tick):
-    """Verify a Horizon dump against a tape offline. Returns (clean, first mismatch line or None,
+    """Verify a Dusk dump against a tape offline. Returns (clean, first mismatch line or None,
     counts). The replay in the server resyncs per tick, so this offline check is the stricter
-    no-resync comparison: it names the first segment whose end state horizon did not reach."""
+    no-resync comparison: it names the first segment whose end state dusk did not reach."""
     dimension, segments = load_tape(tape_path)
     lines = state_dump.load_dump(dump_path, base_tick)
     mismatches = []
@@ -203,10 +203,10 @@ def check_tape(tape_path, dump_path, base_tick):
                 if name == source:
                     actual = legacy_state(random)
                     if actual is None:
-                        unavailable.append(f'tick={tick} source={source} horizon keeps no legacy random for it')
+                        unavailable.append(f'tick={tick} source={source} dusk keeps no legacy random for it')
                     break
         if row is None:
-            unavailable.append(f'tick={tick} source={source} no horizon dump line at this tick')
+            unavailable.append(f'tick={tick} source={source} no dusk dump line at this tick')
         elif actual is not None and actual != segment['to']:
             steps = segment['steps']
             cum[source] = None if before is None or steps is None else before + steps
@@ -215,11 +215,11 @@ def check_tape(tape_path, dump_path, base_tick):
                               + divergence(segment, actual, before))
             continue
         elif actual is None and row is not None and all(name != source for name, _, _ in sources_of(row)):
-            unavailable.append(f'tick={tick} source={source} taped segment cannot be served: horizon holds no such source this tick')
+            unavailable.append(f'tick={tick} source={source} taped segment cannot be served: dusk holds no such source this tick')
         cum[source] = None if before is None or segment['steps'] is None else before + segment['steps']
         if segment['from'] is None:
             cum[source] = 0
-    # Horizon sources with no segment at the tick they appear: coverage is per (tick, source),
+    # Dusk sources with no segment at the tick they appear: coverage is per (tick, source),
     # not per source -- a source taped at ticks 0 and 2 is still untaped at tick 1 (startup rows
     # before tick 0 precede the tape and are not coverage either way).
     seen_untaped = set()
@@ -229,7 +229,7 @@ def check_tape(tape_path, dump_path, base_tick):
         for name, _kind, _random in sources_of(row):
             if (tick, name) not in segments and name not in seen_untaped:
                 seen_untaped.add(name)
-                unavailable.append(f'tick={tick} source={name} horizon source has no tape segment at this tick: its draws are untaped')
+                unavailable.append(f'tick={tick} source={name} dusk source has no tape segment at this tick: its draws are untaped')
     clean = not mismatches and not unavailable
     if mismatches:
         print(f'first mismatch: {mismatches[0]}')
@@ -240,7 +240,7 @@ def check_tape(tape_path, dump_path, base_tick):
     return clean, (mismatches[0] if mismatches else None), (len(mismatches), len(unavailable))
 
 
-# ---- running the scene: record on vanilla, replay on horizon (tools/state_dump.py's scene,
+# ---- running the scene: record on vanilla, replay on dusk (tools/state_dump.py's scene,
 # narrowed to draws: the dispenser fires from its redstone block, the chicken ticks) ----
 
 SETUP = [
@@ -297,35 +297,35 @@ def run_scene(binary, resources, out, ticks, max_steps, strict):
     write_tape(derive(vanilla_dump, vanilla_before, max_steps), tape_path)
     print(f'vanilla dump: {vanilla_dump} (base tick {vanilla_before})')
 
-    horizon_dir = out / 'horizon'
-    state_dump.prepare_dir(horizon_dir)
+    dusk_dir = out / 'dusk'
+    state_dump.prepare_dir(dusk_dir)
     home = out / 'home'
-    horizon_dump = (out / 'horizon.jsonl').resolve()
+    dusk_dump = (out / 'dusk.jsonl').resolve()
     report_path = (out / 'rng-tape-report.txt').resolve()
-    env = lab.game_env(DUSK_HOME=home / 'horizon-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
+    env = lab.game_env(DUSK_HOME=home / 'dusk-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
                        XDG_DATA_HOME=home / 'xdg-data', XDG_CONFIG_HOME=home / 'xdg-config',
-                       DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(horizon_dump),
+                       DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(dusk_dump),
                        DUSK_RNG_TAPE=str(tape_path), DUSK_RNG_TAPE_REPORT=str(report_path),
                        DISPLAY=':99')
-    horizon = state_dump.Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'],
-                                horizon_dir, env)
+    dusk = state_dump.Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'],
+                                dusk_dir, env)
     try:
-        horizon.wait_for('Done (')
-        horizon.freeze()
-        horizon_before = horizon.game_time()
-        horizon.run([f'digest-sync {state_dump.SYNC[0]} {state_dump.SYNC[1]} {state_dump.SYNC[2]}'] + SETUP)
-        horizon.run_checked(['rng-tape-load'], 'rng-tape done', 'rng-tape-load was not accepted')
-        horizon.step(ticks)
-        state_dump.wait_for_ticks(horizon, horizon_before, ticks, 'horizon')
+        dusk.wait_for('Done (')
+        dusk.freeze()
+        dusk_before = dusk.game_time()
+        dusk.run([f'digest-sync {state_dump.SYNC[0]} {state_dump.SYNC[1]} {state_dump.SYNC[2]}'] + SETUP)
+        dusk.run_checked(['rng-tape-load'], 'rng-tape done', 'rng-tape-load was not accepted')
+        dusk.step(ticks)
+        state_dump.wait_for_ticks(dusk, dusk_before, ticks, 'dusk')
     finally:
-        horizon.stop()
+        dusk.stop()
     if not report_path.exists():
-        raise SystemExit(f'horizon wrote no tape report at {report_path} (see {horizon.log_path})')
+        raise SystemExit(f'dusk wrote no tape report at {report_path} (see {dusk.log_path})')
     report = report_path.read_text(encoding='utf-8')
     print(f'replay report ({report_path}):\n{report}', end='' if report.endswith('\n') else '\n')
-    print(f'horizon dump: {horizon_dump} (base tick {horizon_before})')
+    print(f'dusk dump: {dusk_dump} (base tick {dusk_before})')
     # Only the replayed window counts: startup rows rebased before tick 0 precede rng-tape-load.
-    diff = state_dump.run_diff(vanilla_dump, horizon_dump, [], strict, vanilla_before, horizon_before,
+    diff = state_dump.run_diff(vanilla_dump, dusk_dump, [], strict, vanilla_before, dusk_before,
                                window=ticks)
     clean = 'result=clean' in report.splitlines()
     if clean and diff == 0:
@@ -347,12 +347,12 @@ def main():
                                help='most primitive draws searched per segment before it counts as reseeded')
     derive_parser.add_argument('--allow-unsupported', action='store_true',
                                help='tape around non-legacy randoms and record them in the header')
-    check_parser = sub.add_parser('check', help='verify a horizon dump against a tape, offline')
+    check_parser = sub.add_parser('check', help='verify a dusk dump against a tape, offline')
     check_parser.add_argument('tape', type=Path)
     check_parser.add_argument('dump', type=Path)
-    check_parser.add_argument('--base', type=int, default=0, help='the horizon dump tick at which its setup ended')
-    run_parser = sub.add_parser('run', help='record the tape from vanilla and replay it into horizon')
-    run_parser.add_argument('--binary', type=Path, required=True, help='horizon-client built with --features state-digest')
+    check_parser.add_argument('--base', type=int, default=0, help='the dusk dump tick at which its setup ended')
+    run_parser = sub.add_parser('run', help='record the tape from vanilla and replay it into dusk')
+    run_parser.add_argument('--binary', type=Path, required=True, help='dusk-client built with --features state-digest')
     run_parser.add_argument('--resources', type=Path, default=lab.RESOURCES)
     run_parser.add_argument('--out', type=Path, default=lab.LOCAL / 'rng-tape')
     run_parser.add_argument('--ticks', type=int, default=20)

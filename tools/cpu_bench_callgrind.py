@@ -11,11 +11,11 @@ and an optional ``--checksum-regex`` extraction is compared across sides as
 the identical-output oracle.
 
     # compare base vs worktree (deco_order_bench is built for this):
-    python3 tools/cpu_bench_callgrind.py -p horizon-world \\
+    python3 tools/cpu_bench_callgrind.py -p dusk-world \\
         --example deco_order_bench -- 16 32
 
     # profile one build, print total Ir + top self-Ir functions:
-    python3 tools/cpu_bench_callgrind.py --single -p horizon-client-lib \\
+    python3 tools/cpu_bench_callgrind.py --single -p dusk-client-lib \\
         --example gen_light_bench --copy-resources-from <lab.RESOURCES> \\
         -- {RESOURCES} --seed 1234 --radius 2 --threads 1
 
@@ -23,7 +23,7 @@ the identical-output oracle.
     python3 tools/cpu_bench_callgrind.py --profile-all --box-id <kept box id>
 
 ``--profile-all`` presets (small inputs, shared target dir on the box so the
-three horizon-client examples build incrementally after the first):
+three dusk-client examples build incrementally after the first):
 gen_light_bench (radius 2, 1 thread), chunk_load_bench (radius 2, 1 round,
 1 mesh thread), model_library_bench (full root load -- no smaller input
 exists), pack_load_bench (--scale 1, self-generated files).
@@ -47,7 +47,7 @@ import cpu_bench_compare as cbc  # noqa: E402
 PROFILE_PRESETS = [
     {
         "name": "gen_light_bench",
-        "package": "horizon-client-lib",
+        "package": "dusk-client-lib",
         "example": "gen_light_bench",
         "bench_args": ["{RESOURCES}", "--seed", "1234", "--radius", "2",
                        "--threads", "1", "--repeat", "1"],
@@ -55,7 +55,7 @@ PROFILE_PRESETS = [
     },
     {
         "name": "chunk_load_bench",
-        "package": "horizon-client-lib",
+        "package": "dusk-client-lib",
         "example": "chunk_load_bench",
         "bench_args": ["{RESOURCES}", "--seed", "1234", "--radius", "2",
                        "--rounds", "1", "--threads", "1", "--mesh-threads", "1"],
@@ -63,14 +63,14 @@ PROFILE_PRESETS = [
     },
     {
         "name": "model_library_bench",
-        "package": "horizon-client-lib",
+        "package": "dusk-client-lib",
         "example": "model_library_bench",
         "bench_args": ["{RESOURCES}"],
         "resources": True,
     },
     {
         "name": "pack_load_bench",
-        "package": "horizon-client-render",
+        "package": "dusk-client-render",
         "example": "pack_load_bench",
         "bench_args": ["--scale", "1"],
         "resources": False,
@@ -154,7 +154,7 @@ CHECKOUT="$1"
 RUN_ID={_q(cfg['run_id'])}
 RUN_DIR="$HOME/cpu-bench/$RUN_ID"
 BASE_REF={_q(cfg.get('base_ref') or '')}
-PKG={_q('horizon-client')}
+PKG={_q('dusk-client')}
 EXAMPLE={_q('gen_light_bench')}
 PROFILE={_q(cfg['profile'])}
 EXTRA_CARGO={_q('')}
@@ -374,7 +374,7 @@ def parse_args(argv=None):
     p.add_argument("--extra-cargo-arg", action="append", default=[])
     p.add_argument("--bench-timeout", type=int, default=1800)
     p.add_argument("--valgrind-main-stacksize", type=int, default=268435456,
-                   help="bytes; Horizon benches overflow valgrind's default 16MiB main stack")
+                   help="bytes; Dusk benches overflow valgrind's default 16MiB main stack")
     p.add_argument("--checksum-regex", help="regex with (?P<value>...) on bench stdout (oracle)")
     p.add_argument("--debuginfo", action="store_true",
                    help="build with debuginfo (default off: valgrind often fails to read the testbox/mold-linked debug info and falls back to raw addresses; the symbol table still gives function names)")

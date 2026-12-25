@@ -19,7 +19,7 @@ def main():
     rust.unlink(missing_ok=True)
     harness.java_run(build, classes, dependencies, oracle, [client], 'client')
     example = 'firework_sound_probe'
-    harness.run_logged(['cargo', 'build', '--locked', '-p', 'horizon-client-render',
+    harness.run_logged(['cargo', 'build', '--locked', '-p', 'dusk-client-render',
                         '--features', 'audio', '--example', example],
                        build, 'compile-rust', timeout=1800)
     harness.run_logged([lab.binary(lab.cargo_target() / 'debug/examples', example), rust], build, 'rust')

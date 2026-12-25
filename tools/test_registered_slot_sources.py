@@ -29,7 +29,7 @@ def main():
     resources = args.resources.resolve()
     assert binary.is_file() and resources.is_dir()
     assert shutil.disk_usage(root).free > 5 * 1024**3, '5 GiB engine guard'
-    work = Path(tempfile.mkdtemp(prefix='horizon-registered-slot-sources-'))
+    work = Path(tempfile.mkdtemp(prefix='dusk-registered-slot-sources-'))
     fixture = root / 'tools/fixtures/registered_slot_sources'
     env = game_environment(os.environ, work)
     # The test reads its pack and program from the repository's fixture folder.

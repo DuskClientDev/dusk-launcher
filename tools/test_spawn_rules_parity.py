@@ -3,7 +3,7 @@
 
 Java (VanillaSpawnRulesOracle) runs SpawnPlacements.isSpawnPositionOk and
 checkSpawnRules on a stand-in ServerLevel holding one column of blocks with
-uniform light; Rust (spawn_rules_fixture) runs horizon_client::mobs::spawn_rules
+uniform light; Rust (spawn_rules_fixture) runs dusk_client::mobs::spawn_rules
 on the same column. Every mob type is tried on surfaces, caves, water, lava,
 the nether and the end, dangerous blocks, light levels, thunder, difficulty,
 biomes, slime chunks, nearby players and several spawn reasons; each case
@@ -24,7 +24,7 @@ except ImportError:
     import lab
     import test_rust_parity as base
 
-# Living types that are not Horizon mob types or not mobs at all.
+# Living types that are not Dusk mob types or not mobs at all.
 SKIPPED = {'player', 'mannequin', 'armor_stand', 'ender_dragon', 'giant', 'copper_golem'}
 
 SCENARIOS = {
@@ -209,9 +209,9 @@ def main():
     resources = lab.RESOURCES
     entity_types = json.loads((resources / 'entity-types.json').read_text())
     types = sorted(t for t, v in entity_types.items() if 'attributes' in v and t.split(':')[1] not in SKIPPED)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSpawnRulesOracle.java'
-    sources = [oracle, Path(__file__), lab.ROOT / 'crates/horizon-client/examples/probe/spawn_rules_fixture.rs',
-               lab.ROOT / 'crates/horizon-client/src/mobs/spawn_rules.rs']
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaSpawnRulesOracle.java'
+    sources = [oracle, Path(__file__), lab.ROOT / 'crates/dusk-client/examples/probe/spawn_rules_fixture.rs',
+               lab.ROOT / 'crates/dusk-client/src/mobs/spawn_rules.rs']
     tested = base.source_hashes(sources)
     inputs = build / 'inputs.txt'
     cases = corpus(types)
@@ -226,11 +226,11 @@ def main():
     def run(command, name):
         with (build / (name + '.log')).open('w', encoding='utf-8') as log:
             base.run(list(map(str, command)), stdout=log, stderr=subprocess.STDOUT)
-    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/horizon/src/test/java'),
+    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/dusk/src/test/java'),
          '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
     run(['java', '-Xmx2G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-         'dev.horizonlab.parity.VanillaSpawnRulesOracle', inputs, build / 'server.txt'], 'server')
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe'], 'compile-rust')
+         'dev.dusklab.parity.VanillaSpawnRulesOracle', inputs, build / 'server.txt'], 'server')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'dusk-client-lib', '--example', 'client_probe'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
     binary = Path(metadata['target_directory']) / 'fast/examples/client_probe'
     run([binary, 'spawn_rules_fixture', resources, inputs, build / 'rust.txt'], 'rust')

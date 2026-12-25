@@ -115,7 +115,7 @@ def main():
     parser.add_argument('--detail', type=int, default=4)
     args = parser.parse_args()
     lock, jars, _ = base.verify_artifacts()
-    resources = lab.LOCAL / 'horizon-client' / lock['minecraft']['version']
+    resources = lab.LOCAL / 'dusk-client' / lock['minecraft']['version']
     work = lab.LOCAL / 'screen-build-parity'
     work.mkdir(parents=True, exist_ok=True)
     chosen = cases()
@@ -126,20 +126,20 @@ def main():
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
-    java_root = lab.ROOT / 'mods/horizon/src/test/java'
+    java_root = lab.ROOT / 'mods/dusk/src/test/java'
     run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-sourcepath', str(java_root),
          '-nowarn', '-cp', dependencies, '-d', str(classes),
-         str(java_root / 'dev/horizonlab/parity/VanillaScreenBuildOracle.java')])
+         str(java_root / 'dev/dusklab/parity/VanillaScreenBuildOracle.java')])
     run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.horizonlab.parity.VanillaScreenBuildOracle', str(work / 'cases.jsonl'), str(work / 'native.jsonl')])
-    run([*fast_bins.command('horizon-client'), '-q'], cwd=lab.ROOT,
+         'dev.dusklab.parity.VanillaScreenBuildOracle', str(work / 'cases.jsonl'), str(work / 'native.jsonl')])
+    run([*fast_bins.command('dusk-client'), '-q'], cwd=lab.ROOT,
         env={**os.environ, 'CARGO_BUILD_JOBS': os.environ.get('CARGO_BUILD_JOBS', '3')})
-    executable = lab.cargo_target() / ('fast/horizon-client.exe' if os.name == 'nt' else 'fast/horizon-client')
+    executable = lab.cargo_target() / ('fast/dusk-client.exe' if os.name == 'nt' else 'fast/dusk-client')
     with tempfile.TemporaryDirectory(prefix='game-', dir=work) as game_dir:
         done = run_game([str(executable), '--resources', str(resources), '--game-dir', game_dir], cwd=work,
                         env=lab.game_env(DUSK_SCREEN_BUILD_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.jsonl"}'))
         if done.returncode:
-            sys.exit(f'horizon-client fixture failed with exit code {done.returncode}')
+            sys.exit(f'dusk-client fixture failed with exit code {done.returncode}')
     native = [json.loads(line) for line in (work / 'native.jsonl').read_text().splitlines()]
     rust = [json.loads(line) for line in (work / 'rust.jsonl').read_text().splitlines()]
     assert len(native) == len(rust) == len(chosen), (len(native), len(rust), len(chosen))
@@ -171,13 +171,13 @@ def main():
             differing = [i for i, (x, y) in enumerate(zip(a['hits'], b['hits'])) if x != y]
             bad.append((case, 'hits', [a['hits'][i] for i in differing],
                         [b['hits'][i] for i in differing]))
-    for case, key, vanilla, horizon in bad[:args.detail]:
+    for case, key, vanilla, dusk in bad[:args.detail]:
         labels = f'{case["kind"]}'
         if 'rows' in case:
             labels += f' rows {case["rows"]} book {case["book"]}'
         print(f'{labels} {case["window"]} scale {case["scale"]}: {key}')
         print('  vanilla', vanilla)
-        print('  horizon', horizon)
+        print('  dusk', dusk)
     print(f'{len(chosen) - len(bad) - errors}/{len(chosen)} cases match ({errors} errors)')
     raise SystemExit(1 if bad or errors else 0)
 

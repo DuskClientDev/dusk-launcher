@@ -8,7 +8,7 @@ weighing as much as their event) and resolves seeded `SimpleSoundInstance`s:
 `resolveAndSelectSound`, `getVolume`, `getPitch`, `Sound.getAttenuationDistance`,
 the stream/preload/type fields and the instance random's next draw. An event
 that is not registered, or has nothing to play, resolves to no sound
-(`sound=none`). Horizon's `SoundRegistry` + `SoundEngine::resolve` replay the
+(`sound=none`). Dusk's `SoundRegistry` + `SoundEngine::resolve` replay the
 same inputs.
 """
 import json
@@ -32,7 +32,7 @@ def fixtures():
         seeds = [0, 1, -1, 42] + [rng.getrandbits(64) - (1 << 63) for _ in range(max(4, 2 * count))]
         for seed in seeds:
             lines.append(f'{event} {seed} {h.bits(rng.choice(volumes))} {h.bits(rng.choice(pitches))}')
-    for event in ['minecraft:intentionally_empty', 'minecraft:empty', 'minecraft:not.a.sound', 'horizon:missing', 'block.stone.break', 'music.game']:
+    for event in ['minecraft:intentionally_empty', 'minecraft:empty', 'minecraft:not.a.sound', 'dusk:missing', 'block.stone.break', 'music.game']:
         for seed in [0, 7, -99]:
             lines.append(f'{event} {seed} {h.bits(1.0)} {h.bits(1.0)}')
     return lines

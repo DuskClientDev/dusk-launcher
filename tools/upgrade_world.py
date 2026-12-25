@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upgrade a world saved by an older Minecraft version to the 26.3 DataVersion.
 
-Horizon reads chunks only at the current DataVersion and has not ported the
+Dusk reads chunks only at the current DataVersion and has not ported the
 DataFixerUpper chain. This runs vanilla's own upgrader (`server.jar --forceUpgrade
 --eraseCache`) on a copy of the world, so every fix vanilla applies (chunk, entity, POI,
 level.dat, player and data/*.dat files) is applied exactly. The original is kept.
@@ -24,7 +24,7 @@ SERVER = lab.GAME / 'jars' / 'server.jar'
 
 
 def is_native_store_dir(store):
-    """Whether a chunks.horizon folder holds native records. An empty one holds none: it may
+    """Whether a chunks.dusk folder holds native records. An empty one holds none: it may
     be an Anvil dimension named like a store that has not saved yet."""
     if not store.is_dir():
         return True
@@ -35,15 +35,15 @@ def is_native_store_dir(store):
 
 
 def uses_native_storage(source):
-    if (source / 'level.horizon.dat').exists() or any(
-        (root / 'chunks.horizon').exists()
+    if (source / 'level.dusk.dat').exists() or any(
+        (root / 'chunks.dusk').exists()
         for root in (source, source / 'DIM-1', source / 'DIM1')
     ):
         return True
-    for store in (source / 'dimensions').rglob('chunks.horizon'):
+    for store in (source / 'dimensions').rglob('chunks.dusk'):
         parents = store.relative_to(source).parts[:-1]
         if len(parents) < 3 or any(
-            name == 'chunks.horizon.backup'
+            name == 'chunks.dusk.backup'
             or name.startswith('.chunk-convert-staging-') for name in parents[3:]
         ):
             continue
@@ -60,7 +60,7 @@ def main():
     if journal.exists() or journal.is_symlink():
         sys.exit(f'{source} has an unfinished chunk storage conversion; finish it before running vanilla')
     if uses_native_storage(source):
-        sys.exit(f'{source} uses native Horizon chunk storage; vanilla cannot upgrade it')
+        sys.exit(f'{source} uses native Dusk chunk storage; vanilla cannot upgrade it')
     if not (source / 'level.dat').is_file():
         sys.exit(f'{source} is not a world (no level.dat)')
     if dest.exists():

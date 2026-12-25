@@ -4,7 +4,7 @@
 #
 #   warm up (or reuse --box-id) ONE Blacksmith testbox
 #   -> optionally rsync prepared game files once to the box's
-#      ~/.local/horizon-client/<version>/ (outside the synced checkout)
+#      ~/.local/dusk-client/<version>/ (outside the synced checkout)
 #   -> delegate the whole job to an existing driver, telling it to reuse
 #      that box (--box-id / --box) and skip its own data sync
 #   -> stop the box only if this script warmed it (and the driver did not
@@ -63,7 +63,7 @@ Options:
                                 palette_bench, region_write_bench,
                                 deco_order_bench, perlin_volume_bench)
   --example-cmd CMD             chunkload only: cargo-run command template;
-                                {resources} = box ~/.local/horizon-client/<ver>,
+                                {resources} = box ~/.local/dusk-client/<ver>,
                                 {out} = per-run JSON output path
   --mode wall|callgrind|both    worldgen instr mode (default wall)
   --instr none|callgrind|cachegrind
@@ -77,9 +77,9 @@ Options:
                                 driver runs (drivers are told to skip theirs)
   --data-dir DIR                source prepared files only (default:
                                 $DUSK_TEST_RESOURCES else
-                                ~/Documents/horizon/.local/horizon-client/<pinned version>);
+                                ~/Documents/dusk/.local/dusk-client/<pinned version>);
                                 the box destination is always
-                                ~/.local/horizon-client/<pinned version> from
+                                ~/.local/dusk-client/<pinned version> from
                                 research-lock.json, whatever DIR is named
   --out-dir DIR                 results dir (driver default if omitted);
                                 chunkload retries need a FRESH dir (the driver
@@ -197,16 +197,16 @@ if [ "$WITH_DATA" = 1 ]; then
   # The remote destination is the pinned Minecraft version from
   # research-lock.json (the same source lab.VERSION reads), never the
   # basename of the source dir: both drivers look under
-  # horizon-client/<pinned version>/, so a differently-named source dir
+  # dusk-client/<pinned version>/, so a differently-named source dir
   # copied elsewhere would silently go unused. DATA_DIR is source only.
   DATA_VER="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["minecraft"]["version"])' "$ROOT/research-lock.json")" \
     || die "cannot read minecraft.version from research-lock.json"
   case "$DATA_VER" in *[!A-Za-z0-9._-]*|""|"."|"..") die "implausible pinned minecraft version: $DATA_VER" ;; esac
-  DATA_DIR="${DATA_DIR:-${DUSK_TEST_RESOURCES:-$HOME/Documents/horizon/.local/horizon-client/$DATA_VER}}"
+  DATA_DIR="${DATA_DIR:-${DUSK_TEST_RESOURCES:-$HOME/Documents/dusk/.local/dusk-client/$DATA_VER}}"
   [ -d "$DATA_DIR" ] || die "--with-data but data dir missing: $DATA_DIR"
-  "${SSH[@]}" "mkdir -p ~/.local/horizon-client/$DATA_VER" || die "cannot create box data dir"
-  log "rsyncing prepared game files $DATA_DIR -> box ~/.local/horizon-client/$DATA_VER (outside the synced checkout)"
-  rsync -aL -e "$RSYNC_SSH" "$DATA_DIR/" "$HOST:.local/horizon-client/$DATA_VER/" \
+  "${SSH[@]}" "mkdir -p ~/.local/dusk-client/$DATA_VER" || die "cannot create box data dir"
+  log "rsyncing prepared game files $DATA_DIR -> box ~/.local/dusk-client/$DATA_VER (outside the synced checkout)"
+  rsync -aL -e "$RSYNC_SSH" "$DATA_DIR/" "$HOST:.local/dusk-client/$DATA_VER/" \
     || die "data rsync failed"
 fi
 

@@ -24,11 +24,11 @@ oozing effect run their fuse out: `SulfurCube.tickFuse` at zero drops the lead, 
 `tnt_explodes` on), runs `triggerOnDeathMobEffects(KILLED)` (oozing: two size-2 slimes) and discards,
 in that order. `fuseon` runs with explosions on, `fuseoff` with `tnt_explodes` off; both read the
 cube's fuse and presence per tick, then the dropped lead item and the slimes. The slime reads are
-at the discard tick itself: in the command driver Horizon's `fuseon` slimes are gone by the next
+at the discard tick itself: in the command driver Dusk's `fuseon` slimes are gone by the next
 tick (they are present in game fixtures and in `fuseoff` mode — an unexplained driver-only
 divergence, recorded here rather than hidden; the lead reads continue past it).
 Holder `Health` rows are `rand-` rows (reported, not compared: the blast's damage roll, ~75 with
-explosions on, 100 with them off). No `HurtTime` row: Horizon's queued-event delivery lands after
+explosions on, 100 with them off). No `HurtTime` row: Dusk's queued-event delivery lands after
 the pig's tick, so its `HurtTime` reads one tick behind vanilla's mid-tick blast — a delivery-phase
 difference, not a cleanup one.
 """

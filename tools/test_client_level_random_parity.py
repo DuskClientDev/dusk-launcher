@@ -30,24 +30,24 @@ def main():
     sources = [lab.ROOT / path for path in (
         'tools/test_client_level_random_parity.py', 'tools/oracle_harness.py', 'tools/lab.py',
         'tools/test_model_baking_parity.py', 'tools/test_rust_parity.py',
-        f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSoundRig.java',
-        'crates/horizon-client/src/game.rs',
-        'crates/horizon-client/src/game/blocks/level_access.rs',
-        'crates/horizon-client/src/game/native_hooks/level_world.rs',
-        'crates/horizon-client/src/game/modding/mod_api_host.rs',
-        'crates/horizon-client/src/game/interface/level_sounds.rs',
-        'crates/horizon-client/src/game/network/remote/level_sound_tests.rs',
-        'crates/horizon-client-render/src/audio.rs', 'crates/horizon-client-render/src/sound_engine.rs',
-        'crates/horizon-client-render/src/sound_events.rs', 'crates/horizon-core/src/random.rs',
-        'crates/horizon-mod-vocab/src/backend.rs')]
+        f'mods/dusk/src/test/java/dev/dusklab/parity/{ORACLE}.java',
+        'mods/dusk/src/test/java/dev/dusklab/parity/VanillaSoundRig.java',
+        'crates/dusk-client/src/game.rs',
+        'crates/dusk-client/src/game/blocks/level_access.rs',
+        'crates/dusk-client/src/game/native_hooks/level_world.rs',
+        'crates/dusk-client/src/game/modding/mod_api_host.rs',
+        'crates/dusk-client/src/game/interface/level_sounds.rs',
+        'crates/dusk-client/src/game/network/remote/level_sound_tests.rs',
+        'crates/dusk-client-render/src/audio.rs', 'crates/dusk-client-render/src/sound_engine.rs',
+        'crates/dusk-client-render/src/sound_events.rs', 'crates/dusk-core/src/random.rs',
+        'crates/dusk-mod-vocab/src/backend.rs')]
     hashes = h.base.source_hashes(sources)
     classes, deps, _ = h.compile_oracle(build, ORACLE, {'client': client}, baking.client_libraries(),
                                         lock['minecraft']['java_major'])
     h.java_run(build, classes, deps, ORACLE, [java], 'java')
     env = lab.game_env(DUSK_TEST_RESOURCES=os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES),
                        DUSK_CLIENT_LEVEL_RANDOM_TRACE=rust)
-    h.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', TEST,
+    h.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib', TEST,
                   '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     matched = h.compare(java, rust, 8)
     h.base.ensure_sources_unchanged(sources, hashes)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Differential scenario fuzzer: generated command scripts run in vanilla and Horizon, compared exactly (#12498).
+"""Differential scenario fuzzer: generated command scripts run in vanilla and Dusk, compared exactly (#12498).
 
 Each scenario comes from a seed: an area far from the player, forceloaded; a setup and an actor (summon with NBT,
 a block entity with NBT, a dispenser, a drop, an explosion, a piston); time steps; optionally an unload and reload of
@@ -38,7 +38,7 @@ RELOAD_TICKS = 60  # enough for both engines to save and drop a chunk whose forc
 # What a reload's witnesses expect from vanilla: `/execute unless loaded` succeeds once the chunk went, and
 # `/execute if entity` reports 0 entities once the entity is unloaded. Vanilla can keep a chunk's entities loaded
 # after the chunk reads as unloaded (#16772), so any other vanilla result makes the scenario invalid: nothing was
-# saved and loaded to compare. A Horizon result that differs from vanilla's is a divergence.
+# saved and loaded to compare. A Dusk result that differs from vanilla's is a divergence.
 GUARDS = {'chunk': [[True, 1]], 'entity': [[False, 0]]}
 
 
@@ -148,12 +148,12 @@ def normalise(path):
     return re.sub(r'\[\d+\]', '[]', path)
 
 
-def allowed(path, vanilla, horizon):
-    return parity_differences.field_entry(DELIBERATE, path, vanilla, horizon) is not None
+def allowed(path, vanilla, dusk):
+    return parity_differences.field_entry(DELIBERATE, path, vanilla, dusk) is not None
 
 
 def compare(vanilla, rust, stale=None, excused=None):
-    """The differences between two records of one read, as [(field, vanilla, horizon)], allowlisted ones left out.
+    """The differences between two records of one read, as [(field, vanilla, dusk)], allowlisted ones left out.
     `stale`, when given, collects the ids of deliberate registry entries whose field is present and equal in
     both records; `excused` collects those that excused a difference here. An entry in `stale` but never in
     `excused` over a run is stale: the difference it excuses did not occur."""
@@ -356,7 +356,7 @@ def subject(scenario, step):
 # Running batches through the command-exec harness.
 
 def witness(family, op, vanilla, rust):
-    """Require the scenario's precondition in vanilla and compare the corresponding Horizon result."""
+    """Require the scenario's precondition in vanilla and compare the corresponding Dusk result."""
     guard = op['guard']
     if guard == 'shulker_hit':
         field, expected, reason = '<hit>', [[True, 26]], 'vanilla bullet did not deal four damage'
@@ -413,7 +413,7 @@ class Runner:
                 position += 1
                 step = scenario['steps'][op['step']]
                 if step.get('setup') and not any(result[0] for result in vanilla['results']):
-                    # Not invalid: a setup Horizon accepts and vanilla refuses is a difference, compared below.
+                    # Not invalid: a setup Dusk accepts and vanilla refuses is a difference, compared below.
                     entry['refused'] = op['cmd']
                 if op.get('guard'):
                     invalid, failure = witness(scenario['family'], op, vanilla, rust)
@@ -747,7 +747,7 @@ def main(argv=None, runner_factory=Runner):
     parser.add_argument('--shrink-rounds', type=int, default=6)
     parser.add_argument('--ordinary', action='store_true',
                         help='items, blockdata, commands: only what a command or a played world gives')
-    parser.add_argument('--binary', type=Path, help='an already built Horizon game')
+    parser.add_argument('--binary', type=Path, help='an already built Dusk game')
     parser.add_argument('--work-dir', type=Path, default=lab.LOCAL / 'parity-fuzz')
     args = parser.parse_args(argv)
     work = args.work_dir.resolve()

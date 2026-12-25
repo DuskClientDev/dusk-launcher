@@ -33,25 +33,25 @@ Sessions, each a fresh game and world (seed 7) with its own log directory per bu
   a material stage reading the water mirror and the copies of the opaque world, and a post pass reading the surface
   target the material writes (tools/fixtures/shaderpacks/frame_identity_world), on the float frame in SDR: day over
   water, the sun, the night sky, rain by day and by night, and the End's sky; and with GPU pass timing on
-  (horizon-ctl gpu-passes on), which draws the sky in a pass of its own, the sun and the night sky.
+  (dusk-ctl gpu-passes on), which draws the sky in a pass of its own, the sun and the night sky.
 - entity_off, entity_stage, and each with _hdr: the entity stage's fixture pack
-  (crates/horizon-shader-api/tests/samples/entity-stage) without and with its [entity] stage, which is vanilla's
+  (crates/dusk-shader-api/tests/samples/entity-stage) without and with its [entity] stage, which is vanilla's
   own: the entities, in SDR, and with HDR output on and the block entities kept on the GPU; and items, which the
-  stage doesn't draw, under a dynamic light (Horizon Extras' dynamic lights are on in these sessions).
+  stage doesn't draw, under a dynamic light (Dusk Extras' dynamic lights are on in these sessions).
 - entity_traced: a test pack whose material stage traces rays on translucent terrain and whose entity stage tints the
   entities (tools/fixtures/shaderpacks/entity_traced), frames drawn flat: the entities over water. Where the device
   has ray queries, the material's pipelines read the frame's group joined with the ray scene and the entity stage's
   the frame's own: the water drawn after the entities must find the material's group again (#13780).
-- horizon_hdr, and float_dim and horizon_hdr_dim: Horizon's HDR look drawn by its pack
-  (crates/horizon-shader-api/packs/horizon_hdr) with HDR output on, against float_hdr, the look itself; and both
+- dusk_hdr, and float_dim and dusk_hdr_dim: Dusk's HDR look drawn by its pack
+  (crates/dusk-shader-api/packs/dusk_hdr) with HDR output on, against float_hdr, the look itself; and both
   on a 300-nit display, where the tone curve bends.
 
 Each build draws its own tree's shader packs (tools/fixtures/shaderpacks, else the SDK's
-crates/horizon-shader-api/packs, and the SDK's test samples), so a change that ports a pack to a new API draws its port
+crates/dusk-shader-api/packs, and the SDK's test samples), so a change that ports a pack to a new API draws its port
 and the base the original; a base from before a fixture was added draws the change's.
 
 The float frame's HDR shots are also held to their SDR ones in each build (hdr_gates, Tests 3 and 4): with the
-Vanilla look the picture is HDR off's, and with Horizon's the SDR screenshot is the HDR shot with light above white
+Vanilla look the picture is HDR off's, and with Dusk's the SDR screenshot is the HDR shot with light above white
 scaled down to it, its hue kept, white HUD shows at UI Brightness and nothing passes the peak.
 
 Both builds draw on the same adapter: Mesa's lavapipe where its Vulkan driver is installed (Linux), else the machine's
@@ -63,7 +63,7 @@ fails to load, or HDR that stays off, in both builds doesn't pass as identical, 
 either.
 In each build the fixture's entity stage must draw the entities as the pack without it does, within the rounding of
 the decode and encode around the stage, and leave what it doesn't draw exactly as it is (entity_gates).
-And in each build Horizon's HDR look drawn by its pack must be the look the game draws without a pack, within the
+And in each build Dusk's HDR look drawn by its pack must be the look the game draws without a pack, within the
 rounding of the pack's route, where the pack reaches (look_gates). --sessions doesn't draw the pack's sessions
 without the ones they are held to.
 --build-base builds it anyway. The base builds in a worktree and target folder of its own under .local/frame-identity/,
@@ -103,11 +103,11 @@ EXE = '.exe' if os.name == 'nt' else ''
 SIZE = (854, 480)
 SEED = '7'
 # Note: changes under these, and Markdown outside crates/, build no game binary, so the base can reuse the
-# change's. Not all of docs/: horizon-port-pack embeds docs/modpacks/atm10-mods.csv. Not all of tools/ either:
-# horizon-mod-api-gen generates Rust from tools/native-hook-fragments/ (BUILT_FROM_TOOLS).
+# change's. Not all of docs/: dusk-port-pack embeds docs/modpacks/atm10-mods.csv. Not all of tools/ either:
+# dusk-mod-api-gen generates Rust from tools/native-hook-fragments/ (BUILT_FROM_TOOLS).
 NO_BINARY = ('tools/', 'tests/', '.github/')
 BUILT_FROM_TOOLS = ('tools/native-hook-fragments/',)
-BUILD = fast_bins.command('horizon-client', 'horizon-ctl')
+BUILD = fast_bins.command('dusk-client', 'dusk-ctl')
 # Note: Where the overworld scenes are built, high above seed 7's spawn, so terrain below hardly shows.
 X, Y, Z = 8, 160, 8
 # Note: The entities' corner, out of every other viewpoint's sight.
@@ -116,7 +116,7 @@ EX, EZ = X - 28, Z - 30
 IX, IZ = X + 30, Z - 30
 # Note: The entity stage's fixture, which some sessions draw as it is and the others with the stage cut off
 # (the manifest at its table, and the file it then has no use for).
-SAMPLES = ROOT / 'crates/horizon-shader-api/tests/samples'
+SAMPLES = ROOT / 'crates/dusk-shader-api/tests/samples'
 SAMPLE_PACKS = {'entity_stage': (SAMPLES / 'entity-stage', None, None),
                 'entity_off': (SAMPLES / 'entity-stage', '\n[entity]', 'vanilla.wgsl')}
 
@@ -267,11 +267,11 @@ def compare(base_path, head_path, diff_path):
 # Note: the game.
 
 class Game:
-    """One build's game, started offscreen in its own game folder and driven through horizon-ctl."""
+    """One build's game, started offscreen in its own game folder and driven through dusk-ctl."""
 
     def __init__(self, bin_dir, folder, env, args):
-        self.ctl_path = bin_dir / f'horizon-ctl{EXE}'
-        self.client = bin_dir / f'horizon-client{EXE}'
+        self.ctl_path = bin_dir / f'dusk-ctl{EXE}'
+        self.client = bin_dir / f'dusk-client{EXE}'
         self.folder = folder
         # Note: The parity runner supplies one DUSK_HOME for the harness, but quit can return before a game's
         # process releases its log lock. A new game sharing that home would log to stderr while ctl reads the old log.
@@ -285,7 +285,7 @@ class Game:
                                  *map(str, words)], cwd=self.folder, env=self.env, capture_output=True, text=True,
                                 encoding='utf-8', errors='replace')
         if check and result.returncode:
-            raise RuntimeError(f'horizon-ctl {" ".join(map(str, words))}: {result.stdout}{result.stderr}'[:2000])
+            raise RuntimeError(f'dusk-ctl {" ".join(map(str, words))}: {result.stdout}{result.stderr}'[:2000])
         text = result.stdout.strip()
         return json.loads(text) if text.startswith('{') else text
 
@@ -400,7 +400,7 @@ def prepare(game):
                  '{Facing:2b,Item:{id:"minecraft:diamond",count:1}}')
     game.command(f'summon minecraft:arrow {EX + 2.0} {Y + 1.5} {EZ - 1.0} {{NoGravity:1b}}')
     game.command(f'summon minecraft:end_crystal {EX - 4.5} {Y} {EZ + 2.5} {{ShowBottom:0b}}')
-    # Note: Items, which Horizon lights itself under any pack: two shown three blocks large by displays and one in
+    # Note: Items, which Dusk lights itself under any pack: two shown three blocks large by displays and one in
     # an unseen frame, at night over a dynamic light, so the light changes across each of their faces. The light is
     # a torch a husk holds in a closed cell under the floor (dynamic lights shine through blocks).
     game.command(f'fill {IX - 5} {Y - 1} {IZ - 5} {IX + 5} {Y - 1} {IZ + 4} minecraft:stone')
@@ -534,7 +534,7 @@ def set_hdr(game, on):
 
 
 SESSIONS = {
-    # Note: name: (horizon-graphics.txt, extra environment, scenes, HDR turned off after the first shots)
+    # Note: name: (dusk-graphics.txt, extra environment, scenes, HDR turned off after the first shots)
     'vanilla': ('', {}, WORLD + list(HUD) + ['sun'], False),
     # Note: An offered HDR output without a system report must leave Auto in SDR.
     'auto_unknown': ('hdr:auto\n', {'DUSK_HDR_OUTPUT': 'pq'}, ['day_water', 'night_lights'], False),
@@ -575,11 +575,11 @@ SESSIONS = {
                        {'DUSK_SHADER_PACK': 'entity_off', 'DUSK_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
     'entity_stage_hdr': ('hdr:true\nblockEntityCache:true\n', {'DUSK_SHADER_PACK': 'entity_stage',
                                                                'DUSK_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
-    # Note: Horizon's HDR look drawn by its pack, at float_hdr's settings (look_gates); and the look and the pack
+    # Note: Dusk's HDR look drawn by its pack, at float_hdr's settings (look_gates); and the look and the pack
     # on a display below the scene's peak, where the tone curve, the pack's [tonemap], bends what shines.
-    'horizon_hdr': ('hdr:true\n', {'DUSK_SHADER_PACK': 'horizon_hdr', 'DUSK_HDR_OUTPUT': 'pq'}, WORLD, False),
+    'dusk_hdr': ('hdr:true\n', {'DUSK_SHADER_PACK': 'dusk_hdr', 'DUSK_HDR_OUTPUT': 'pq'}, WORLD, False),
     'float_dim': ('hdr:true\nhdrPeak:300\n', {'DUSK_HDR_OUTPUT': 'pq'}, ['night_lights', 'nether'], False),
-    'horizon_hdr_dim': ('hdr:true\nhdrPeak:300\n', {'DUSK_SHADER_PACK': 'horizon_hdr', 'DUSK_HDR_OUTPUT': 'pq'},
+    'dusk_hdr_dim': ('hdr:true\nhdrPeak:300\n', {'DUSK_SHADER_PACK': 'dusk_hdr', 'DUSK_HDR_OUTPUT': 'pq'},
                         ['night_lights', 'nether'], False),
     # Note: Flat frames on any GPU: drawn per section, translucent terrain gets a pass of its own, which binds the
     # material's group anyway.
@@ -592,7 +592,7 @@ TIMED = ('world_pack_timed',)
 # Note: The session a pack's pictures are held against in scenes the usual one (session_checks) doesn't shoot.
 PLAIN = 'world_plain'
 # Note: Where shader packs are found: the harness's fixtures, then the SDK's packs.
-PACK_DIRS = (ROOT / 'tools/fixtures/shaderpacks', ROOT / 'crates/horizon-shader-api/packs')
+PACK_DIRS = (ROOT / 'tools/fixtures/shaderpacks', ROOT / 'crates/dusk-shader-api/packs')
 # Note: The shader packs drawn over relief_pack, whose heights their [displacement] needs.
 RELIEF_PACKS = ('frame_identity_terrain',)
 # Note: Auto paper white and peak are 203 and 1000 offscreen; written out so a change of Auto doesn't move the
@@ -664,7 +664,7 @@ def run_session(name, label, bin_dir, out, env_base, args):
     folder = RUN / 'games' / f'{name}-{label}'
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    (folder / 'horizon-graphics.txt').write_text(GRAPHICS + graphics)
+    (folder / 'dusk-graphics.txt').write_text(GRAPHICS + graphics)
     # Note: No chat, no tutorial toasts, no pause when the offscreen window has no focus.
     options = 'chatVisibility:2\ntutorialStep:none\npauseOnLostFocus:false\n'
     pack = extra.get('DUSK_SHADER_PACK')
@@ -674,12 +674,12 @@ def run_session(name, label, bin_dir, out, env_base, args):
     (folder / 'options.txt').write_text(options)
     if name.startswith('entity_'):
         # Note: The items scene's light.
-        (folder / 'horizon-extras.txt').write_text('dynamicLights:true\n')
+        (folder / 'dusk-extras.txt').write_text('dynamicLights:true\n')
     if pack:
         _, cut, unused = SAMPLE_PACKS.get(pack) or (None, None, None)
         shutil.copytree(pack_dir(pack, label), folder / 'shaderpacks' / pack)
         if cut:
-            manifest = folder / 'shaderpacks' / pack / 'horizon-shaders.toml'
+            manifest = folder / 'shaderpacks' / pack / 'dusk-shaders.toml'
             manifest.write_text(manifest.read_text(encoding='utf-8').split(cut)[0], encoding='utf-8')
             (folder / 'shaderpacks' / pack / unused).unlink()
     env = lab.game_env(env_base, DUSK_STILL='1', **extra)
@@ -725,7 +725,7 @@ def shoot_named(game, out, prefix, scene):
 
 
 def save_log(game, path):
-    """The session's whole log (horizon-ctl prints its last --lines): a line written once at start, like the visibility
+    """The session's whole log (dusk-ctl prints its last --lines): a line written once at start, like the visibility
     buffer's, stays in it however long the session ran."""
     Path(path).write_text(str(game.ctl('logs', '--lines', 10 ** 9, check=False)), encoding='utf-8')
 
@@ -769,12 +769,12 @@ def session_checks(shots, sessions, label='change'):
         # Note: and whether the pack loaded (scenes no session without it shoots have nothing to compare with),
         # and the LabPBR maps its displacement needs.
         pack = extra.get('DUSK_SHADER_PACK')
-        manifest = pack_dir(pack, label) / 'horizon-shaders.toml' if pack else None
+        manifest = pack_dir(pack, label) / 'dusk-shaders.toml' if pack else None
         if manifest and manifest.exists():
             meta = tomllib.loads(manifest.read_text(encoding='utf-8'))
             if f'shader pack {meta["id"]} {meta["version"]}: ' not in text:
                 problems.append(f'{name}: the log has no load line of shader pack {meta["id"]}')
-        if pack in RELIEF_PACKS and 'Horizon: LabPBR maps at ' not in text:
+        if pack in RELIEF_PACKS and 'Dusk: LabPBR maps at ' not in text:
             problems.append(f'{name}: no LabPBR maps were loaded')
         if 'DUSK_VISBUFFER' in extra and not built:
             problems.append(f'{name}: the visibility buffer didn\'t run')
@@ -818,9 +818,9 @@ def entity_gates(shots, sessions):
     return problems
 
 
-# Note: Horizon's HDR look drawn by its pack: each of the pack's sessions, with the session that draws the look
+# Note: Dusk's HDR look drawn by its pack: each of the pack's sessions, with the session that draws the look
 # itself at the same settings.
-LOOK_PAIRS = {'horizon_hdr': 'float_hdr', 'horizon_hdr_dim': 'float_dim'}
+LOOK_PAIRS = {'dusk_hdr': 'float_hdr', 'dusk_hdr_dim': 'float_dim'}
 # Note: The most a channel may differ between the two, of the 8-bit screenshot's 255 and of the HDR shot's 1023.
 # The pack's route rounds apart from the look's own: its stages take linear light and return it, so each pixel goes
 # through more 2.2 powers, the whole picture is decoded into a half-float target for [tonemap] and encoded again,
@@ -836,7 +836,7 @@ LOOK_STAGES = ('Blocks', 'Entities', 'Tone curve')
 
 
 def look_gates(shots, sessions):
-    """Horizon's HDR look drawn by its pack (the look file's functions, called from the shader API's material,
+    """Dusk's HDR look drawn by its pack (the look file's functions, called from the shader API's material,
     entity and tonemap stages) is the look the game draws without a pack, within LOOK_STEPS on any channel of the
     screenshot and of the HDR shot, where the pack reaches: blocks, entities and block entities. The scenes hold
     nothing else that shines (no sun, moon or stars in view, no particles, no dropped items, no light source in
@@ -850,12 +850,12 @@ def look_gates(shots, sessions):
         if packed not in sessions or plain not in sessions:
             continue
         log = shots / f'{packed}.log'
-        # Note: "[time] [Render thread/INFO]: shader pack horizon_hdr 1.0.0: Blocks, Entities, Tone curve in 58 ms".
-        lines = [line.split('shader pack horizon_hdr ', 1)[1].split(': ', 1)[-1].rsplit(' in ', 1)[0].split(', ')
+        # Note: "[time] [Render thread/INFO]: shader pack dusk_hdr 1.0.0: Blocks, Entities, Tone curve in 58 ms".
+        lines = [line.split('shader pack dusk_hdr ', 1)[1].split(': ', 1)[-1].rsplit(' in ', 1)[0].split(', ')
                  for line in (log.read_text(encoding='utf-8') if log.exists() else '').splitlines()
-                 if 'shader pack horizon_hdr ' in line and ' ms' in line]
+                 if 'shader pack dusk_hdr ' in line and ' ms' in line]
         if not any(all(s in labels for s in LOOK_STAGES) for labels in lines):
-            problems.append(f'{packed}: the log has no load line of horizon_hdr with {", ".join(LOOK_STAGES)}')
+            problems.append(f'{packed}: the log has no load line of dusk_hdr with {", ".join(LOOK_STAGES)}')
             continue
         for scene in SESSIONS[packed][2]:
             for kind, most in LOOK_STEPS.items():
@@ -993,7 +993,7 @@ def clipped(path):
 
 
 def setting(name, key, default=None):
-    """A session's value of a horizon-graphics.txt key, after GRAPHICS's, else the game's default."""
+    """A session's value of a dusk-graphics.txt key, after GRAPHICS's, else the game's default."""
     graphics = GRAPHICS + SESSIONS[name][0]
     return int(graphics.rsplit(f'{key}:', 1)[1].split()[0]) if f'{key}:' in graphics else default
 
@@ -1010,7 +1010,7 @@ def hdr_gates(shots, sessions):
     and HDR off clips it too, the screenshot clips it and the HDR shot keeps it, so there the HDR shot is only never darker; and the later
     blends over that light come out brighter than vanilla's over its clipped sky (Why gamma storage), so there the
     screenshot isn't held to HDR off.
-    With Horizon's look, the SDR screenshot is the HDR shot with light above white scaled down to it, its hue kept
+    With Dusk's look, the SDR screenshot is the HDR shot with light above white scaled down to it, its hue kept
     (`scaled`; in the world scenes, outside the HUD), nothing passes the peak, and the night's lights pass paper white. White in the screenshot under the HUD is
     the HUD's white at UI Brightness times paper white, the world's light from paper white up, or one over the other,
     which lies between them; each HUD scene shows HUD_WHITE pixels of it at the HUD's white itself."""
@@ -1108,7 +1108,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--base', help='the revision to compare with (default: BASE_SHA, else the merge-base with origin/main)')
     parser.add_argument('--build-base', action='store_true', help='build the base even where it could reuse the change\'s binaries')
-    parser.add_argument('--bin-dir', help='the change\'s prebuilt horizon-client and horizon-ctl (default: build them)')
+    parser.add_argument('--bin-dir', help='the change\'s prebuilt dusk-client and dusk-ctl (default: build them)')
     parser.add_argument('--base-bin-dir', help='the base\'s prebuilt binaries (default: build them, or reuse the change\'s)')
     parser.add_argument('--sessions', default=','.join(SESSIONS), help=f'which of {", ".join(SESSIONS)}')
     parser.add_argument('--resources', default=str(lab.RESOURCES), help='the prepared resources both builds read')

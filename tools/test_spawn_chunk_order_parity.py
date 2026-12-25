@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the order natural spawning walks its chunks in with vanilla's: a real DistanceManager's
 naturalSpawnChunkCounter (FixedPlayerDistanceChunkTracker over its Long2ByteOpenHashMap) fed the
-addPlayer/removePlayer calls ChunkMap makes as players join, move and leave, against Horizon's
+addPlayer/removePlayer calls ChunkMap makes as players join, move and leave, against Dusk's
 SpawnChunkTracker fed the same players. Every spawning pass compares the counter's size, its
 key set in iteration order, that list after Util.shuffle and the random's next draw."""
 import json
@@ -140,8 +140,8 @@ def main():
         'and getSpawnCandidateChunks (keySet order) and runs Util.shuffle with a LegacyRandomSource. '
         'Excludes the 128-block and ticking-chunk filters of collectSpawningChunks and spectators '
         'with spectatorsGenerateChunks off.',
-        sources=[lab.ROOT / 'crates/horizon-client/src/spawn_chunk_order.rs',
-                 lab.ROOT / 'crates/horizon-client-core/src/fastutil_order.rs'],
+        sources=[lab.ROOT / 'crates/dusk-client/src/spawn_chunk_order.rs',
+                 lab.ROOT / 'crates/dusk-client-core/src/fastutil_order.rs'],
         expected_lines=LINES)
 
 

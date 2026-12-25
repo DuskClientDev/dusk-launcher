@@ -167,8 +167,8 @@ def main():
              'FramerateLimiter and vsync present-mode selection are covered by Rust unit tests only.')
     harness.differential(
         'rust-game-loop-parity', 'VanillaGameLoopOracle', 'game_loop_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/horizon-client/src/clock.rs', lab.ROOT / 'crates/horizon-client-render/src/level_loading.rs']
-        + [lab.ROOT / f'crates/horizon-client-input/src/{name}.rs' for name in ('mouse', 'window', 'keymapping')])
+        sources=[lab.ROOT / 'crates/dusk-client/src/clock.rs', lab.ROOT / 'crates/dusk-client-render/src/level_loading.rs']
+        + [lab.ROOT / f'crates/dusk-client-input/src/{name}.rs' for name in ('mouse', 'window', 'keymapping')])
 
 
 if __name__ == '__main__':

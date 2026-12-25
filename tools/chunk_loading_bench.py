@@ -11,13 +11,13 @@ testbox (see docs/chunk-loading-bench.md and docs/benchmark.md). Local modes
     # (default 4 pairs) as a detached nohup job; poll with short calls,
     # copy results back immediately.
     python3 tools/chunk_loading_bench.py \
-        --example-cmd "cargo run --release -p horizon-world --example palette_bench -- --json --repeats 7" \
+        --example-cmd "cargo run --release -p dusk-world --example palette_bench -- --json --repeats 7" \
         --pairs 4 --out benchmarks/chunk-loading/20261215T040000Z
 
     # chunk_load_bench writes its JSON to a file (--json {out}) and takes the
     # prepared resources dir as its first argument:
     python3 tools/chunk_loading_bench.py \
-        --example-cmd "cargo run --release -p horizon-client-lib --example chunk_load_bench -- {resources} --json {out}" \
+        --example-cmd "cargo run --release -p dusk-client-lib --example chunk_load_bench -- {resources} --json {out}" \
         --resources --pairs 2 --out benchmarks/chunk-loading/20261215T040000Z
 
     # Instruction-count comparison on a --small input (callgrind or cachegrind).
@@ -585,7 +585,7 @@ run_one () {{
   label=$1
   mkdir -p $R/scratch-$label-$seq
   scratch=$R/scratch-$label-$seq
-  resources=$HOME/.local/horizon-client/{lab.VERSION}
+  resources=$HOME/.local/dusk-client/{lab.VERSION}
   bargs=()
   for tok in {bench_q}; do
     tok=${{tok//\\{{scratch\\}}/$scratch}}
@@ -621,7 +621,7 @@ if command -v valgrind >/dev/null 2>&1; then
                 vg = f"valgrind --tool=cachegrind --cachegrind-out-file=$R/cachegrind.out.{label}"
             script += f"""  mkdir -p $R/scratch-{label}-vg
   scratch=$R/scratch-{label}-vg
-  resources=$HOME/.local/horizon-client/{lab.VERSION}
+  resources=$HOME/.local/dusk-client/{lab.VERSION}
   vargs=()
   for tok in {bench_q}; do
     tok=${{tok//\\{{scratch\\}}/$scratch}}
@@ -745,7 +745,7 @@ def mode_testbox(args):
         (out / "box_id.txt").write_text(box_id + "\n")
         if args.resources:
             print("--resources: rsync prepared game files to the box (outside synced checkout)")
-            resrc = box_run(box_id, f"mkdir -p ~/.local/horizon-client/{lab.VERSION} && echo RES_OK")
+            resrc = box_run(box_id, f"mkdir -p ~/.local/dusk-client/{lab.VERSION} && echo RES_OK")
             # SSH rsync needs connection.json; if unavailable, report honestly.
             conn = Path.home() / ".blacksmith" / "testboxes" / box_id / "connection.json"
             if conn.exists():
@@ -756,9 +756,9 @@ def mode_testbox(args):
                        "-o", "StrictHostKeyChecking=accept-new", "-o", "BatchMode=yes"]
                 host = f"runner@{c['ip']}"
                 src = args.resources_path
-                run_local(ssh + [host, f"mkdir -p ~/.local/horizon-client/{lab.VERSION}"])
+                run_local(ssh + [host, f"mkdir -p ~/.local/dusk-client/{lab.VERSION}"])
                 r = run_local(["rsync", "-aL", "-e", " ".join(ssh), f"{src}/",
-                               f"{host}:.local/horizon-client/{lab.VERSION}/"])
+                               f"{host}:.local/dusk-client/{lab.VERSION}/"])
                 if r.returncode != 0:
                     print(f"warning: resources rsync failed rc={r.returncode}", file=sys.stderr)
             else:
@@ -1117,14 +1117,14 @@ def self_test(out_dir):
     check("separate dirs not interleaved", rc == 1, f"rc={rc} verdict={rep['verdict']}")
 
     # 15. remote script expands placeholders per-token into a quoted array
-    cfg_wall = {"pkg": "horizon-world", "example": "palette_bench", "build_extra": [],
+    cfg_wall = {"pkg": "dusk-world", "example": "palette_bench", "build_extra": [],
                 "bench_args": ["--json", "{resources}", "with space"], "pairs": 2,
                 "mode": "wall", "tool": "wall", "run_id": "selftest1"}
     sw = remote_worker_script(cfg_wall)
     cfg_vg = dict(cfg_wall, mode="callgrind", tool="callgrind")
     sv = remote_worker_script(cfg_vg)
     check("quoted bench arrays", '"${bargs[@]}"' in sw and '"${vargs[@]}"' in sv
-          and "$R/bin/$label $bargs" not in sw and f"horizon-client/{lab.VERSION}" in sw)
+          and "$R/bin/$label $bargs" not in sw and f"dusk-client/{lab.VERSION}" in sw)
 
     # 16. valgrind nonzero exit -> ERROR even when a total was printed
     vg = scratch / "vgfail"
@@ -1149,7 +1149,7 @@ def self_test(out_dir):
     stale.mkdir()
     (stale / "old.txt").write_text("previous run\n")
     import argparse as _ap
-    stale_args = _ap.Namespace(example_cmd="cargo run -p horizon-world --example palette_bench -- --json",
+    stale_args = _ap.Namespace(example_cmd="cargo run -p dusk-world --example palette_bench -- --json",
                                bench_args="", small=False, resources=False, run_id="zz1",
                                out=str(stale), box=None, testbox_yml="testbox.yml",
                                callgrind=False, cachegrind=False, pairs=2, keep_box=False,
@@ -1207,14 +1207,14 @@ def self_test(out_dir):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--example-cmd", help='e.g. "cargo run --release -p horizon-world --example palette_bench -- --json --repeats 7"')
+    ap.add_argument("--example-cmd", help='e.g. "cargo run --release -p dusk-world --example palette_bench -- --json --repeats 7"')
     ap.add_argument("--bench-args", default="", help="extra args appended to bench binary (after -- in --example-cmd)")
     ap.add_argument("--pairs", type=int, default=4, help="interleaved pairs (ABBA BABA...) for wall mode")
     ap.add_argument("--small", action="store_true", help="pass --small to the bench (required for valgrind modes)")
     ap.add_argument("--callgrind", action="store_true")
     ap.add_argument("--cachegrind", action="store_true")
-    ap.add_argument("--resources", action="store_true", help="rsync prepared .local/horizon-client to box (slow, opt-in)")
-    ap.add_argument("--resources-path", default=str(Path.home() / "Documents/horizon/.local/horizon-client" / lab.VERSION))
+    ap.add_argument("--resources", action="store_true", help="rsync prepared .local/dusk-client to box (slow, opt-in)")
+    ap.add_argument("--resources-path", default=str(Path.home() / "Documents/dusk/.local/dusk-client" / lab.VERSION))
     ap.add_argument("--keep-box", action="store_true")
     ap.add_argument("--box", default=None, help="reuse an existing tbx id (skip warmup; not stopped)")
     ap.add_argument("--testbox-yml", default=None)

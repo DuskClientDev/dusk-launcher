@@ -8,9 +8,9 @@ sha256 differ, then runs them interleaved (AB, BA, AB, ...) as a detached
 `nohup` job on the box so a local shell timeout loses nothing. Results are
 copied back as soon as the job finishes and a paired comparison is printed.
 
-    python3 tools/startup_bench_helper.py --crate horizon-world \\
+    python3 tools/startup_bench_helper.py --crate dusk-world \\
         --example tag_lookup_bench --pairs 4
-    python3 tools/startup_bench_helper.py --crate horizon-client-lib \\
+    python3 tools/startup_bench_helper.py --crate dusk-client-lib \\
         --example shared_json_startup_profile --pairs 2 \\
         --example-arg <prepared resources dir> --example-arg baseline
 
@@ -47,7 +47,7 @@ except ImportError:
     import lab
 LOCAL_DATA_CANDIDATES = [
     lab.RESOURCES,
-    pathlib.Path("/home/bob/Documents/horizon/.local") / "horizon-client" / lab.VERSION,
+    pathlib.Path("/home/bob/Documents/dusk/.local") / "dusk-client" / lab.VERSION,
 ]
 
 
@@ -119,16 +119,16 @@ def ssh_for_box(box_id):
 
 
 def sync_game_data(box_id):
-    """Copy the prepared game files to ~/.local/horizon-client/<version> on the box."""
+    """Copy the prepared game files to ~/.local/dusk-client/<version> on the box."""
     src = next((p for p in LOCAL_DATA_CANDIDATES if p.exists()), None)
     if src is None:
         log("WARNING: no prepared game data found locally; skipping data sync "
             "(examples that need resources will fail on the box)")
         return
     ssh, host, _ = ssh_for_box(box_id)
-    run_local(ssh + [host, "mkdir -p ~/.local/horizon-client"], timeout=120, check=True)
-    log(f"syncing game data {src} -> {host}:.local/horizon-client/{lab.VERSION}")
-    p = run_local(["rsync", "-a", "--timeout=120", "-e", " ".join(ssh), str(src), f"{host}:.local/horizon-client/"],
+    run_local(ssh + [host, "mkdir -p ~/.local/dusk-client"], timeout=120, check=True)
+    log(f"syncing game data {src} -> {host}:.local/dusk-client/{lab.VERSION}")
+    p = run_local(["rsync", "-a", "--timeout=120", "-e", " ".join(ssh), str(src), f"{host}:.local/dusk-client/"],
                   timeout=900)
     if p.returncode != 0:
         log(f"WARNING: data rsync failed ({p.returncode}):\n{p.stderr[-2000:]}")
@@ -315,7 +315,7 @@ def compare(results, sha_note):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--example", required=True, help="example binary name, e.g. shared_json_startup_profile")
-    ap.add_argument("--crate", required=True, help="crate package, e.g. horizon-client-lib")
+    ap.add_argument("--crate", required=True, help="crate package, e.g. dusk-client-lib")
     ap.add_argument("--pairs", type=int, default=4, help="interleaved base/branch pairs (default 4)")
     ap.add_argument("--example-arg", action="append", default=[], help="arg for the example binary (repeatable)")
     ap.add_argument("--box-id", help="reuse a warm testbox instead of warming one (kept unless --stop-box)")

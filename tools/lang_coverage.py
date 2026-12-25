@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""How much of Horizon's own text each language carries, and where it still says English.
+"""How much of Dusk's own text each language carries, and where it still says English.
 
-`crates/horizon-client/assets/horizon/lang/en_us.json` is the reference: every key the
+`crates/dusk-client/assets/dusk/lang/en_us.json` is the reference: every key the
 game asks for. A language that misses a key falls back to English at runtime
-(`Language::load` in `crates/horizon-client-core/src/lang.rs` layers `en_us` under it), so
+(`Language::load` in `crates/dusk-client-core/src/lang.rs` layers `en_us` under it), so
 a gap is not an error — it is an English sentence on a translated screen. That file's
 tests catch stale keys, repeated keys, empty values and changed placeholders, but
 deliberately not gaps, because a language is allowed to lag. This tool reports them.
@@ -48,7 +48,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT / "crates/horizon-client/assets/horizon/lang"
+GAME = ROOT / "crates/dusk-client/assets/dusk/lang"
 CRATES = ROOT / "crates"
 LAUNCHER = ROOT / "launcher/lang"
 REVIEW = ROOT / "tools/lang_review"
@@ -76,7 +76,7 @@ def usize(digits: str) -> int | None:
 
 
 def translation_pieces(template: str) -> list[str | int] | None:
-    """The game's `translation_pieces` (`crates/horizon-client-core/src/text.rs`), the parser its
+    """The game's `translation_pieces` (`crates/dusk-client-core/src/text.rs`), the parser its
     formatter runs: literal text (a str, `%%` already a percent sign) and the argument index each
     field takes (an int; `%0$s` asks for USIZE_MAX), in order. `%s` takes the next argument, `%n$s`
     the n-th; a percent sign that starts no conversion ("100% sure", "%.2f") is text. None where the
@@ -580,7 +580,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     which = parser.add_mutually_exclusive_group()
-    which.add_argument("--game-only", action="store_true", help="only the game's assets/horizon/lang")
+    which.add_argument("--game-only", action="store_true", help="only the game's assets/dusk/lang")
     which.add_argument("--launcher-only", action="store_true", help="only the launcher's lang")
     parser.add_argument("--game-dir", type=Path, default=GAME,
                         help="the game's lang folder (default: %(default)s)")

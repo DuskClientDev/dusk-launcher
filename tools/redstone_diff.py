@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redstone machines through the real tick loop in vanilla 26.3 and in Horizon, one tick at a time.
+"""Redstone machines through the real tick loop in vanilla 26.3 and in Dusk, one tick at a time.
 
   redstone_diff.py [--machines N] [--seed S] [--ticks T] [--only NAME...] [--keep DIR]
   redstone_diff.py --build FILE [--floor BLOCK] [--ticks T] [--keep DIR]
@@ -13,10 +13,10 @@ strength, `OutputSignal`, beside its state), and the first tick where the blocks
 ones that differ. The entities near the machine are recorded
 too (see --keep) but not compared yet.
 
-Vanilla is the client of tools/perf_bench.py's driver (mods/horizon/src/bench: RedstoneDiff snapshots
-the box around every stepped overworld tick; no server, no EULA); Horizon is horizon-ctl on the same
+Vanilla is the client of tools/perf_bench.py's driver (mods/dusk/src/bench: RedstoneDiff snapshots
+the box around every stepped overworld tick; no server, no EULA); Dusk is dusk-ctl on the same
 commands, reading `simulation blocks`. Needs the same artifacts as perf_bench.py (your own client
-jar, built horizon-client and horizon-ctl, prepared resources).
+jar, built dusk-client and dusk-ctl, prepared resources).
 
 --build runs one build of your own: a structure (.nbt or Sponge .schem) or a manifest in the shape the
 real-builds suite of #4187 proposes, whose lever and button inputs are a player's right-click on both sides.
@@ -368,8 +368,8 @@ def snbt_of(node):
 
 
 def data_version():
-    """The world version of the pinned game (26.3), from horizon-core."""
-    text = (ROOT / 'crates' / 'horizon-core' / 'src' / 'version.rs').read_text()
+    """The world version of the pinned game (26.3), from dusk-core."""
+    text = (ROOT / 'crates' / 'dusk-core' / 'src' / 'version.rs').read_text()
     return int(re.search(r'pub const DATA_VERSION: i32 = (\d+);', text).group(1))
 
 
@@ -439,7 +439,7 @@ def structure_cells(path):
 
 def clear_ray(cells, eye, pos):
     """No block of the build on the straight line from the eye to the centre of the block at pos (sampled every
-    0.1 block): Horizon's click aims along it, and a block in the way stops it."""
+    0.1 block): Dusk's click aims along it, and a block in the way stops it."""
     to = [pos[k] + 0.5 for k in range(3)]
     steps = max(1, int(math.dist(eye, to) * 10))
     for i in range(steps):
@@ -452,8 +452,8 @@ def clear_ray(cells, eye, pos):
 def stand_point(cells, floor_y, pos):
     """Where a player stands to click the block at pos: the nearest two open cells (feet and head) whose eye is
     within 4 blocks of it and sees it, not below it if it can be helped. Standing in a block would push the
-    player out, the server drops a click from out of reach, and Horizon's click needs a line of sight (where
-    there is none, the nearest spot in reach is used and Horizon's side may refuse the click)."""
+    player out, the server drops a click from out of reach, and Dusk's click needs a line of sight (where
+    there is none, the nearest spot in reach is used and Dusk's side may refuse the click)."""
     def open_(c):
         return c not in cells and c[1] != floor_y
     best = None
@@ -657,7 +657,7 @@ def run_vanilla(batch, args, work):
     command = [str(java), '-Xmx2G', *pb.LAUNCHER_JVM, *pb.runtime.conditional_client_jvm_options(manifest),
                *pb.manifest_jvm_flags(manifest), '--enable-native-access=ALL-UNNAMED',
                f'-Djava.library.path={natives}', f'-Dorg.lwjgl.system.SharedLibraryExtractPath={natives}',
-               f'-Dhorizon.bench.script={script}', f'-Dhorizon.bench.out={events}', '-Dfabric.log.disableAnsi=true',
+               f'-Ddusk.bench.script={script}', f'-Ddusk.bench.out={events}', '-Dfabric.log.disableAnsi=true',
                '-cp', os.pathsep.join(map(str, jars + fabric)), 'net.fabricmc.loader.impl.launch.knot.KnotClient',
                '--username', pb.BENCH_PLAYER, '--uuid', '00000000000000000000000000000000', '--accessToken', '0',
                '--offlineDeveloperMode', '--version', pb.lab.VERSION, '--gameDir', str(game_dir),
@@ -685,7 +685,7 @@ def run_vanilla(batch, args, work):
     return result
 
 
-# ---- Horizon -----------------------------------------------------------------------------------
+# ---- Dusk -----------------------------------------------------------------------------------
 
 class Ctl:
     def __init__(self, ctl, sock):
@@ -728,16 +728,16 @@ def click(ctl, event):
             break
         time.sleep(0.01)
     else:
-        raise SystemExit(f'horizon: the click on {x} {y} {z} did not change the block')
-    left(event, after[0][3] if after else 'minecraft:air', 'horizon')
+        raise SystemExit(f'dusk: the click on {x} {y} {z} did not change the block')
+    left(event, after[0][3] if after else 'minecraft:air', 'dusk')
     ctl.run('tp', *event['back'])
     ctl.command('gamemode spectator')
 
 
-def run_horizon(batch, args, work):
-    ctl_path = ROOT / 'target' / args.profile / ('horizon-ctl.exe' if os.name == 'nt' else 'horizon-ctl')
-    sock = work / 'horizon.sock'
-    game_dir = work / 'horizon-game'
+def run_dusk(batch, args, work):
+    ctl_path = ROOT / 'target' / args.profile / ('dusk-ctl.exe' if os.name == 'nt' else 'dusk-ctl')
+    sock = work / 'dusk.sock'
+    game_dir = work / 'dusk-game'
     import shutil
     shutil.rmtree(game_dir, ignore_errors=True)
     game_dir.mkdir(parents=True)
@@ -748,7 +748,7 @@ def run_horizon(batch, args, work):
                              '--game-dir', str(game_dir), '--render-distance', '8', '--width', '640', '--height', '360'],
                             env=env, capture_output=True, text=True, timeout=900)
     if launch.returncode:
-        raise SystemExit('horizon launch failed: ' + launch.stdout + launch.stderr)
+        raise SystemExit('dusk launch failed: ' + launch.stdout + launch.stderr)
     ctl.command('gamemode spectator')
     ctl.run('tp', *view_centre(batch))
     time.sleep(8)
@@ -826,11 +826,11 @@ def diff_frames(a, b):
     return None
 
 
-def save(keep, vanilla, horizon, machines):
+def save(keep, vanilla, dusk, machines):
     keep = Path(keep)
     keep.mkdir(parents=True, exist_ok=True)
     dump = lambda t: {k: [{'tick': f['tick'], 'blocks': {','.join(map(str, q)): s for q, s in f['blocks'].items()}, 'entities': f['entities']} for f in v] for k, v in t.items()}
-    (keep / 'timelines.json').write_text(json.dumps({'vanilla': dump(vanilla), 'horizon': dump(horizon), 'machines': [m for _, m in machines]}))
+    (keep / 'timelines.json').write_text(json.dumps({'vanilla': dump(vanilla), 'dusk': dump(dusk), 'machines': [m for _, m in machines]}))
 
 
 def main():
@@ -839,7 +839,7 @@ def main():
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--ticks', type=int, help='ticks to step (default 40, or a manifest\'s measure_ticks)')
     p.add_argument('--only', nargs='*', help='machine names')
-    p.add_argument('--profile', default='fast', help='the cargo profile of the built horizon-client and horizon-ctl')
+    p.add_argument('--profile', default='fast', help='the cargo profile of the built dusk-client and dusk-ctl')
     p.add_argument('--resources', default=str(lab.RESOURCES))
     p.add_argument('--near', nargs=4, type=int, metavar=('DX', 'DY', 'DZ', 'R'),
                    help='keep only the setup commands within R blocks of this offset from the machine\'s origin')
@@ -863,7 +863,7 @@ def main():
     batches = {}
     for batch_no, m in machines:
         batches.setdefault(batch_no, []).append((batch_no, m))
-    vanilla, horizon = {}, {}
+    vanilla, dusk = {}, {}
     for batch_no, batch in sorted(batches.items()):
         print(f'batch {batch_no}: {len(batch)} machines', flush=True)
         if args.skip_vanilla:
@@ -872,7 +872,7 @@ def main():
         else:
             vanilla.update(run_vanilla(batch, args, work))
             if args.keep:
-                save(args.keep, vanilla, {}, machines)  # kept if Horizon's side stops
+                save(args.keep, vanilla, {}, machines)  # kept if Dusk's side stops
         for _, m in batch:
             missing = 'origin' in m and vanilla.get(m['name']) and unplaced(m, vanilla[m['name']][0])
             if missing:
@@ -880,13 +880,13 @@ def main():
                     print(f'    {pos}: placed {want}, found {got}', file=sys.stderr)
                 raise SystemExit(f'build: {len(missing)} of the build\'s blocks did not place in vanilla (above); '
                                  'a comparison of the rest would hide them')
-        horizon.update(run_horizon(batch, args, work))
+        dusk.update(run_dusk(batch, args, work))
     different = 0
     for _, m in machines:
         name = m['name']
-        a, b = vanilla.get(name), horizon.get(name)
+        a, b = vanilla.get(name), dusk.get(name)
         if not a or not b:
-            print(f'{name}: missing ({"vanilla" if not a else "horizon"})')
+            print(f'{name}: missing ({"vanilla" if not a else "dusk"})')
             different += 1
             continue
         d = diff_frames(a, b)
@@ -898,9 +898,9 @@ def main():
         print(f'{name}: DIFFERS from tick {tick}: {len(rows)} blocks')
         for pos, x, y in rows[:6]:
             offset = f' (offset {pos[0] - m["origin"][0]} {pos[1] - m["origin"][1]} {pos[2] - m["origin"][2]})' if 'origin' in m else ''
-            print(f'    {pos}{offset}: vanilla {x}  horizon {y}')
+            print(f'    {pos}{offset}: vanilla {x}  dusk {y}')
     if args.keep:
-        save(args.keep, vanilla, horizon, machines)
+        save(args.keep, vanilla, dusk, machines)
     print(f'{different} of {len(machines)} machines differ')
     return 1 if different else 0
 

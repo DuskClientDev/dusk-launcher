@@ -20,7 +20,7 @@ except ImportError:
     import version_port
 
 ROOT = Path(__file__).resolve().parents[1]
-ADAPTER = Path("crates/horizon-protocol/src/adapter")
+ADAPTER = Path("crates/dusk-protocol/src/adapter")
 RENAMES = [
     "block:minecraft:chain=minecraft:iron_chain",
     "item:minecraft:chain=minecraft:iron_chain",
@@ -134,7 +134,7 @@ def main(argv=None):
                              "see registry mapping inputs in docs/native-client.md")
     common = ["--new", str(args.new)] if args.new else []
     generator = [sys.executable, str(ROOT / "tools/generate_registry_id_adapter.py")]
-    with tempfile.TemporaryDirectory(prefix="horizon-registry-adapters-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="dusk-registry-adapters-") as temporary:
         output = Path(temporary)
         generated = []
         for version in versions:

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Hot-path performance trends (docs/hot-path-trends.md): measure, record, and draw the page.
 
-    python3 tools/hot_paths.py measure --game target/release/horizon-hot-paths-game --resources RES --out run.json
+    python3 tools/hot_paths.py measure --game target/release/dusk-hot-paths-game --resources RES --out run.json
     python3 tools/hot_paths.py record run.json HISTORY     # validate, keep only known fields, add to HISTORY/runs
     python3 tools/hot_paths.py page HISTORY                # write HISTORY/index.html and HISTORY/README.md
 
-`measure` runs the game's built-in benchmark (`DUSK_HOT_PATHS`, crates/horizon-client/src/game/runtime/
-hot_paths/; the executable is crates/horizon-hot-paths-game) on fixed, seeded workloads. Each workload is one measured region, and three numbers come out of it,
+`measure` runs the game's built-in benchmark (`DUSK_HOT_PATHS`, crates/dusk-client/src/game/runtime/
+hot_paths/; the executable is crates/dusk-hot-paths-game) on fixed, seeded workloads. Each workload is one measured region, and three numbers come out of it,
 each divided by the workload's operations:
 
 - instructions: Callgrind's count of the instructions the region executed (`Ir`), on every thread. It does not
@@ -62,7 +62,7 @@ def scratch_env(root, **extra):
     return lab.game_env(DUSK_TELEMETRY_URL='off', DUSK_WORKER_THREADS='2', **homes, **extra)
 
 
-# The native mod built into horizon-hot-paths-game: its package beside the executable, as the launcher leaves one.
+# The native mod built into dusk-hot-paths-game: its package beside the executable, as the launcher leaves one.
 LISTENER = 'hot_paths_listener'
 
 
@@ -78,15 +78,15 @@ side = 'both'
 capabilities = ['registries']
 [native]
 game = '{lab.VERSION}'
-horizon = '{'a' * 40}'
+dusk = '{'a' * 40}'
 mixins = '{'b' * 40}'
 """
-    package = folder / 'horizon-native-mods' / LISTENER
+    package = folder / 'dusk-native-mods' / LISTENER
     (package / 'src').mkdir(parents=True)
-    (package / 'horizon-mod.toml').write_text(manifest)
+    (package / 'dusk-mod.toml').write_text(manifest)
     (package / 'Cargo.toml').write_text(f"[package]\nname = '{LISTENER}'\nversion = '1.0.0'\n")
     (package / 'src/lib.rs').write_text('// Built into the executable.\n')
-    return shutil.copy2(game, folder / 'horizon-client')
+    return shutil.copy2(game, folder / 'dusk-client')
 
 
 # The game wants a main-thread stack of 136 MiB and, finding less, raises the limit and starts itself again.
@@ -451,7 +451,7 @@ def page(args):
         for run in reversed(runs[-15:]))
     notes = ''.join(f'<li>{html.escape(note)}</li>' for note in newest['notes'])
     text = f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Horizon hot paths</title>
+<html lang="en"><head><meta charset="utf-8"><title>Dusk hot paths</title>
 <style>
 body {{ font: 14px/1.45 system-ui, sans-serif; margin: 2em auto; max-width: 1100px; padding: 0 1em; color: #1c1c1c; }}
 table {{ border-collapse: collapse; width: 100%; margin-bottom: 2em; }}
@@ -460,7 +460,7 @@ td.n {{ text-align: right; font-variant-numeric: tabular-nums; }}
 .step {{ background: #b3261e; color: #fff; padding: 0 5px; border-radius: 3px; font-size: 12px; }}
 .noisy {{ background: #e8e2c8; padding: 0 5px; border-radius: 3px; font-size: 12px; }}
 </style></head><body>
-<h1>Horizon hot paths</h1>
+<h1>Dusk hot paths</h1>
 <p>Newest run: {html.escape(newest['date'])}, commit <code>{newest['commit'][:12]}</code>, host {html.escape(newest['host'])}.
 {len(runs)} runs recorded. Every value is per operation of a fixed, seeded workload, the median of the run's samples.</p>
 <p>Instructions and allocator calls do not depend on the machine's speed. Wall time does, and is noisy.
@@ -477,7 +477,7 @@ runs were measured on another CPU model or with another rustc or Valgrind. Nothi
 """
     (history / 'index.html').write_text(text)
     stepped_rows = [row['name'] for row in table if row['step']]
-    readme = ['# Horizon hot-path history', '',
+    readme = ['# Dusk hot-path history', '',
               'Written by the `hot-paths` workflow on main; do not edit by hand. Open `index.html` for the trend page;',
               '`runs/` holds one JSON record per run.', '',
               f"Newest run: {newest['date']}, commit `{newest['commit'][:12]}`, host `{newest['host']}`.", '',

@@ -1,7 +1,7 @@
 {
   "_doc": "docs/layers.md#built-in-addresses. Where each built-in outside address may be (tools/check_addresses.py). 'allowed' lists today's addresses outside a home: entries only go away or move with their code.",
   "homes": [
-    "crates/horizon-addresses/src/lib.rs"
+    "crates/dusk-addresses/src/lib.rs"
   ],
   "vanilla": {
     "aka.ms": "vanilla's help links (CommonLinks), opened on a click",
@@ -24,31 +24,31 @@
     "www.microsoft.com": "Microsoft account links, as the vanilla launcher"
   },
   "not_addresses": {
-    "discord.com": "horizon-server/src/discord.rs: the hosts a webhook URL the owner gives may have",
-    "discordapp.com": "horizon-server/src/discord.rs: webhook URL hosts",
-    "ptb.discord.com": "horizon-server/src/discord.rs: webhook URL hosts",
-    "canary.discord.com": "horizon-server/src/discord.rs: webhook URL hosts",
+    "discord.com": "dusk-server/src/discord.rs: the hosts a webhook URL the owner gives may have",
+    "discordapp.com": "dusk-server/src/discord.rs: webhook URL hosts",
+    "ptb.discord.com": "dusk-server/src/discord.rs: webhook URL hosts",
+    "canary.discord.com": "dusk-server/src/discord.rs: webhook URL hosts",
     "schemas.microsoft.com": "an XML namespace in a Windows manifest",
     "schemas.xmlsoap.org": "a SOAP namespace in UPnP requests",
     "www.apple.com": "a plist DTD",
     "239.255.255.250": "the UPnP (SSDP) multicast group on the local network",
-    "horizon.app": "the macOS app bundle's name",
-    "horizon.mods.dev": "a translation key"
+    "dusk.app": "the macOS app bundle's name",
+    "dusk.mods.dev": "a translation key"
   },
   "allowed": [
-    "crates/horizon-client-render/src/pack_browser.rs api.modrinth.com",
-    "crates/horizon-client/src/mod_registry.rs duskclientdev.github.io/dusk-launcher",
-    "crates/horizon-mod-registry/src/github.rs api.github.com",
-    "crates/horizon-mod-registry/src/github.rs github.com",
-    "crates/horizon-mod-registry/src/github.rs uploads.github.com",
-    "crates/horizon-mod-registry/src/lib.rs github.com",
-    "crates/horizon-port-pack/src/fetch.rs cdn.modrinth.com",
-    "crates/horizon-port-pack/src/fetch.rs github.com",
-    "crates/horizon-port-pack/src/fetch.rs gitlab.com",
-    "crates/horizon-port-pack/src/fetch.rs raw.githubusercontent.com",
-    "crates/horizon-port-pack/src/modrinth.rs api.modrinth.com",
-    "crates/horizon-port-pack/src/worldgen.rs maven.neoforged.net",
-    "crates/horizon-server/src/service.rs github.com",
+    "crates/dusk-client-render/src/pack_browser.rs api.modrinth.com",
+    "crates/dusk-client/src/mod_registry.rs duskclientdev.github.io/dusk-launcher",
+    "crates/dusk-mod-registry/src/github.rs api.github.com",
+    "crates/dusk-mod-registry/src/github.rs github.com",
+    "crates/dusk-mod-registry/src/github.rs uploads.github.com",
+    "crates/dusk-mod-registry/src/lib.rs github.com",
+    "crates/dusk-port-pack/src/fetch.rs cdn.modrinth.com",
+    "crates/dusk-port-pack/src/fetch.rs github.com",
+    "crates/dusk-port-pack/src/fetch.rs gitlab.com",
+    "crates/dusk-port-pack/src/fetch.rs raw.githubusercontent.com",
+    "crates/dusk-port-pack/src/modrinth.rs api.modrinth.com",
+    "crates/dusk-port-pack/src/worldgen.rs maven.neoforged.net",
+    "crates/dusk-server/src/service.rs github.com",
     "launcher/src/backend.rs api.github.com",
     "launcher/src/backend.rs duskclientdev.github.io/dusk-launcher",
     "launcher/src/browser.rs modrinth.com",
@@ -57,12 +57,12 @@
     "launcher/src/browser/download.rs edge.forgecdn.net",
     "launcher/src/browser/download.rs github.com",
     "launcher/src/browser/download.rs mediafilez.forgecdn.net",
-    "launcher/src/browser/horizon.rs github.com",
-    "launcher/src/browser/horizon.rs duskclientdev.github.io/dusk-launcher",
+    "launcher/src/browser/dusk.rs github.com",
+    "launcher/src/browser/dusk.rs duskclientdev.github.io/dusk-launcher",
     "launcher/src/browser/images.rs cdn.modrinth.com",
     "launcher/src/browser/images.rs edge.forgecdn.net",
     "launcher/src/browser/images.rs files.minecraftforge.net",
-    "launcher/src/browser/images.rs horizon-rust.github.io",
+    "launcher/src/browser/images.rs dusk-rust.github.io",
     "launcher/src/browser/images.rs media.forgecdn.net",
     "launcher/src/browser/images.rs raw.githubusercontent.com",
     "launcher/src/browser/modrinth.rs api.modrinth.com",
@@ -86,10 +86,10 @@
     "launcher/src/tailscale.rs api.tailscale.com",
     "launcher/src/tailscale.rs login.tailscale.com",
     "launcher/src/tailscale.rs tailscale.com",
-    "crates/horizon-mod-package/src/index.rs github.com",
-    "crates/horizon-mod-package/src/index/registry.rs github.com",
-    "crates/horizon-telemetry-server/src/github.rs api.github.com",
-    "crates/horizon-telemetry-server/src/github.rs github.com",
-    "crates/horizon-telemetry-server/src/lib.rs duskclientdev.github.io/dusk-launcher"
+    "crates/dusk-mod-package/src/index.rs github.com",
+    "crates/dusk-mod-package/src/index/registry.rs github.com",
+    "crates/dusk-telemetry-server/src/github.rs api.github.com",
+    "crates/dusk-telemetry-server/src/github.rs github.com",
+    "crates/dusk-telemetry-server/src/lib.rs duskclientdev.github.io/dusk-launcher"
   ]
 }

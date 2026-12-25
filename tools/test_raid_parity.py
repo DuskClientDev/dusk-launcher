@@ -7,7 +7,7 @@ light, one biome, village sections (the point of interest distance tracker),
 village points of interest, unloaded and non-ticking chunks, the overworld
 clock, local difficulty inputs and up to three players (p0 triggers the omen;
 p1 and p2 join the horn cases). Rust (raid_fixture) runs
-horizon_client::patrol and horizon_client::raid on the same world. Modes:
+dusk_client::patrol and dusk_client::raid on the same world. Modes:
 
 - patrol: PatrolSpawner.tick over many ticks (countdown, daylight, the one in
   five draw, the player, village distance, chunk and environment attribute
@@ -347,9 +347,9 @@ def main():
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
     resources = lab.RESOURCES
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaRaidOracle.java'
-    sources = [oracle, Path(__file__), lab.ROOT / 'crates/horizon-client/examples/probe/raid_fixture.rs',
-               lab.ROOT / 'crates/horizon-client/src/raid.rs', lab.ROOT / 'crates/horizon-client/src/patrol.rs']
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaRaidOracle.java'
+    sources = [oracle, Path(__file__), lab.ROOT / 'crates/dusk-client/examples/probe/raid_fixture.rs',
+               lab.ROOT / 'crates/dusk-client/src/raid.rs', lab.ROOT / 'crates/dusk-client/src/patrol.rs']
     tested = base.source_hashes(sources)
     inputs = build / 'inputs.txt'
     cases = corpus()
@@ -363,11 +363,11 @@ def main():
     def run(command, name):
         with (build / (name + '.log')).open('w', encoding='utf-8') as log:
             base.run(list(map(str, command)), stdout=log, stderr=subprocess.STDOUT)
-    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/horizon/src/test/java'),
+    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/dusk/src/test/java'),
          '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
     run(['java', '-Xmx3G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-         'dev.horizonlab.parity.VanillaRaidOracle', inputs, build / 'server.txt'], 'server')
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe'], 'compile-rust')
+         'dev.dusklab.parity.VanillaRaidOracle', inputs, build / 'server.txt'], 'server')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'dusk-client-lib', '--example', 'client_probe'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
     binary = Path(metadata['target_directory']) / 'fast/examples/client_probe'
     run([binary, 'raid_fixture', resources, inputs, build / 'rust.txt'], 'rust')

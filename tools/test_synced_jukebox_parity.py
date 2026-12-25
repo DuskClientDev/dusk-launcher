@@ -26,7 +26,7 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     classes, deps, _ = harness.compile_oracle(build, ORACLE, {'client': client}, libraries,
                                              lock['minecraft']['java_major'])
-    with tempfile.TemporaryDirectory(prefix='horizon-jukebox-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='dusk-jukebox-') as scratch:
         reference = Path(scratch) / 'reference.json'
         harness.java_run(build, classes, deps, ORACLE, [reference], 'client')
         rows = json.loads(reference.read_text())
@@ -35,7 +35,7 @@ def main():
         env = integration_env.game_environment(os.environ, scratch)
         env.update(DUSK_TEST_RESOURCES=os.environ.get('DUSK_TEST_RESOURCES', str(lab.RESOURCES)),
                    DUSK_JUKEBOX_REFERENCE=str(reference))
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                             TEST, '--', '--exact', '--ignored', '--nocapture'], build, 'rust', env=env)
         if f'Matched {len(rows)} synced jukebox reference cases' not in (build / 'rust.log').read_text():
             raise AssertionError('Client fixture did not compare the oracle output')

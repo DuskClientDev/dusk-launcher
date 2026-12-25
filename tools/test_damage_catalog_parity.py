@@ -19,7 +19,7 @@ def snapshot_tests(build):
     # (native_entity_refs.rs:980); without them the parent panics.
     resources = os.environ.get("DUSK_TEST_RESOURCES") or str(lab.RESOURCES)
     env = {**os.environ, "DUSK_TEST_RESOURCES": resources}
-    packages = ("horizon-client", "horizon-client-lib")
+    packages = ("dusk-client", "dusk-client-lib")
     logs = []
     passed = []
     log_path = build / "snapshot-tests.log"
@@ -83,15 +83,15 @@ def main():
     build = lab.LOCAL / "rust-damage-catalog-parity"
     build.mkdir(parents=True, exist_ok=True)
     (build / "report.json").unlink(missing_ok=True)
-    source = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaDamageCatalogOracle.java"
+    source = lab.ROOT / "mods/dusk/src/test/java/dev/dusklab/parity/VanillaDamageCatalogOracle.java"
     sources = [source, Path(__file__).resolve(),
-               lab.ROOT / "crates/horizon-world/examples/damage_catalog_probe.rs",
-               lab.ROOT / "crates/horizon-world/src/damage_source.rs",
-               lab.ROOT / "crates/horizon-world/src/damage_source/resources.rs",
-               lab.ROOT / "crates/horizon-client/src/health/datapack_tests.rs",
-               lab.ROOT / "crates/horizon-client/src/landing.rs",
-               lab.ROOT / "crates/horizon-client/src/lan/data.rs",
-               lab.ROOT / "crates/horizon-client/src/game/network/lan/mod.rs"]
+               lab.ROOT / "crates/dusk-world/examples/damage_catalog_probe.rs",
+               lab.ROOT / "crates/dusk-world/src/damage_source.rs",
+               lab.ROOT / "crates/dusk-world/src/damage_source/resources.rs",
+               lab.ROOT / "crates/dusk-client/src/health/datapack_tests.rs",
+               lab.ROOT / "crates/dusk-client/src/landing.rs",
+               lab.ROOT / "crates/dusk-client/src/lan/data.rs",
+               lab.ROOT / "crates/dusk-client/src/game/network/lan/mod.rs"]
     hashes = {str(p.relative_to(lab.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
     libraries = sorted((args.game_dir / "libraries/server").rglob("*.jar"))
     jar = args.game_dir / "jars/server-game.jar"
@@ -120,10 +120,10 @@ def main():
     inputs += "".join(value + "\n" for value in raw)
     (build / "inputs.jsonl").write_text(inputs)
     java = subprocess.run(["java", "-cp", str(build) + os.pathsep + cp,
-                           "dev.horizonlab.parity.VanillaDamageCatalogOracle"], input=inputs, text=True,
+                           "dev.dusklab.parity.VanillaDamageCatalogOracle"], input=inputs, text=True,
                           capture_output=True, check=True)
     (build / "java.log").write_text(java.stdout + java.stderr)
-    subprocess.run(["cargo", "build", "--offline", "-p", "horizon-world", "--example", "damage_catalog_probe"], cwd=lab.ROOT, check=True)
+    subprocess.run(["cargo", "build", "--offline", "-p", "dusk-world", "--example", "damage_catalog_probe"], cwd=lab.ROOT, check=True)
     probe = lab.cargo_target() / "debug/examples/damage_catalog_probe"
     rust = subprocess.run([str(probe)], input=inputs, text=True, capture_output=True, check=True)
     (build / "rust.jsonl").write_text(rust.stdout)

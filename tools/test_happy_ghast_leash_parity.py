@@ -23,7 +23,7 @@ except ImportError:
 def main():
     work = Path(tempfile.mkdtemp(prefix="happy-ghast-leash-", dir=lab.LOCAL))
     env = game_environment(os.environ, work)
-    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dhorizon.happyGhastLeashReference=true"
+    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Ddusk.happyGhastLeashReference=true"
     subprocess.run([sys.executable, str(lab.ROOT / "tools/test_command_exec_parity.py"),
                     "--only", "scoreboard", "--reference-only", "--work-dir", str(work)],
                    cwd=lab.ROOT, env=env, check=True)
@@ -33,7 +33,7 @@ def main():
         raise SystemExit("vanilla fixture must cover 36 leash cases and seven snapped leads")
     env["DUSK_HAPPY_GHAST_LEASH_REFERENCE"] = str(reference)
     env["DUSK_TEST_RESOURCES"] = os.environ.get("DUSK_TEST_RESOURCES", str(lab.RESOURCES))
-    subprocess.run(["cargo", "test", "-p", "horizon-client-lib", "--lib",
+    subprocess.run(["cargo", "test", "-p", "dusk-client-lib", "--lib",
                     "mobs::leash::tests::happy_ghast_leash_dispatch_matches_vanilla",
                     "--", "--exact", "--ignored"], cwd=lab.ROOT, env=env, check=True)
     print("Happy Ghast leash: 36 adult/baby/cow dispatch, threshold and force cases match vanilla")

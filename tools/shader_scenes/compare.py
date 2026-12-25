@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon scene pictures with reference pictures (README.md).
+"""Compare Dusk scene pictures with reference pictures (README.md).
 
   compare.py DUSK_DIR [REFERENCE_DIR] --out REPORT_DIR [--spec SCENES.json]
              [--threshold N] [--size 64x36] [--sheets]
@@ -225,31 +225,31 @@ def scene_names(spec_path):
             if isinstance(scene, dict) and isinstance(scene.get("name"), str)]
 
 
-def compare_dirs(horizon_dir, reference_dir, scenes=None, size=(64, 36), threshold=10.0):
+def compare_dirs(dusk_dir, reference_dir, scenes=None, size=(64, 36), threshold=10.0):
     """Per-scene differences of two folders of `<scene>.png` pictures."""
-    horizon_dir, reference_dir = Path(horizon_dir), Path(reference_dir)
+    dusk_dir, reference_dir = Path(dusk_dir), Path(reference_dir)
     if scenes is not None:
         names = list(scenes)
     else:
-        names = sorted({path.stem for path in horizon_dir.glob("*.png")}
+        names = sorted({path.stem for path in dusk_dir.glob("*.png")}
                        | {path.stem for path in reference_dir.glob("*.png")})
     entries = []
     for name in names:
-        horizon_png = horizon_dir / f"{name}.png"
+        dusk_png = dusk_dir / f"{name}.png"
         reference_png = reference_dir / f"{name}.png"
         entry = {"scene": name,
-                 "horizon": str(horizon_png) if horizon_png.is_file() else None,
+                 "dusk": str(dusk_png) if dusk_png.is_file() else None,
                  "reference": str(reference_png) if reference_png.is_file() else None,
-                 "difference": None, "horizon_flags": [], "reference_flags": [],
+                 "difference": None, "dusk_flags": [], "reference_flags": [],
                  "over_threshold": False, "missing": None}
-        if entry["horizon"] is None:
-            entry["missing"] = "horizon"
+        if entry["dusk"] is None:
+            entry["missing"] = "dusk"
         if entry["reference"] is None:
             entry["missing"] = "reference" if entry["missing"] is None else "both"
-        first = downscale(read_png(horizon_png), size) if entry["horizon"] else None
+        first = downscale(read_png(dusk_png), size) if entry["dusk"] else None
         second = downscale(read_png(reference_png), size) if entry["reference"] else None
         if first is not None:
-            entry["horizon_flags"] = flags(first)
+            entry["dusk_flags"] = flags(first)
         if second is not None:
             entry["reference_flags"] = flags(second)
         if first is not None and second is not None:
@@ -259,7 +259,7 @@ def compare_dirs(horizon_dir, reference_dir, scenes=None, size=(64, 36), thresho
     ranked = sorted((entry for entry in entries if entry["difference"] is not None),
                     key=lambda entry: -entry["difference"])
     compared = [entry["difference"] for entry in ranked]
-    return {"horizon": str(horizon_dir), "reference": str(reference_dir),
+    return {"dusk": str(dusk_dir), "reference": str(reference_dir),
             "size": list(size), "threshold": threshold, "scenes": entries,
             "ranked": [entry["scene"] for entry in ranked],
             "mean_difference": round(sum(compared) / len(compared), 2) if compared else None}
@@ -268,26 +268,26 @@ def compare_dirs(horizon_dir, reference_dir, scenes=None, size=(64, 36), thresho
 def markdown(report):
     """The report as Markdown."""
     lines = ["# Shader scene comparison", "",
-             f"- Horizon pictures: `{report['horizon']}`",
+             f"- Dusk pictures: `{report['dusk']}`",
              f"- Reference pictures: `{report['reference']}`",
              f"- Downscale: {report['size'][0]}x{report['size'][1]}",
              f"- Threshold: {report['threshold']}", ""]
     if report["mean_difference"] is not None:
         lines += [f"Mean difference over {len(report['ranked'])} compared scenes: "
                   f"**{report['mean_difference']}** (0 is identical, 255 is black against white).", ""]
-    lines += ["| Scene | Difference | Horizon | Reference |", "| --- | --- | --- | --- |"]
+    lines += ["| Scene | Difference | Dusk | Reference |", "| --- | --- | --- | --- |"]
     entries = sorted(report["scenes"], key=lambda entry: (entry["difference"] is None,
                                                           -(entry["difference"] or 0)))
-    unavailable = {None: "no picture", "horizon": "no horizon",
+    unavailable = {None: "no picture", "dusk": "no dusk",
                    "reference": "no reference", "both": "no pictures"}
     for entry in entries:
         difference = (unavailable[entry["missing"]] if entry["difference"] is None else
                       f"{entry['difference']:.2f}" + (" (over)" if entry["over_threshold"] else ""))
-        horizon = (", ".join(entry["horizon_flags"]) or "ok") if entry["horizon"] is not None \
+        dusk = (", ".join(entry["dusk_flags"]) or "ok") if entry["dusk"] is not None \
             else "missing"
         reference = (", ".join(entry["reference_flags"]) or "ok") \
             if entry["reference"] is not None else "missing"
-        lines.append(f"| {entry['scene']} | {difference} | {horizon} | {reference} |")
+        lines.append(f"| {entry['scene']} | {difference} | {dusk} | {reference} |")
     missing = [entry["scene"] for entry in report["scenes"] if entry["missing"]]
     if missing:
         lines += ["", f"Missing a picture: {', '.join(missing)}."]
@@ -322,9 +322,9 @@ def side_by_side(first, second, gap=8, background=(0, 0, 0)):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Compare Horizon scene pictures with reference "
+    parser = argparse.ArgumentParser(description="Compare Dusk scene pictures with reference "
                                                  "pictures (README.md).")
-    parser.add_argument("horizon", help="folder of <scene>.png pictures from `scenes.py run`")
+    parser.add_argument("dusk", help="folder of <scene>.png pictures from `scenes.py run`")
     parser.add_argument("reference", nargs="?", default=str(HERE / "reference"),
                         help="folder of <scene>.png reference pictures (default: reference/ here)")
     parser.add_argument("--out", required=True, help="report folder")
@@ -334,9 +334,9 @@ def main(argv=None):
     parser.add_argument("--size", default="64x36", help="downscale before comparing (default 64x36)")
     parser.add_argument("--sheets", action="store_true", help="also write a side-by-side picture per scene")
     args = parser.parse_args(argv)
-    horizon, reference = Path(args.horizon), Path(args.reference)
-    if not horizon.is_dir():
-        raise SystemExit(f"{horizon} isn't a folder of Horizon pictures: run `scenes.py run` first")
+    dusk, reference = Path(args.dusk), Path(args.reference)
+    if not dusk.is_dir():
+        raise SystemExit(f"{dusk} isn't a folder of Dusk pictures: run `scenes.py run` first")
     if not reference.is_dir():
         raise SystemExit(f"{reference} isn't a folder of reference pictures: drop <scene>.png files "
                          "in reference/ (reference/README.md) or name another folder")
@@ -345,9 +345,9 @@ def main(argv=None):
     except ValueError:
         raise SystemExit(f"bad --size {args.size!r}: expected something like 64x36")
     names = scene_names(args.spec) if args.spec else None
-    report = compare_dirs(horizon, reference, names, (width, height), args.threshold)
+    report = compare_dirs(dusk, reference, names, (width, height), args.threshold)
     if not report["scenes"]:
-        raise SystemExit(f"nothing to compare: no .png files in {horizon} or {reference}")
+        raise SystemExit(f"nothing to compare: no .png files in {dusk} or {reference}")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(report, indent=1))
@@ -356,9 +356,9 @@ def main(argv=None):
         sheets = out / "sheets"
         sheets.mkdir(exist_ok=True)
         for entry in report["scenes"]:
-            if entry["horizon"] and entry["reference"]:
+            if entry["dusk"] and entry["reference"]:
                 write_png(sheets / f"{entry['scene']}.png",
-                          side_by_side(read_png(entry["horizon"]), read_png(entry["reference"])))
+                          side_by_side(read_png(entry["dusk"]), read_png(entry["reference"])))
     print(markdown(report))
     print(f"report: {out / 'report.md'}")
     return 0

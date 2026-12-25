@@ -7,7 +7,7 @@ Alice, a creative operator flying at a known spot, throws a wind charge straight
 NEUTRAL source. The locator client records the ClientboundSoundPacket she receives (`sounds on`); the
 event, source, position and volume are compared with vanilla's, and the pitch only by its range
 (`0.4 / (nextFloat * 0.4 + 0.8)` is in (1/3, 1/2]; the seed is the level's, so it is not compared).
-Whether Horizon's server broadcasts a guest's throw to the thrower herself, as vanilla does, is what
+Whether Dusk's server broadcasts a guest's throw to the thrower herself, as vanilla does, is what
 this decides.
 """
 import json

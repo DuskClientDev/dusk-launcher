@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Piglin and hoglin brain turns against 26.3, plus Horizon's opt-in DAB clock."""
+"""Piglin and hoglin brain turns against 26.3, plus Dusk's opt-in DAB clock."""
 import json
 import os
 from pathlib import Path
@@ -117,5 +117,5 @@ if __name__ == '__main__':
             metadata = subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                cwd=driver.lab.ROOT, text=True)
             binary = Path(json.loads(metadata)['target_directory']) / 'fast' / (
-                'horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+                'dusk-client.exe' if os.name == 'nt' else 'dusk-client')
         check_dab(build, binary)

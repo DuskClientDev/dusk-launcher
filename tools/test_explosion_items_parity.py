@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dropped items retain blast damage and spill destroyed contents, against vanilla.
 
-Runs ItemEntity.hurtServer on an isolated vanilla level and Horizon's production
+Runs ItemEntity.hurtServer on an isolated vanilla level and Dusk's production
 explosion entity walk on an empty headless world. No server or renderer starts.
 Blast damage uses radius one and full exposure; positions, motion, world block
 callbacks and mob-griefing attribution are outside this fixture's scope.
@@ -48,13 +48,13 @@ def main():
     parser.add_argument('--test-binary', type=Path, help='already built gameplay test executable')
     args = parser.parse_args()
     source_paths = [lab.ROOT / path for path in (
-        'crates/horizon-client/src/entities.rs',
-        'crates/horizon-client/src/game/entities/explosion.rs',
-        'crates/horizon-client/src/game.rs',
-        'crates/horizon-client/src/game/modding/native_entity_refs.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaVehicleContainerOracle.java',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaExplosionItemsOracle.java',
+        'crates/dusk-client/src/entities.rs',
+        'crates/dusk-client/src/game/entities/explosion.rs',
+        'crates/dusk-client/src/game.rs',
+        'crates/dusk-client/src/game/modding/native_entity_refs.rs',
+        'mods/dusk/src/test/java/dev/dusklab/parity/ParityData.java',
+        'mods/dusk/src/test/java/dev/dusklab/parity/VanillaVehicleContainerOracle.java',
+        'mods/dusk/src/test/java/dev/dusklab/parity/VanillaExplosionItemsOracle.java',
         'tools/test_explosion_items_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     try:
@@ -67,8 +67,8 @@ def main():
         lab.write_json(work / 'inputs.json', inputs)
         classes = work / 'classes'
         classes.mkdir(exist_ok=True)
-        sources = lab.ROOT / 'mods/horizon/src/test/java'
-        package = sources / 'dev/horizonlab/parity'
+        sources = lab.ROOT / 'mods/dusk/src/test/java'
+        package = sources / 'dev/dusklab/parity'
         dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
         def run(command, name):
@@ -80,13 +80,13 @@ def main():
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-nowarn',
              '-sourcepath', sources, '-cp', dependencies, '-d', classes,
              *(package / f'{name}.java' for name in ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaExplosionItemsOracle'))], 'compile-java')
-        run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaExplosionItemsOracle',
+        run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies, 'dev.dusklab.parity.VanillaExplosionItemsOracle',
              work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
         binary = args.test_binary
         if binary is None:
             # Build from the workspace, then execute from scratch so Game cannot
             # read or write the checkout's options, caches or worlds.
-            run(['cargo', 'test', '-p', 'horizon-client', '--lib', '--no-run',
+            run(['cargo', 'test', '-p', 'dusk-client', '--lib', '--no-run',
                  '--message-format=json'], 'compile-rust')
             for line in (work / 'compile-rust.log').read_text(encoding='utf-8').splitlines():
                 try:
@@ -95,7 +95,7 @@ def main():
                     continue
                 if (message.get('reason') == 'compiler-artifact' and message.get('executable')
                         and message.get('profile', {}).get('test')
-                        and message.get('target', {}).get('name') == 'horizon_client'
+                        and message.get('target', {}).get('name') == 'dusk_client'
                         and message.get('target', {}).get('kind') == ['lib']):
                     binary = Path(message['executable'])
             if binary is None:

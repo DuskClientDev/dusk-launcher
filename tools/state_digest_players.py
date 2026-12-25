@@ -57,7 +57,7 @@ def player_commands(names, nether):
 
 
 class Bots:
-    """Scripted `horizon-bots` that stand where the server puts them: their per-tick moves repeat one position."""
+    """Scripted `dusk-bots` that stand where the server puts them: their per-tick moves repeat one position."""
 
     def __init__(self, binary, port, directory):
         self.binary, self.port, self.directory = binary, port, directory
@@ -206,7 +206,7 @@ def ctl_run(ctl, socket_path, env, cwd, *words, timeout=600):
 def run_integrated(args, home, out, timings):
     """The host's window runs a server thread, opened to LAN; one bot joins as a guest beside the host's own player."""
     binary, resources, template, _, bots = args[:5]
-    ctl = Path(os.environ.get('DUSK_SCENE_CTL') or binary.parent / 'horizon-ctl')
+    ctl = Path(os.environ.get('DUSK_SCENE_CTL') or binary.parent / 'dusk-ctl')
     work = out / 'host'
     if work.exists():
         shutil.rmtree(work)

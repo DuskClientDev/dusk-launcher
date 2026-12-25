@@ -32,21 +32,21 @@ def main():
     report = build / 'report.json'
     report.unlink(missing_ok=True)
     classes, deps, oracle = harness.compile_oracle(build, ORACLE, jars, libraries, lock['minecraft']['java_major'])
-    client = lab.ROOT / 'crates/horizon-client/src'
+    client = lab.ROOT / 'crates/dusk-client/src'
     sources = [Path(__file__).resolve(), oracle, client / 'net.rs', client / 'net/ingress.rs',
                client / 'game/runtime/client_tick_steps.rs', client / 'game/network/remote_chunks.rs',
                client / 'game/network/remote/raw_ingress.rs', client / 'game/network/remote/polling.rs']
     hashes = base.source_hashes(sources)
-    with tempfile.TemporaryDirectory(prefix='horizon-client-ingress-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='dusk-client-ingress-') as tmp:
         scratch = Path(tmp)
         env = game_environment(os.environ, scratch)
         env['DUSK_TEST_RESOURCES'] = str(Path(env.get('DUSK_TEST_RESOURCES', lab.RESOURCES)).resolve())
         env['DUSK_INGRESS_FIXTURE'] = str(scratch)
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', '--',
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib', '--',
                             '--ignored', '--exact', TEST], build, 'game', env=env)
         with (build / 'vanilla.log').open('w') as log:
             subprocess.run(['java', '-Xmx1g', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + deps,
-                            'dev.horizonlab.parity.' + ORACLE, scratch], cwd=scratch, env=env, check=True,
+                            'dev.dusklab.parity.' + ORACLE, scratch], cwd=scratch, env=env, check=True,
                            stdout=log, stderr=subprocess.STDOUT)
         rust = scratch / 'rust.txt'
         matched = harness.compare(scratch / 'vanilla.txt', rust, 2)

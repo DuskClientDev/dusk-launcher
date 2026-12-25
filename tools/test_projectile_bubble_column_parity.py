@@ -8,7 +8,7 @@ shulker bullets get it through the `applyEffectsFromBlocks` of their tick, a thr
 before gravity (`handleFirstTickBubbleColumn`). An ender pearl is the exception: `ThrownEnderpearl` uses `Entity`'s
 clamped handlers, once a tick, which is what lets it hover at the top of a stasis chamber.
 
-A vanilla dedicated server and Horizon's each load a copy of one flat world vanilla generated first. Soul sand
+A vanilla dedicated server and Dusk's each load a copy of one flat world vanilla generated first. Soul sand
 under two pools of water four deep makes two upward bubble columns, left to form with ticking on. Ticking is then
 frozen and a snowball with no gravity and a small fireball with no acceleration, both still, are summoned at the bottom
 of one column each. Ender pearls go in three more pools: one still at the bottom of an upward column, one still at the
@@ -126,17 +126,17 @@ def proves(vanilla):
 
 
 def main():
-    lock, build, vanilla_server, horizon_server, _client = locator.sides(NAME)
+    lock, build, vanilla_server, dusk_server, _client = locator.sides(NAME)
     world = locator.generate_world(vanilla_server, build)
     vanilla = run('vanilla', vanilla_server, world, build)
     (build / 'vanilla.txt').write_text('\n'.join(vanilla) + '\n', encoding='utf-8')
     why = proves(vanilla)
     if why:
         raise AssertionError(f'vanilla is no proof: {why}:\n' + '\n'.join(vanilla))
-    horizon = run('horizon', horizon_server, world, build)
-    (build / 'horizon.txt').write_text('\n'.join(horizon) + '\n', encoding='utf-8')
-    if vanilla != horizon:
-        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, horizon) if v != h]
+    dusk = run('dusk', dusk_server, world, build)
+    (build / 'dusk.txt').write_text('\n'.join(dusk) + '\n', encoding='utf-8')
+    if vanilla != dusk:
+        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, dusk) if v != h]
         raise AssertionError(f'{len(differ)} lines differ from vanilla:\n' + '\n'.join(differ[:20]))
     print(f'projectile bubble column: {len(vanilla)} lines identical')
 

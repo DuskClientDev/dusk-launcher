@@ -1,11 +1,11 @@
 {
-  "horizon_test:fixed_desert/12345/custom": {
+  "dusk_test:fixed_desert/12345/custom": {
     "biomes": [
       "minecraft:desert"
     ],
     "sha256": "59d8226f37e0e049651a656a0b22c1f24c0260d2f263d7fb8353563ea4cdf492"
   },
-  "horizon_test:fixed_desert/4242/custom": {
+  "dusk_test:fixed_desert/4242/custom": {
     "biomes": [
       "minecraft:desert"
     ],

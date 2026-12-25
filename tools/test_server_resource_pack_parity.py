@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A dedicated server's resource pack (server.properties `resource-pack`), against vanilla's, as vanilla clients see it.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and Dusk's (`dusk-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, twice: once with a required pack (an id, a SHA-1 and a prompt), once with an optional one
 (none of those: the id is derived from the URL). ServerPackClient, players made of vanilla's protocol code, join each
 and answer the offer the way vanilla's client can:
@@ -13,7 +13,7 @@ and answer the offer the way vanilla's client can:
 
 Compared exactly, per player: the configuration packets in order (runs counted, custom payloads identified by
 channel), the offer (id, URL, hash, required, the prompt as a component), whether a keep-alive came while the offer
-was open, and how the connection ended. The only projection is Horizon's build announcement and payload
+was open, and how the connection ended. The only projection is Dusk's build announcement and payload
 negotiation query between enabled features and known packs; the raw wire transcript keeps both. The server logs'
 "due to resource pack ... rejection" lines are compared too. No pack is downloaded: the servers only offer it.
 """
@@ -49,7 +49,7 @@ PROPERTIES = {
     'pause-when-empty-seconds': '-1',
 }
 # The URL is never fetched: the servers only offer it.
-URL = 'http://127.0.0.1:9/horizon-test-pack.zip'
+URL = 'http://127.0.0.1:9/dusk-test-pack.zip'
 SERVERS = {
     'required': {
         'resource-pack': URL,
@@ -123,7 +123,7 @@ def run_side(label, kind, server_command, client_command, build, world):
 
 
 def vanilla_config_view(lines):
-    """Project Horizon's pre-known-packs handshake out of its raw transcript only."""
+    """Project Dusk's pre-known-packs handshake out of its raw transcript only."""
     # login_and_configure sends these in this order before knowing the client's brand.
     # Vanilla 26.3's CONFIG_STREAM_CODEC preserves their IDs as DiscardedPayload, and
     # ClientCommonPacketListenerImpl.handleCustomPayload does not act on either.
@@ -134,8 +134,8 @@ def vanilla_config_view(lines):
         result.append(line)
         player, _, packet = line.partition(' ')
         if packet == 'config update_enabled_features' and lines[i + 1:i + 4] == [
-            f'{player} config custom_payload horizon:build',
-            f'{player} config custom_payload horizon:payloads',
+            f'{player} config custom_payload dusk:build',
+            f'{player} config custom_payload dusk:payloads',
             f'{player} config select_known_packs',
         ]:
             i += 2
@@ -149,31 +149,31 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ServerPackClient.java'
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/ServerPackClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
-                    lab.ROOT / 'mods/horizon/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                    lab.ROOT / 'mods/dusk/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    subprocess.run(fast_bins.command('horizon-client'), cwd=lab.ROOT,
+    subprocess.run(fast_bins.command('dusk-client'), cwd=lab.ROOT,
                    check=True, capture_output=True)
-    binary = lab.cargo_target() / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+    binary = lab.cargo_target() / 'fast' / ('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    horizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
-    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.ServerPackClient']
+    dusk_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.dusklab.parity.ServerPackClient']
 
     world = generate_world(vanilla_server, build)
     differ = []
     for kind in SERVERS:
         vanilla = run_side('vanilla', kind, vanilla_server, client, build, world)
-        horizon = vanilla_config_view(run_side('horizon', kind, horizon_server, client, build, world))
+        dusk = vanilla_config_view(run_side('dusk', kind, dusk_server, client, build, world))
         if not any('offer ' in l for l in vanilla) or any(' error ' in f' {l} ' for l in vanilla):
             raise AssertionError(f'{kind}: vanilla offered no pack or the client failed: {vanilla}')
-        if vanilla != horizon:
+        if vanilla != dusk:
             import difflib
-            differ.append(f'{kind}:\n' + '\n'.join(difflib.unified_diff(vanilla, horizon, 'vanilla', 'horizon',
+            differ.append(f'{kind}:\n' + '\n'.join(difflib.unified_diff(vanilla, dusk, 'vanilla', 'dusk',
                                                                         n=2, lineterm='')))
     if differ:
         raise AssertionError(f'the servers differ (see {build}):\n' + '\n'.join(differ)[:8000])
@@ -184,8 +184,8 @@ def main():
         scope='A dedicated server\'s resource pack as vanilla-codec players see it: the offer during configuration '
               '(id, URL, hash, required, prompt), its place among the configuration packets, the keep-alives while '
               'the player decides, and each answer\'s outcome (declined, loaded, failed download, declined in '
-              'play) for a required and an optional pack, with the server\'s rejection log lines. Only Horizon\'s '
-              'horizon:build and horizon:payloads configuration handshake before known packs is projected out per '
+              'play) for a required and an optional pack, with the server\'s rejection log lines. Only Dusk\'s '
+              'dusk:build and dusk:payloads configuration handshake before known packs is projected out per '
               'player for comparison (raw transcripts keep both lines, while failure diffs compare the projected view).'))
     print(f'server resource pack: {len(PLAYERS)} players identical')
 

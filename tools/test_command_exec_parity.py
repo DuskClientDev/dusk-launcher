@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compare Horizon's command execution with vanilla's real command implementations.
+"""Compare Dusk's command execution with vanilla's real command implementations.
 
 Java (VanillaCommandExecOracle) starts a stand-in integrated server: a real
 MinecraftServer with a generated world, Commands.CommandSelection.INTEGRATED
 and one single-player owner named Player. Rust runs the same script through
-Horizon's integrated server with a connected headless client (DUSK_COMMAND_SCRIPT). Both run each command as
+Dusk's integrated server with a connected headless client (DUSK_COMMAND_SCRIPT). Both run each command as
 the player through Commands.performPrefixedCommand and record every system or
 chat message the player receives (text and resolved style: colour, bold,
 italic, underlined, strikethrough, obfuscated) together with the results the
@@ -12,7 +12,7 @@ command reported to the player's CommandResultCallback. World, entity and item
 changes are observed through probe commands whose feedback reports them
 (execute if, clear with a zero count, data get, scoreboard queries...).
 Messages that depend on time or a random UUID are compared after masking.
-The explicitly scoped vanilla_help comparison projects declared Horizon-only
+The explicitly scoped vanilla_help comparison projects declared Dusk-only
 native root usage after checking its complete raw callback count; both raw
 captures and the projection boundary are retained in the report.
 Direct falling-block probes also compare the physical entities in each level,
@@ -119,7 +119,7 @@ def main():
     parser.add_argument('--sulfur-power-load-diagnostic', action='store_true',
                         help='retain the immediate-load powered sulfur cube H249 diagnostic')
     parser.add_argument('--merchant-gate-fixture', action='store_true')
-    parser.add_argument('--binary', type=Path, help='use an already built Horizon game instead of building it')
+    parser.add_argument('--binary', type=Path, help='use an already built Dusk game instead of building it')
     parser.add_argument('--trader-llama-discard-fixture', action='store_true',
                         help='an AI trader llama is gone after the tick its delay runs out (H182)')
     parser.add_argument('--hurt-cooldown-incoming-fixture', action='store_true',
@@ -219,7 +219,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCommandExecOracle.java'
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaCommandExecOracle.java'
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     dependency_path = os.pathsep.join(map(str, libraries))
@@ -587,22 +587,22 @@ def main():
     install_world_fixtures(vanilla_dir / 'universe/harness', 'structure')
     java_options = ['-DMC_DEBUG_ENABLED=true', '-DMC_DEBUG_DEV_COMMANDS=true'] if args.raid_village_fixture else []
     if args.merchant_gate_fixture:
-        java_options.append('-Dhorizon.merchantFixture=true')
+        java_options.append('-Ddusk.merchantFixture=true')
     if args.merchant_crafted_fixture:
-        java_options.append('-Dhorizon.merchantCraftedFixture=true')
+        java_options.append('-Ddusk.merchantCraftedFixture=true')
     if args.orb_water_fixture:
         (build / 'orb-water-reference.json').unlink(missing_ok=True)
         direct_input = build / 'orb-water-inputs.json'
         direct_input.write_text(json.dumps(arithmetic_inputs()), encoding='utf-8')
-        java_options = ['-Dhorizon.orbWaterArithmetic=' + str(direct_input)]
+        java_options = ['-Ddusk.orbWaterArithmetic=' + str(direct_input)]
     if args.merchant_restock_fixture:
-        java_options += ['-Dhorizon.merchantFixture=true']
+        java_options += ['-Ddusk.merchantFixture=true']
     if args.function_admission_fixture:
-        java_options.append('-Dhorizon.functionAdmissionFixture=true')
+        java_options.append('-Ddusk.functionAdmissionFixture=true')
     if synced:
         java_options.append(seed_agent.java_option(build, lock['minecraft']['java_major']))
-    run(['java', '-Xmx3G', '-Duser.timezone=UTC', *(['-Dhorizon.loadedFixture=true'] if args.loaded_fixture else []), *java_options, '-cp', os.pathsep.join([str(classes), str(jars['server']), dependency_path]),
-         'dev.horizonlab.parity.VanillaCommandExecOracle', vanilla_dir / 'universe', script_path, build / 'vanilla.jsonl', SEED], 'java', cwd=vanilla_dir)
+    run(['java', '-Xmx3G', '-Duser.timezone=UTC', *(['-Ddusk.loadedFixture=true'] if args.loaded_fixture else []), *java_options, '-cp', os.pathsep.join([str(classes), str(jars['server']), dependency_path]),
+         'dev.dusklab.parity.VanillaCommandExecOracle', vanilla_dir / 'universe', script_path, build / 'vanilla.jsonl', SEED], 'java', cwd=vanilla_dir)
 
     if any(op['op'] == 'raid_state' for op in script):
         from raid_village_corpus import validate_java_inputs
@@ -637,9 +637,9 @@ def main():
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        run(fast_bins.command('horizon-client'), 'compile-rust', cwd=lab.ROOT)
+        run(fast_bins.command('dusk-client'), 'compile-rust', cwd=lab.ROOT)
         metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
-        binary = Path(metadata['target_directory']) / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+        binary = Path(metadata['target_directory']) / 'fast' / ('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     rust_dir = build / 'rust'
     shutil.rmtree(rust_dir, ignore_errors=True)
     rust_dir.mkdir()
@@ -755,10 +755,10 @@ def main():
                   'excluded_native_roots': sorted(DUSK_ONLY_COMMAND_ROOTS),
                   'native_count_guard': 'One successful integer callback must equal the complete raw usage-line count before subtracting excluded lines.',
                   'raw_records': ['vanilla.jsonl', 'rust.jsonl']},
-              'scope': 'Feedback and failure messages (text and resolved style), chat lines, and CommandResultCallback results of commands run by the single-player owner of an integrated server; world, entity and item effects through probe commands. Explicit positive_result operations compare presence only; vanilla_help projects only declared Horizon-only native root usage after validating the complete raw callback count. Vanilla expected records are unchanged; unmodified raw counts remain in the records and comparison_overrides.'}
+              'scope': 'Feedback and failure messages (text and resolved style), chat lines, and CommandResultCallback results of commands run by the single-player owner of an integrated server; world, entity and item effects through probe commands. Explicit positive_result operations compare presence only; vanilla_help projects only declared Dusk-only native root usage after validating the complete raw callback count. Vanilla expected records are unchanged; unmodified raw counts remain in the records and comparison_overrides.'}
     for override in report['comparison_overrides']:
         print(f'{override["comparison"]}: {override["cmd"]}: '
-              f'Java {override["vanilla_results"]}, Horizon {override["rust_results"]}', flush=True)
+              f'Java {override["vanilla_results"]}, Dusk {override["rust_results"]}', flush=True)
     lab.write_json(report_path, report)
     if mismatches and not args.allow_gaps:
         sys.exit(f'{len(mismatches)} command execution mismatches; see {build}')

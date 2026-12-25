@@ -136,7 +136,7 @@ def reach_cases():
                 yield reach(**over)
 
 
-def build_test_binary(log_path, package='horizon-client', target_name='horizon_client'):
+def build_test_binary(log_path, package='dusk-client', target_name='dusk_client'):
     """Build a fixture test binary for the parity runner's argument-free invocation."""
     with log_path.open('w', encoding='utf-8') as log:
         subprocess.run(['cargo', 'test', '--locked', '-p', package, '--lib', '--no-run',
@@ -163,32 +163,32 @@ def main():
     parser.add_argument('--resources', type=Path,
                         default=Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--test-binary', type=Path,
-                        help='Previously built horizon-client --lib test artifact; otherwise built automatically')
+                        help='Previously built dusk-client --lib test artifact; otherwise built automatically')
     parser.add_argument('--reach-binary', type=Path,
-                        help='Previously built horizon-client-lib --lib test artifact; otherwise built automatically')
+                        help='Previously built dusk-client-lib --lib test artifact; otherwise built automatically')
     parser.add_argument('--work', type=Path, default=lab.LOCAL / 'special-attack-parity')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     source_paths = [lab.ROOT / path for path in (
-        'crates/horizon-client/src/game.rs',
-        'crates/horizon-client/src/game/entities/melee.rs',
-        'crates/horizon-client/src/mobs.rs',
-        'crates/horizon-client/src/game/modding/native_mob_attack.rs',
-        'crates/horizon-client/src/mobs/combat.rs',
-        'crates/horizon-client/src/game/items/combat.rs',
-        'crates/horizon-client/src/game/mobs/creatures/mod.rs',
-        'crates/horizon-client/src/game/modding/native_living_refs.rs',
-        'crates/horizon-client/src/game/items/special_attacks.rs',
-        'crates/horizon-client/src/game/items/spear.rs',
-        'crates/horizon-client/src/game/entities/armor_stands.rs',
-        'crates/horizon-client/src/game/entities/boats/mod.rs',
-        'crates/horizon-client/src/game/entities/minecarts.rs',
-        'crates/horizon-client/src/game/mobs/dragon.rs',
-        'crates/horizon-client/src/game/items/special_attack_fixture.rs',
-        'crates/horizon-client/src/game/items/spear_stab_fixture.rs',
-        'crates/horizon-client/src/game/interface/dispense_fixture.rs',
-        'crates/horizon-client/src/lan/guest.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaDispenserOracle.java',
+        'crates/dusk-client/src/game.rs',
+        'crates/dusk-client/src/game/entities/melee.rs',
+        'crates/dusk-client/src/mobs.rs',
+        'crates/dusk-client/src/game/modding/native_mob_attack.rs',
+        'crates/dusk-client/src/mobs/combat.rs',
+        'crates/dusk-client/src/game/items/combat.rs',
+        'crates/dusk-client/src/game/mobs/creatures/mod.rs',
+        'crates/dusk-client/src/game/modding/native_living_refs.rs',
+        'crates/dusk-client/src/game/items/special_attacks.rs',
+        'crates/dusk-client/src/game/items/spear.rs',
+        'crates/dusk-client/src/game/entities/armor_stands.rs',
+        'crates/dusk-client/src/game/entities/boats/mod.rs',
+        'crates/dusk-client/src/game/entities/minecarts.rs',
+        'crates/dusk-client/src/game/mobs/dragon.rs',
+        'crates/dusk-client/src/game/items/special_attack_fixture.rs',
+        'crates/dusk-client/src/game/items/spear_stab_fixture.rs',
+        'crates/dusk-client/src/game/interface/dispense_fixture.rs',
+        'crates/dusk-client/src/lan/guest.rs',
+        'mods/dusk/src/test/java/dev/dusklab/parity/VanillaDispenserOracle.java',
         'tools/test_special_attack_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     work = args.work.resolve()
@@ -197,7 +197,7 @@ def main():
     binary_hash = lab.digest(binary, 'sha256')
     # The guest reach fixture lives in the client-lib test binary.
     reach_binary = (args.reach_binary.resolve() if args.reach_binary
-                    else build_test_binary(work / 'compile-reach.log', 'horizon-client-lib', 'horizon_client_lib'))
+                    else build_test_binary(work / 'compile-reach.log', 'dusk-client-lib', 'dusk_client_lib'))
     reach_binary_hash = lab.digest(reach_binary, 'sha256')
     for name in ('native.txt', 'rust.txt', 'reach-rust.txt', 'report.json', 'differences.json', 'tail-only-target-differences.json'):
         (work / name).unlink(missing_ok=True)
@@ -213,15 +213,15 @@ def main():
     input_path.write_text(''.join(json.dumps(case) + '\n' for case in fixtures), encoding='utf-8')
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
-    sources = lab.ROOT / 'mods/horizon/src/test/java'
+    sources = lab.ROOT / 'mods/dusk/src/test/java'
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     with tempfile.TemporaryDirectory(prefix='special-attack-') as scratch:
         subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                         '-sourcepath', str(sources), '-cp', dependencies, '-d', str(classes),
-                        str(sources / 'dev/horizonlab/parity/VanillaDispenserOracle.java')],
+                        str(sources / 'dev/dusklab/parity/VanillaDispenserOracle.java')],
                        cwd=scratch, check=True)
         subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                        'dev.horizonlab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
+                        'dev.dusklab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
                         str(input_path), str(work / 'native.txt')], cwd=scratch, check=True)
         subprocess.run(
             [str(binary), 'game::special_attack_fixture::tests::special_attack_cases_without_world_startup',

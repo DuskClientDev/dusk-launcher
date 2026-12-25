@@ -143,6 +143,6 @@ if __name__ == '__main__':
         'timer decay, input changed mid-cook, and an over-limit replacement capped by '
         'setItem limitSize (including a component-defined max_stack_size). '
         '--no-change leaves out the change family.',
-        sources=[lab.ROOT / 'crates/horizon-client-render/src/chunk/block_entity.rs',
-                 lab.ROOT / 'crates/horizon-client/src/furnace.rs',
-                 lab.ROOT / 'crates/horizon-client/src/crafting.rs'])
+        sources=[lab.ROOT / 'crates/dusk-client-render/src/chunk/block_entity.rs',
+                 lab.ROOT / 'crates/dusk-client/src/furnace.rs',
+                 lab.ROOT / 'crates/dusk-client/src/crafting.rs'])

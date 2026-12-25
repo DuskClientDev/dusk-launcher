@@ -9,7 +9,7 @@ if not defined version (
     popd
     exit /b 1
 )
-cargo.exe build --locked --profile fast -p horizon-game --bin horizon-client --target-dir "%checkout%\target"
+cargo.exe build --locked --profile fast -p dusk-game --bin dusk-client --target-dir "%checkout%\target"
 set "status=%errorlevel%"
 if not "%status%"=="0" (
     popd
@@ -18,7 +18,7 @@ if not "%status%"=="0" (
 
 rem Keep the checkout pushed until the game exits: for a UNC checkout, pushd maps a
 rem temporary drive that %checkout% points at, and popd would remove it.
-set "scratch=%TEMP%\horizon-dev-%RANDOM%-%RANDOM%"
+set "scratch=%TEMP%\dusk-dev-%RANDOM%-%RANDOM%"
 mkdir "%scratch%\game" "%scratch%\runtime" || (
     popd
     exit /b 1
@@ -43,7 +43,7 @@ pushd "%scratch%\game" || (
     popd
     exit /b 1
 )
-"%checkout%\target\fast\horizon-client.exe" --resources "%checkout%\.local\horizon-client\%version%" --game-dir "%scratch%\game" %*
+"%checkout%\target\fast\dusk-client.exe" --resources "%checkout%\.local\dusk-client\%version%" --game-dir "%scratch%\game" %*
 set "status=%errorlevel%"
 popd
 popd

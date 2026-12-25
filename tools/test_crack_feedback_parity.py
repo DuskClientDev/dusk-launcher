@@ -43,12 +43,12 @@ def main():
     report.unlink(missing_ok=True)
     (build / 'rust.json').unlink(missing_ok=True)
     sources = [lab.ROOT / path for path in (
-        'crates/horizon-client/src/game/network/lan_actions/mod.rs',
-        'crates/horizon-client/src/game/network/lan_actions/mining.rs',
-        'crates/horizon-client/src/game/network/lan_actions/packets.rs',
-        'crates/horizon-client/src/game/network/lan_actions/shared.rs',
-        'crates/horizon-client/src/game/network/lan_actions/tests/crack_feedback_tests.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCrackFeedbackOracle.java',
+        'crates/dusk-client/src/game/network/lan_actions/mod.rs',
+        'crates/dusk-client/src/game/network/lan_actions/mining.rs',
+        'crates/dusk-client/src/game/network/lan_actions/packets.rs',
+        'crates/dusk-client/src/game/network/lan_actions/shared.rs',
+        'crates/dusk-client/src/game/network/lan_actions/tests/crack_feedback_tests.rs',
+        'mods/dusk/src/test/java/dev/dusklab/parity/VanillaCrackFeedbackOracle.java',
         'tools/test_crack_feedback_parity.py')]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
@@ -60,7 +60,7 @@ def main():
                        DUSK_CRACK_TRACE=build / 'rust.json')
     with (build / 'rust.log').open('w') as log:
         subprocess.run(
-            ['cargo', 'test', '-p', 'horizon-client', '--lib',
+            ['cargo', 'test', '-p', 'dusk-client', '--lib',
              'crack_packets_follow_start_clock_and_strict_observer_radius',
              '--', '--ignored', '--nocapture'],
             cwd=lab.ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
@@ -71,7 +71,7 @@ def main():
         for test in ('a_dig_above_the_build_limit_is_sent_back',
                      'an_abort_above_the_build_limit_from_out_of_reach_ends_the_dig_without_a_correction'):
             subprocess.run(
-                ['cargo', 'test', '-p', 'horizon-client', '--lib', test,
+                ['cargo', 'test', '-p', 'dusk-client', '--lib', test,
                  '--', '--ignored', '--nocapture'],
                 cwd=lab.ROOT, env=above_env, stdout=log, stderr=subprocess.STDOUT,
                 check=True, timeout=1800)

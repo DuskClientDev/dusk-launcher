@@ -34,11 +34,11 @@ def main():
     run(argparse.Namespace(work_dir=base/'java',reference_only=True,reference_dir=None,binary=None))
     binary=args.binary
     if not binary:
-        subprocess.run(fast_bins.command('horizon-client'),
+        subprocess.run(fast_bins.command('dusk-client'),
                        cwd=runner.lab.ROOT,check=True)
         metadata=json.loads(subprocess.check_output(['cargo','metadata','--no-deps','--format-version','1'],
                                                     cwd=runner.lab.ROOT,text=True))
-        binary=Path(metadata['target_directory'])/'fast'/('horizon-client.exe' if os.name=='nt' else 'horizon-client')
+        binary=Path(metadata['target_directory'])/'fast'/('dusk-client.exe' if os.name=='nt' else 'dusk-client')
     return run(argparse.Namespace(work_dir=base/'native',reference_only=False,reference_dir=base/'java',binary=binary))
 
 
@@ -78,12 +78,12 @@ def run(args):
         lock,jars,libraries=runner.base.verify_artifacts()
         classes=out/'classes';classes.mkdir()
         dependency=os.pathsep.join(map(str,libraries))
-        oracle=runner.lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCommandExecOracle.java'
+        oracle=runner.lab.ROOT/'mods/dusk/src/test/java/dev/dusklab/parity/VanillaCommandExecOracle.java'
         with (out/'compile-java.log').open('w') as log:
             subprocess.run(['javac','--release',str(lock['minecraft']['java_major']),'-proc:none','-cp',str(jars['server'])+os.pathsep+dependency,'-d',str(classes),str(oracle)],stdout=log,stderr=subprocess.STDOUT,check=True)
         cwd=out/'java';cwd.mkdir()
         with (out/'java.log').open('w') as log:
-            subprocess.run(['java','-Xmx3G','-Duser.timezone=UTC','-cp',os.pathsep.join([str(classes),str(jars['server']),dependency]),'dev.horizonlab.parity.VanillaCommandExecOracle',str(cwd/'universe'),str(source),str(out/'java.jsonl'),str(runner.SEED)],cwd=cwd,stdout=log,stderr=subprocess.STDOUT,check=True)
+            subprocess.run(['java','-Xmx3G','-Duser.timezone=UTC','-cp',os.pathsep.join([str(classes),str(jars['server']),dependency]),'dev.dusklab.parity.VanillaCommandExecOracle',str(cwd/'universe'),str(source),str(out/'java.jsonl'),str(runner.SEED)],cwd=cwd,stdout=log,stderr=subprocess.STDOUT,check=True)
         rows=read(out/'java.jsonl');admit(rows)
         print('Fresh Java admitted',len(rows),'complete records',flush=True)
         return 0

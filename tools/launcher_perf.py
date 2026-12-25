@@ -8,9 +8,9 @@ With --callgrind it also profiles the small input under valgrind and compares
 total Ir (instructions) -- the primary metric on shared VMs, where wall time
 drifts 20-40 %.
 
-    python3 tools/launcher_perf.py --example palette_bench -p horizon-world \
+    python3 tools/launcher_perf.py --example palette_bench -p dusk-world \
         --pairs 4 -- --repeats 3
-    python3 tools/launcher_perf.py --example my_bench --package horizon-launcher \
+    python3 tools/launcher_perf.py --example my_bench --package dusk-launcher \
         --pairs 4 --callgrind -- --small --repeats 3
 
 Everything heavy runs detached on the box (nohup + log file under
@@ -18,7 +18,7 @@ Everything heavy runs detached on the box (nohup + log file under
 with short `testbox run` calls and downloads a tarball when the box says done.
 The box id is kept in $HOME/lbench-state.json (never /tmp).
 
-Bench binary contract (house pattern, see crates/horizon-world/examples/
+Bench binary contract (house pattern, see crates/dusk-world/examples/
 palette_bench.rs): accepts --json and --repeats N (and ideally --small for a
 reduced fixture), uses a fixed seed / generated inputs only (no network, no
 wall-clock inputs, no real user dirs), prints one JSON document whose phases
@@ -354,7 +354,7 @@ def box_run(box, command, timeout=120):
 
 def scratch_env(scratch):
     # Launcher isolation per AGENTS.md: nothing touches real user dirs.
-    return (f"DUSK_HOME={scratch}/horizon DUSK_LAUNCHER_HOME={scratch}/launcher "
+    return (f"DUSK_HOME={scratch}/dusk DUSK_LAUNCHER_HOME={scratch}/launcher "
             f"XDG_DATA_HOME={scratch}/data XDG_CONFIG_HOME={scratch}/config "
             f"DUSK_LAUNCHER_TRASH={scratch}/trash DUSK_LAUNCHER_CLIPBOARD={scratch}/clipboard "
             f"DUSK_LAUNCHER_DESKTOP={scratch}/desktop "
@@ -621,7 +621,7 @@ def compare_from_results(results_dir, tag, extra_meta, remote_ok=True):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--example", help="example binary to build and run")
-    p.add_argument("--package", default="horizon-launcher")
+    p.add_argument("--package", default="dusk-launcher")
     p.add_argument("--pairs", type=int, default=4, help="interleaved base/branch pairs (>=4 recommended)")
     p.add_argument("--callgrind", action="store_true", help="also profile base/branch under valgrind callgrind")
     p.add_argument("--keep-box", action="store_true", help="do not stop the testbox afterwards")

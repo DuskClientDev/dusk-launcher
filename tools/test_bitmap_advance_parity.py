@@ -53,4 +53,4 @@ if __name__ == '__main__':
         'bitmap-advance-parity', 'VanillaBitmapAdvanceOracle', 'bitmap_advance_fixture', make_resources,
         'BitmapProvider.Definition.load advances for 8 and 16 pixel cells, every opaque width from 0 to the '
         'cell width, and heights 8, 16, 7, -8, -16 and -3. Excludes glyph bounds and atlas packing.',
-        sources=[lab.ROOT / 'crates/horizon-client-render/src/font.rs'])
+        sources=[lab.ROOT / 'crates/dusk-client-render/src/font.rs'])

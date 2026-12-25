@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Admission of predicate holders by the real 26.3 and Horizon servers.
+"""Admission of predicate holders by the real 26.3 and Dusk servers.
 
 Cases (each a fresh dedicated server, a fresh flat world and one enabled world pack `prg`):
 - `valid`: `prg:target` is a constant true check; `prg:ref` (`all_of`) references it by id. A control: the server must
@@ -270,7 +270,7 @@ def run(kind, case, parent, binary, timeout, reload=False):
     command = ([java, '-Xms256M', '-Xmx2G', '-jar', str(lab.GAME / 'jars/server.jar'), '--nogui']
                if kind == 'java' else
                [str(binary), '--resources', str(lab.RESOURCES), '--dedicated', '--nogui'])
-    env = lab.game_env(DUSK_HOME=out / 'homes/horizon', DUSK_LAUNCHER_HOME=out / 'homes/launcher',
+    env = lab.game_env(DUSK_HOME=out / 'homes/dusk', DUSK_LAUNCHER_HOME=out / 'homes/launcher',
                        XDG_DATA_HOME=out / 'homes/xdg-data', XDG_CONFIG_HOME=out / 'homes/xdg-config')
     start = time.monotonic()
     facts = dict(start_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), kind=kind, case=case,
@@ -369,7 +369,7 @@ def run_integrated(case, parent, binary, timeout):
                                 for command in SERVICE))
     result = out / 'commands-out.jsonl'
     env = lab.game_env(
-        DUSK_HOME=out / 'homes/horizon', DUSK_LAUNCHER_HOME=out / 'homes/launcher',
+        DUSK_HOME=out / 'homes/dusk', DUSK_LAUNCHER_HOME=out / 'homes/launcher',
         XDG_DATA_HOME=out / 'homes/xdg-data', XDG_CONFIG_HOME=out / 'homes/xdg-config',
         DUSK_COMMAND_SCRIPT=script, DUSK_COMMAND_OUTPUT=result,
         DUSK_API_DISCOVERY='http://127.0.0.1:9/', DUSK_PLAYER_NAME='PredicateProbe',

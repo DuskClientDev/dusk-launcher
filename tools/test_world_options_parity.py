@@ -41,6 +41,6 @@ if __name__ == '__main__':
         'world-options-parity', 'VanillaWorldOptionsOracle', 'world_options_fixture', cases,
         'ChangeDifficulty, LockDifficulty, SetGameRule and GameRuleValues payloads, '
         'WorldOptionsScreen.tryParsePort and updatePortControlsState port cases',
-        sources=[lab.ROOT / 'crates/horizon-protocol/src/packets/play.rs',
-                 lab.ROOT / 'crates/horizon-client/src/game/network/lan_screen.rs',
-                 lab.ROOT / 'crates/horizon-client/src/lan/mod.rs'], expected_lines=30)
+        sources=[lab.ROOT / 'crates/dusk-protocol/src/packets/play.rs',
+                 lab.ROOT / 'crates/dusk-client/src/game/network/lan_screen.rs',
+                 lab.ROOT / 'crates/dusk-client/src/lan/mod.rs'], expected_lines=30)

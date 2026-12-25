@@ -49,10 +49,10 @@ def main():
     build = lab.LOCAL / 'known-packs-parity'
     build.mkdir(parents=True, exist_ok=True)
     (build / 'report.json').unlink(missing_ok=True)
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaKnownPacksOracle.java'
-    sources = [source, lab.ROOT / 'crates/horizon-protocol/src/buf.rs',
-               lab.ROOT / 'crates/horizon-protocol/src/packets/configuration.rs',
-               lab.ROOT / 'crates/horizon-protocol/examples/known_packs_probe.rs',
+    source = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaKnownPacksOracle.java'
+    sources = [source, lab.ROOT / 'crates/dusk-protocol/src/buf.rs',
+               lab.ROOT / 'crates/dusk-protocol/src/packets/configuration.rs',
+               lab.ROOT / 'crates/dusk-protocol/examples/known_packs_probe.rs',
                lab.ROOT / 'tools/test_known_packs_parity.py']
     tested = base.source_hashes(sources)
     count = 0
@@ -67,8 +67,8 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp,
          '-d', classes, source], 'compile-java')
     run(['java', '-cp', str(classes) + os.pathsep + cp,
-         'dev.horizonlab.parity.VanillaKnownPacksOracle', build / 'inputs.txt', build / 'java.txt'], 'java')
-    run(['cargo', 'build', '--locked', '-p', 'horizon-protocol', '--example', 'known_packs_probe'], 'compile-rust')
+         'dev.dusklab.parity.VanillaKnownPacksOracle', build / 'inputs.txt', build / 'java.txt'], 'java')
+    run(['cargo', 'build', '--locked', '-p', 'dusk-protocol', '--example', 'known_packs_probe'], 'compile-rust')
     binary = lab.cargo_target() / 'debug/examples' / ('known_packs_probe.exe' if os.name == 'nt' else 'known_packs_probe')
     run([binary, build / 'inputs.txt', build / 'rust.txt'], 'rust')
     matched = base.compare(build / 'java.txt', build / 'rust.txt')

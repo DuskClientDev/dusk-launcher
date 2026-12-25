@@ -9,8 +9,8 @@ Across the wider WIN_GAME to sync interval, check for extra respawns,
 teleports, load events and portal sounds, including after the inventory.
 The optional server tap compares *every* play packet against the proxy.
 
-  cargo build --locked -p horizon-game -p horizon-client-lib --bin horizon-client --features horizon-client-lib/wire-fixture
-  python3 tools/test_credits_respawn_parity.py --binary target/debug/horizon-client --check-tap
+  cargo build --locked -p dusk-game -p dusk-client-lib --bin dusk-client --features dusk-client-lib/wire-fixture
+  python3 tools/test_credits_respawn_parity.py --binary target/debug/dusk-client --check-tap
 """
 import argparse
 import itertools
@@ -75,7 +75,7 @@ def credits(rows):
 def compare(route, reference, actual):
     for index, (a, b) in enumerate(itertools.zip_longest(reference, actual)):
         if a != b:
-            raise AssertionError(f'{route} connection 1 index {index}: vanilla {a}, Horizon {b}')
+            raise AssertionError(f'{route} connection 1 index {index}: vanilla {a}, Dusk {b}')
     for name in ('win_game', 'player_abilities', 'respawn', 'player_position', 'level_chunks_load_start',
                  'container_set_content'):
         if sum(item[0] == name for item in reference) != 1:
@@ -186,7 +186,7 @@ def main():
     parser.add_argument('--check-tap', action='store_true', help='also validate a wire-fixture build against the proxy')
     args = parser.parse_args()
     if args.check_tap and not args.binary:
-        parser.error('--check-tap requires --binary built with horizon-client-lib/wire-fixture')
+        parser.error('--check-tap requires --binary built with dusk-client-lib/wire-fixture')
     net.PLAYERS = [PLAYER]
     net.PROPERTIES.update({'server-ip': '127.0.0.1', 'view-distance': '2', 'simulation-distance': '2'})
     with tempfile.TemporaryDirectory(prefix='hz-credits-') as scratch:
@@ -195,7 +195,7 @@ def main():
         results = {}
         for route in ROUTES:
             reference = run(java, client, build, world, 'vanilla', route)
-            actual = run(native, client, build, world, 'horizon', route, args.check_tap)
+            actual = run(native, client, build, world, 'dusk', route, args.check_tap)
             results[route] = reference, actual
         for route, pair in results.items():
             compare(route, *pair)

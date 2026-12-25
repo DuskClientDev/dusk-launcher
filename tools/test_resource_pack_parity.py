@@ -9,7 +9,7 @@ sources) and selects them over the prepared vanilla resources. The Java oracle
 and MultiPackResourceManager and asks what each reload listener reads: which
 pack a file comes from, translations (ClientLanguage), sound events
 (SoundManager.prepare), font providers (FontManager) and atlas sources
-(SpriteSourceList). examples/probe/pack_resources_fixture builds Horizon's resource
+(SpriteSourceList). examples/probe/pack_resources_fixture builds Dusk's resource
 view for the same selection (packs::resources) and reads it without extracting
 archive entries. Every answer must agree.
 """
@@ -44,17 +44,17 @@ def packs(folder):
         "assets/minecraft/textures/block/granite.png": b"alpha granite",
         "alpha_now/assets/minecraft/textures/block/dirt.png": b"alpha overlay dirt",
         "alpha_old/assets/minecraft/textures/block/sand.png": b"old overlay sand",
-        "assets/minecraft/lang/en_us.json": {"block.minecraft.stone": "Alpha Stone", "horizon.k1": "A1",
-                                             "horizon.k2": "A2"},
+        "assets/minecraft/lang/en_us.json": {"block.minecraft.stone": "Alpha Stone", "dusk.k1": "A1",
+                                             "dusk.k2": "A2"},
         "assets/minecraft/sounds.json": {
-            "horizon.test": {"subtitle": "subtitles.horizon.a", "sounds": ["horizon/a1"]},
-            "block.stone.break": {"sounds": [{"name": "horizon/a2", "weight": 2}]},
-            "horizon.ref": {"sounds": [{"name": "horizon.test", "type": "event"}]}},
-        "assets/minecraft/sounds/horizon/a1.ogg": b"a1",
-        "assets/minecraft/sounds/horizon/a2.ogg": b"a2",
+            "dusk.test": {"subtitle": "subtitles.dusk.a", "sounds": ["dusk/a1"]},
+            "block.stone.break": {"sounds": [{"name": "dusk/a2", "weight": 2}]},
+            "dusk.ref": {"sounds": [{"name": "dusk.test", "type": "event"}]}},
+        "assets/minecraft/sounds/dusk/a1.ogg": b"a1",
+        "assets/minecraft/sounds/dusk/a2.ogg": b"a2",
         "assets/minecraft/font/default.json": {"providers": [{"type": "space", "advances": {" ": 9}}]},
-        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "horizon:block/a"}]},
-        "assets/horizon/lang/en_us.json": {"horizon.ns": "Alpha namespace"},
+        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "dusk:block/a"}]},
+        "assets/dusk/lang/en_us.json": {"dusk.ns": "Alpha namespace"},
     })
     for name, major in [("OldData", 121), ("CurrentData", 129)]:
         write(folder / name, {"pack.mcmeta": {"pack": {
@@ -64,21 +64,21 @@ def packs(folder):
         "pack.mcmeta": {"pack": {"description": "beta", **PREVIOUS},
                         "filter": {"block": [{"namespace": "minecraft", "path": "textures/block/stone\\.png"}]}},
         "assets/minecraft/textures/block/granite.png": b"beta granite",
-        "assets/minecraft/lang/en_us.json": {"horizon.k1": "B1"},
+        "assets/minecraft/lang/en_us.json": {"dusk.k1": "B1"},
         "assets/minecraft/sounds.json": {
-            "horizon.test": {"replace": True, "subtitle": "subtitles.horizon.b",
-                             "sounds": ["horizon/b1", {"name": "horizon/a1", "weight": 3}]},
-            "block.stone.break": {"sounds": ["horizon/missing"]}},
-        "assets/minecraft/sounds/horizon/b1.ogg": b"b1",
+            "dusk.test": {"replace": True, "subtitle": "subtitles.dusk.b",
+                             "sounds": ["dusk/b1", {"name": "dusk/a1", "weight": 3}]},
+            "block.stone.break": {"sounds": ["dusk/missing"]}},
+        "assets/minecraft/sounds/dusk/b1.ogg": b"b1",
         "assets/minecraft/font/default.json": {"providers": [{"type": "space", "advances": {" ": 4}},
                                                              {"type": "space", "advances": {" ": 5}}]},
-        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "horizon:block/b"}]},
+        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "dusk:block/b"}]},
     })
     # Gamma: a sounds.json Gson rejects (a bad entry) is skipped whole.
     write(folder / "Gamma", {
         "pack.mcmeta": {"pack": {"description": "gamma", **FORMAT}},
-        "assets/minecraft/sounds.json": {"horizon.test": {"sounds": ["horizon/a1"]}, "bad": 3},
-        "assets/minecraft/lang/en_us.json": {"horizon.k2": "G2"},
+        "assets/minecraft/sounds.json": {"dusk.test": {"sounds": ["dusk/a1"]}, "bad": 3},
+        "assets/minecraft/lang/en_us.json": {"dusk.k2": "G2"},
     })
     with zipfile.ZipFile(folder / "Beta.zip", "w") as z:
         for path in sorted(beta.rglob("*")):
@@ -99,12 +99,12 @@ QUERIES = [
     "file minecraft:textures/block/oak_planks.png",
     "lang block.minecraft.stone",
     "lang block.minecraft.dirt",
-    "lang horizon.k1",
-    "lang horizon.k2",
-    "lang horizon.ns",
+    "lang dusk.k1",
+    "lang dusk.k2",
+    "lang dusk.ns",
     "lang menu.singleplayer",
-    "sound horizon.test",
-    "sound horizon.ref",
+    "sound dusk.test",
+    "sound dusk.ref",
     "sound block.stone.break",
     "sound block.stone.place",
     "font minecraft:default",
@@ -135,9 +135,9 @@ def main():
         harness.differential(f"resource-pack-parity-{index}", "VanillaPackResourcesOracle",
                                     "pack_resources_fixture", make,
                                     "Pack discovery, overlays, filters and the resource stacks vanilla merges.",
-                                    sources=[lab.ROOT / "crates/horizon-client-render/src/packs.rs",
-                                             lab.ROOT / "crates/horizon-client-render/src/sound_events.rs",
-                                             lab.ROOT / "crates/horizon-client-core/src/lang.rs"])
+                                    sources=[lab.ROOT / "crates/dusk-client-render/src/packs.rs",
+                                             lab.ROOT / "crates/dusk-client-render/src/sound_events.rs",
+                                             lab.ROOT / "crates/dusk-client-core/src/lang.rs"])
         total += len(QUERIES)
     print(f"{total} resource pack queries match the pinned client over {len(SELECTIONS)} selections")
 

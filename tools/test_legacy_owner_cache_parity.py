@@ -8,7 +8,7 @@ to the cached UUID. The Java oracle runs that conversion against a real
 `CachedUserNameToIdResolver` over a fixture usercache.json (a live entry, an expired one)
 with a profile repository that knows nobody; only cached and joined names are queried,
 because a miss differs by design (the integrated resolver answers the lowercased offline
-UUID, Horizon's fallback is the name as written); a session join is the cache `add` vanilla gives it. The
+UUID, Dusk's fallback is the name as written); a session join is the cache `add` vanilla gives it. The
 Rust probe loads the same fixture through `UserCache`, installs it as the integrated server
 does, notes joins the same way `note_known_player` does, and loads a wolf NBT per query.
 Both print `<name>\t<uuid>`: case variants of the cached name, and the join standing ahead
@@ -66,14 +66,14 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaLegacyOwnerCacheOracle.java'
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaLegacyOwnerCacheOracle.java'
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     deps = os.pathsep.join(map(str, libraries))
     cases = build / 'cases.jsonl'
     cases.write_text(''.join(json.dumps(c) + '\n' for c in CASES), encoding='utf-8')
     fixtures = {}
-    for side in ('vanilla', 'horizon'):
+    for side in ('vanilla', 'dusk'):
         directory = build / side
         directory.mkdir(exist_ok=True)
         # Each side gets its own copy: joining (and dropping the expired entry) rewrites it.
@@ -85,11 +85,11 @@ def main():
         with (build / (name + '.log')).open('w', encoding='utf-8') as log:
             subprocess.run(list(map(str, cmd)), cwd=lab.ROOT, check=True, timeout=3600, stdout=log, stderr=subprocess.STDOUT)
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
-    run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]), 'dev.horizonlab.parity.VanillaLegacyOwnerCacheOracle', fixtures['vanilla'], cases, build / 'vanilla.txt'], 'java')
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe'], 'compile-rust')
+    run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]), 'dev.dusklab.parity.VanillaLegacyOwnerCacheOracle', fixtures['vanilla'], cases, build / 'vanilla.txt'], 'java')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'dusk-client-lib', '--example', 'client_probe'], 'compile-rust')
     binary = lab.cargo_target() / 'fast/examples/client_probe'
     binary = binary.with_suffix('.exe') if os.name == 'nt' else binary
-    run([binary, 'legacy_owner_cache_fixture', lab.RESOURCES, fixtures['horizon'], cases, build / 'rust.txt'], 'rust')
+    run([binary, 'legacy_owner_cache_fixture', lab.RESOURCES, fixtures['dusk'], cases, build / 'rust.txt'], 'rust')
     vanilla = build.joinpath('vanilla.txt').read_text(encoding='utf-8')
     rust = build.joinpath('rust.txt').read_text(encoding='utf-8')
     if vanilla != rust:

@@ -40,7 +40,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-LANG = "crates/horizon-client/assets/horizon/lang"
+LANG = "crates/dusk-client/assets/dusk/lang"
 REVIEW = "tools/lang_review/game"
 CROWDIN = "tools/lang_review/crowdin"
 REFERENCE = "en_us.json"
@@ -171,7 +171,7 @@ def unmarked(path: str, keys: list[str], head: str = "HEAD",
 
 def approved_file(approved: str, stem: str) -> Path | None:
     """The approved export holding `stem`'s language, or None. Crowdin names its files by
-    locale (de_DE.json, en_PT.json), the lang files by Horizon codes (de_de, fr, pt-br):
+    locale (de_DE.json, en_PT.json), the lang files by Dusk codes (de_de, fr, pt-br):
     match the normalized name, then an alias, then the one regional export for a bare
     language stem (fr_FR for fr) -- never another locale's export."""
     folder = Path(approved)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check client placement and shape updates in vanilla and Horizon's prediction preview.
+"""Check client placement and shape updates in vanilla and Dusk's prediction preview.
 
 The Java side calls the shipped onPlace and updateShape methods on a client level.
 The Rust regressions run actual placement through DryLevel and block writes on
@@ -28,27 +28,27 @@ def main():
         raise FileNotFoundError(resources)
     work = lab.LOCAL / 'client-redstone-preview-parity'
     work.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaClientRedstonePreviewOracle.java'
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaClientRedstonePreviewOracle.java'
     dependencies = os.pathsep.join(map(str, [jars['client'], *libraries]))
     base.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
-              '-sourcepath', str(lab.ROOT / 'mods/horizon/src/test/java'),
+              '-sourcepath', str(lab.ROOT / 'mods/dusk/src/test/java'),
               '-cp', dependencies, '-d', str(work), str(oracle),
               str(oracle.with_name('ParityData.java'))])
     base.run(['java', '-cp', str(work) + os.pathsep + dependencies,
-              'dev.horizonlab.parity.VanillaClientRedstonePreviewOracle'])
+              'dev.dusklab.parity.VanillaClientRedstonePreviewOracle'])
     # The daily Game-boot regression unwraps DUSK_TEST_RESOURCES (with_client_game);
     # parity.py does not set it, so point it at the prepared resources this harness requires.
     os.environ['DUSK_TEST_RESOURCES'] = str(lab.RESOURCES)
     with (work / 'rust.log').open('w', encoding='utf-8') as output:
-        base.run(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+        base.run(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                   'game::remote::tests::placement_preview_checks_obstruction_without_changing_the_level',
                   '--', '--exact'], stdout=output,
-                 # Compiles horizon-client's whole test binary; a cold cache takes longer than 900 s.
+                 # Compiles dusk-client's whole test binary; a cold cache takes longer than 900 s.
                  timeout=3600)
     if '1 passed; 0 failed' not in (work / 'rust.log').read_text(encoding='utf-8'):
         raise AssertionError('placement preview regression did not run')
     with (work / 'rust-attack.log').open('w', encoding='utf-8') as output:
-        base.run(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+        base.run(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                   'game::remote::tests::predicted_block_notice_tests::attack_prediction_lights_redstone_ore_and_refusal_reverts',
                   '--', '--exact', '--ignored'], stdout=output)
     if '1 passed; 0 failed' not in (work / 'rust-attack.log').read_text(encoding='utf-8'):
@@ -56,7 +56,7 @@ def main():
     print('Powered client TNT/piston placement guards match vanilla; server controls pass. '
           'Redstone ore attack lights both variants on the client and the prediction reverts on refusal.')
     with (work / 'writes.log').open('w', encoding='utf-8') as output:
-        base.run(['cargo', 'test', '--locked', '-p', 'horizon-world', '--lib',
+        base.run(['cargo', 'test', '--locked', '-p', 'dusk-world', '--lib',
                   'level::client_write_tests::', '--', '--ignored'], stdout=output)
     writes = (work / 'writes.log').read_text(encoding='utf-8')
     for test in ('replacement_keeps_client_shapes_but_only_notifies_on_the_server',

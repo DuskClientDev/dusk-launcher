@@ -37,12 +37,12 @@ Examples (from a worktree root):
 
     # region_write_bench takes a scratch dir as argv[1]:
     python3 tools/save_load_bench.py run \\
-        --example region_write_bench --package horizon-world \\
+        --example region_write_bench --package dusk-world \\
         --bench-args "{scratch}" --profile fast
 
     # any swarm bench, name + args in one string:
     python3 tools/save_load_bench.py run \\
-        --bench "save_codec_bench --json --chunks 512" --package horizon-world
+        --bench "save_codec_bench --json --chunks 512" --package dusk-world
 
     # a bench that needs a prepared dir on the box first:
     python3 tools/save_load_bench.py run --bench "my_bench {scratch}" \\
@@ -1179,7 +1179,7 @@ def default_resources_src():
     local = lab.RESOURCES
     if local.exists():
         return str(local)
-    shared = Path.home() / "Documents/horizon/.local/horizon-client" / lab.VERSION
+    shared = Path.home() / "Documents/dusk/.local/dusk-client" / lab.VERSION
     if shared.exists():
         return str(shared)
     return str(local)
@@ -1311,10 +1311,10 @@ def cmd_run(args):
             if not Path(src).exists():
                 raise SystemExit(
                     f"--with-resources: resources not found at {src}; "
-                    "prepare them in this checkout (.local/horizon-client) or pass --resources-src / set DUSK_TEST_RESOURCES"
+                    "prepare them in this checkout (.local/dusk-client) or pass --resources-src / set DUSK_TEST_RESOURCES"
                 )
             ver = lab.VERSION
-            remote_resources = f"~/.local/horizon-client/{ver}"
+            remote_resources = f"~/.local/dusk-client/{ver}"
             # Create the destination first, then sync the source's contents
             # (trailing slash) so fresh boxes and any source basename land
             # files directly under the versioned destination.
@@ -1509,7 +1509,7 @@ def add_run_args(parser):
     parser.add_argument("--bench-home", help="remote bench dir (default $HOME/save-load-bench/<label>)")
     parser.add_argument("--label", help="label for bench_home and the default results dir")
     parser.add_argument("--results-dir", help="local results dir (default .local/save-load-bench/<label>)")
-    parser.add_argument("--with-resources", action="store_true", help=f"rsync .local/horizon-client/{lab.VERSION} to the box first (only benches that need game resources)")
+    parser.add_argument("--with-resources", action="store_true", help=f"rsync .local/dusk-client/{lab.VERSION} to the box first (only benches that need game resources)")
     parser.add_argument("--resources-src", help="resources source dir when --with-resources is set")
     parser.add_argument("--skip-build", action="store_true", help="reuse binaries already in bench_home/bin on the box (with --box-id)")
     parser.add_argument("--allow-same-binary", action="store_true", help="proceed even if base/branch binary sha256 are identical (helper smoke tests only; no win can be claimed)")

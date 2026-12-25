@@ -12,7 +12,7 @@ FUNCTIONS={
  # CommandFunction.checkCommandLineLength (2,000,000 UTF-16 units, checked on
  # the trimmed continuation-joined line before the comment skip): a comment
  # at the limit loads and runs; one unit over (plain, astral-counted, or
- # joined by a continuation) drops the whole file in vanilla and Horizon.
+ # joined by a continuation) drops the whole file in vanilla and Dusk.
  'h144:atlimit':'#'+'a'*1_999_999+'\nscoreboard players set atlimit h144 11\n',
  'h144:overlimit':'#'+'a'*2_000_000+'\nscoreboard players set overlimit h144 11\n',
  'h144:astralover':'#'+'\U0001f600'*1_000_000+'\nscoreboard players set astralover h144 11\n',

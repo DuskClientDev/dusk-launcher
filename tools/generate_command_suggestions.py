@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate crates/horizon-client/src/lan/command_suggestions.rs: the argument
+"""Generate crates/dusk-client/src/lan/command_suggestions.rs: the argument
 nodes of vanilla's command tree that have a custom suggestion provider, and
 the provider's network name (ClientboundCommandsPacket sends it; the commands
 report does not). Since 26.4 a literal provider (minecraft:literal) also
@@ -7,9 +7,9 @@ carries its fixed strings, which the exporter prints as further columns. The
 list comes from VanillaCommandSuggestionsExporter run against the pinned
 client jar:
 
-  javac --release 25 -proc:none -sourcepath mods/horizon/src/test/java -cp CLIENT_CP \\
-      -d BUILD mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCommandSuggestionsExporter.java
-  java -cp BUILD:CLIENT_CP dev.horizonlab.parity.VanillaCommandSuggestionsExporter suggestions.tsv
+  javac --release 25 -proc:none -sourcepath mods/dusk/src/test/java -cp CLIENT_CP \\
+      -d BUILD mods/dusk/src/test/java/dev/dusklab/parity/VanillaCommandSuggestionsExporter.java
+  java -cp BUILD:CLIENT_CP dev.dusklab.parity.VanillaCommandSuggestionsExporter suggestions.tsv
   generate_command_suggestions.py suggestions.tsv
 """
 import argparse
@@ -26,7 +26,7 @@ def rust_str(text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("tsv", type=Path)
-    parser.add_argument("--out", type=Path, default=ROOT / "crates/horizon-client/src/lan/command_suggestions.rs")
+    parser.add_argument("--out", type=Path, default=ROOT / "crates/dusk-client/src/lan/command_suggestions.rs")
     args = parser.parse_args()
     rows = []
     for line in args.tsv.read_text().splitlines():

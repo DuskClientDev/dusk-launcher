@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check deterministic chunk_dump digests across noise presets and data packs.
 
-Requires prepared Horizon resources, but does not run Java or use a game jar.
+Requires prepared Dusk resources, but does not run Java or use a game jar.
 Use --record to print a replacement corpus after an intentional generator change.
 """
 import argparse
@@ -32,7 +32,7 @@ def cases():
     for preset, seed, packs in itertools.product(PRESETS, SEEDS, ('vanilla', 'overlay')):
         yield f'minecraft:{preset}', seed, packs
     for seed in SEEDS:
-        yield 'horizon_test:fixed_desert', seed, 'custom'
+        yield 'dusk_test:fixed_desert', seed, 'custom'
 
 
 def dump(binary, resources, preset, seed, packs, dimension='minecraft:overworld'):
@@ -93,7 +93,7 @@ def main():
             raise SystemExit(f'data packs did not change terrain for seed {seed}')
         if result('minecraft:single_biome_surface', 'vanilla')['biomes'] != ['minecraft:plains']:
             raise SystemExit(f'single_biome_surface did not select plains for seed {seed}')
-        if result('horizon_test:fixed_desert', 'custom')['biomes'] != ['minecraft:desert']:
+        if result('dusk_test:fixed_desert', 'custom')['biomes'] != ['minecraft:desert']:
             raise SystemExit(f'custom preset did not select desert for seed {seed}')
     if args.record:
         print(json.dumps(observed, indent=2, sort_keys=True))

@@ -65,7 +65,7 @@ IGNORED = {"PWD", "OLDPWD", "SHLVL", "_", "TERM", "TERM_SESSION_ID", "COLUMNS", 
            "HARNESSES", "SHARD", "PETNAME", "VM_ID", "TURBO_API", "TURBO_TOKEN", "GIT_MIRROR_PROXY_URL",
            "METADATA_PORT"}
 # Variables naming a file or folder an oracle reads: what is in it is part of the key, as the name stays when it
-# changes. DUSK_ORDER's file is written from Horizon's own ticket order (tools/test_decorated_region_parity.py).
+# changes. DUSK_ORDER's file is written from Dusk's own ticket order (tools/test_decorated_region_parity.py).
 CONTENT_VARIABLES = {"DUSK_ORDER", "DUSK_DATAPACKS"}
 # Variables the JVM and javac themselves read, which can name agents, argument files (@file) and class paths whose
 # bytes the key doesn't hold. While one is set, a call to either goes straight to the real program: a dependency that

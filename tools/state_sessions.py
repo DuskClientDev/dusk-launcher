@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Session matrix over the shared state dump (docs/shared-state-dump.md): each session is defined
 once -- a name and ordered steps of console commands interleaved with stepped ticks -- and run on
-both the vanilla dedicated server (StateDumpAgent) and a state-digest Horizon dedicated server,
+both the vanilla dedicated server (StateDumpAgent) and a state-digest Dusk dedicated server,
 from fresh scratch worlds. The two per-tick dumps are diffed with tools/state_dump.py's diff, and
 the matrix report names, per session, the first differing tick and field (or clean).
 
@@ -11,7 +11,7 @@ builders, seed sync and diff; unlike `state_dump.py run`'s single fixed scene, a
 issue commands between steps, while both servers stay frozen.
 
   python3 tools/state_sessions.py list
-  python3 tools/state_sessions.py run --binary <horizon-client> --out OUT
+  python3 tools/state_sessions.py run --binary <dusk-client> --out OUT
       [--session NAME ...] [--session-file FILE ...] [--resources DIR] [--strict]
 
 Exit codes: 0 every session identical, 1 some session differs, 2 a capture or definition failed.
@@ -255,15 +255,15 @@ def run_session_on_vanilla(session, base_dir, agents, sync):
         server.stop()
 
 
-def run_session_on_horizon(session, base_dir, binary, resources):
-    """The same session on a state-digest Horizon dedicated server; returns (dump path, base tick).
+def run_session_on_dusk(session, base_dir, binary, resources):
+    """The same session on a state-digest Dusk dedicated server; returns (dump path, base tick).
     The randoms are synced with digest-sync ahead of the first step's commands, as in
     state_dump.run_scene."""
-    directory = base_dir / 'horizon'
+    directory = base_dir / 'dusk'
     state_dump.prepare_dir(directory)
     home = base_dir / 'home'
-    dump = (base_dir / 'horizon.jsonl').resolve()
-    env = lab.game_env(DUSK_HOME=home / 'horizon-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
+    dump = (base_dir / 'dusk.jsonl').resolve()
+    env = lab.game_env(DUSK_HOME=home / 'dusk-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
                        XDG_DATA_HOME=home / 'xdg-data', XDG_CONFIG_HOME=home / 'xdg-config',
                        DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(dump), DISPLAY=':99')
     server = state_dump.Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'],
@@ -272,7 +272,7 @@ def run_session_on_horizon(session, base_dir, binary, resources):
     try:
         server.wait_for('Done (')
         server.freeze()
-        return dump, apply_steps(server, session, prefix, 'horizon')
+        return dump, apply_steps(server, session, prefix, 'dusk')
     finally:
         server.stop()
 
@@ -296,11 +296,11 @@ def run_matrix(sessions, binary, resources, out, strict=False):
         session_dir = out / session['name']
         try:
             vanilla_dump, vanilla_base = run_session_on_vanilla(session, session_dir, agents, sync)
-            horizon_dump, horizon_base = run_session_on_horizon(session, session_dir, binary, resources)
-            for label, dump in (('vanilla', vanilla_dump), ('horizon', horizon_dump)):
+            dusk_dump, dusk_base = run_session_on_dusk(session, session_dir, binary, resources)
+            for label, dump in (('vanilla', vanilla_dump), ('dusk', dusk_dump)):
                 if not dump.exists() or dump.stat().st_size == 0:
                     raise SystemExit(f'{label} wrote no dump at {dump}')
-            code, report = diff_report(vanilla_dump, horizon_dump, vanilla_base, horizon_base, strict,
+            code, report = diff_report(vanilla_dump, dusk_dump, vanilla_base, dusk_base, strict,
                                        ticks=total_ticks(session))
         except SystemExit as failure:
             code, report = 2, str(failure.code)
@@ -322,7 +322,7 @@ def main():
     sub.add_parser('list', help='list the built-in sessions')
     run_parser = sub.add_parser('run', help='run sessions on both servers and diff them')
     run_parser.add_argument('--binary', type=Path, required=True,
-                            help='horizon-client built with --features state-digest')
+                            help='dusk-client built with --features state-digest')
     run_parser.add_argument('--resources', type=Path, default=lab.RESOURCES)
     run_parser.add_argument('--out', type=Path, default=lab.LOCAL / 'state-sessions')
     run_parser.add_argument('--session', action='append', default=[],

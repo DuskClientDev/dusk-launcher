@@ -5,7 +5,7 @@
     python3 tools/regions_world_check.py make-world OUT --players 100      # a stand-in world, no real players
 
 `check` copies WORLD (a world folder: it holds level.dat and players/), gives 100 bots the saved data of its most
-recently active players (tools/world_players.py), starts Horizon's server on the copy with regions on
+recently active players (tools/world_players.py), starts Dusk's server on the copy with regions on
 (127.0.0.1 only, backups and the Discord webhook off: the copy's settings are server_bench's, never the original's)
 and checks, in order:
 
@@ -128,7 +128,7 @@ def prepare(directory, world, port, view, seed, regions, ops=()):
         copy_seconds = 0.0
     args = SimpleNamespace(world=str(world) if world else None, bots_via='', anticheat=False, dab=False,
                            regions_on=regions, port=port, pumpkin=None, heap='4g')
-    return sb.server_command('horizon', directory, args), copy_seconds
+    return sb.server_command('dusk', directory, args), copy_seconds
 
 
 def start_server(command, directory, log):
@@ -138,7 +138,7 @@ def start_server(command, directory, log):
 
 
 def start_bots(args, port, name, count, behaviour, seconds, out, extra=(), first=0, join_every=0.25):
-    """horizon-bots; its per-second lines are collected, its summary goes to `out`. Returns (process, lines)."""
+    """dusk-bots; its per-second lines are collected, its summary goes to `out`. Returns (process, lines)."""
     command = [*sb.bots_command(SimpleNamespace(bots_via='', bots_bin=args.bots_bin)), '--server', f'127.0.0.1:{port}',
                '--bots', str(count), '--name', name, '--first-index', str(first), '--behaviour', behaviour,
                '--join-every', str(join_every), '--seconds', str(int(seconds)), '--view-distance', str(args.view),
@@ -261,7 +261,7 @@ CHAT = re.compile(r'\]: System chat: (\w+) (.+)$')
 NOT_A_DEATH = ('joined the game', 'left the game', 'has made the advancement', 'has completed the challenge',
                'has reached the goal')
 # What a log line has when the stop or the start went wrong.
-ERRORS = ('regions: save lost entities', 'ERROR', 'Horizon crashed')
+ERRORS = ('regions: save lost entities', 'ERROR', 'Dusk crashed')
 
 
 def parse_logins(lines):
@@ -447,7 +447,7 @@ def check(args):
         server.stop()
         report['stop_seconds'] = round(time.time() - t, 1)
         stop_lines = server.since(stopping)
-        lost = [l for l in stop_lines if 'regions: save lost entities' in l or 'ERROR' in l or 'Horizon crashed' in l]
+        lost = [l for l in stop_lines if 'regions: save lost entities' in l or 'ERROR' in l or 'Dusk crashed' in l]
         checks.add('a save and a stop log no lost entities and no error', not lost, '; '.join(l.strip()[:160] for l in lost[:3]))
         stops = [server.process.returncode]
         run1 = server.since(0)
@@ -705,7 +705,7 @@ def main():
     common.add_argument('--view', type=int, default=8)
     common.add_argument('--seed', type=int, default=12345)
     common.add_argument('--regions', choices=['on', 'off'], default='on')
-    common.add_argument('--bots-bin', default='', help='horizon-bots (default: beside horizon-server, DUSK_BENCH_BIN)')
+    common.add_argument('--bots-bin', default='', help='dusk-bots (default: beside dusk-server, DUSK_BENCH_BIN)')
     c = sub.add_parser('check', parents=[common])
     c.add_argument('world', type=Path, help='the world folder to copy (never changed)')
     c.add_argument('--bots', type=int, default=100)

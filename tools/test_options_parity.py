@@ -2,9 +2,9 @@
 """Compare options.txt loading and saving, the key mapping table, and
 Options.percentValueLabel, with the pinned client: every file is loaded through
 the real Options.load and written back with Options.save, and every value in
-percent.txt goes through the real percentValueLabel on the oracle and Horizon's
+percent.txt goes through the real percentValueLabel on the oracle and Dusk's
 Opt::PanoramaSpeed label (the same percent helper the file-backed options use)
-on the probe. The Rust probe normalizes Horizon's intentional 33..128
+on the probe. The Rust probe normalizes Dusk's intentional 33..128
 render-distance extension to vanilla's default; a Rust slider/persistence
 regression covers the extended range."""
 from pathlib import Path
@@ -212,17 +212,17 @@ def main():
              'KeyMapping table (order, defaults, categories, toggle mappings), decimal captions for scroll sensitivity, '
              'chunk fade, chat delay and notification time after validation, and '
              'Options.percentValueLabel\'s whole-percent argument for every hundredth in [0, 1] (the validated range of '
-             'the stored unit doubles), against Horizon\'s Opt::PanoramaSpeed label from the same stored double. Does not cover '
-             'other option screens or runtime side effects of setting an option. Horizon render distances 33..128 are '
+             'the stored unit doubles), against Dusk\'s Opt::PanoramaSpeed label from the same stored double. Does not cover '
+             'other option screens or runtime side effects of setting an option. Dusk render distances 33..128 are '
              'normalized to vanilla\'s default by options_probe; the slider/persistence unit regression checks that '
              'intentional extension.')
     harness.differential(
         'rust-options-parity', 'VanillaOptionsOracle', 'options_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/horizon-client-render/src/options_file.rs', lab.ROOT / 'crates/horizon-client-render/src/options_fixes.rs',
-                 lab.ROOT / 'crates/horizon-client-render/src/java_text.rs', lab.ROOT / 'crates/horizon-core/src/java_number.rs', lab.ROOT / 'crates/horizon-client-input/src/key_names.rs',
-                 lab.ROOT / 'crates/horizon-client-input/src/keybinds.rs',
-                 lab.ROOT / 'crates/horizon-client-render/src/options_ui.rs', lab.ROOT / 'crates/horizon-client-render/src/options_ui_values.rs',
-                 lab.ROOT / 'crates/horizon-client-render/src/settings.rs'])
+        sources=[lab.ROOT / 'crates/dusk-client-render/src/options_file.rs', lab.ROOT / 'crates/dusk-client-render/src/options_fixes.rs',
+                 lab.ROOT / 'crates/dusk-client-render/src/java_text.rs', lab.ROOT / 'crates/dusk-core/src/java_number.rs', lab.ROOT / 'crates/dusk-client-input/src/key_names.rs',
+                 lab.ROOT / 'crates/dusk-client-input/src/keybinds.rs',
+                 lab.ROOT / 'crates/dusk-client-render/src/options_ui.rs', lab.ROOT / 'crates/dusk-client-render/src/options_ui_values.rs',
+                 lab.ROOT / 'crates/dusk-client-render/src/settings.rs'])
 
 
 if __name__ == '__main__':

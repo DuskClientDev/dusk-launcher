@@ -16,5 +16,5 @@ unset CARGO_ENCODED_RUSTFLAGS
 export RUSTFLAGS="-C target-cpu=native"
 echo "$(rustc --version)"
 echo "runtime: profile release, thin LTO, codegen-units 1, target-cpu=native"
-cargo build --locked --release -p horizon-game
-echo "built binary: horizon-client"
+cargo build --locked --release -p dusk-game
+echo "built binary: dusk-client"

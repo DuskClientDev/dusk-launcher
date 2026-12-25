@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check vanilla's portal calculator and Horizon's isolated TNT blast regressions.
+"""Check vanilla's portal calculator and Dusk's isolated TNT blast regressions.
 
 The Java side calls the actual pinned calculator without creating a server. Rust
 runs the production teleport, persistence, mob-event and explosion paths. This is
@@ -17,7 +17,7 @@ except ImportError:
     import lab
     import test_rust_parity as base
 
-RUST_SOURCES = sorted((lab.ROOT / "crates/horizon-client/src").rglob("*.rs"))
+RUST_SOURCES = sorted((lab.ROOT / "crates/dusk-client/src").rglob("*.rs"))
 
 
 def child_env(scratch, resources=None):
@@ -39,7 +39,7 @@ def child_env(scratch, resources=None):
 def compile_tests(build, scratch):
     """Keep build artifacts and expose compiler diagnostics in the CI harness log."""
     command = ["cargo", "test", "--locked", "--manifest-path", str(lab.ROOT / "Cargo.toml"),
-               "-p", "horizon-client", "--lib", "--no-run", "--message-format=json"]
+               "-p", "dusk-client", "--lib", "--no-run", "--message-format=json"]
     with (build / "compile.jsonl").open("w", encoding="utf-8") as output, \
             (build / "compile.log").open("w", encoding="utf-8") as errors:
         result = subprocess.run(command, cwd=lab.ROOT, env=child_env(scratch),
@@ -67,10 +67,10 @@ def main(rust_filter="portal_blast_", rust_tests=3):
     build.mkdir(parents=True, exist_ok=True)
     report = build / "report.json"
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPortalBlastOracle.java"
+    oracle = lab.ROOT / "mods/dusk/src/test/java/dev/dusklab/parity/VanillaPortalBlastOracle.java"
     sources = [Path(__file__), oracle, lab.ROOT / "tools/lab.py", lab.ROOT / "tools/test_rust_parity.py",
-               lab.ROOT / "Cargo.toml", lab.ROOT / "Cargo.lock", lab.ROOT / "crates/horizon-client/Cargo.toml",
-               lab.ROOT / "crates/horizon-client/src/lib.rs",
+               lab.ROOT / "Cargo.toml", lab.ROOT / "Cargo.lock", lab.ROOT / "crates/dusk-client/Cargo.toml",
+               lab.ROOT / "crates/dusk-client/src/lib.rs",
                *[lab.ROOT / path for path in RUST_SOURCES]]
     hashes = base.source_hashes(sources)
     classes = build / "classes"
@@ -78,17 +78,17 @@ def main(rust_filter="portal_blast_", rust_tests=3):
     dependencies = os.pathsep.join(map(str, [jars["server"], *libraries]))
     subprocess.run(["javac", "--release", str(lock["minecraft"]["java_major"]), "-proc:none",
                     "-cp", dependencies, "-d", str(classes), str(oracle)], cwd=lab.ROOT, check=True)
-    with tempfile.TemporaryDirectory(prefix="horizon-portal-oracle-") as directory:
+    with tempfile.TemporaryDirectory(prefix="dusk-portal-oracle-") as directory:
         scratch = Path(directory)
         with (build / "vanilla.log").open("w", encoding="utf-8") as log:
             subprocess.run(["java", "-Xmx512M", "-Djava.awt.headless=true", "-cp",
                             str(classes) + os.pathsep + dependencies,
-                            "dev.horizonlab.parity.VanillaPortalBlastOracle"],
+                            "dev.dusklab.parity.VanillaPortalBlastOracle"],
                            cwd=scratch, env=child_env(scratch), check=True,
                            stdout=log, stderr=subprocess.STDOUT)
     if (build / "vanilla.log").read_text(encoding="utf-8").count("Block{minecraft:") != 6:
         raise AssertionError("Expected six actual vanilla calculator queries")
-    with tempfile.TemporaryDirectory(prefix="horizon-portal-compile-") as directory:
+    with tempfile.TemporaryDirectory(prefix="dusk-portal-compile-") as directory:
         scratch = Path(directory)
         compile_tests(build, scratch)
     artifacts = []
@@ -98,14 +98,14 @@ def main(rust_filter="portal_blast_", rust_tests=3):
         except ValueError:
             continue
         if row.get("reason") == "compiler-artifact" and row.get("executable") \
-                and row.get("target", {}).get("name") == "horizon_client" \
+                and row.get("target", {}).get("name") == "dusk_client" \
                 and row.get("profile", {}).get("test"):
             artifacts.append(Path(row["executable"]))
     if len(artifacts) != 1:
         raise AssertionError("Expected one actual gameplay library test executable")
     binary = artifacts[0]
     binary_hash = lab.digest(binary, "sha256")
-    with tempfile.TemporaryDirectory(prefix="horizon-portal-game-dir-") as directory:
+    with tempfile.TemporaryDirectory(prefix="dusk-portal-game-dir-") as directory:
         scratch = Path(directory)
         with (build / "rust.log").open("w", encoding="utf-8") as log:
             subprocess.run([str(binary), rust_filter, "--include-ignored", "--color", "never"],
@@ -119,7 +119,7 @@ def main(rust_filter="portal_blast_", rust_tests=3):
     base.ensure_sources_unchanged(sources, hashes)
     lab.write_json(report, {"minecraft": lab.VERSION, "sources_sha256": hashes,
                            "server_jar_sha256": lab.digest(jars["server"], "sha256"),
-                           "oracle_class_sha256": lab.digest(classes / "dev/horizonlab/parity/VanillaPortalBlastOracle.class", "sha256"),
+                           "oracle_class_sha256": lab.digest(classes / "dev/dusklab/parity/VanillaPortalBlastOracle.class", "sha256"),
                            "rust_binary_sha256": binary_hash,
                            "vanilla_log_sha256": lab.digest(build / "vanilla.log", "sha256"),
                            "rust_log_sha256": lab.digest(build / "rust.log", "sha256"),

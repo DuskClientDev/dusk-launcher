@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VARIABLE = 'DUSK_DATAFIX_ROOT'
 # The read-only shared copy of the vanilla data (tools/ci/vanilla-data.sh's DUSK_SHARED_SOURCE).
-READ_ONLY = Path(os.environ.get('DUSK_SHARED_SOURCE') or Path.home() / 'code/horizon-parity/shared-local')
+READ_ONLY = Path(os.environ.get('DUSK_SHARED_SOURCE') or Path.home() / 'code/dusk-parity/shared-local')
 
 
 def writable_root():

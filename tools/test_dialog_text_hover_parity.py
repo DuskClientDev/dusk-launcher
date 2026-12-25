@@ -4,7 +4,7 @@
 The Java oracle (VanillaDialogTextHoverOracle) loads the same custom bitmap/space font pack
 through vanilla's GlyphProviderDefinition codec, bakes glyphs into BakedSheetGlyph without a GPU,
 and drives GuiGraphicsExtractor.RenderingTextCollector and ActiveTextCollector.ClickableStyleFinder.
-The Rust probe (examples/probe/dialog_text_hover_probe) drives horizon_client::dialog_screen's
+The Rust probe (examples/probe/dialog_text_hover_probe) drives dusk_client::dialog_screen's
 TextHover and line_style_at over the same pack and cases. Every case's hover target, clickable
 cursor flag and click target must match byte-for-byte.
 """
@@ -22,7 +22,7 @@ except ImportError:
     import oracle_harness as harness
     import test_model_baking_parity as baking
 
-PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+PARITY = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity'
 
 
 def write_rgba_png(path: Path, w: int, h: int):
@@ -280,8 +280,8 @@ def main():
     sources = [
         Path(__file__).resolve(),
         PARITY / 'VanillaDialogTextHoverOracle.java',
-        lab.ROOT / 'crates/horizon-client/src/dialog_screen.rs',
-        lab.ROOT / 'crates/horizon-client/examples/probe/dialog_text_hover_probe.rs',
+        lab.ROOT / 'crates/dusk-client/src/dialog_screen.rs',
+        lab.ROOT / 'crates/dusk-client/examples/probe/dialog_text_hover_probe.rs',
     ]
     tested = base.source_hashes(sources)
 
@@ -301,7 +301,7 @@ def main():
     )
     harness.run_logged(
         ['java', '-Xmx1G', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.horizonlab.parity.VanillaDialogTextHoverOracle', pack_dir, inputs, build / 'vanilla.jsonl'],
+         'dev.dusklab.parity.VanillaDialogTextHoverOracle', pack_dir, inputs, build / 'vanilla.jsonl'],
         build, 'vanilla',
     )
     command = harness.build_probe(build, 'dialog_text_hover_probe')

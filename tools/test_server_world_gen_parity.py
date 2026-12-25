@@ -7,7 +7,7 @@ preset: `flat`, `minecraft:normal`, or a name it can't find, which it warns abou
 lakes and features; a layer that doesn't parse is left out and logged, and settings without layers fall back
 to the preset's classic ones) and `generate-structures`.
 
-Each case starts vanilla's server and Horizon's (`horizon-client --dedicated --nogui`) in a new folder, waits
+Each case starts vanilla's server and Dusk's (`dusk-client --dedicated --nogui`) in a new folder, waits
 for `Done` and stops them. Compared exactly: the world's `data/minecraft/world_gen_settings.dat`, tag types
 included, and the warnings and errors logged while the world's settings are read (the `Worker-Main` lines;
 the worker's number is left out). In a world without structures (`generate-structures=false`), also what
@@ -24,7 +24,7 @@ replacing `minecraft:bonus_chest` with a simple beacon feature: compared are the
 The bonus cases also compare how often `Selecting global world spawn...` is logged: once on a new world
 (`LoggingLevelLoadListener` at `PREPARE_GLOBAL_SPAWN`), never on the reopened one.
 
-Horizon generates the normal, flat, amplified, large-biome and single-biome presets. A selected
+Dusk generates the normal, flat, amplified, large-biome and single-biome presets. A selected
 pack's namespaced preset contributes its complete set of dimensions; a disabled preset falls back
 to normal. `debug_all_block_states` isn't tested.
 """
@@ -262,25 +262,25 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    subprocess.run(fast_bins.command('horizon-client'), cwd=lab.ROOT,
+    subprocess.run(fast_bins.command('dusk-client'), cwd=lab.ROOT,
                    check=True, capture_output=True)
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main',
                       'nogui']
-    horizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
-    vanilla, horizon = [], []
+    dusk_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    vanilla, dusk = [], []
     for case in CASES:
         vanilla += run_case('vanilla', vanilla_server, build, case, data_format)
-        horizon += run_case('horizon', horizon_server, build, case, data_format)
+        dusk += run_case('dusk', dusk_server, build, case, data_format)
     (build / 'vanilla.txt').write_text('\n'.join(vanilla) + '\n', encoding='utf-8')
-    (build / 'horizon.txt').write_text('\n'.join(horizon) + '\n', encoding='utf-8')
-    if vanilla != horizon:
+    (build / 'dusk.txt').write_text('\n'.join(dusk) + '\n', encoding='utf-8')
+    if vanilla != dusk:
         import difflib
-        diff = '\n'.join(difflib.unified_diff(vanilla, horizon, 'vanilla', 'horizon', n=2, lineterm=''))
-        raise AssertionError(f'world settings differ (see {build}/vanilla.txt and horizon.txt):\n' + diff[:6000])
+        diff = '\n'.join(difflib.unified_diff(vanilla, dusk, 'vanilla', 'dusk', n=2, lineterm=''))
+        raise AssertionError(f'world settings differ (see {build}/vanilla.txt and dusk.txt):\n' + diff[:6000])
     if not any('minecraft:flat' in l for l in vanilla) or not any(l.startswith('ERROR: ') for l in vanilla):
         raise AssertionError(f'vanilla made no flat world or logged no error (see {build})')
     if '"minecraft:glass"' not in '\n'.join(vanilla[vanilla.index('# pack-preset'):
@@ -296,7 +296,7 @@ def main():
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        cases=list(CASES), lines=len(vanilla), output_sha256=lab.digest(build / 'horizon.txt', 'sha256'),
+        cases=list(CASES), lines=len(vanilla), output_sha256=lab.digest(build / 'dusk.txt', 'sha256'),
         scope='a new dedicated-server world: level-type (flat, normal, amplified, large_biomes, '
               'single_biome_surface, selected and disabled datapack presets, unknown), a flat world\'s generator-settings, generate-structures, '
               '--bonusChest on a new (hardcore) world, on one that exists, and with bonus_chest replaced by a '

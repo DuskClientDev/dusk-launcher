@@ -36,13 +36,13 @@ def main():
         lab.LOCAL = args.lab_root.resolve()
         lab.GAME = lab.LOCAL / 'minecraft' / lab.VERSION
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaTitleDebugOracle.java'
+    source = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaTitleDebugOracle.java'
     sources = [Path(__file__), source, lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/horizon-client/src/game.rs',
-               lab.ROOT / 'crates/horizon-client/src/game/interface/debug_options.rs',
-               lab.ROOT / 'crates/horizon-client/src/game/interface/debug_keys.rs',
-               lab.ROOT / 'crates/horizon-client/src/game/interface/ime.rs',
-               lab.ROOT / 'crates/horizon-client/src/game/interface/screen_backgrounds.rs']
+               lab.ROOT / 'crates/dusk-client/src/game.rs',
+               lab.ROOT / 'crates/dusk-client/src/game/interface/debug_options.rs',
+               lab.ROOT / 'crates/dusk-client/src/game/interface/debug_keys.rs',
+               lab.ROOT / 'crates/dusk-client/src/game/interface/ime.rs',
+               lab.ROOT / 'crates/dusk-client/src/game/interface/screen_backgrounds.rs']
     hashes = base.source_hashes(sources)
 
     def run(command, label, **kwargs):
@@ -57,7 +57,7 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     cp = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
-    with tempfile.TemporaryDirectory(prefix='horizon-title-debug-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='dusk-title-debug-') as tmp:
         scratch = Path(tmp)
         homes = {key: scratch / key for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, CARGO_BUILD_JOBS='2', RUST_TEST_THREADS='2', RUST_MIN_STACK='16777216')
@@ -66,12 +66,12 @@ def main():
         vanilla = build / 'vanilla.txt'
         vanilla.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaTitleDebugOracle',
+             str(classes) + os.pathsep + cp, 'dev.dusklab.parity.VanillaTitleDebugOracle',
              vanilla], 'java', cwd=scratch, env=env)
         assert vanilla.read_text().splitlines() == [
             'title true', 'gui_title true', 'teardown false', 'death false', 'debug_options true',
         ], 'vanilla lifecycle contract changed'
-        compiled = run(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', '--no-run',
+        compiled = run(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib', '--no-run',
                         '--message-format=json'], 'compile', cwd=lab.ROOT, env=env)
         binaries = []
         for line in compiled.read_text(encoding='utf-8').splitlines():
@@ -79,7 +79,7 @@ def main():
                 continue
             row = json.loads(line)
             if (row.get('reason') == 'compiler-artifact' and row.get('executable')
-                    and row.get('target', {}).get('name') == 'horizon_client'
+                    and row.get('target', {}).get('name') == 'dusk_client'
                     and row.get('profile', {}).get('test')):
                 binaries.append(Path(row['executable']))
         assert len(binaries) == 1, 'expected one actual Game test binary'

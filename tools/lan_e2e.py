@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LAN multiplayer end to end: a host opens its world to LAN and a guest joins, both real games.
 
-The host's world runs on its integrated server thread. Two Horizon clients run under horizon-ctl in scratch folders. The host
+The host's world runs on its integrated server thread. Two Dusk clients run under dusk-ctl in scratch folders. The host
 creates a survival world and opens it to LAN with commands allowed; the guest connects to it by
 address. The script then checks, from both sides, what a guest's game used to get wrong (#366):
 
@@ -38,7 +38,7 @@ address. The script then checks, from both sides, what a guest's game used to ge
 - arrows:    the guest and the host shoot each other with a bow; with the pvp game rule off, nothing (#484);
 - flame-arrows: an arrow the host or the guest shoots from a Flame bow burns in flight on both sides
              (Entity.DATA_SHARED_FLAGS_ID's fire flag), one from a plain bow doesn't (#7356);
-- server-profile: a guest at operator level 4 starts and stops a capture of the host's server over horizon:perf and
+- server-profile: a guest at operator level 4 starts and stops a capture of the host's server over dusk:perf and
              the host's reports/ gets the file; at level 3 it is refused and no file is written; the host's log names
              the guest at the start and the end.
 - looks:     mobs look on both sides as the server has them (their synched data): a calf is a
@@ -364,7 +364,7 @@ both sides go to --out (host-*.png, guest-*.png).
     python3 tools/lan_e2e.py --check chest --check tab
     python3 tools/lan_e2e.py --check portals
 
-Needs the prepared resources in .local/horizon-client. On Linux the games run on vscreen (the
+Needs the prepared resources in .local/dusk-client. On Linux the games run on vscreen (the
 desktop), or headless (offscreen, no pause) where there is none; on macOS both games render offscreen. Games started here have no audio (DUSK_NO_AUDIO=1).
 """
 import argparse
@@ -410,8 +410,8 @@ class Game:
     def __init__(self, name, ctl, resources):
         self.name = name
         self.work = Path(tempfile.mkdtemp(prefix=f'hzlan-{name}-'))
-        (self.work / '.local/horizon-client').mkdir(parents=True)
-        lab.link_dir(resources, self.work / '.local/horizon-client' / lab.VERSION)
+        (self.work / '.local/dusk-client').mkdir(parents=True)
+        lab.link_dir(resources, self.work / '.local/dusk-client' / lab.VERSION)
         self.socket = self.work / 'c.sock'
         env = game_env(os.environ.get('VSCREEN', 'lan-e2e'), home=self.work / 'home')
         env = game_environment(env, self.work)
@@ -422,7 +422,7 @@ class Game:
         return self.d(tool, **args)
 
     def raw(self, *words):
-        """A game command horizon-ctl has no table entry for (lan, connect): the words as typed."""
+        """A game command dusk-ctl has no table entry for (lan, connect): the words as typed."""
         result = subprocess.run(self.d.base + [str(w) for w in words], cwd=self.work, env=self.d.env,
                                 capture_output=True, text=True, timeout=600)
         lines = result.stdout.strip().splitlines()
@@ -679,7 +679,7 @@ def check_crafting(host, guest, out):
     guest.raw('wait-for', 'screen', 'inventory')
     inv = guest('inventory')
     slot = next(s['slot'] for s in inv['hotbar'] if s and s.get('item') == 'minecraft:oak_log')
-    # Horizon's slot ids (click-slot): the hotbar is 0-8, the grid 100-108, the result 200.
+    # Dusk's slot ids (click-slot): the hotbar is 0-8, the grid 100-108, the result 200.
     guest.raw('click-slot', slot)
     guest.raw('click-slot', 100)
     guest.wait(5)
@@ -815,7 +815,7 @@ def lan_guest(host):
 
 def check_distance(host, guest, out):
     """IntegratedServer.tickServer: the server takes the host's render distance as its view distance
-    (past 32, which Horizon's options allow) and sends it to every player (SetChunkCacheRadius)."""
+    (past 32, which Dusk's options allow) and sends it to every player (SetChunkCacheRadius)."""
     seen = {}
     try:
         for distance in (48, 6):
@@ -2068,7 +2068,7 @@ def check_leads(host, guest, out):
 
 
 def container_items(game):
-    """The open container's stacks by slot (Horizon's container slots are 300 and up) and its size."""
+    """The open container's stacks by slot (Dusk's container slots are 300 and up) and its size."""
     slots = [s for s in game('screen').get('slots', []) if s.get('slot', 0) >= 300]
     return {s['slot'] - 300: s['item'] for s in slots if s.get('item')}, len(slots)
 
@@ -2732,7 +2732,7 @@ def held(game):
 
 
 def container_of(game, n):
-    """The open container's (most) slots by container index, Horizon's slots 300 and up."""
+    """The open container's (most) slots by container index, Dusk's slots 300 and up."""
     return {s['slot'] - 300: (s.get('item'), s.get('count'))
             for s in game('screen').get('slots', []) if 300 <= s.get('slot', 0) < 300 + n}
 
@@ -2806,7 +2806,7 @@ def check_shift_double_click(host, guest, out):
         guest.raw('interact', *chest)
         guest.raw('wait-for', 'screen', 'container', '--timeout', 10)
         guest.wait(5)
-        # Take the 32 on the cursor, then a wait past Horizon's 250 ms double click window.
+        # Take the 32 on the cursor, then a wait past Dusk's 250 ms double click window.
         mouse(guest, hotbar_slot(guest, 'minecraft:diamond'))
         time.sleep(0.4)
 
@@ -5288,7 +5288,7 @@ def check_flow_push(host, guest, out):
     """A current pushes a tagged pig farther than a pool of source blocks."""
     hx, _, hz = pos_of(host)
     x, y, z = (int(hx // 16) * 16 + 8, 100, int(hz // 16) * 16 + 8)
-    tags = ('horizon_flow_test', 'horizon_still_test')
+    tags = ('dusk_flow_test', 'dusk_still_test')
     host('command', command='gamemode survival')
     try:
         clear_fluid_arena(host, x, y, z, tags)
@@ -5316,7 +5316,7 @@ def check_bubble_column(host, guest, out):
     """A bubble column lifts a tagged pig farther than an ordinary water source."""
     hx, _, hz = pos_of(host)
     x, y, z = (int(hx // 16) * 16 + 8, 100, int(hz // 16) * 16 + 8)
-    tags = ('horizon_bubble_test', 'horizon_plain_test')
+    tags = ('dusk_bubble_test', 'dusk_plain_test')
     host('command', command='gamemode survival')
     try:
         clear_fluid_arena(host, x, y, z, tags)
@@ -7311,7 +7311,7 @@ def refused_host_start(host):
 
 
 def check_server_profile(host, guest, out):
-    """A guest asks the host's server for a capture over horizon:perf: at operator level 4 it gets one in the host's
+    """A guest asks the host's server for a capture over dusk:perf: at operator level 4 it gets one in the host's
     reports/, at level 3 it is refused and no file is written, a second request while one runs is refused, and the
     host's log names the guest at the start and at the end."""
     import gzip
@@ -7665,20 +7665,20 @@ def run(ctl, out, resources, checks):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bin-dir', help='prebuilt horizon-client and horizon-ctl (default: build with the fast profile)')
+    parser.add_argument('--bin-dir', help='prebuilt dusk-client and dusk-ctl (default: build with the fast profile)')
     parser.add_argument('--check', action='append', choices=CHECKS, help='run only these checks (repeatable)')
     parser.add_argument('--out', default=str(ROOT / '.local/lan-e2e'), help='screenshots and game logs go here')
     args = parser.parse_args()
     if args.bin_dir:
         bins = Path(args.bin_dir).resolve()
     else:
-        subprocess.run(fast_bins.command('horizon-client', 'horizon-ctl'),
+        subprocess.run(fast_bins.command('dusk-client', 'dusk-ctl'),
                        cwd=ROOT, check=True)
         meta = json.loads(subprocess.run(['cargo', 'metadata', '--format-version', '1', '--no-deps'], cwd=ROOT,
                                          capture_output=True, text=True, check=True).stdout)
         bins = Path(meta['target_directory']) / 'fast'
     resources = lab.RESOURCES.resolve()
-    if not (resources / 'horizon-resources.json').exists():
+    if not (resources / 'dusk-resources.json').exists():
         sys.exit(f'no prepared resources in {resources}')
     try:
         require_server_reports(resources)
@@ -7689,7 +7689,7 @@ def main():
     # Recipes is an opt-in native mod; this check requires a game built with it. view_center builds its wasm
     # fixture first, so it too runs only when asked for.
     checks = args.check or [name for name in CHECKS if name not in ('recipes-hmod', 'view_center')]
-    results = run(lab.binary(bins, 'horizon-ctl'), out, resources, checks)
+    results = run(lab.binary(bins, 'dusk-ctl'), out, resources, checks)
     (out / 'results.json').write_text(json.dumps({'checks': results}, indent=2) + '\n')
     print(json.dumps(results, indent=1))
     sys.exit(0 if results and all(r['pass'] for r in results.values()) else 1)
@@ -8112,7 +8112,7 @@ def check_held_use(host, guest, out):
             host('command', command='kill @e[type=minecraft:trident]')
             game('command', command='item replace entity @s weapon.mainhand with minecraft:trident')
             game.wait(5)
-            # /kill finds no thrown trident (Horizon's selectors miss them): count what's new.
+            # /kill finds no thrown trident (Dusk's selectors miss them): count what's new.
             before = flying(game, 'trident')
             game.raw('use-item', '--hold', 1.2)
             game.wait(10)
@@ -9758,7 +9758,7 @@ def check_explorer_map(host, guest, out):
     at most one), so the next map from the same place points at another structure. Three cartographers' offers
     are made, one after the other: each adds as many new starts as the first did, none is pointed at twice."""
     x, y, z = (int(v // 1) for v in pos_of(host))
-    file = host.work / 'saves' / 'Lan' / 'data' / 'horizon_structure_references_minecraft_overworld.json'
+    file = host.work / 'saves' / 'Lan' / 'data' / 'dusk_structure_references_minecraft_overworld.json'
     host('command', command=f'fill {x - 4} {y - 1} {z - 2} {x + 4} {y - 1} {z + 2} minecraft:stone')
     host('command', command=f'fill {x - 4} {y} {z - 2} {x + 4} {y + 3} {z + 2} minecraft:air')
     guest('command', command=f'tp @s {x - 3.5} {y} {z + 0.5}')
@@ -9897,7 +9897,7 @@ def check_cure_discount(host, guest, out):
             # ZombieVillager.mobInteract: the apple starts the cure; then it is cut short.
             game.raw('interact-entity', zombie)
             game.wait(10)
-            # Horizon counts the cure down in the AI step, so NoAI goes for the last tick.
+            # Dusk counts the cure down in the AI step, so NoAI goes for the last tick.
             host('command', command=f'data merge entity @e[tag={tag},limit=1] {{ConversionTime:1,NoAI:0b}}')
             villager = None
             for _ in range(30):
@@ -11050,7 +11050,7 @@ def check_falling(host, guest, out):
                             f'{{Tags:["{tag}"],Item:{{id:"minecraft:diamond",count:1}},PickupDelay:32767}}')
     host('command', command=f'summon minecraft:falling_block {x + 2.5} {top} {z - 0.5} '
                             f'{{Tags:["{tag}"],BlockState:{{Name:"minecraft:sand"}},DropItem:0b}}')
-    # Horizon's selectors don't see primed TNT yet: its fuse ends it in the air, 19 blocks down.
+    # Dusk's selectors don't see primed TNT yet: its fuse ends it in the air, 19 blocks down.
     host('command', command=f'summon minecraft:tnt {x + 4.5} {top} {z + 0.5} {{fuse:34s}}')
     heights = {'item': [], 'falling block': [], 'primed tnt': []}
     fuses = []
@@ -12291,7 +12291,7 @@ def check_dig_sounds(host, guest, out):
 
     Vanilla plays the block's hit sound from the server's destroy progress
     level events (2019 and 2020), so the digger and the players around hear
-    the same hits. Horizon's digger heard every hit twice: once from its own
+    the same hits. Dusk's digger heard every hit twice: once from its own
     client and once from the server, which is what the report called a sound
     played too often.
     """
@@ -13924,12 +13924,12 @@ def prepare_recipes_hmod(*games):
             if path.is_file():
                 archive.write(path, path.relative_to(fixture).as_posix())
     for game in games:
-        mods = game.work / 'horizon-mods'
+        mods = game.work / 'dusk-mods'
         mods.mkdir()
         (mods / 'recipe_pilot.hmod').write_bytes(package.getvalue())
-        (game.work / 'horizon-mods.txt').write_text('mod.recipe_pilot:true\nmod.recipes:true\n')
+        (game.work / 'dusk-mods.txt').write_text('mod.recipe_pilot:true\nmod.recipes:true\n')
         (game.work / 'options.txt').write_text('lang:en_us\n')
-        settings = mods / '.horizon-mod-data/recipes'
+        settings = mods / '.dusk-mod-data/recipes'
         settings.mkdir(parents=True)
         (settings / 'give').write_text('false')
 
@@ -14529,7 +14529,7 @@ def set_legacy_rules(game, on):
 
 
 def check_legacy_pvp(host, guest, out):
-    """The host's legacy combat rules (crates/horizon-client/src/legacy_combat.rs) on a guest's diamond axe hits:
+    """The host's legacy combat rules (crates/dusk-client/src/legacy_combat.rs) on a guest's diamond axe hits:
     one at full charge, and one right after a hotbar swap and back, which empties the charge on the server
     (Player.tick resets attackStrengthTicker when the main hand's item changes). The stick is held a few ticks:
     the client sends a slot change from its next tick (MultiPlayerGameMode.tick), so a swap and back within one
@@ -14841,20 +14841,20 @@ def prepare_view_center(bins, *games):
     # The checkout's tool, run in the fixture's folder (the packager reads the mod from the working directory).
     tool = ['cargo', 'run', '--locked', '--profile', 'fast', '-q', '--manifest-path', str(ROOT / 'Cargo.toml'),
             '-p', 'cargo-dusk-mod', '--']
-    std = bins / 'horizon-wasm-std.wasm'
+    std = bins / 'dusk-wasm-std.wasm'
     if not std.exists():
         subprocess.run(tool + ['wasm-std', str(std)], cwd=ROOT, check=True)
     # The packager builds a mod from a folder inside this checkout's target/.
     work = ROOT / 'target/view-center-mod'
     shutil.rmtree(work, ignore_errors=True)
     shutil.copytree(ROOT / 'tests/view-center-mod', work, ignore=shutil.ignore_patterns('target'))
-    subprocess.run(tool + ['horizon-mod', 'build', '--wasm'], cwd=work, check=True)
-    package = (work / 'target/horizon-mod/view_center_fixture.hmod').read_bytes()
+    subprocess.run(tool + ['dusk-mod', 'build', '--wasm'], cwd=work, check=True)
+    package = (work / 'target/dusk-mod/view_center_fixture.hmod').read_bytes()
     for game in games:
-        mods = game.work / 'horizon-mods'
+        mods = game.work / 'dusk-mods'
         mods.mkdir(exist_ok=True)
         (mods / 'view_center_fixture.hmod').write_bytes(package)
-        enabled = game.work / 'horizon-mods.txt'
+        enabled = game.work / 'dusk-mods.txt'
         lines = enabled.read_text() if enabled.exists() else ''
         enabled.write_text(lines + 'mod.view_center_fixture:true\n')
 

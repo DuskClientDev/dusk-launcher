@@ -12,7 +12,7 @@ string fields in the bench output must be identical on both sides or the
 run fails. See docs/memory-benchmark.md for the evidence bar this
 implements.
 
-    python3 tools/memory_swarm_bench.py --crate horizon-world \
+    python3 tools/memory_swarm_bench.py --crate dusk-world \
         --example palette_bench --bench-args '--json --repeats 2' \
         --pairs 4 --out ~/work/memory-swarm/palette1
 
@@ -23,7 +23,7 @@ implements.
     python3 tools/memory_swarm_bench.py --compare-only ~/work/memory-swarm/palette1/results
 
     # instruction counts (valgrind is installed on the box if missing)
-    python3 tools/memory_swarm_bench.py --crate horizon-world --example palette_bench \
+    python3 tools/memory_swarm_bench.py --crate dusk-world --example palette_bench \
         --bench-args '--json --repeats 1' --callgrind --out ~/work/memory-swarm/palette-cg
 
 State (box id, remote dir, parameters) is kept in <out>/state.json so an
@@ -547,7 +547,7 @@ def stop_box(box_id, keep):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--crate", help="crate owning the example, e.g. horizon-world")
+    ap.add_argument("--crate", help="crate owning the example, e.g. dusk-world")
     ap.add_argument("--example", help="example name, e.g. palette_bench")
     ap.add_argument("--bench-args", default="", help="args for the bench binary")
     ap.add_argument("--pairs", type=int, default=4,
@@ -657,7 +657,7 @@ def main():
         "pairs": args.pairs, "base_sha": base_sha, "env": env,
         "allow_same": args.allow_same_binary, "callgrind": args.callgrind,
         "massif": args.massif, "remote_dir": remote_dir,
-        "repo": "/home/runner/_work/horizon/horizon",
+        "repo": "/home/runner/_work/dusk/dusk",
     }
     script = remote_script(cfg)
     (out / "remote_run.sh").write_text(script)
@@ -688,7 +688,7 @@ def main():
 
     _, conn = ssh_base(box_id)
     cfg["repo"] = conn.get("working_directory", cfg["repo"])
-    if cfg["repo"] != "/home/runner/_work/horizon/horizon":
+    if cfg["repo"] != "/home/runner/_work/dusk/dusk":
         script = remote_script(cfg)
         (out / "remote_run.sh").write_text(script)
 

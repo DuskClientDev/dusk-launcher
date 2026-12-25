@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Levels a data pack or a native mod adds, end to end in the real game (arismoko/horizon#1042).
+"""Levels a data pack or a native mod adds, end to end in the real game (arismoko/dusk#1042).
 
-The game runs headless and horizon-ctl drives it, on single player's server thread: the window is a
+The game runs headless and dusk-ctl drives it, on single player's server thread: the window is a
 client of that server, so a block is read from both sides.
 
 - pack: a world's data pack adds a level of a custom build height. `execute in ... run tp` takes the
   player there, onto terrain; a block below y=0 reaches the client and the server; the level saves and
   the player comes back to it. A second level names a generator nobody registered: the trips into it
   fail, for a player and for an entity, and the game plays on.
-- mod: crates/horizon-mod-dimension-game, built as the launcher's generated `main` is, with one native mod,
-  `dimprobe`, and its `horizon-native-mods/dimprobe` package beside the executable, and no data pack.
+- mod: crates/dusk-mod-dimension-game, built as the launcher's generated `main` is, with one native mod,
+  `dimprobe`, and its `dusk-native-mods/dimprobe` package beside the executable, and no data pack.
   `host.commands().run_command("execute in ... run tp ...")` takes the player into a `register_dimension`
   level from inside a mod's command, then into a `register_chunk_generator` level from a server tick.
   Both save and come back.
@@ -24,7 +24,7 @@ client of that server, so a block is read from both sides.
     python3 tools/mod_dimensions_e2e.py --scenario mod
     python3 tools/mod_dimensions_e2e.py --bin-dir target/fast
 
-Needs the prepared resources in .local/horizon-client. Each game gets fresh DUSK_HOME, launcher and XDG
+Needs the prepared resources in .local/dusk-client. Each game gets fresh DUSK_HOME, launcher and XDG
 folders, a scratch game directory and no audio; only the logs in --out outlive the run.
 """
 import argparse
@@ -47,7 +47,7 @@ from test_dedicated_server_parity import Server  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 42
-# horizon-mod-dimension-game: the gold block over each chunk's corner, from the seed.
+# dusk-mod-dimension-game: the gold block over each chunk's corner, from the seed.
 MARKER_Y = 1 + SEED % 16
 PACK_META = {'pack': {'description': 'levels', 'min_format': [121, 0], 'max_format': [121, 0]}}
 NOISE = {'type': 'minecraft:noise', 'settings': 'minecraft:overworld',
@@ -64,7 +64,7 @@ side = 'both'
 capabilities = ['registries']
 [native]
 game = '{lab.VERSION}'
-horizon = '{'a' * 40}'
+dusk = '{'a' * 40}'
 mixins = '{'b' * 40}'
 """
 
@@ -83,7 +83,7 @@ class Session:
         runtime = self.root / 'runtime'
         runtime.mkdir(mode=0o700)
         self.bins, self.out, self.name = bins, out, name
-        self.binary = lab.binary(bins, 'horizon-client')
+        self.binary = lab.binary(bins, 'dusk-client')
         self.socket = self.root / 'ctl.sock'
         self.env = lab.game_env({k: v for k, v in os.environ.items()
                                  if k not in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME',
@@ -92,15 +92,15 @@ class Session:
         self.failures = []
 
     def run(self, *words, timeout=30):
-        return subprocess.run([str(lab.binary(self.bins, 'horizon-ctl')), '--socket', str(self.socket),
+        return subprocess.run([str(lab.binary(self.bins, 'dusk-ctl')), '--socket', str(self.socket),
                                *map(str, words)],
                               cwd=self.game_dir, env=self.env, capture_output=True, text=True, timeout=timeout)
 
     def ctl(self, *words, timeout=30):
-        """A horizon-ctl command's JSON answer; a refused one raises."""
+        """A dusk-ctl command's JSON answer; a refused one raises."""
         done = self.run(*words, timeout=timeout)
         if done.returncode:
-            raise Failed(f'horizon-ctl {" ".join(map(str, words))}: {done.stdout}{done.stderr}')
+            raise Failed(f'dusk-ctl {" ".join(map(str, words))}: {done.stdout}{done.stderr}')
         return json.loads(done.stdout)
 
     def launch(self):
@@ -113,13 +113,13 @@ class Session:
     def use_mod_game(self):
         """Run the game with the mod, from a scratch folder that holds its package."""
         folder = self.root / 'bin'
-        package = folder / 'horizon-native-mods/dimprobe'
+        package = folder / 'dusk-native-mods/dimprobe'
         (package / 'src').mkdir(parents=True)
-        (package / 'horizon-mod.toml').write_text(MANIFEST)
+        (package / 'dusk-mod.toml').write_text(MANIFEST)
         (package / 'Cargo.toml').write_text("[package]\nname = 'dimprobe'\nversion = '1.0.0'\n")
         (package / 'src/lib.rs').write_text('// Built into the executable.\n')
-        self.binary = lab.binary(folder, 'horizon-client')
-        shutil.copy2(lab.binary(self.bins, 'horizon-mod-dimension-game'), self.binary)
+        self.binary = lab.binary(folder, 'dusk-client')
+        shutil.copy2(lab.binary(self.bins, 'dusk-mod-dimension-game'), self.binary)
 
     def quit(self):
         """Quit, saving, and wait until the game has gone."""
@@ -322,7 +322,7 @@ def candidates_scenario(s):
     generator = dict(NOISE, type='dimprobe:painted')
     write_pack(world, 'candidates', {
         'test/dimension/painted.json': {'type': 'minecraft:overworld', 'generator': {
-            **generator, 'horizon:structure_candidates': {'test:primary_set': 'dimprobe:painted'},
+            **generator, 'dusk:structure_candidates': {'test:primary_set': 'dimprobe:painted'},
         }},
         'test/dimension/stock.json': {'type': 'minecraft:overworld', 'generator': generator},
         **{f'test/worldgen/structure/{name}.json': {
@@ -472,8 +472,8 @@ SCENARIOS = {
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bin-dir', help='a build with horizon-client, horizon-ctl and '
-                                          'horizon-mod-dimension-game (default: build them, fast profile)')
+    parser.add_argument('--bin-dir', help='a build with dusk-client, dusk-ctl and '
+                                          'dusk-mod-dimension-game (default: build them, fast profile)')
     parser.add_argument('--resources', type=Path, default=lab.RESOURCES, help='prepared resource directory')
     parser.add_argument('--scenario', choices=list(SCENARIOS), action='append')
     parser.add_argument('--out', default=str(ROOT / '.local/mod-dimensions-e2e'), help='logs go here')
@@ -484,10 +484,10 @@ def main():
     if args.bin_dir:
         bins = Path(args.bin_dir).resolve()
     else:
-        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'horizon-game', '-p', 'horizon-client-lib',
-                        '-p', 'horizon-mod-dimension-game', '--bin', 'horizon-client',
-                        '-p', 'horizon-ctl', '--bin', 'horizon-ctl',
-                        '--bin', 'horizon-mod-dimension-game'], cwd=ROOT, check=True)
+        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'dusk-game', '-p', 'dusk-client-lib',
+                        '-p', 'dusk-mod-dimension-game', '--bin', 'dusk-client',
+                        '-p', 'dusk-ctl', '--bin', 'dusk-ctl',
+                        '--bin', 'dusk-mod-dimension-game'], cwd=ROOT, check=True)
         bins = Path(lab.cargo_target()).resolve() / 'fast'
     failures = []
     for name in args.scenario or SCENARIOS:

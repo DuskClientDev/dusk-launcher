@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Chunk-send cache benchmark: runs scenarios on Horizon's server, alternating builds, and keeps each
+# Chunk-send cache benchmark: runs scenarios on Dusk's server, alternating builds, and keeps each
 # run's report (docs/performance/chunk-send-caches.md).
 #
 #   tools/chunk_cache_matrix.sh ROUNDS OUT SIDES SCENARIO...
 #
-# SIDES are folders of horizon-client, horizon-server and horizon-bots (`DUSK_BENCH_BIN` of
+# SIDES are folders of dusk-client, dusk-server and dusk-bots (`DUSK_BENCH_BIN` of
 # tools/server_bench.py), as `name=folder` pairs, e.g. "base=$HOME/bench/base branch=$HOME/bench/branch".
 # Each round runs every scenario once on every side, in that order, so that no side always runs warm.
 # `DUSK_CHUNK_CACHE` (the policy to measure; the base build ignores it) and the run lengths come from
@@ -44,7 +44,7 @@ for round in $(seq 1 "$rounds"); do
       name=${side%%=*} dir=${side#*=}
       echo "== round $round $scenario $name"
       DUSK_BENCH_BIN=$dir DUSK_CHUNK_STATS=${STATS:-10} DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off \
-        python3 tools/server_bench.py --servers horizon $(args_for "$scenario") \
+        python3 tools/server_bench.py --servers dusk $(args_for "$scenario") \
         --warmup "$warmup" --seconds "$seconds" --out "$out/$scenario.$name.r$round.json" 2>&1 | tail -4
     done
   done

@@ -9,7 +9,7 @@ on (but those of the two structure steps, and its own lakes step when `lakes` is
 
 Vanilla side: VanillaChunkGenerationOracle with DUSK_FLAT=<preset>, which builds a real
 FlatLevelSource from the `flat_level_generator_preset` registry and runs every generation stage
-through WorldGenRegion instances. Horizon side: chunk_dump with the same variable, generating with
+through WorldGenRegion instances. Dusk side: chunk_dump with the same variable, generating with
 OverworldGenerator::flat. Every block state, quart biome and block entity of each target chunk is
 compared. Presets that decorate must hold blocks beyond their layers in vanilla, so the comparison is
 known to cover the decoration.
@@ -60,7 +60,7 @@ class Oracle(chunks.Oracle):
     def run(self, out, args):
         result = subprocess.run(['java', '-Xmx4G', '-XX:ActiveProcessorCount=2',
                                  '-cp', str(self.classes) + os.pathsep + self.dependencies,
-                                 'dev.horizonlab.parity.VanillaChunkGenerationOracle', *map(str, [args[0], out, *args[1:]])],
+                                 'dev.dusklab.parity.VanillaChunkGenerationOracle', *map(str, [args[0], out, *args[1:]])],
                                 capture_output=True, text=True, env=dict(os.environ))
         if result.returncode:
             output = (result.stdout + result.stderr).splitlines()
@@ -121,7 +121,7 @@ def main():
             oracle.run(vanilla_path, ['dump', seed, 'overworld', *rects])
             stderr = chunks.run_rust(binary, rust_path, seed, 'overworld', rects)
             for line in stderr.splitlines()[:5]:
-                print('  horizon:', line)
+                print('  dusk:', line)
             vanilla, rust = chunks.parse(vanilla_path), chunks.parse(rust_path)
             counts = chunks.compare(vanilla, rust, names, tag)
             differing += counts[0]

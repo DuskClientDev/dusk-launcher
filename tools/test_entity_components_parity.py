@@ -85,8 +85,8 @@ def main():
              'dispatch around them is not exercised.')
     harness.differential(
         'rust-entity-components-parity', 'VanillaEntityComponentsOracle', 'entity_components_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/horizon-client/src/advancements.rs',
-                 lab.ROOT / 'crates/horizon-client/src/mobs/finalize.rs'])
+        sources=[lab.ROOT / 'crates/dusk-client/src/advancements.rs',
+                 lab.ROOT / 'crates/dusk-client/src/mobs/finalize.rs'])
 
 
 if __name__ == '__main__':

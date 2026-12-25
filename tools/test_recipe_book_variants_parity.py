@@ -9,7 +9,7 @@ them. `minecraft:map_cloning` is a `crafting_transmute` recipe whose `material_c
 their own grant and removal steps here. Two datapack transmute recipes use
 explicit item lists to exercise both a fixed result and one result per input item.
 
-A real network player (LocatorBarClient) joins a dedicated server (vanilla, then Horizon) with the
+A real network player (LocatorBarClient) joins a dedicated server (vanilla, then Dusk) with the
 menu recorder on: every recipe book Add and Remove packet is kept with its raw payload and its fields as
 vanilla's own codec decodes them (the client refuses a payload with bytes left over). With the recipe book
 emptied, the player is given `minecraft:crafting_table` (an ordinary shaped recipe, the positive), then

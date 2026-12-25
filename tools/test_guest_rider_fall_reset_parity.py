@@ -5,7 +5,7 @@
 `ServerPlayer` awards `fall_from_height` for the distance fallen until then. `Player.rideTick` lets a sneaking
 rider out before that, and it keeps its fall (#24871).
 
-A real protocol client joins a vanilla 26.3 dedicated server and Horizon's as a survival player in the air. The
+A real protocol client joins a vanilla 26.3 dedicated server and Dusk's as a survival player in the air. The
 world is frozen and stepped by hand. For a boat and for a minecart, seated and sneaking, the client sends one
 position a block lower, the console seats the player in the vehicle, and the world steps once. Before and after,
 the console reads the player's fall distance, whether it rides, and which of three `fall_from_height`
@@ -92,7 +92,7 @@ def run(side, command, client_command, out, world):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, help='prebuilt Horizon game (otherwise build fast)')
+    parser.add_argument('--binary', type=Path, help='prebuilt Dusk game (otherwise build fast)')
     parser.add_argument('--out', type=Path, default=lab.LOCAL / 'guest-rider-fall-reset-parity')
     args = parser.parse_args()
     lock, jars, libraries = net.base.verify_artifacts()
@@ -101,28 +101,28 @@ def main():
     out.mkdir(parents=True)
     classes = out / 'classes'
     classes.mkdir()
-    source = lab.ROOT / 'mods/horizon/src/test/java'
+    source = lab.ROOT / 'mods/dusk/src/test/java'
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                     '-sourcepath', source, '-cp', cp, '-d', classes,
-                    source / 'dev/horizonlab/parity/LocatorBarClient.java'], check=True)
-    client = ['java', '-Xmx512m', '-cp', str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.LocatorBarClient']
+                    source / 'dev/dusklab/parity/LocatorBarClient.java'], check=True)
+    client = ['java', '-Xmx512m', '-cp', str(classes) + os.pathsep + cp, 'dev.dusklab.parity.LocatorBarClient']
     vanilla = ['java', '-Xmx1g', '-Duser.timezone=UTC', '-cp', cp, 'net.minecraft.server.Main', 'nogui']
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        subprocess.run(fast_bins.command('horizon-client'), cwd=lab.ROOT, check=True)
+        subprocess.run(fast_bins.command('dusk-client'), cwd=lab.ROOT, check=True)
         metadata = json.loads(subprocess.check_output(
             ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
         binary = Path(metadata['target_directory']) / 'fast' / (
-            'horizon-client.exe' if os.name == 'nt' else 'horizon-client')
-    horizon = [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']
+            'dusk-client.exe' if os.name == 'nt' else 'dusk-client')
+    dusk = [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']
     net.PLAYERS = [PLAYER]
     net.PROPERTIES.update({'force-gamemode': 'false'})
     world = generate(vanilla, out)
     pack(world)
     seen = {side: run(side, command, client, out, world)
-            for side, command in [('vanilla', vanilla), ('horizon', horizon)]}
+            for side, command in [('vanilla', vanilla), ('dusk', dusk)]}
     lab.write_json(out / 'report.json', seen)
     # Admission: on vanilla every player was falling before it boarded, the seated ones' falls ended there and
     # the sneaking ones got out with theirs.
@@ -134,9 +134,9 @@ def main():
         assert after == {'fall_distance': '1.0d' if sneaking else '0.0d', 'riding': not sneaking,
                          'advancements': none if sneaking else {'any': True, 'short': True, 'five': False}}, (
             label, after)
-    differences = [label for label in seen['vanilla'] if seen['vanilla'][label] != seen['horizon'][label]]
+    differences = [label for label in seen['vanilla'] if seen['vanilla'][label] != seen['dusk'][label]]
     for label in differences:
-        print(f"difference, {label}: vanilla {seen['vanilla'][label]}, horizon {seen['horizon'][label]}",
+        print(f"difference, {label}: vanilla {seen['vanilla'][label]}, dusk {seen['dusk'][label]}",
               flush=True)
     print(f"{len(seen['vanilla']) - len(differences)}/{len(seen['vanilla'])} observations match", flush=True)
     if differences:

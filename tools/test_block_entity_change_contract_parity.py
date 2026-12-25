@@ -3,11 +3,11 @@
 
 Vanilla commits a block entity change with one call, `BlockEntity.setChanged`, which marks the chunk
 unsaved and, through `Level.updateNeighbourForOutputSignal`, makes the comparators beside the block
-(or behind a solid block beside it) re-read its `getAnalogOutputSignal`. Horizon splits that into
+(or behind a solid block beside it) re-read its `getAnalogOutputSignal`. Dusk splits that into
 `container_changed` (wakes comparators) and `mark_block_entity_updated` (does not), paired by hand at
 each write path, and a missed pairing shipped three times (#1831, #2218, #18082). This fixture can see
 that bug: a survival player fills a decorated pot by hand through each game's real use path (the
-connected owner's `UseItemOn` packet, acknowledged, in Horizon; `ServerPlayerGameMode.useItemOn` in
+connected owner's `UseItemOn` packet, acknowledged, in Dusk; `ServerPlayerGameMode.useItemOn` in
 vanilla), and after every tick both games report the comparator's `OutputSignal`, its `powered`
 state, the pot's item and the held stack. A pot write that skips the wake leaves the comparator on
 its old strength, which differs from vanilla two ticks later.
@@ -97,7 +97,7 @@ def groups():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--binary', type=Path, help='an already built Horizon game')
+    parser.add_argument('--binary', type=Path, help='an already built Dusk game')
     parser.add_argument('--reference-only', action='store_true', help='run and admit only the vanilla side')
     parser.add_argument('--work-dir', type=Path)
     args = parser.parse_args()

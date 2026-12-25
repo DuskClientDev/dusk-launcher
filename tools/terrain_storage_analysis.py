@@ -1,4 +1,4 @@
-"""Offline: candidate encodings for Horizon's per-section light and block arrays, on real saved chunks.
+"""Offline: candidate encodings for Dusk's per-section light and block arrays, on real saved chunks.
 
 Reads a world's region folder (Anvil `.mca`) and reports how many bytes each encoding of the
 section light layers and block index words would hold, every one checked to read back exactly.

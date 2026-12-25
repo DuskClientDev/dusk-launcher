@@ -10,13 +10,13 @@ flips as the first under the example pack (golden_hour) with flat draws on (DUSK
 It fails unless:
 - HDR output follows the file: the shots have their -hdr.png while it says `on`, and none while it says `off`;
 - the renderer was made again for each frame (the 8-bit one, then the float one), so the flips were real;
-- no section was meshed again by either flip (`meshed_sections` of horizon-ctl status), and as many stay resident;
+- no section was meshed again by either flip (`meshed_sections` of dusk-ctl status), and as many stay resident;
 - the pictures after on -> off -> on are the first ones, pixel for pixel, the -hdr.png too;
 - the pictures while `off` are those of the game that started at `off`;
 - under the pack, the same, but against no game started at `off`; the game logs a successful pack installation,
   and the pack's pictures differ from the first game's.
 
-Horizon's own feature: there is no vanilla oracle, and the pictures compared are all this build's.
+Dusk's own feature: there is no vanilla oracle, and the pictures compared are all this build's.
 
   test_hdr_auto_flip_parity.py [--bin-dir DIR] [--resources DIR] [-j N]
 """
@@ -73,13 +73,13 @@ def session(name, bin_dir, out, env_base, args, flips, pack=None):
     folder = RUN / 'games' / name
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    (folder / 'horizon-graphics.txt').write_text(identity.GRAPHICS + 'hdr:auto\n')
+    (folder / 'dusk-graphics.txt').write_text(identity.GRAPHICS + 'hdr:auto\n')
     (folder / 'options.txt').write_text('chatVisibility:2\ntutorialStep:none\npauseOnLostFocus:false\n')
     display = folder / 'display.txt'
     display.write_text(flips[0])
     extra = {}
     if pack:
-        shutil.copytree(lab.ROOT / 'crates/horizon-shader-api/packs' / pack, folder / 'shaderpacks' / pack)
+        shutil.copytree(lab.ROOT / 'crates/dusk-shader-api/packs' / pack, folder / 'shaderpacks' / pack)
         extra = {'DUSK_SHADER_PACK': pack, 'DUSK_FLAT_DRAWS': '1'}
     env = lab.game_env(env_base, DUSK_STILL='1', DUSK_HDR_DISPLAY=display, **ENV, **extra)
     game = identity.Game(bin_dir, folder, env, args)
@@ -145,7 +145,7 @@ def pack_ran(out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bin-dir', help='prebuilt horizon-client and horizon-ctl (default: build them)')
+    parser.add_argument('--bin-dir', help='prebuilt dusk-client and dusk-ctl (default: build them)')
     parser.add_argument('--resources', default=str(lab.RESOURCES), help='the prepared resources the game reads')
     parser.add_argument('-j', '--jobs', type=int, help='cargo build jobs')
     args = parser.parse_args()

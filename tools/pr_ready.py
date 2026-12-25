@@ -10,9 +10,9 @@
 
 From the files the branch changes since its merge base with --base (committed or not) it decides what to run:
 rustfmt, and clippy with warnings denied exactly as CI's verify job runs it (the whole workspace with the game's code
-mods, plus the server build when horizon-client is affected); the tests of the touched crates, with the features
+mods, plus the server build when dusk-client is affected); the tests of the touched crates, with the features
 CI's workspace-wide run gives them; the launcher (its own workspace) the same way when CI's launcher job would run
-(tools/ci/rust_changes.py --launcher); crates/horizon-theme/tokens.css against horizon-theme; Cargo.lock changing
+(tools/ci/rust_changes.py --launcher); crates/dusk-theme/tokens.css against dusk-theme; Cargo.lock changing
 only with a Cargo.toml; the Python tests (always, as in CI) and the public-tree check; and the vanilla harnesses the
 changes can affect, picked as CI's parity job picks them (tools/parity.py --changed). As in CI (parity-scope in
 .github/workflows/ci.yml), the harnesses run only when the branch changes a harness, an oracle, a probe or the
@@ -53,7 +53,7 @@ if os.name == "nt":
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-FLEET_SHARED = Path.home() / "code" / "horizon-parity" / "shared-local" / "parity-shared"
+FLEET_SHARED = Path.home() / "code" / "dusk-parity" / "shared-local" / "parity-shared"
 if "PARITY_SHARED" not in os.environ and not (ROOT / ".local" / "minecraft").exists() and FLEET_SHARED.is_dir():
     # A fleet worktree without vanilla data still knows each harness's dependencies.
     os.environ["PARITY_SHARED"] = str(FLEET_SHARED)
@@ -63,7 +63,7 @@ from tools.ci import cargo_timings, rust_changes  # noqa: E402
 RBUILD = Path.home() / "fleet" / "rbuild"
 LINE_LIMIT = 3000
 # What rbuild's login shell needs on each fleet machine before cargo (it adds sccache itself). The ThinkPad no
-# longer builds (2026-10-26: it keeps the AI pool and a few services; Linux work goes to playhorizon's runner).
+# longer builds (2026-10-26: it keeps the AI pool and a few services; Linux work goes to playdusk's runner).
 HOST_SETUP = {
     "macmini": "source ~/.cargo/env; export PATH=/opt/homebrew/bin:$PATH CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-10}",
     "local": "",
@@ -72,7 +72,7 @@ HOST_SETUP = {
 # workspace (as its second runner does), so the vanilla data, preparations, recorded harness dependencies, passes and
 # machine slots are CI's; the parity state and probe builds stay per checkout.
 HARNESS_SETUP = {
-    "macmini": """export RUNNER_WORKSPACE="$HOME/.actions-runners/horizon/_work/horizon" RUNNER_TEMP="$(mktemp -d)"
+    "macmini": """export RUNNER_WORKSPACE="$HOME/.actions-runners/dusk/_work/dusk" RUNNER_TEMP="$(mktemp -d)"
 export GITHUB_PATH="$RUNNER_TEMP/path" GITHUB_ENV="$RUNNER_TEMP/env"
 bash tools/ci/runner-env.sh || exit 1
 while read -r entry; do PATH="$entry:$PATH"; done < "$GITHUB_PATH"; set -a; . "$GITHUB_ENV"; set +a
@@ -110,14 +110,14 @@ def launcher_test_base():
 
 
 # Build-script inputs outside the crates: catalog-only edits still need to build and test their consumers.
-MOD_API_INPUTS = ("crates/horizon-mod-vocab/src/hooks/",)
+MOD_API_INPUTS = ("crates/dusk-mod-vocab/src/hooks/",)
 # The generated dispatch surface: edits here change what the dispatch tests compile and run. The registry is its
 # own crate with its own suite; a `--manifest-path` run keeps both out of the workspace selection above.
-DISPATCH_TESTS = "crates/horizon-mod-api-gen/dispatch-tests/Cargo.toml"
-DISPATCH_TEST_INPUTS = ("crates/horizon-mod-api-gen/", "crates/horizon-mod-api-macros/",
-                        "crates/horizon-mod-api/",
-                        "crates/horizon-mod-vocab/", *MOD_API_INPUTS)
-MOD_REGISTRY = "crates/horizon-mod-registry/Cargo.toml"
+DISPATCH_TESTS = "crates/dusk-mod-api-gen/dispatch-tests/Cargo.toml"
+DISPATCH_TEST_INPUTS = ("crates/dusk-mod-api-gen/", "crates/dusk-mod-api-macros/",
+                        "crates/dusk-mod-api/",
+                        "crates/dusk-mod-vocab/", *MOD_API_INPUTS)
+MOD_REGISTRY = "crates/dusk-mod-registry/Cargo.toml"
 
 def is_doc(path):
     return path.endswith(".md")
@@ -143,14 +143,14 @@ def touched_crates(paths, packages):
         if is_doc(path):
             continue
         if path.startswith(MOD_API_INPUTS):
-            crates.update({"horizon-client", "horizon-client-render", "horizon-mod-api-gen"})
+            crates.update({"dusk-client", "dusk-client-render", "dusk-mod-api-gen"})
             continue
-        if "horizon-client-lib" in packages and path.startswith("crates/horizon-client/"):
-            relative = path.removeprefix("crates/horizon-client/")
+        if "dusk-client-lib" in packages and path.startswith("crates/dusk-client/"):
+            relative = path.removeprefix("crates/dusk-client/")
             gameplay = relative in {"Cargo.toml", "build.rs", "windows-segment-heap.manifest",
                                     "src/lib.rs", "src/main.rs", "src/entry.rs", "src/game.rs"} \
                 or relative.startswith(("src/game/", "tests/it/"))
-            crates.add("horizon-client" if gameplay else "horizon-client-lib")
+            crates.add("dusk-client" if gameplay else "dusk-client-lib")
             continue
         owners = [name for name, directory in packages.items() if path.startswith(directory.rstrip("/") + "/")]
         if owners:
@@ -163,11 +163,11 @@ def area(path):
     if is_doc(path) or path.startswith(("tests/", "mods/", "docs/", "roadmap/")) or path == "research-lock.json" or \
             (path.startswith("tools/") and not path.startswith("tools/ci/")):
         return None
-    if path.startswith(("launcher/", "crates/horizon-prepare/")):
+    if path.startswith(("launcher/", "crates/dusk-prepare/")):
         return "launcher"
     if path.startswith((".github/", "tools/ci/")):
         return "CI"
-    if path.startswith("crates/horizon-theme/"):
+    if path.startswith("crates/dusk-theme/"):
         return None  # the design system feeds the game, the launcher and the website (its tokens.css) alike
     return "game"
 
@@ -204,8 +204,8 @@ def suggested_label(paths, exporter_paths=frozenset()):
 # CI's parity-scope (.github/workflows/ci.yml): a pull request runs its harnesses itself only when it changes a
 # harness, an oracle, a probe or the runner. parity-main runs the others on main, a batch of merges at a time.
 PARITY_SCOPE = re.compile(
-    r"^(tools/test_[a-z0-9_]+_parity\.py|tools/(parity[a-z_]*|lab)\.py|tools/parity_hosts\.json|tools/differences/|mods/horizon/src/test/"
-    r"|crates/[^/]+/examples/|crates/horizon-client/src/game/[a-z_]*(fixture|harness)\.rs"
+    r"^(tools/test_[a-z0-9_]+_parity\.py|tools/(parity[a-z_]*|lab)\.py|tools/parity_hosts\.json|tools/differences/|mods/dusk/src/test/"
+    r"|crates/[^/]+/examples/|crates/dusk-client/src/game/[a-z_]*(fixture|harness)\.rs"
     r"|\.github/workflows/parity[a-z-]*\.yml)")
 
 
@@ -485,7 +485,7 @@ def dependent_crates(crates, dependencies):
 
 def prepare_key():
     """tools/ci/vanilla-data.sh's preparation key, for a copy without Git history."""
-    listing = git("ls-files", "-s", "crates/horizon-prepare", "mods/horizon/src/test/java", "research-lock.json",
+    listing = git("ls-files", "-s", "crates/dusk-prepare", "mods/dusk/src/test/java", "research-lock.json",
                   "tools/ci/vanilla-data.sh", "tools/ci/seed_prepared_extras.py", "tools/ci/prepare_vanilla_extras.py",
                   "tools/ci/preparation_step.py", "tools/prepare_output.py")
     return hashlib.sha256(listing.encode()).hexdigest()[:16]
@@ -573,7 +573,7 @@ def parity_summary(output):
 
 # CI's lint (.github/workflows/ci.yml verify): collect warnings across the whole graph before rejecting them.
 CI_CLIPPY = "python3 tools/ci/check_warnings.py cargo clippy --keep-going --workspace --all-targets --locked"
-CI_CLIPPY_SERVER = "python3 tools/ci/check_warnings.py cargo clippy --keep-going -p horizon-client -p horizon-game -p horizon-mod-host --all-targets --locked --no-default-features"
+CI_CLIPPY_SERVER = "python3 tools/ci/check_warnings.py cargo clippy --keep-going -p dusk-client -p dusk-game -p dusk-mod-host --all-targets --locked --no-default-features"
 
 
 # --timings: each cargo step runs with --timings, its report is kept as cargo-timing-<slug>.html beside Cargo's
@@ -600,7 +600,7 @@ def timings_report_dir(step):
     if step.name.startswith("launcher "):
         return "launcher/target/cargo-timings"
     if step.name.startswith("mod registry"):
-        return "crates/horizon-mod-registry/target/cargo-timings"  # its own workspace
+        return "crates/dusk-mod-registry/target/cargo-timings"  # its own workspace
     return "target/cargo-timings"
 
 
@@ -701,19 +701,19 @@ def mark_old_rust(steps, warning):
 
 def mod_features(crates):
     """The features CI's workspace-wide test run gives these crates. Cargo unifies features over the packages it
-    builds, so a crate tested alone needs the ones the workspace would have turned on for it: horizon-mod-package' index."""
-    return " --features horizon-mod-package/index" if crates is not None and "horizon-mod-package" in crates else ""
+    builds, so a crate tested alone needs the ones the workspace would have turned on for it: dusk-mod-package' index."""
+    return " --features dusk-mod-package/index" if crates is not None and "dusk-mod-package" in crates else ""
 
 
-# What horizon-client's full content-root tests load (mod_content_tests.rs). They take minutes on prepared data, so
+# What dusk-client's full content-root tests load (mod_content_tests.rs). They take minutes on prepared data, so
 # they are #[ignore]d and run here only when one of these changes.
-CONTENT_ROOT = ("crates/horizon-client/src/mod_content", "crates/horizon-client-render/src/assets.rs", "crates/horizon-items/",
-                "crates/horizon-mod-package/", "crates/horizon-assets/")
-CONTENT_ROOT_TESTS = "cargo test --locked -p horizon-client-lib --lib mod_content::tests:: -- --ignored"
+CONTENT_ROOT = ("crates/dusk-client/src/mod_content", "crates/dusk-client-render/src/assets.rs", "crates/dusk-items/",
+                "crates/dusk-mod-package/", "crates/dusk-assets/")
+CONTENT_ROOT_TESTS = "cargo test --locked -p dusk-client-lib --lib mod_content::tests:: -- --ignored"
 
 # holder::tests spawns target/<profile>/examples/holder_actor beside its test binary.
 # --tests does not build that executable; use the same explicit prerequisite as CI.
-HOLDER_ACTOR = "cargo build --locked -p horizon-mod-package --features runtime-process --example holder_actor"
+HOLDER_ACTOR = "cargo build --locked -p dusk-mod-package --features runtime-process --example holder_actor"
 
 
 def plan(args, base, changed, crates_of, libraries, dependencies, review_base=None):
@@ -731,7 +731,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, review_base=No
     # the touched crates and their dependents did (14-32 s against 14-17 s on the Mac mini, 2026-10-26).
     clippy_crates = dependent_crates(crates, dependencies)
     clippy = CI_CLIPPY
-    if clippy_crates is None or "horizon-client" in clippy_crates:
+    if clippy_crates is None or "dusk-client" in clippy_crates:
         clippy = f'status=0\n{CI_CLIPPY} || status=$?\n{CI_CLIPPY_SERVER} || status=$?\nexit "$status"'
     test_skip = None if crates is None or crates else "no crate touched"
     doc_crates = sorted(libraries if crates is None else libraries.intersection(crates))
@@ -759,7 +759,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, review_base=No
         Step("rustfmt", "python3 tools/ci/format_scan.py", skip=None if rust else no_rust),
         Step("clippy", clippy, skip=None if rust else no_rust),
         Step("holder actor", HOLDER_ACTOR,
-             skip=None if crates is None or "horizon-mod-package" in crates or launcher
+             skip=None if crates is None or "dusk-mod-package" in crates or launcher
              else "holder tests untouched"),
         Step("tests" + (": workspace" if crates is None else f": {', '.join(crates)}" if crates else ""),
              f"cargo test --locked {selection}{mod_features(crates)} --tests",
@@ -769,13 +769,13 @@ def plan(args, base, changed, crates_of, libraries, dependencies, review_base=No
         Step("content root tests", CONTENT_ROOT_TESTS, summary=tests_passed,
              skip=None if crates is None or any(p.startswith(CONTENT_ROOT) for p in changed)
              else "content root untouched"),
-        Step("tokens.css up to date", "cargo test --locked -p horizon-theme --lib tokens_css_is_up_to_date",
-             skip=None if any(p.startswith(("crates/horizon-theme/", "xtask/")) for p in changed)
+        Step("tokens.css up to date", "cargo test --locked -p dusk-theme --lib tokens_css_is_up_to_date",
+             skip=None if any(p.startswith(("crates/dusk-theme/", "xtask/")) for p in changed)
              else "theme untouched"),
     ]
     dispatch_skip = None if any(path.startswith(DISPATCH_TEST_INPUTS) for path in changed) \
         else "dispatch surface untouched"
-    registry_skip = None if any(path.startswith("crates/horizon-mod-registry/") for path in changed) \
+    registry_skip = None if any(path.startswith("crates/dusk-mod-registry/") for path in changed) \
         else "mod registry untouched"
     for name, manifest, skip in (("dispatch tests", DISPATCH_TESTS, dispatch_skip),
                                  ("mod registry tests", MOD_REGISTRY, registry_skip)):
@@ -796,7 +796,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, review_base=No
                           skip=launcher_skip, summary=tests_passed if name == "launcher tests" else None))
     harness = Step("Parity", summary=parity_summary)
     affected = affected_here(changed)
-    local_data = (ROOT / ".local" / "minecraft").exists() and (ROOT / ".local" / "horizon-client").exists()
+    local_data = (ROOT / ".local" / "minecraft").exists() and (ROOT / ".local" / "dusk-client").exists()
     in_scope = args.harnesses or runs_parity(changed)
     if not args.quick and not in_scope:
         # What CI does with this pull request: nothing here, parity-main on main.
@@ -1183,7 +1183,7 @@ def run_windows(steps, verbose, environment=None):
         elif step.name == "launcher tests":
             command = ["cargo", "test", "--locked", "--lib", "--bins"]
             cwd = ROOT / "launcher"
-            scratch = tempfile.mkdtemp(prefix="horizon-launcher-tests-", dir=launcher_test_base())
+            scratch = tempfile.mkdtemp(prefix="dusk-launcher-tests-", dir=launcher_test_base())
             env.update({name: os.path.join(scratch, path) for name, path in LAUNCHER_TEST_HOME})
         elif step.name == "Parity":
             command = shlex.split(step.command)
@@ -1331,7 +1331,7 @@ def block(args, base, merge_base, changed, counts, steps, label, elapsed, revisi
     if args.host == "local" and not any((root / "gameplay-facts.json").is_file() for root in resource_roots):
         data_tests = "data-backed tests not run: no prepared data here"
     elif content and content.status in {"pass", "fail"}:
-        data_tests = f"data-backed tests: horizon-client-lib mod_content::tests:: (--ignored): {content.detail or content.status}"
+        data_tests = f"data-backed tests: dusk-client-lib mod_content::tests:: (--ignored): {content.detail or content.status}"
     else:
         data_tests = "data-backed tests not run: content root untouched"
     lines.append(f"| Data-backed cargo tests | {data_tests} |")

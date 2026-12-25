@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare passenger authority through actual vanilla and Horizon client paths.
+"""Compare passenger authority through actual vanilla and Dusk client paths.
 
 The Java oracle runs AbstractBoat.tick, LocalPlayer.rideTick and sendChanges with
 real first/second passenger identities. Only empty-world lifecycle, collision
-movement and packet transport are stand-ins. Horizon runs its remote passenger
+movement and packet transport are stand-ins. Dusk runs its remote passenger
 handler, object ticker, ride tick, outgoing vehicle packets and item-use gate in
 an isolated headless process with a memory connection. No desktop input is used.
 
@@ -31,17 +31,17 @@ except ImportError:
     from integration_env import run_game
 
 SOURCES = [
-    'crates/horizon-client/src/game.rs',
-    'crates/horizon-client/src/game/entities/boat_rider_fixture.rs',
-    'crates/horizon-client/src/game/network/remote_vehicles.rs',
-    'crates/horizon-client/src/game/network/remote/apply_packet.rs',
-    'crates/horizon-client/src/game/network/remote/entities.rs',
-    'crates/horizon-client/src/game/entities/boats/mod.rs',
-    'crates/horizon-client/src/game/network/remote_objects.rs',
-    'crates/horizon-client/src/game/items/hand.rs',
-    'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBoatRiderOracle.java',
-    'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java',
-    'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaVehicleContainerOracle.java',
+    'crates/dusk-client/src/game.rs',
+    'crates/dusk-client/src/game/entities/boat_rider_fixture.rs',
+    'crates/dusk-client/src/game/network/remote_vehicles.rs',
+    'crates/dusk-client/src/game/network/remote/apply_packet.rs',
+    'crates/dusk-client/src/game/network/remote/entities.rs',
+    'crates/dusk-client/src/game/entities/boats/mod.rs',
+    'crates/dusk-client/src/game/network/remote_objects.rs',
+    'crates/dusk-client/src/game/items/hand.rs',
+    'mods/dusk/src/test/java/dev/dusklab/parity/VanillaBoatRiderOracle.java',
+    'mods/dusk/src/test/java/dev/dusklab/parity/ParityData.java',
+    'mods/dusk/src/test/java/dev/dusklab/parity/VanillaVehicleContainerOracle.java',
     'tools/test_boat_rider_parity.py',
 ]
 
@@ -86,8 +86,8 @@ def main():
     lab.write_json(work / 'inputs.json', inputs)
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
-    sources = lab.ROOT / 'mods/horizon/src/test/java'
-    package = sources / 'dev/horizonlab/parity'
+    sources = lab.ROOT / 'mods/dusk/src/test/java'
+    package = sources / 'dev/dusklab/parity'
     dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
     def run(command, name):
@@ -101,7 +101,7 @@ def main():
          *(package / f'{name}.java' for name in
            ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaBoatRiderOracle'))], 'compile-java')
     run(['java', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.horizonlab.parity.VanillaBoatRiderOracle', work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
+         'dev.dusklab.parity.VanillaBoatRiderOracle', work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
     packet_trace = json.loads((work / 'vanilla-packets.json').read_text(encoding='utf-8'))
     assert packet_trace == dict(unknown=[2], replacement=[4], ejected=True, detached=True,
                                 carried_detached=True, remaining=5, unrelated=3,
@@ -111,8 +111,8 @@ def main():
         return
     binary = args.binary
     if binary is None:
-        run(fast_bins.command('horizon-client'), 'compile-rust')
-        binary = lab.cargo_target() / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+        run(fast_bins.command('dusk-client'), 'compile-rust')
+        binary = lab.cargo_target() / 'fast' / ('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     with tempfile.TemporaryDirectory(prefix='hz-boat-rider-') as scratch:
         with (work / 'rust.log').open('w', encoding='utf-8') as log:
             try:

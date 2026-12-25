@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write Crowdin's export into the game's lang files and the review record (docs/translations.md).
 
-Crowdin is where Horizon's own text is translated and proofread; this script is the bridge between
+Crowdin is where Dusk's own text is translated and proofread; this script is the bridge between
 its export and the two things a reviewer cares about: the lang file the game reads, and
 `tools/lang_review/game/`, the record of what a person who speaks the language checked.
 
@@ -45,7 +45,7 @@ except ModuleNotFoundError:
     import lang_coverage
 
 ROOT = Path(__file__).resolve().parents[1]
-LANG = ROOT / "crates/horizon-client/assets/horizon/lang"
+LANG = ROOT / "crates/dusk-client/assets/dusk/lang"
 REVIEW = ROOT / "tools/lang_review/game"
 
 # The game's lang code (vanilla's: `fr_fr`, `zh_cn`, `lmo`) and the Crowdin locale that holds it,

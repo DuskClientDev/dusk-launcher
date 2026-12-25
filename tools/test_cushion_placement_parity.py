@@ -50,8 +50,8 @@ def main():
         'overhanging outlines, negative coordinates and boundary heights. Also compares '
         'Motion and Rotation after loading and saving cushions with absent, valid, '
         'boundary and out-of-range motion components.',
-        sources=[lab.ROOT / 'crates/horizon-client/src/cushion.rs',
-                 lab.ROOT / 'crates/horizon-client/src/entity_nbt.rs'])
+        sources=[lab.ROOT / 'crates/dusk-client/src/cushion.rs',
+                 lab.ROOT / 'crates/dusk-client/src/entity_nbt.rs'])
 
 
 if __name__ == '__main__':

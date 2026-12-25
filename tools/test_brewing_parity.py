@@ -141,10 +141,10 @@ def make_cases(build):
     # recipe/brewing/), in a pack both sides select after vanilla via
     # DUSK_DATAPACKS. Glass bottle + sugar matches no bundled recipe, so
     # the pair is decided by this recipe alone on both sides.
-    pack = build / 'outside-datapacks' / 'horizon_brewing_test'
+    pack = build / 'outside-datapacks' / 'dusk_brewing_test'
     (pack / 'data/minecraft/recipe').mkdir(parents=True, exist_ok=True)
     (pack / 'pack.mcmeta').write_text(json.dumps({'pack': {
-        'description': 'Horizon brewing parity: one outside-directory brewing recipe',
+        'description': 'Dusk brewing parity: one outside-directory brewing recipe',
         'min_format': 121, 'max_format': 121}}))
     (pack / 'data/minecraft/recipe/outside_brewing_parity.json').write_text(json.dumps({
         'type': 'minecraft:brewing',
@@ -217,6 +217,6 @@ if __name__ == '__main__':
         'speed multiplier, fuel uses and loading, ingredient shrink, outputs and bottle bits, plus one '
         'synthetic-datapack brewing recipe outside recipe/brewing/ loaded on both sides. --baseline '
         'leaves out the cross-product and whole-registry slot candidates; --no-tick leaves out the tick cases.',
-        sources=[lab.ROOT / 'crates/horizon-client-render/src/brewing.rs',
-                 lab.ROOT / 'crates/horizon-items/src/item_data.rs',
-                 lab.ROOT / 'crates/horizon-items/src/items.rs'])
+        sources=[lab.ROOT / 'crates/dusk-client-render/src/brewing.rs',
+                 lab.ROOT / 'crates/dusk-items/src/item_data.rs',
+                 lab.ROOT / 'crates/dusk-items/src/items.rs'])

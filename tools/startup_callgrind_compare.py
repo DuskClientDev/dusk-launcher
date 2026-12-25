@@ -9,7 +9,7 @@ on the box if needed (`sudo -n apt-get install -y valgrind`), then runs
 compares the total Ir counts. Wall time is not used: Ir is deterministic
 for a deterministic example, so one run per side is enough.
 
-    python3 tools/startup_callgrind_compare.py --crate horizon-world \\
+    python3 tools/startup_callgrind_compare.py --crate dusk-world \\
         --example tag_lookup_bench -- --repeats 1
 
 Exits NON-ZERO when valgrind is unavailable (3), the job fails (2), or the
@@ -119,7 +119,7 @@ def top_functions(annotate_file, n=12):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--example", default="tag_lookup_bench", help="small deterministic example (default tag_lookup_bench)")
-    ap.add_argument("--crate", default="horizon-world", help="crate package (default horizon-world)")
+    ap.add_argument("--crate", default="dusk-world", help="crate package (default dusk-world)")
     ap.add_argument("--example-arg", action="append", default=[], help="arg for the example binary (repeatable)")
     ap.add_argument("--box-id", help="reuse a warm testbox (kept unless --stop-box)")
     ap.add_argument("--keep-box", action="store_true", help="do not stop the box at the end")

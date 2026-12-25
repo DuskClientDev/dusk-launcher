@@ -3,7 +3,7 @@
 
 Vanilla builds them with ``SessionSearchTrees.getTooltipLines`` (VanillaSearchTooltipOracle):
 every tooltip component through ``ChatFormatting.stripFormatting`` (the
-``(?i)§[0-9A-FK-OR]`` regex), trimmed, empties dropped. Horizon builds them
+``(?i)§[0-9A-FK-OR]`` regex), trimmed, empties dropped. Dusk builds them
 with ``item_tooltip::lines`` (examples/probe/search_tooltip_fixture), which
 strips the same way but does not trim or drop empties, so every case here is
 trimmed and non-empty after stripping by construction.
@@ -84,8 +84,8 @@ if __name__ == '__main__':
         'cases stripped, invalid codes and a trailing lone section sign kept, nested siblings '
         'flattened, hidden lore omitted',
         sources=[
-            lab.ROOT / 'crates/horizon-client/src/item_tooltip.rs',
-            lab.ROOT / 'crates/horizon-client-input/src/clipboard.rs',
-            lab.ROOT / 'crates/horizon-items/src/item_data.rs',
+            lab.ROOT / 'crates/dusk-client/src/item_tooltip.rs',
+            lab.ROOT / 'crates/dusk-client-input/src/clipboard.rs',
+            lab.ROOT / 'crates/dusk-items/src/item_data.rs',
         ],
         expected_lines=len(corpus()))

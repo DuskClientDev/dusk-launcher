@@ -68,7 +68,7 @@ def main():
     target = lab.LOCAL / "parity-target"
     subprocess.run([
         "cargo", "build", "--locked", "--target-dir", target,
-        "-p", "horizon-core", "--example", "jmath_probe",
+        "-p", "dusk-core", "--example", "jmath_probe",
     ], cwd=lab.ROOT, check=True)
     probe = lab.binary(target / "debug/examples", "jmath_probe")
     rows = b"".join(INPUT.pack(*row) for row in cases(args.seed, args.samples))
@@ -77,7 +77,7 @@ def main():
     print(f"{platform.machine()} seed={args.seed} rows={count}")
     subprocess.run(["java", "-version"], check=True)
     oracle = subprocess.check_output(
-        ["java", "-Xbatch", lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaJmathOracle.java"], input=data
+        ["java", "-Xbatch", lab.ROOT / "mods/dusk/src/test/java/dev/dusklab/parity/VanillaJmathOracle.java"], input=data
     )
     actual = subprocess.check_output([probe], input=data)
     mismatches = dict.fromkeys(FUNCTIONS, 0)

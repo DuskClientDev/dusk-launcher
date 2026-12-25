@@ -33,7 +33,7 @@ def main():
                          "Level.isRaining over the real overworld, nether and end dimension types at "
                          "rain levels around the strict 0.2 threshold; not the sendLevelInfo packets "
                          "(the hub packet test covers those).",
-                         sources=[lab.ROOT / "crates/horizon-client/src/lan/hub.rs"])
+                         sources=[lab.ROOT / "crates/dusk-client/src/lan/hub.rs"])
 
 
 if __name__ == "__main__":

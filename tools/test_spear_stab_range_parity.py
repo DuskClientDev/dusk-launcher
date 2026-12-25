@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A player's spear stabs reach as far as the held stack's `attack_range`, on a dedicated server, against vanilla's.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and Dusk's (`dusk-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, with Alice an operator in survival at (0.5, -60, 0.5) facing south and pitched down at a
 still pig's centre. Each case kills the old pig, summons a fresh one, gives Alice a wooden spear — plain, patched
 to a longer or shorter `attack_range`, or with the component removed — and jabs once (ServerboundPlayerActionPacket

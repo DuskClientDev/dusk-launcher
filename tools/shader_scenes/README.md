@@ -1,6 +1,6 @@
 # Shader-pack scene suite
 
-Photographs Horizon in the same fixed scenes every time, so a shader pack's
+Photographs Dusk in the same fixed scenes every time, so a shader pack's
 pictures can be compared with reference pictures (from Iris, or another
 renderer) and with each other.
 
@@ -29,8 +29,8 @@ python3 tools/shader_scenes/scenes.py check tools/shader_scenes/example.json
 python3 tools/shader_scenes/compare.py tools/shader_scenes/out/bsl --out tools/shader_scenes/out/bsl-report --sheets
 ```
 
-`run` uses `target/fast/{horizon-client,horizon-ctl}` (or `--game`, `--ctl`,
-`$HZ_GAME`, `$HZ_CTL`), horizon-ctl's own resources (or `--resources`,
+`run` uses `target/fast/{dusk-client,dusk-ctl}` (or `--game`, `--ctl`,
+`$HZ_GAME`, `$HZ_CTL`), dusk-ctl's own resources (or `--resources`,
 `$DUSK_TEST_RESOURCES`). It always renders
 offscreen; `--visible` shows the window. On Linux without `DISPLAY` it starts an
 Xvfb of its own (`--displays 96-99` picks its range, for lanes running in
@@ -74,7 +74,7 @@ copy.
 | `version` | `1` |
 | `seed` | The world seed, a number or a string |
 | `resolution` | Window size; screenshots are exactly this |
-| `options` | `options.txt` values, applied through `horizon-ctl options-set` (`fov` in degrees) |
+| `options` | `options.txt` values, applied through `dusk-ctl options-set` (`fov` in degrees) |
 | `gamerules` | Set before the first scene |
 | `settle_seconds` | Default wait after a scene is placed (a scene's own value wins) |
 | `world_from` | Optional: another spec whose pregenerated world this one uses |
@@ -114,10 +114,10 @@ file; `--sheets` writes a side-by-side PNG per scene.
 
 | File | What it is |
 | --- | --- |
-| `scenes.py` | Horizon runner: `check`, `pregen`, `run`, `shell` |
-| `compare.py` | The per-scene diff report (Horizon against reference pictures) |
+| `scenes.py` | Dusk runner: `check`, `pregen`, `run`, `shell` |
+| `compare.py` | The per-scene diff report (Dusk against reference pictures) |
 | `scenes.json` | The standard 16-scene suite |
 | `example.json` | One example scene |
 | `reference/` | Drop-in folder for reference pictures |
 
-Driving the game by hand: [docs/horizon-ctl-commands.md](../../docs/horizon-ctl-commands.md).
+Driving the game by hand: [docs/dusk-ctl-commands.md](../../docs/dusk-ctl-commands.md).

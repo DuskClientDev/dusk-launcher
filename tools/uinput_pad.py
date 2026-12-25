@@ -1,5 +1,5 @@
 """Scripted controllers on Linux: evdev gamepads made through /dev/uinput, which gilrs reads like
-plugged-in ones (`horizon-ctl pad` feeds a game's own virtual pad and never reaches gilrs).
+plugged-in ones (`dusk-ctl pad` feeds a game's own virtual pad and never reaches gilrs).
 
 Standard library only. The device disappears when it is closed or this process ends. Every program
 that reads controllers sees it, so keep runs short and other games closed.
@@ -49,7 +49,7 @@ def available():
 class Pad:
     """A controller, plugged in until `unplug` (or the end of a `with`)."""
 
-    def __init__(self, name='Horizon test pad', product=1, vendor=0x1209):
+    def __init__(self, name='Dusk test pad', product=1, vendor=0x1209):
         """`product`: two pads with the same one are the same model. The default vendor is
         pid.codes' test range, in no mapping database, so the kernel's own layout is used."""
         self.name, self.product, self.vendor = name, product, vendor

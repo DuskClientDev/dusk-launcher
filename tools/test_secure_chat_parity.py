@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Secure chat on vanilla's dedicated server and Horizon's, with no real account.
+"""Secure chat on vanilla's dedicated server and Dusk's, with no real account.
 
 A mock of the Minecraft services stands in for Mojang's: its key set (the
 `authentication` / `getPublicKeys` endpoint) holds a key pair the harness
 makes, so the profile keys it signs are as good as Mojang's to both servers.
 Vanilla finds the mock through authlib's `-Dminecraft.api.discovery.host`,
-Horizon through `DUSK_API_DISCOVERY`. SecureChatClient (vanilla's own
+Dusk through `DUSK_API_DISCOVERY`. SecureChatClient (vanilla's own
 codecs and chat classes) plays several players at once: each signs its chat
 with a profile key the mock signed, acknowledges what it saw, and checks the
 signature of every chat it receives against the sender's session from the
 player list, as vanilla's client does.
 
-Two servers, each run on vanilla then on Horizon:
+Two servers, each run on vanilla then on Dusk:
 - offline mode (enforce-secure-profile is then off): signed chat with the
   last-seen window and the signature cache, unsigned chat beside it, /say,
   /me, /msg and /teammsg with signed and unsigned arguments, pack chat types,
@@ -192,7 +192,7 @@ def status(port):
 CHAT_LINE = re.compile(r'^\[\d\d:\d\d:\d\d\] \[([^\]]+)\]: (.*(?:<\w+>|\[Not Secure\]|\[\w+\] |\* \w+ |secure chat|'
                        r'signable|Signed command|acknowledgement|profile key|chat session|expired chat|lost connection|'
                        r'Disconnecting).*)$')
-DUSK_ONLY_CHAT_GUARD_WARNING = "Horizon's own filter moved to the chat_guard server mod"
+DUSK_ONLY_CHAT_GUARD_WARNING = "Dusk's own filter moved to the chat_guard server mod"
 
 
 def chat_lines(lines):
@@ -201,10 +201,10 @@ def chat_lines(lines):
         if DUSK_ONLY_CHAT_GUARD_WARNING in line:
             continue
         if m := CHAT_LINE.match(line):
-            # Horizon's startup notice that no chat_guard mod is installed matches CHAT_LINE
-            # only through its "[chat_filter] " wording; it is Horizon's own notice, not a
+            # Dusk's startup notice that no chat_guard mod is installed matches CHAT_LINE
+            # only through its "[chat_filter] " wording; it is Dusk's own notice, not a
             # chat log line vanilla has, so it is left out like the kicked-reason wording.
-            if "Horizon's own filter moved to the chat_guard" in m.group(2):
+            if "Dusk's own filter moved to the chat_guard" in m.group(2):
                 continue
             text = re.sub(r'/127\.0\.0\.1:\d+', '/127.0.0.1:_', m.group(2))
             out.append(f'[{m.group(1).rsplit("/", 1)[-1]}] {text}')
@@ -237,7 +237,7 @@ def run_side(label, scenario, command, directory, client):
     props = dict(PROPERTIES, **SCENARIOS[scenario], **{'server-port': str(port)})
     (directory / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()))
     (directory / 'eula.txt').write_text('eula=true\n')
-    # Horizon's own filter is the chat_guard mod now; without it a Horizon server
+    # Dusk's own filter is the chat_guard mod now; without it a Dusk server
     # warns at start that nothing is filtered. Turn it (and the word list behind
     # text_allowed) off, as the warning itself instructs, so the unrelated
     # migration notice stays out of the compared chat logs. Vanilla ignores the file.
@@ -291,17 +291,17 @@ def main():
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/SecureChatClient.java'
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/SecureChatClient.java'
     oh.run_logged(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-nowarn', '-sourcepath',
-                   lab.ROOT / 'mods/horizon/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                   lab.ROOT / 'mods/dusk/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                   build, 'compile-java')
-    oh.run_logged(fast_bins.command('horizon-client'), build,
+    oh.run_logged(fast_bins.command('dusk-client'), build,
                   'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     java = ['java', '-Xmx1g', '-Duser.timezone=UTC', '-cp', str(classes) + os.pathsep + dependencies,
-            'dev.horizonlab.parity.SecureChatClient']
+            'dev.dusklab.parity.SecureChatClient']
     oh.run_logged([*java, 'keys', build], build, 'keys')
     services = Services(json.loads((build / 'publickeys.json').read_text()))
     discovery = services.url + '/minecraft/client'
@@ -309,7 +309,7 @@ def main():
     servers = {
         'vanilla': ['java', '-Xmx2g', '-Duser.timezone=UTC', f'-Dminecraft.api.discovery.host={discovery}',
                     '-cp', dependencies, 'net.minecraft.server.Main', 'nogui'],
-        'horizon': [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui'],
+        'dusk': [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui'],
     }
 
     def client(port, scenario, out):
@@ -327,8 +327,8 @@ def main():
                                                                    encoding='utf-8')
             import difflib
             for part, index in (('transcript', 0), ('log', 1)):
-                diff = [l for l in difflib.unified_diff(results['vanilla'][index], results['horizon'][index],
-                                                        'vanilla', 'horizon', n=0, lineterm='')
+                diff = [l for l in difflib.unified_diff(results['vanilla'][index], results['dusk'][index],
+                                                        'vanilla', 'dusk', n=0, lineterm='')
                         if l[:1] in '+-' and l[:3] not in ('+++', '---')]
                 if diff:
                     differences.append(f'{scenario} {part}:\n  ' + '\n  '.join(diff[:60]))

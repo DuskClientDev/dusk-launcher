@@ -173,14 +173,14 @@ def main():
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        subprocess.run(fast_bins.command('horizon-client'), cwd=lab.ROOT, check=True)
-        binary = lab.cargo_target() / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+        subprocess.run(fast_bins.command('dusk-client'), cwd=lab.ROOT, check=True)
+        binary = lab.cargo_target() / 'fast' / ('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     client_binary = args.client_binary.resolve(strict=True) if args.client_binary else binary
     lock, jars, libraries = base.verify_artifacts()
     classes, dependencies, _ = oracle_harness.compile_oracle(out, 'VanillaEntitySoundPacketOracle',
         jars, libraries, lock['minecraft']['java_major'])
     decoder = ['java', '-Xmx1g', '-cp', str(classes)+os.pathsep+dependencies,
-               'dev.horizonlab.parity.VanillaEntitySoundPacketOracle']
+               'dev.dusklab.parity.VanillaEntitySoundPacketOracle']
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     reference = args.reference_dir.resolve() if args.reference_dir else out
     if not args.reference_dir:
@@ -190,8 +190,8 @@ def main():
         (out / 'reference.json').write_text(json.dumps(java, indent=2)+'\n')
     if args.reference_only:
         return 0
-    rust = run_side('horizon', [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui'],
-                    client_binary, out / 'horizon', decoder)
+    rust = run_side('dusk', [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui'],
+                    client_binary, out / 'dusk', decoder)
     assert json.loads((reference / 'reference.json').read_text())['contract_pass']
     (out / 'report.json').write_text(json.dumps(rust, indent=2)+'\n')
     print(f"Arrow block-hit source: {rust['category']} (expected 6); {len(rust['admission'])} admission/control checks passed")

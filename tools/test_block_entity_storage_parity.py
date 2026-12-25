@@ -66,25 +66,25 @@ def main():
     report_path=build/'report.json';report_path.unlink(missing_ok=True)
     if args.prepare:lab.prepare()
     lock,jars,libraries=base.verify_artifacts()
-    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBlockEntityStorageOracle.java'
-    sources=[oracle,Path(__file__),lab.ROOT/'tools/test_rust_parity.py',lab.ROOT/'tools/lab.py',lab.ROOT/'Cargo.toml',lab.ROOT/'Cargo.lock',lab.ROOT/'crates/horizon-core/Cargo.toml',lab.ROOT/'crates/horizon-world/Cargo.toml',*sorted((lab.ROOT/'crates/horizon-core/src').rglob('*.rs')),*sorted((lab.ROOT/'crates/horizon-world/src').rglob('*.rs')),lab.ROOT/'crates/horizon-world/examples/probe/block_entity_storage_fixture.rs',lab.ROOT/'crates/horizon-client/src/modgen.rs',lab.ROOT/'crates/horizon-client/src/structure_blocks.rs',lab.ROOT/'crates/horizon-client/src/save.rs']
+    oracle=lab.ROOT/'mods/dusk/src/test/java/dev/dusklab/parity/VanillaBlockEntityStorageOracle.java'
+    sources=[oracle,Path(__file__),lab.ROOT/'tools/test_rust_parity.py',lab.ROOT/'tools/lab.py',lab.ROOT/'Cargo.toml',lab.ROOT/'Cargo.lock',lab.ROOT/'crates/dusk-core/Cargo.toml',lab.ROOT/'crates/dusk-world/Cargo.toml',*sorted((lab.ROOT/'crates/dusk-core/src').rglob('*.rs')),*sorted((lab.ROOT/'crates/dusk-world/src').rglob('*.rs')),lab.ROOT/'crates/dusk-world/examples/probe/block_entity_storage_fixture.rs',lab.ROOT/'crates/dusk-client/src/modgen.rs',lab.ROOT/'crates/dusk-client/src/structure_blocks.rs',lab.ROOT/'crates/dusk-client/src/save.rs']
     tested_sources=base.source_hashes(sources)
     commands=list(corpus());inputs=build/'inputs.txt';inputs.write_text('\n'.join(commands)+'\n')
     tested_fixtures=base.source_hashes([inputs]);classes=build/'classes';classes.mkdir(exist_ok=True)
     def run(command,name):
         with (build/(name+'.log')).open('w') as log:base.run(list(map(str,command)),timeout=3600,stdout=log,stderr=subprocess.STDOUT)
     dependencies=os.pathsep.join(map(str,libraries))
-    run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',str(lab.ROOT/'mods/horizon/src/test/java'),'-cp',str(jars['server'])+os.pathsep+dependencies,'-d',classes,oracle],'compile-java')
-    run(['cargo','build','--profile','fast','-p','horizon-world','--example','world_probe'],'compile-rust')
+    run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',str(lab.ROOT/'mods/dusk/src/test/java'),'-cp',str(jars['server'])+os.pathsep+dependencies,'-d',classes,oracle],'compile-java')
+    run(['cargo','build','--profile','fast','-p','dusk-world','--example','world_probe'],'compile-rust')
     metadata=json.loads(subprocess.check_output(['cargo','metadata','--no-deps','--format-version','1'],cwd=lab.ROOT,text=True))
     binary=Path(metadata['target_directory'])/'fast/examples'/('world_probe.exe' if os.name=='nt' else 'world_probe')
     run([binary,'block_entity_storage_fixture',inputs,build/'rust.txt'],'rust')
     references=[]
     for side,jar in jars.items():
         metadata_file=build/(side+'-promotion.txt')
-        run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jar),dependencies]),'dev.horizonlab.parity.VanillaBlockEntityStorageOracle',inputs,build/(side+'.txt'),metadata_file],side)
+        run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jar),dependencies]),'dev.dusklab.parity.VanillaBlockEntityStorageOracle',inputs,build/(side+'.txt'),metadata_file],side)
         with (build/(side+'-promotion.log')).open('w') as log:
-            subprocess.run(['cargo','test','-p','horizon-client-lib','--lib','a_generators_block_entity_data_becomes_the_chests_when_the_chunk_is_full'],
+            subprocess.run(['cargo','test','-p','dusk-client-lib','--lib','a_generators_block_entity_data_becomes_the_chests_when_the_chunk_is_full'],
                            cwd=lab.ROOT,check=True,stdout=log,stderr=subprocess.STDOUT,
                            env={**os.environ,'DUSK_PROMOTION_ORACLE':metadata_file.read_text()})
         matched=base.compare(build/(side+'.txt'),build/'rust.txt')

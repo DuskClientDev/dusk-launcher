@@ -49,10 +49,10 @@ def main():
     inputs.write_text(''.join(label + '\t'
                               + f'{{id:"minecraft:stone",count:1,components:{patch}}}\n'
                               for label, patch in cases()), encoding='utf-8')
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaComponentCodecOracle.java'
+    source = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaComponentCodecOracle.java'
     sources = [Path(__file__), source, source.parent / 'ParityData.java', inputs, lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/horizon-items/src/item_data.rs', lab.ROOT / 'crates/horizon-items/src/item_nbt.rs',
-               lab.ROOT / 'crates/horizon-items/examples/component_codec_probe.rs']
+               lab.ROOT / 'crates/dusk-items/src/item_data.rs', lab.ROOT / 'crates/dusk-items/src/item_nbt.rs',
+               lab.ROOT / 'crates/dusk-items/examples/component_codec_probe.rs']
     hashes = base.source_hashes(sources)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
@@ -69,7 +69,7 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    with tempfile.TemporaryDirectory(prefix='horizon-component-codecs-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='dusk-component-codecs-') as tmp:
         scratch = Path(tmp)
         homes = {key: scratch / key for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, CARGO_BUILD_JOBS='2')
@@ -79,9 +79,9 @@ def main():
         expected.unlink(missing_ok=True)
         observed.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaComponentCodecOracle',
+             str(classes) + os.pathsep + cp, 'dev.dusklab.parity.VanillaComponentCodecOracle',
              inputs, expected], 'java', cwd=scratch, env=env)
-        compiled = run(['cargo', 'build', '--locked', '-p', 'horizon-items', '--example',
+        compiled = run(['cargo', 'build', '--locked', '-p', 'dusk-items', '--example',
                         'component_codec_probe', '--message-format=json'], 'compile', cwd=lab.ROOT, env=env)
         binaries = []
         for line in compiled.read_text(encoding='utf-8').splitlines():

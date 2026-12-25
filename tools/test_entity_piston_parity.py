@@ -16,21 +16,21 @@ def main():
     jar = jars['server']
     build = lab.LOCAL / 'entity-piston-parity'
     build.mkdir(parents=True, exist_ok=True)
-    sources = lab.ROOT / 'mods/horizon/src/test/java'
-    oracle = sources / 'dev/horizonlab/parity/VanillaEntityPistonOracle.java'
+    sources = lab.ROOT / 'mods/dusk/src/test/java'
+    oracle = sources / 'dev/dusklab/parity/VanillaEntityPistonOracle.java'
     classpath = os.pathsep.join(map(str, [build, jar, *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', sources, '-cp', classpath, '-d', build, oracle], check=True)
     expected = build / 'vanilla.txt'
-    subprocess.run(['java', '-cp', classpath, 'dev.horizonlab.parity.VanillaEntityPistonOracle',
+    subprocess.run(['java', '-cp', classpath, 'dev.dusklab.parity.VanillaEntityPistonOracle',
                     expected], cwd=build, check=True)
     test = 'game::native_entity_state::tests::non_body_piston_reaction_and_hanging_kind_follow_vanilla_and_general_catalog'
-    output = subprocess.check_output(['cargo', 'test', '-p', 'horizon-client', '--lib', test,
+    output = subprocess.check_output(['cargo', 'test', '-p', 'dusk-client', '--lib', test,
                                       '--', '--exact', '--nocapture'], cwd=lab.ROOT, text=True)
     actual = [line.removeprefix('piston: ') for line in output.splitlines() if line.startswith('piston: ')]
     vanilla = expected.read_text().splitlines()
     if not vanilla or actual != vanilla:
-        raise SystemExit('\n'.join(difflib.unified_diff(vanilla, actual, 'vanilla', 'horizon', lineterm=''))
+        raise SystemExit('\n'.join(difflib.unified_diff(vanilla, actual, 'vanilla', 'dusk', lineterm=''))
                          or 'No entity classifications were produced')
     print(f'{len(actual)} entity classifications match vanilla {lock["minecraft"]["version"]}')
 

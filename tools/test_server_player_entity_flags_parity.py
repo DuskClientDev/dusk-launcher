@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A dedicated server's player answers the `minecraft:flags` entity predicate as on vanilla's (#20029).
 
-A vanilla dedicated server and Horizon's each serve a copy of one flat world with a small data pack: one predicate
+A vanilla dedicated server and Dusk's each serve a copy of one flat world with a small data pack: one predicate
 per `EntityFlagsPredicate` flag (`{"minecraft:flags": {"is_in_water": true}}` and so on). KnockbackClient, a player
 made of vanilla's protocol code, stands on the floor, in a snow layer, in water, sprinting, swimming, sneaking, in
 the air, flying and in fire, sending a position every tick as a client does. The server console then tests each
@@ -10,7 +10,7 @@ console no player is the one acting, so this is the path a function's `@a` takes
 player as `tellraw` text.
 
 Each case's answers are compared on their own. Before that, vanilla's must be the flags the case sets up (EXPECTED),
-so the cases prove what they claim. KNOWN lists the cases Horizon still gets wrong and why; one that matches again is
+so the cases prove what they claim. KNOWN lists the cases Dusk still gets wrong and why; one that matches again is
 reported, and should leave the list.
 """
 import difflib
@@ -196,32 +196,32 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/KnockbackClient.java'
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/KnockbackClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
-                    lab.ROOT / 'mods/horizon/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                    lab.ROOT / 'mods/dusk/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    subprocess.run(fast_bins.command('horizon-client'),
+    subprocess.run(fast_bins.command('dusk-client'),
                    cwd=lab.ROOT, check=True, capture_output=True)
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    horizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
-    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.KnockbackClient']
+    dusk_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.dusklab.parity.KnockbackClient']
 
     world = generate_world(vanilla_server, build)
     write_pack(world)
     vanilla = compared('vanilla', run_side('vanilla', vanilla_server, client, build, world))
-    horizon = compared('horizon', run_side('horizon', horizon_server, client, build, world))
+    dusk = compared('dusk', run_side('dusk', dusk_server, client, build, world))
     differ, fixed = [], []
     for case, (_, _, expected) in CASES.items():
-        want, got = vanilla.get(case, []), horizon.get(case, [])
+        want, got = vanilla.get(case, []), dusk.get(case, [])
         print(f'{"same  " if want == got else "DIFFER"} {case}: vanilla {sorted(answered_true(want) or [])}'
-              + ('' if want == got else f' horizon {sorted(answered_true(got) or [])}'))
+              + ('' if want == got else f' dusk {sorted(answered_true(got) or [])}'))
         if answered_true(want) != expected:
             raise AssertionError(f'{case}: vanilla did not answer the flags the case sets up '
                                  f'({sorted(expected)}): {want}')
@@ -229,16 +229,16 @@ def main():
             if case in KNOWN:
                 fixed.append(case)
         elif case not in KNOWN:
-            differ.append(f'{case}:\n' + '\n'.join(difflib.unified_diff(want, got, 'vanilla', 'horizon', n=1, lineterm='')))
+            differ.append(f'{case}:\n' + '\n'.join(difflib.unified_diff(want, got, 'vanilla', 'dusk', n=1, lineterm='')))
     if fixed:
         print('matching vanilla now, take them out of KNOWN: ' + ', '.join(fixed))
     if differ:
-        raise AssertionError(f'{len(differ)} cases differ (see {build}/vanilla.txt and horizon.txt):\n'
+        raise AssertionError(f'{len(differ)} cases differ (see {build}/vanilla.txt and dusk.txt):\n'
                              + '\n'.join(differ)[:8000])
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        cases=len(CASES), known=sorted(KNOWN), output_sha256=lab.digest(build / 'horizon.txt', 'sha256'),
+        cases=len(CASES), known=sorted(KNOWN), output_sha256=lab.digest(build / 'dusk.txt', 'sha256'),
         scope='A survival vanilla-codec player on a dedicated server on the floor, in a snow layer, in water, '
               'sprinting, swimming, sneaking, in the air, flying and in fire: each minecraft:flags flag a console '
               '`execute if predicate` reads of it.'))

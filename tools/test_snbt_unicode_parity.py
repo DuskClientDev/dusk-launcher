@@ -79,11 +79,11 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    paths = ['crates/horizon-world/src/snbt_text.rs', 'crates/horizon-core/src/nbt.rs',
-             'crates/horizon-world/tests/it/snbt_unicode_order.rs',
-             'crates/horizon-world/examples/probe/main.rs',
-             'crates/horizon-world/examples/probe/snbt_unicode_fixture.rs',
-             'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSnbtUnicodeOracle.java',
+    paths = ['crates/dusk-world/src/snbt_text.rs', 'crates/dusk-core/src/nbt.rs',
+             'crates/dusk-world/tests/it/snbt_unicode_order.rs',
+             'crates/dusk-world/examples/probe/main.rs',
+             'crates/dusk-world/examples/probe/snbt_unicode_fixture.rs',
+             'mods/dusk/src/test/java/dev/dusklab/parity/VanillaSnbtUnicodeOracle.java',
              'tools/test_snbt_unicode_parity.py']
     sources = [lab.ROOT / path for path in paths]
     hashes = base.source_hashes(sources)
@@ -94,7 +94,7 @@ def main():
     classes, dependencies, _ = h.compile_oracle(build, 'VanillaSnbtUnicodeOracle',
         {'client': jars['server']}, libraries, lock['minecraft']['java_major'])
     h.java_run(build, classes, dependencies, 'VanillaSnbtUnicodeOracle', [inputs, build / 'java.txt'], 'java')
-    h.run_logged(['cargo', 'build', '--offline', '--locked', '-p', 'horizon-world',
+    h.run_logged(['cargo', 'build', '--offline', '--locked', '-p', 'dusk-world',
                   '--example', 'world_probe'], build, 'compile-rust',
                  env=dict(os.environ, CARGO_BUILD_JOBS='2'))
     metadata = json.loads(subprocess.check_output(

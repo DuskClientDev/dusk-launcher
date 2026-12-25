@@ -14,11 +14,11 @@ Nothing compiles locally: this script only drives ``blacksmith``/``git``/
 ``gh``-free local plumbing, builds and runs happen on the box.
 
     # base-vs-branch, palette bench, metric from its JSON stdout:
-    python3 tools/cpu_bench_compare.py -p horizon-world --example palette_bench \\
+    python3 tools/cpu_bench_compare.py -p dusk-world --example palette_bench \\
         --metric-json-key baselines.0.set.median -- --json --repeats 3
 
     # base-vs-base smoke test (binaries legitimately identical):
-    python3 tools/cpu_bench_compare.py -p horizon-world --example palette_bench \\
+    python3 tools/cpu_bench_compare.py -p dusk-world --example palette_bench \\
         --base-ref HEAD --no-require-differ --metric-json-key baselines.0.set.median \\
         -- --json --repeats 3
 
@@ -53,7 +53,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lab  # noqa: E402  (pinned MC version + prepared-resources path; never spelled out here)
 
-REMOTE_RESOURCES = f"$HOME/.local/horizon-client/{lab.VERSION}"
+REMOTE_RESOURCES = f"$HOME/.local/dusk-client/{lab.VERSION}"
 
 
 # ---------------------------------------------------------------- plumbing
@@ -214,11 +214,11 @@ def copy_resources(box_id: str, local_path: Path) -> None:
         f"-o UserKnownHostsFile={tdir}/known_hosts "
         "-o StrictHostKeyChecking=accept-new -o BatchMode=yes"
     )
-    print(f"[resources] copying {local_path} -> {host}:.local/horizon-client/", flush=True)
+    print(f"[resources] copying {local_path} -> {host}:.local/dusk-client/", flush=True)
     parts = ssh.split()
-    run_local([*parts, host, "mkdir -p ~/.local/horizon-client"], timeout=55)
+    run_local([*parts, host, "mkdir -p ~/.local/dusk-client"], timeout=55)
     proc = subprocess.run(
-        ["rsync", "-aL", "-e", ssh, f"{local_path}/", f"{host}:.local/horizon-client/{lab.VERSION}/"],
+        ["rsync", "-aL", "-e", ssh, f"{local_path}/", f"{host}:.local/dusk-client/{lab.VERSION}/"],
         capture_output=True,
         text=True,
         timeout=900,

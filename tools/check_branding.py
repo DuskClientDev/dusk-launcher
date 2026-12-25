@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard against Horizon->Dusk rebrand corruption.
+"""Guard against rebrand corruption.
 
 Fails if tracked source contains the known bad token "dusktal" (a corrupted
 substring of "horizontal"), and fails if core Dusk branding strings disappear.

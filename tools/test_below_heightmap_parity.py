@@ -84,7 +84,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPlacementOracle.java"
+    oracle = lab.ROOT / "mods/dusk/src/test/java/dev/dusklab/parity/VanillaPlacementOracle.java"
     sources = [
         oracle,
         Path(__file__),
@@ -93,12 +93,12 @@ def main():
         lab.ROOT / "tools/lab.py",
         lab.ROOT / "Cargo.toml",
         lab.ROOT / "Cargo.lock",
-        lab.ROOT / "crates/horizon-core/Cargo.toml",
-        lab.ROOT / "crates/horizon-world/Cargo.toml",
-        *sorted((lab.ROOT / "crates/horizon-core/src").rglob("*.rs")),
-        *sorted((lab.ROOT / "crates/horizon-world/src").rglob("*.rs")),
-        lab.ROOT / "crates/horizon-world/examples/probe/placement_fixture.rs",
-        lab.ROOT / "crates/horizon-world/examples/probe/support/placement_queries.rs",
+        lab.ROOT / "crates/dusk-core/Cargo.toml",
+        lab.ROOT / "crates/dusk-world/Cargo.toml",
+        *sorted((lab.ROOT / "crates/dusk-core/src").rglob("*.rs")),
+        *sorted((lab.ROOT / "crates/dusk-world/src").rglob("*.rs")),
+        lab.ROOT / "crates/dusk-world/examples/probe/placement_fixture.rs",
+        lab.ROOT / "crates/dusk-world/examples/probe/support/placement_queries.rs",
     ]
     tested_sources = base.source_hashes(sources)
     fixtures = list(corpus())
@@ -115,14 +115,14 @@ def main():
 
     dependency_path = os.pathsep.join(map(str, libraries))
     run(["javac", "--release", lock["minecraft"]["java_major"], "-proc:none", "-cp", str(jars["server"]) + os.pathsep + dependency_path, "-d", classes, oracle], "compile-java")
-    run(["cargo", "build", "--profile", "fast", "-p", "horizon-world", "--example", "world_probe"], "compile-rust")
+    run(["cargo", "build", "--profile", "fast", "-p", "dusk-world", "--example", "world_probe"], "compile-rust")
     metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=lab.ROOT, text=True))
     binary = Path(metadata["target_directory"]) / "fast/examples" / ("world_probe.exe" if os.name == "nt" else "world_probe")
     run([binary, "placement_fixture", build], "rust")
     references = []
     for side, jar in jars.items():
         reference = build / f"{side}.txt"
-        run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]), "dev.horizonlab.parity.VanillaPlacementOracle", side, build], side)
+        run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]), "dev.dusklab.parity.VanillaPlacementOracle", side, build], side)
         matched = base.compare(reference, build / "rust.txt")
         references.append({
             "side": side,

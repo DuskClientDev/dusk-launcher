@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render regression: bundle component tooltips in anvil and brewing screens.
 
-Requires prepared 26.3 resources, a built horizon-client/horizon-ctl and Pillow.
+Requires prepared 26.3 resources, a built dusk-client/dusk-ctl and Pillow.
 Runs an isolated offscreen game; never opens existing player data. A name-only
 bundle tooltip is narrower than the component's 96 GUI-pixel minimum, so its
 purple frame cannot pass the image assertion. Screenshots are kept as evidence.
@@ -38,8 +38,8 @@ def longest_tooltip_border(image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game", type=Path, default=lab.binary(ROOT / "target/fast", "horizon-client"))
-    parser.add_argument("--ctl", type=Path, default=lab.binary(ROOT / "target/fast", "horizon-ctl"))
+    parser.add_argument("--game", type=Path, default=lab.binary(ROOT / "target/fast", "dusk-client"))
+    parser.add_argument("--ctl", type=Path, default=lab.binary(ROOT / "target/fast", "dusk-ctl"))
     parser.add_argument("--resources", type=Path, default=lab.RESOURCES)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()

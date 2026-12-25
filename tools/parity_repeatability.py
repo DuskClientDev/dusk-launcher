@@ -4,7 +4,7 @@
 Run the same seeded scenario twice on vanilla and diff the two runs. Cases that differ are
 non-repeatable vanilla behavior: they belong in the differences registry (tools/differences/) as
 "quarantine" entries (tools/parity_differences.py scores them like the other excusing kinds)
-instead of being chased as Horizon bugs.
+instead of being chased as Dusk bugs.
 
     python3 tools/parity_repeatability.py check A B [--case ID] [--json]
     python3 tools/parity_repeatability.py vanilla --scenario chunk_promotion [--runs N] [--out DIR]

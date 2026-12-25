@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "crates/horizon-mod-wasm/src/raw.rs"
+SOURCE = ROOT / "crates/dusk-mod-wasm/src/raw.rs"
 MUTANTS = [
     ("signature", [("        check_slot(table, &manifest.id, injection)?;", "")]),
     ("wire", [("if entry.hash != shape {", "if false && entry.hash != shape {")]),
@@ -34,7 +34,7 @@ def main():
             SOURCE.write_text(changed)
             env = dict(os.environ, DUSK_CONTROLLED_RAW_CASE=case)
             run = subprocess.run(
-                ["cargo", "test", "-p", "horizon-mod-wasm", "--lib",
+                ["cargo", "test", "-p", "dusk-mod-wasm", "--lib",
                  "raw::controlled_exports::controlled_load_and_registration", "--", "--nocapture"],
                 cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             )

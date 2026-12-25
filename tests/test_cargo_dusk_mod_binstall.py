@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import tools.horizon_mod_binstall as binstall
+import tools.dusk_mod_binstall as binstall
 
 class BinstallTests(unittest.TestCase):
     def test_the_manifest_names_one_archive_per_platform_in_this_release(self):

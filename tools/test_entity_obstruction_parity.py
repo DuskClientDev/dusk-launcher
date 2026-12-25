@@ -49,9 +49,9 @@ def main():
     report_path=build/'report.json';report_path.unlink(missing_ok=True)
     if args.prepare:lab.prepare()
     lock,jars,libraries=base.verify_artifacts()
-    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaEntityObstructionOracle.java'
-    sources=[oracle,Path(__file__),lab.ROOT/'tools/test_rust_parity.py',lab.ROOT/'tools/lab.py',lab.ROOT/'Cargo.toml',lab.ROOT/'Cargo.lock',lab.ROOT/'crates/horizon-core/Cargo.toml',lab.ROOT/'crates/horizon-world/Cargo.toml',*sorted((lab.ROOT/'crates/horizon-core/src').rglob('*.rs')),*sorted((lab.ROOT/'crates/horizon-world/src').rglob('*.rs')),lab.ROOT/'crates/horizon-world/examples/probe/entity_obstruction_fixture.rs']
-    client = lab.ROOT / 'crates/horizon-client/src'
+    oracle=lab.ROOT/'mods/dusk/src/test/java/dev/dusklab/parity/VanillaEntityObstructionOracle.java'
+    sources=[oracle,Path(__file__),lab.ROOT/'tools/test_rust_parity.py',lab.ROOT/'tools/lab.py',lab.ROOT/'Cargo.toml',lab.ROOT/'Cargo.lock',lab.ROOT/'crates/dusk-core/Cargo.toml',lab.ROOT/'crates/dusk-world/Cargo.toml',*sorted((lab.ROOT/'crates/dusk-core/src').rglob('*.rs')),*sorted((lab.ROOT/'crates/dusk-world/src').rglob('*.rs')),lab.ROOT/'crates/dusk-world/examples/probe/entity_obstruction_fixture.rs']
+    client = lab.ROOT / 'crates/dusk-client/src'
     sources.extend([client / 'lan/guest.rs', client / 'game/network/lan_actions/shared.rs',
                     client / 'game/network/lan_actions/tests/building_cache.rs'])
     tested_sources=base.source_hashes(sources)
@@ -59,16 +59,16 @@ def main():
     def run(command,name):
         with (build/(name+'.log')).open('w',encoding='utf-8') as log:base.run(list(map(str,command)),stdout=log,stderr=subprocess.STDOUT)
     dependency_path=os.pathsep.join(map(str,libraries))
-    run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',str(lab.ROOT/'mods/horizon/src/test/java'),'-cp',str(jars['server'])+os.pathsep+dependency_path,'-d',classes,oracle],'compile-java')
+    run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',str(lab.ROOT/'mods/dusk/src/test/java'),'-cp',str(jars['server'])+os.pathsep+dependency_path,'-d',classes,oracle],'compile-java')
     def java(side,mode,path):
-        run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jars[side]),dependency_path]),'dev.horizonlab.parity.VanillaEntityObstructionOracle',mode,path],side+'-'+mode)
+        run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jars[side]),dependency_path]),'dev.dusklab.parity.VanillaEntityObstructionOracle',mode,path],side+'-'+mode)
     fixtures=list(corpus());inputs=build/'inputs.txt';inputs.write_text(''.join(json.dumps(value,separators=(',',':'))+'\n' for value in fixtures),encoding='utf-8')
     fixture_paths=[inputs];tested_fixtures=base.source_hashes(fixture_paths)
-    run(['cargo','build','--profile','fast','-p','horizon-world','--example','world_probe'],'compile-rust')
+    run(['cargo','build','--profile','fast','-p','dusk-world','--example','world_probe'],'compile-rust')
     metadata=json.loads(subprocess.check_output(['cargo','metadata','--no-deps','--format-version','1'],cwd=lab.ROOT,text=True))
     binary=Path(metadata['target_directory'])/'fast/examples'/('world_probe.exe' if os.name=='nt' else 'world_probe')
     run([binary,'entity_obstruction_fixture',build],'rust');references=[]
-    run(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+    run(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
          'a_dead_player_blocks_building_until_its_body_is_removed', '--', '--nocapture'], 'players')
     players = build / 'rust-players.txt'
     with (build / 'players.log').open(encoding='utf-8') as log:

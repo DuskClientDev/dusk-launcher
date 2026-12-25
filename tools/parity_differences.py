@@ -36,11 +36,11 @@ KINDS = ("deliberate", "quarantine", "known-failing", "known-flaky")
 FIELDS = {"id", "kind", "name", "harness", "field", "predicate", "reason", "contributing", "contributing_status"}
 
 
-def set_alike(vanilla, horizon):
+def set_alike(vanilla, dusk):
     """Absolute game times differ by the engines' clocks: only whether each is set (not 0 or -1) is compared.
     (parity_fuzz's ALLOWED test, moved here with the entries it judged.)"""
     unset = lambda v: v is None or str(v).rstrip('L') in ('0', '-1')  # noqa: E731
-    return vanilla is not None and horizon is not None and unset(vanilla) == unset(horizon)
+    return vanilla is not None and dusk is not None and unset(vanilla) == unset(dusk)
 
 
 PREDICATES = {"set_alike": set_alike}
@@ -133,14 +133,14 @@ def normalise_field(path):
     return re.sub(r"\[\d+\]", "[]", path)
 
 
-def field_entry(entries, path, vanilla, horizon):
+def field_entry(entries, path, vanilla, dusk):
     """The deliberate field entry excusing this difference -- its pattern full-matches the normalised path and
     its predicate accepts the two values -- or None, as parity_fuzz's ALLOWED judged it."""
     normalised = normalise_field(path)
     for entry in entries:
         if entry["kind"] != "deliberate" or "field" not in entry:
             continue
-        if re.fullmatch(entry["field"], normalised) and PREDICATES[entry["predicate"]](vanilla, horizon):
+        if re.fullmatch(entry["field"], normalised) and PREDICATES[entry["predicate"]](vanilla, dusk):
             return entry
     return None
 
@@ -180,7 +180,7 @@ def _passed(observation):
 
 def score_observations(observations, entries):
     """One report row per entry: the observations it matches, split by outcome. An observation is
-    {"case": id, "passed"/"status": ..., "field": path, "vanilla"/"horizon": values}. A row is stale when it
+    {"case": id, "passed"/"status": ..., "field": path, "vanilla"/"dusk": values}. A row is stale when it
     matched something and everything matched passed on its first attempt (a pass that needed a retry -- an
     observation carrying "retried" -- still passes, but does not make its entry stale); excused counts the
     failures it covers (for a field entry, only where its predicate accepts the two values). Rows keep the
@@ -196,7 +196,7 @@ def score_observations(observations, entries):
         failed = [o for o in matched if not _passed(o)]
         if "field" in entry:
             failed = [o for o in failed
-                      if PREDICATES[entry["predicate"]](o.get("vanilla"), o.get("horizon"))]
+                      if PREDICATES[entry["predicate"]](o.get("vanilla"), o.get("dusk"))]
         rows.append({**{key: entry[key] for key in ("id", "kind", "reason")},
                      "pattern": entry.get("harness") or entry.get("field"),
                      "matched": [o.get("case") or o.get("field") for o in matched],

@@ -225,7 +225,7 @@ def restart(args):
     if not (directory / 'server.toml').exists() or not (world / 'level.dat').exists():
         raise SystemExit(f'{directory} is not a server folder another run left (no server.toml or world/level.dat)')
     # The folder as the earlier run left it: its server.toml (port, regions, autosave) is kept.
-    command = [sb.BIN / f'horizon-server{sb.EXE}', '--dir', directory, 'run']
+    command = [sb.BIN / f'dusk-server{sb.EXE}', '--dir', directory, 'run']
     props = dict(line.split('=', 1) for line in (directory / 'server.properties').read_text().splitlines()
                  if '=' in line and not line.startswith('#'))
     port = int(props.get('server-port', '25565'))
@@ -260,7 +260,7 @@ def restart(args):
     (out / 'entities-after.json').write_text(json.dumps(after))
     result = conservation(before, after, stats_before, stats_after)
     errors = [l.strip()[:160] for l in server.since(0)
-              if 'ERROR' in l or 'regions: save lost entities' in l or 'Horizon crashed' in l]
+              if 'ERROR' in l or 'regions: save lost entities' in l or 'Dusk crashed' in l]
     report = {'ready_seconds': ready, 'before': summary(before), 'after': summary(after), 'conservation': result,
               'problems': sb.problems(server.since(0)), 'errors': errors, 'exit_code': server.process.returncode}
     (out / 'restart-entities.json').write_text(json.dumps(report, indent=2) + '\n')

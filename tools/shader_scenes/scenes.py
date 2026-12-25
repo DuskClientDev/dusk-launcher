@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixed-scene screenshots of Horizon for shader-pack work (README.md).
+"""Fixed-scene screenshots of Dusk for shader-pack work (README.md).
 
   scenes.py check SPEC
   scenes.py pregen SPEC
@@ -8,7 +8,7 @@
 
 Every run gets throwaway game folders, never the player's own, through
 tools/lab.py's game_env; on Linux without DISPLAY it starts an Xvfb of its own.
-The game is driven over horizon-ctl: one shared world, each scene's setup
+The game is driven over dusk-ctl: one shared world, each scene's setup
 commands, camera, time and weather, then a PNG per scene. After every picture
 the camera is read back and a mismatch with the scene is reported.
 """
@@ -41,7 +41,7 @@ WEATHERS = ("clear", "rain", "thunder")
 # Rain and thunder levels move 0.01 a game tick (Level.getRainLevel's fade), so a
 # full change takes 100 ticks; 5 more allow for float rounding, and 20 more hold
 # the settled weather before the settle time, as the Java client's scene runner
-# waits. horizon-ctl reports only whether it rains, so the wait counts ticks.
+# waits. dusk-ctl reports only whether it rains, so the wait counts ticks.
 WEATHER_RAMP_TICKS = 105
 STABLE_TICKS = 20
 
@@ -57,7 +57,7 @@ def _number(value):
 
 
 def option_text(value):
-    """An option value as horizon-ctl's options-set takes it (enums by name)."""
+    """An option value as dusk-ctl's options-set takes it (enums by name)."""
     if isinstance(value, bool):
         return "true" if value else "false"
     return str(value)
@@ -187,7 +187,7 @@ def camera_matches(scene, state):
 
 
 def launch_details(reply):
-    """Extract (pid, socket, log) from a `horizon-ctl launch` (or `launch --wait`) reply."""
+    """Extract (pid, socket, log) from a `dusk-ctl launch` (or `launch --wait`) reply."""
     if not isinstance(reply, dict):
         return None, None, None
     nested = reply.get("launch")
@@ -216,7 +216,7 @@ _COMMAND_ERROR_PREFIXES = (
 
 
 def command_failure(reply):
-    """Return an error description if a `horizon-ctl command` reply failed, else None."""
+    """Return an error description if a `dusk-ctl command` reply failed, else None."""
     if not isinstance(reply, dict):
         return str(reply)
     if reply.get("error"):
@@ -304,9 +304,9 @@ def resolve_binary(name, env_var, explicit=None):
 
 
 def prepared_resources(game):
-    """The resources prepared beside a game install, as horizon-ctl's --game lookup finds them.
+    """The resources prepared beside a game install, as dusk-ctl's --game lookup finds them.
 
-    horizon-ctl looks beside the --game binary, which is this tool's PID wrapper: resolve the
+    dusk-ctl looks beside the --game binary, which is this tool's PID wrapper: resolve the
     real installation's resources before the wrapper replaces its path.
     """
     directory = Path(game).resolve().parent
@@ -314,30 +314,30 @@ def prepared_resources(game):
         version = json.loads((directory / "research-lock.json").read_text())["minecraft"]["version"]
     except (OSError, ValueError, KeyError, TypeError):
         version = None
-    root = directory / ".local" / "horizon-client"
+    root = directory / ".local" / "dusk-client"
     if version is not None:
         candidate = root / version
-        return candidate if (candidate / "horizon-resources.json").is_file() else None
-    found = [entry for entry in root.glob("*") if (entry / "horizon-resources.json").is_file()]
+        return candidate if (candidate / "dusk-resources.json").is_file() else None
+    found = [entry for entry in root.glob("*") if (entry / "dusk-resources.json").is_file()]
     return found[0] if len(found) == 1 else None
 
 
 class Session:
-    """One game run: throwaway folders, an optional Xvfb, and the horizon-ctl socket."""
+    """One game run: throwaway folders, an optional Xvfb, and the dusk-ctl socket."""
 
     def __init__(self, seed, resolution=DEFAULT_RESOLUTION, pack=None, visible=False,
                  game=None, ctl=None, world=None, displays=None, resources=None):
         pack = Path(pack) if pack else None
         if pack is not None and not pack.exists():
             raise SystemExit(f"shader pack {pack} doesn't exist")
-        self.ctl_path = resolve_binary("horizon-ctl", "HZ_CTL", ctl)
-        self.game_path = resolve_binary("horizon-client", "HZ_GAME", game)
+        self.ctl_path = resolve_binary("dusk-ctl", "HZ_CTL", ctl)
+        self.game_path = resolve_binary("dusk-client", "HZ_GAME", game)
         if not self.ctl_path.exists():
-            raise SystemExit(f"horizon-ctl not found at {self.ctl_path}: build it with "
-                             "`cargo build --profile fast -p horizon-client`, or pass --ctl")
+            raise SystemExit(f"dusk-ctl not found at {self.ctl_path}: build it with "
+                             "`cargo build --profile fast -p dusk-client`, or pass --ctl")
         if not self.game_path.exists():
-            raise SystemExit(f"horizon-client not found at {self.game_path}: build it with "
-                             "`cargo build --profile fast -p horizon-client`, or pass --game")
+            raise SystemExit(f"dusk-client not found at {self.game_path}: build it with "
+                             "`cargo build --profile fast -p dusk-client`, or pass --game")
 
         # The desktop's X socket must survive the run: only X0 is watched, by name.
         self.desktop_x = DESKTOP_X.exists()
@@ -506,7 +506,7 @@ class Session:
         return None
 
     def wait_loaded(self, limit=180):
-        """Until horizon-ctl wait-ready: player, view chunks and terrain are all ready."""
+        """Until dusk-ctl wait-ready: player, view chunks and terrain are all ready."""
         reply = self.ctl("wait-ready", limit, timeout=limit + 30)
         return not reply.get("error")
 
@@ -551,7 +551,7 @@ class Session:
 # ---------------------------------------------------------------------- steps
 
 def apply_options(session, options):
-    """Pin the spec's options through horizon-ctl, which applies and saves them."""
+    """Pin the spec's options through dusk-ctl, which applies and saves them."""
     for key, value in options.items():
         reply = session.ctl("options-set", key, option_text(value))
         if reply.get("error"):
@@ -660,7 +660,7 @@ def run(spec_path, out, pack=None, visible=False, only=None, displays=None, reso
             available = ", ".join(scene["name"] for scene in spec["scenes"])
             raise SystemExit(f"unknown --only scene(s): {', '.join(unknown) or '(empty)'} "
                              f"(available: {available})")
-    out = Path(out).resolve()  # horizon-ctl runs in the game home: a relative path would land there
+    out = Path(out).resolve()  # dusk-ctl runs in the game home: a relative path would land there
     out.mkdir(parents=True, exist_ok=True)
     world = world_for(spec_path)
     session = Session(spec["seed"], tuple(spec["resolution"]), pack, visible, game=game, ctl=ctl,
@@ -724,13 +724,13 @@ def check(spec_path, displays=None, resources=None, game=None, ctl=None):
         return 1
     print(f"{spec_path}: {len(spec['scenes'])} scenes, {spec['resolution'][0]}x{spec['resolution'][1]}, "
           f"seed {spec['seed']}")
-    for label, path in (("horizon-ctl", resolve_binary("horizon-ctl", "HZ_CTL", ctl)),
-                        ("horizon-client", resolve_binary("horizon-client", "HZ_GAME", game))):
+    for label, path in (("dusk-ctl", resolve_binary("dusk-ctl", "HZ_CTL", ctl)),
+                        ("dusk-client", resolve_binary("dusk-client", "HZ_GAME", game))):
         if path.exists():
             print(f"{label}: {path}")
         else:
             problems.append(f"{label} not found at {path}: build it with "
-                            "`cargo build --profile fast -p horizon-client`")
+                            "`cargo build --profile fast -p dusk-client`")
     if resources and not Path(resources).is_dir():
         problems.append(f"resources folder {resources} doesn't exist")
     if sys.platform == "linux" and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
@@ -749,7 +749,7 @@ def check(spec_path, displays=None, resources=None, game=None, ctl=None):
 def shell(seed, visible, displays=None, resources=None, game=None, ctl=None):
     session = Session(seed, visible=visible, displays=displays, resources=resources,
                       game=game, ctl=ctl)
-    print("ready; horizon-ctl words per line (e.g. `command locate biome minecraft:lush_caves`)")
+    print("ready; dusk-ctl words per line (e.g. `command locate biome minecraft:lush_caves`)")
     try:
         for line in sys.stdin:
             words = line.split()
@@ -762,14 +762,14 @@ def shell(seed, visible, displays=None, resources=None, game=None, ctl=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Fixed-scene screenshots of Horizon (README.md).")
+    parser = argparse.ArgumentParser(description="Fixed-scene screenshots of Dusk (README.md).")
     sub = parser.add_subparsers(dest="cmd", required=True)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--displays", help="Xvfb display range on Linux, e.g. 96-99 "
                                            "(default: $HZ_DISPLAYS, else :90-:199)")
-    common.add_argument("--resources", help="prepared resources (default: horizon-ctl's own)")
-    common.add_argument("--game", help="horizon-client binary (default: $HZ_GAME, else the build tree)")
-    common.add_argument("--ctl", help="horizon-ctl binary (default: $HZ_CTL, else the build tree)")
+    common.add_argument("--resources", help="prepared resources (default: dusk-ctl's own)")
+    common.add_argument("--game", help="dusk-client binary (default: $HZ_GAME, else the build tree)")
+    common.add_argument("--ctl", help="dusk-ctl binary (default: $HZ_CTL, else the build tree)")
 
     check_parser = sub.add_parser("check", parents=[common], help="what a run needs, starting nothing")
     check_parser.add_argument("spec")
@@ -781,7 +781,7 @@ def main():
     run_parser.add_argument("pack", nargs="?", help="shader pack zip or folder (default: $DUSK_SCENE_SHADER_PACK)")
     run_parser.add_argument("--visible", action="store_true", help="show the game window")
     run_parser.add_argument("--only", help="comma-separated scene names")
-    shell_parser = sub.add_parser("shell", parents=[common], help="type horizon-ctl commands")
+    shell_parser = sub.add_parser("shell", parents=[common], help="type dusk-ctl commands")
     shell_parser.add_argument("--seed", default="5")
     shell_parser.add_argument("--visible", action="store_true")
     args = parser.parse_args()

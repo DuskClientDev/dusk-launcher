@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """A dedicated server saves connected players on save-all/stop/SIGTERM and keeps safe data after a panic.
 
-`MinecraftServer.runServer` catches what the tick throws and still stops the server. Horizon's
+`MinecraftServer.runServer` catches what the tick throws and still stops the server. Dusk's
 `stop_after_crash` does the same, but a panic can interrupt a guest's turn (the turn's state is
 half done, and is written back into the player's record as the panic leaves the turn) or a
 network tick that has the hub out (which puts it back as the panic leaves).
 `DUSK_CRASH_FIXTURE` makes the tick panic at one of those points. Each run below joins a real
-Horizon client, who carries five diamonds, beside a chest of seven and a dropped stack of three.
+Dusk client, who carries five diamonds, beside a chest of seven and a dropped stack of three.
 Once joined, the player is given more diamonds, a different number each run, and only then is the
 fixture armed (`DUSK_CRASH_FIXTURE_AFTER`): the file the crash's stop writes is told apart from
 the one before it. The server panics, and the run checks, from the files the server leaves:
@@ -55,7 +55,7 @@ PLAYER = 'Tester'
 def binary():
     metadata = subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True)
     import json
-    return lab.binary(Path(json.loads(metadata)['target_directory']) / 'fast', 'horizon-client')
+    return lab.binary(Path(json.loads(metadata)['target_directory']) / 'fast', 'dusk-client')
 
 
 def start(directory, fixture=None, armed_by=None):
@@ -186,7 +186,7 @@ def carry_diamonds(directory):
     port = free_port()
     write_server_dir(directory, port)
     server = start(directory)
-    client = lan_e2e.Game('carry', lab.binary(binary().parent, 'horizon-ctl'), lab.RESOURCES)
+    client = lan_e2e.Game('carry', lab.binary(binary().parent, 'dusk-ctl'), lab.RESOURCES)
     try:
         client.raw('launch', '--headless', '--game', binary())
         client.raw('connect', f'127.0.0.1:{port}', PLAYER)
@@ -213,7 +213,7 @@ def connected_saves(build):
     port = free_port()
     write_server_dir(directory, port)
     server = start(directory)
-    client = lan_e2e.Game('autosave', lab.binary(binary().parent, 'horizon-ctl'), lab.RESOURCES)
+    client = lan_e2e.Game('autosave', lab.binary(binary().parent, 'dusk-ctl'), lab.RESOURCES)
     file = directory / 'world' / 'players' / 'data' / f'{offline_uuid(PLAYER)}.dat'
 
     def diamonds():
@@ -257,7 +257,7 @@ def signal_saves(build):
     port = free_port()
     write_server_dir(directory, port)
     server = start(directory)
-    client = lan_e2e.Game('sigterm', lab.binary(binary().parent, 'horizon-ctl'), lab.RESOURCES)
+    client = lan_e2e.Game('sigterm', lab.binary(binary().parent, 'dusk-ctl'), lab.RESOURCES)
     file = directory / 'world' / 'players' / 'data' / f'{offline_uuid(PLAYER)}.dat'
     try:
         client.raw('launch', '--headless', '--game', binary())
@@ -289,7 +289,7 @@ def signal_saves(build):
 
 
 def main():
-    subprocess.run(fast_bins.command('horizon-client', 'horizon-ctl'), cwd=lab.ROOT, check=True)
+    subprocess.run(fast_bins.command('dusk-client', 'dusk-ctl'), cwd=lab.ROOT, check=True)
     build = lab.LOCAL / 'dedicated-crash-save'
     shutil.rmtree(build, ignore_errors=True)
     build.mkdir(parents=True)

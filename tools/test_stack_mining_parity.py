@@ -46,11 +46,11 @@ def main():
     report.unlink(missing_ok=True)
     sources = [Path(__file__), lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/test_model_baking_parity.py',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaStackMiningOracle.java',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java',
-               lab.ROOT / 'crates/horizon-client/examples/probe/stack_mining_probe.rs',
-               lab.ROOT / 'crates/horizon-items/src/items.rs', lab.ROOT / 'crates/horizon-items/src/item_data.rs',
-               lab.ROOT / 'crates/horizon-items/src/item_nbt.rs', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock']
+               lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaStackMiningOracle.java',
+               lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/ParityData.java',
+               lab.ROOT / 'crates/dusk-client/examples/probe/stack_mining_probe.rs',
+               lab.ROOT / 'crates/dusk-items/src/items.rs', lab.ROOT / 'crates/dusk-items/src/item_data.rs',
+               lab.ROOT / 'crates/dusk-items/src/item_nbt.rs', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock']
     tested = base.source_hashes(sources)
     inputs = build / 'inputs.jsonl'
     rows = list(corpus())
@@ -58,7 +58,7 @@ def main():
     input_hash = lab.digest(inputs, 'sha256')
     classes, dependencies, _ = harness.compile_oracle(build, 'VanillaStackMiningOracle', jars, baking.client_libraries(), lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaStackMiningOracle', [inputs, build / 'vanilla.txt'], 'java')
-    harness.run_logged(['cargo', 'build', '--locked', '-p', 'horizon-client-lib', '--example', 'client_probe'], build, 'rust-build', env=dict(os.environ, CARGO_BUILD_JOBS='2'))
+    harness.run_logged(['cargo', 'build', '--locked', '-p', 'dusk-client-lib', '--example', 'client_probe'], build, 'rust-build', env=dict(os.environ, CARGO_BUILD_JOBS='2'))
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))
     binary = Path(metadata['target_directory']) / 'debug/examples' / ('client_probe.exe' if os.name == 'nt' else 'client_probe')
     resources = Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES))
@@ -70,7 +70,7 @@ def main():
     lab.write_json(report, dict(schema=1, minecraft=lab.VERSION, units=len(rows),
         sources_sha256=tested, inputs_sha256=input_hash,
         client_jar_sha256=lab.digest(jars['client'], 'sha256'),
-        oracle_class_sha256=lab.digest(classes / 'dev/horizonlab/parity/VanillaStackMiningOracle.class', 'sha256'),
+        oracle_class_sha256=lab.digest(classes / 'dev/dusklab/parity/VanillaStackMiningOracle.class', 'sha256'),
         rust_binary_sha256=lab.digest(binary, 'sha256'),
         output_sha256=lab.digest(build / 'rust.txt', 'sha256'),
         scope='Actual Java item-command admission, TOOL mining speed/drop/wear amount and damageable-stack '

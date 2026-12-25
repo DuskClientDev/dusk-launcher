@@ -48,7 +48,7 @@ def plan(workspace, paths):
         why.append(f"depend on them: {', '.join(sorted(chosen - changed))}")
     packages = [part for name in sorted(chosen) for part in ("-p", name)]
     fmt = [part for name in sorted(changed & chosen) for part in ("-p", name)]
-    # --lib fails when no chosen package has a library target (horizon-ctl
+    # --lib fails when no chosen package has a library target (dusk-ctl
     # is binary-only); --bins and --tests still cover such a package.
     targets = ["--lib", "--bins", "--tests"] if chosen & workspace.libs else ["--bins", "--tests"]
     return [

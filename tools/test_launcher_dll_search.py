@@ -20,7 +20,7 @@ def check(binary):
     imports = {name.lower() for name in pe_imports(binary.read_bytes())}
     if not imports.intersection(("version.dll", "winmm.dll")):
         raise RuntimeError("launcher imports neither bait DLL; update the DLL loading fixture")
-    with tempfile.TemporaryDirectory(prefix="horizon-dll-search-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="dusk-dll-search-") as scratch:
         root = Path(scratch)
         exe_dir, cwd = root / "bin", root / "cwd"
         exe_dir.mkdir()

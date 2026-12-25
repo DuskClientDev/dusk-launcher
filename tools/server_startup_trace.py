@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The dedicated server's start, step by step: starts `horizon-client --dedicated --nogui` in a fresh folder
+"""The dedicated server's start, step by step: starts `dusk-client --dedicated --nogui` in a fresh folder
 (`eula.txt`, `server.properties` with offline mode, a seed and a free port) with `DUSK_STARTUP_TRACE` set,
 waits for the log's `Done (`, sends `stop`, and prints the timeline the server wrote
 (`tools/startup_trace.py`'s format) and the time from launch to `Done`.
 
-    python3 tools/server_startup_trace.py --bin target/fast/horizon-client --runs 3            # new worlds
-    python3 tools/server_startup_trace.py --bin target/fast/horizon-client --runs 3 --reopen   # one world, reopened
-    python3 tools/server_startup_trace.py --bin base/horizon-client --bin target/fast/horizon-client --runs 3
+    python3 tools/server_startup_trace.py --bin target/fast/dusk-client --runs 3            # new worlds
+    python3 tools/server_startup_trace.py --bin target/fast/dusk-client --runs 3 --reopen   # one world, reopened
+    python3 tools/server_startup_trace.py --bin base/dusk-client --bin target/fast/dusk-client --runs 3
 
 Each `--bin` is measured in turn, run by run (base, branch, base, branch...), so a comparison shares the
 machine's state. `--reopen` makes the world once first and measures later starts of it (its caches filled).
@@ -84,7 +84,7 @@ def run_once(args, binary, folder, label):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--bin", action="append", help="horizon-client to measure (repeat to compare)")
+    ap.add_argument("--bin", action="append", help="dusk-client to measure (repeat to compare)")
     ap.add_argument("--resources", default=str(lab.RESOURCES))
     ap.add_argument("--seed", type=int, default=12345)
     ap.add_argument("--runs", type=int, default=3)
@@ -95,10 +95,10 @@ def main():
     ap.add_argument("--stats", action="store_true", help="print median/p95/total duration for every named step")
     args = ap.parse_args()
     bins = [str(pathlib.Path(b).resolve()) for b in (args.bin or [lab.binary(lab.ROOT / "target/release",
-                                                                          "horizon-client")])]
+                                                                          "dusk-client")])]
     args.resources = str(pathlib.Path(args.resources).resolve())
 
-    root = pathlib.Path(tempfile.mkdtemp(prefix="horizon-server-startup-"))
+    root = pathlib.Path(tempfile.mkdtemp(prefix="dusk-server-startup-"))
     folders = {}
     if args.reopen:
         for i, binary in enumerate(bins):

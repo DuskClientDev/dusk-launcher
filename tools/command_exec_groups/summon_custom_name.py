@@ -2,7 +2,7 @@
 
 GROUP = 'summon custom name'
 
-# Kinds Horizon spawns without a command target of their own, and two that have one (a mob, an item).
+# Kinds Dusk spawns without a command target of their own, and two that have one (a mob, an item).
 KINDS = ['evoker_fangs', 'snowball', 'arrow', 'trident', 'small_fireball', 'tnt', 'falling_block', 'eye_of_ender',
          'firework_rocket', 'area_effect_cloud', 'experience_orb', 'end_crystal', 'armor_stand', 'boat', 'minecart',
          'lightning_bolt', 'pig', 'item']

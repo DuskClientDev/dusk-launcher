@@ -5,7 +5,7 @@ The per-pull-request harnesses check one activation in a synthetic world. This
 one keeps the same vanilla oracle ticking for hundreds of game ticks on
 circuits that feed back into themselves, and compares the changed blocks every
 window. The digest after the last window adds the pending block and fluid
-scheduled ticks, the block and level events and the RNG fingerprint. A Horizon
+scheduled ticks, the block and level events and the RNG fingerprint. A Dusk
 panic ends its probe and fails the harness, and so does any state the vanilla
 side does not reach.
 

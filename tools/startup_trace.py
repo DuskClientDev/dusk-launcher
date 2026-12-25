@@ -178,7 +178,7 @@ def print_timeline(steps, marks, floor_ms):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--bin", default=str(lab.binary(ROOT / "target/release", "horizon-client")))
+    ap.add_argument("--bin", default=str(lab.binary(ROOT / "target/release", "dusk-client")))
     ap.add_argument("--resources", default=str(lab.RESOURCES))
     ap.add_argument("--world", help="open (or create) this world from the command line")
     ap.add_argument("--seed", type=int, default=1234)
@@ -199,13 +199,13 @@ def main():
     # The game runs in its scratch folder.
     args.bin, args.resources = (str(pathlib.Path(p).resolve()) for p in (args.bin, args.resources))
 
-    shared = pathlib.Path(tempfile.mkdtemp(prefix="horizon-startup-")) if args.warm else None
+    shared = pathlib.Path(tempfile.mkdtemp(prefix="dusk-startup-")) if args.warm else None
     if shared:
         run_once(args, shared, "warmup")
     results = []
     step_runs = []
     for i in range(args.runs):
-        home = shared or pathlib.Path(tempfile.mkdtemp(prefix="horizon-startup-"))
+        home = shared or pathlib.Path(tempfile.mkdtemp(prefix="dusk-startup-"))
         steps, marks, trace, rss = run_once(args, home, f"run{i + 1}")
         step_runs.append(steps)
         results.append(marks)

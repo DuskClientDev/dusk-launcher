@@ -47,7 +47,7 @@ def main():
     lock, jars, _ = base.verify_artifacts()
     classes, dependencies, oracle = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
-    client = lab.ROOT / 'crates/horizon-client/src'
+    client = lab.ROOT / 'crates/dusk-client/src'
     sources = [Path(__file__), oracle, client / 'game.rs', client / 'spear.rs', *(
         client / 'game' / source for source in [
             'network/remote_vehicles.rs', 'network/remote/interaction_actions.rs',
@@ -62,7 +62,7 @@ def main():
 
     with (build / 'rust.log').open('w', encoding='utf-8') as log:
         for test in (TEST, SPEAR_TEST):
-            subprocess.run(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+            subprocess.run(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                             test, '--', '--exact', '--ignored', '--nocapture'],
                            cwd=lab.ROOT, env=lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve()),
                            stdout=log, stderr=subprocess.STDOUT, check=True, timeout=3600)

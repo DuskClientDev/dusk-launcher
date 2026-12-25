@@ -10,7 +10,7 @@ pitch clamped on its own result). The same ops also run inside the
 passenger-teleports group of the command-exec corpus; this harness runs
 them alone so a mismatch names the departure, not one line among thousands.
 
-Vanilla and Horizon both run the shared ops on their own integrated server
+Vanilla and Dusk both run the shared ops on their own integrated server
 (`test_command_exec_parity` driver); the only compared records are the
 three `/data get entity ... Rotation` reads after the arrivals land.
 """
@@ -46,14 +46,14 @@ def main():
         else:
             matches = want == got
         if not matches:
-            differences.append({'row': index, 'vanilla': want, 'horizon': got})
+            differences.append({'row': index, 'vanilla': want, 'dusk': got})
     report = {'records': len(vanilla), 'passed': len(vanilla) - len(differences),
               'comparison': 'typed SNBT compounds and exact command records',
               'differences': differences}
     (build / 'save-report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     for difference in differences[:8]:
         print(f"row {difference['row']}: vanilla {json.dumps(difference['vanilla'])[:900]}")
-        print(f"row {difference['row']}: horizon {json.dumps(difference['horizon'])[:900]}")
+        print(f"row {difference['row']}: dusk {json.dumps(difference['dusk'])[:900]}")
     print(f'End-departure rotations: {len(vanilla) - len(differences)}/{len(vanilla)} match')
     if differences:
         sys.exit(f'{len(differences)} End-departure rotation mismatches; see {build / "save-report.json"}')

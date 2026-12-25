@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare `SharedConstants.DEBUG_DEFAULT_SKIN_OVERRIDE` with vanilla 26.3.
 
-Both implementations cache the flag (vanilla's static final, Horizon's OnceLock),
+Both implementations cache the flag (vanilla's static final, Dusk's OnceLock),
 so every case runs in a fresh JVM (`-DMC_DEBUG_ENABLED` /
 `-DMC_DEBUG_DEFAULT_SKIN_OVERRIDE`) and a fresh probe process with the same values
 in its environment. The enabled result through a real SkinManager is compared by
@@ -29,7 +29,7 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     deps = os.pathsep.join(map(str, [jars['client'], *libraries]))
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaDebugSkinOverrideOracle.java'
+    oracle = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaDebugSkinOverrideOracle.java'
 
     def run(command, name, env=None):
         with (build / (name + '.log')).open('w') as log:
@@ -50,7 +50,7 @@ def main():
             if value is not None:
                 java_args.append(f'-D{key}={value}')
         java_args += ['-cp', str(classes) + os.pathsep + deps,
-                      'dev.horizonlab.parity.VanillaDebugSkinOverrideOracle']
+                      'dev.dusklab.parity.VanillaDebugSkinOverrideOracle']
         vanilla = run(java_args, f'vanilla-{i}').strip().splitlines()[-1].strip()
         env = {k: v for k, v in os.environ.items()
                if k not in ('MC_DEBUG_ENABLED', 'MC_DEBUG_DEFAULT_SKIN_OVERRIDE')}
@@ -58,10 +58,10 @@ def main():
             env['MC_DEBUG_ENABLED'] = enabled
         if override is not None:
             env['MC_DEBUG_DEFAULT_SKIN_OVERRIDE'] = override
-        rust = run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'horizon-client-lib',
+        rust = run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'dusk-client-lib',
                     '--example', 'client_probe', '--', 'skin_debug_override_fixture'],
                    f'rust-{i}', env=env).strip().splitlines()[-1].strip()
-        print(f'{label}: vanilla={vanilla} horizon={rust}', flush=True)
+        print(f'{label}: vanilla={vanilla} dusk={rust}', flush=True)
         if vanilla != rust:
             bad.append((label, vanilla, rust))
     if bad:

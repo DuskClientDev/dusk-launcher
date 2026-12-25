@@ -16,7 +16,7 @@ TEST = 'game::pad_menu::tab_drop_tests::tab_bound_to_drop_keeps_the_hovered_slot
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--fixture', type=Path, help='An already-built Horizon client lib test executable')
+    parser.add_argument('--fixture', type=Path, help='An already-built Dusk client lib test executable')
     args = parser.parse_args()
     lock, jars, _ = base.verify_artifacts()
     build = lab.LOCAL / 'rust-tab-drop-parity'
@@ -28,14 +28,14 @@ def main():
         build, 'VanillaTabDropOracle', jars, harness.baking.client_libraries(), lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaTabDropOracle', [client_out], 'client')
 
-    with tempfile.TemporaryDirectory(prefix='horizon-tab-drop-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='dusk-tab-drop-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         env.setdefault('DUSK_TEST_RESOURCES', str(lab.RESOURCES))
         env['DUSK_TAB_DROP_OUTPUT'] = str(rust_out)
         flags = [TEST, '--exact', '--ignored', '--nocapture']
         command = (
             [args.fixture.resolve(), *flags] if args.fixture else
-            ['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', '--', *flags]
+            ['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib', '--', *flags]
         )
         with integration_env.suite_lock():
             harness.run_logged(command, build, 'rust', env=env, timeout=3600)

@@ -176,8 +176,8 @@ def main():
         if result.returncode:
             raise RuntimeError(f'{name}: {result.returncode}; see {out / (name+".log")}')
     if args.binary is None:
-        run(fast_bins.command('horizon-client'), 'build', cwd=lab.ROOT)
-        binary = lab.cargo_target()/'fast'/('horizon-client.exe' if os.name == 'nt' else 'horizon-client')
+        run(fast_bins.command('dusk-client'), 'build', cwd=lab.ROOT)
+        binary = lab.cargo_target()/'fast'/('dusk-client.exe' if os.name == 'nt' else 'dusk-client')
     else:
         binary = args.binary.resolve(strict=True)
     if args.reference:
@@ -190,12 +190,12 @@ def main():
         classes = out/'classes'
         classes.mkdir()
         cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
-        oracle = lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCommandExecOracle.java'
+        oracle = lab.ROOT/'mods/dusk/src/test/java/dev/dusklab/parity/VanillaCommandExecOracle.java'
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp, '-d', classes, oracle], 'javac')
         vanilla = out/'vanilla'
         vanilla.mkdir()
-        run(['java', '-XX:ActiveProcessorCount=2', '-Xmx3G', '-Dhorizon.parity.flat=true', '-Duser.timezone=UTC', '-cp', str(classes)+os.pathsep+cp,
-             'dev.horizonlab.parity.VanillaCommandExecOracle', vanilla/'universe', script, out/'java.jsonl', 1], 'java', cwd=vanilla)
+        run(['java', '-XX:ActiveProcessorCount=2', '-Xmx3G', '-Ddusk.parity.flat=true', '-Duser.timezone=UTC', '-cp', str(classes)+os.pathsep+cp,
+             'dev.dusklab.parity.VanillaCommandExecOracle', vanilla/'universe', script, out/'java.jsonl', 1], 'java', cwd=vanilla)
         shutil.copyfile(vanilla/'universe/harness/data/minecraft/world_gen_settings.dat', out/'world_gen_settings.dat')
     java = [json.loads(line) for line in (out/'java.jsonl').read_text().splitlines()]
     java_gates, java_positions = evaluate(recorded, java)

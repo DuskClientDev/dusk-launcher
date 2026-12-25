@@ -6,7 +6,7 @@ Vanilla random-ticks a section while its count of randomly ticking blocks and fl
 Each case loads sections (every block state fills one, alone, so each state's own answer is compared; others mix a
 ticking and a non-ticking state), ticks, sets and removes randomly ticking blocks (leaving them in the palette), and
 ticks again. Vanilla runs ServerLevel.tickChunk's section loop on real sections with the real getBlockRandomPos
-(VanillaRandomTickSectionsOracle); Horizon runs Behaviours::tick_chunk_random with the game's RandomTickSections
+(VanillaRandomTickSectionsOracle); Dusk runs Behaviours::tick_chunk_random with the game's RandomTickSections
 (examples/probe/random_tick_sections_probe). Both print every drawn position, whether its block and its fluid tick
 randomly, and the final randValue.
 """
@@ -65,9 +65,9 @@ if __name__ == '__main__':
         'Which sections of a chunk random-tick (block and fluid counts over loads, sets and removals, not the palette) '
         'and the positions tickChunk draws in them, with each position\'s block and fluid random-tick flags. The '
         'blocks\' random-tick behaviour itself is test_random_tick_parity\'s.',
-        sources=[lab.ROOT / 'crates/horizon-client/src/random_tick_sections.rs',
-                 lab.ROOT / 'crates/horizon-client-render/src/chunk.rs',
-                 lab.ROOT / 'crates/horizon-core/src/paletted.rs',
-                 lab.ROOT / 'crates/horizon-world/src/level/tick.rs',
-                 lab.ROOT / 'crates/horizon-world/src/level/ticks.rs'],
+        sources=[lab.ROOT / 'crates/dusk-client/src/random_tick_sections.rs',
+                 lab.ROOT / 'crates/dusk-client-render/src/chunk.rs',
+                 lab.ROOT / 'crates/dusk-core/src/paletted.rs',
+                 lab.ROOT / 'crates/dusk-world/src/level/tick.rs',
+                 lab.ROOT / 'crates/dusk-world/src/level/ticks.rs'],
         expected_lines=COUNT)

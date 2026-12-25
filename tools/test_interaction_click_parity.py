@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Compare a server's `Interaction.interact` with Horizon's interaction click.
+"""Compare a server's `Interaction.interact` with Dusk's interaction click.
 
 The Java oracle builds a real server `Interaction` per `response` value, with the
 level's game time and the clicker's id pinned, runs the shipped
 `Interaction.interact`, and prints the answer and the fields
-`Interaction.addAdditionalSaveData` then saves. Horizon runs the same two clicks
+`Interaction.addAdditionalSaveData` then saves. Dusk runs the same two clicks
 through its own click chain, from a guest's interact packet to the box, and prints
 the same words. A third case compares `makeBoundingBox` for a negative height at
 y=64, which the `AABB` constructor flips below the position. Only the click and
 that bounds case are compared: `skipAttackInteraction`, a client's own
-prediction and the metadata defaults Horizon adds around the box are outside it.
+prediction and the metadata defaults Dusk adds around the box are outside it.
 """
 import argparse
 import json
@@ -48,10 +48,10 @@ def main():
         'tools/oracle_harness.py',
         'tools/test_rust_parity.py',
         'tools/lab.py',
-        'crates/horizon-client/src/game/items/item_actions.rs',
-        'crates/horizon-client/src/game/items/interactions.rs',
-        'crates/horizon-client/src/game/items/interaction_click_parity_tests.rs',
-        f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java')]
+        'crates/dusk-client/src/game/items/item_actions.rs',
+        'crates/dusk-client/src/game/items/interactions.rs',
+        'crates/dusk-client/src/game/items/interaction_click_parity_tests.rs',
+        f'mods/dusk/src/test/java/dev/dusklab/parity/{ORACLE}.java')]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
@@ -64,7 +64,7 @@ def main():
                            DUSK_INTERACTION_CLICK_TRACE=trace)
         with (build / 'rust.log').open('w') as log:
             subprocess.run(
-                ['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+                ['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                  TEST, '--', '--ignored', '--exact'],
                 cwd=lab.ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
                 check=True, timeout=3600)
@@ -77,7 +77,7 @@ def main():
     if covered != CASES:
         raise AssertionError(f'vanilla oracle covers {covered}, not {CASES}')
     if rust != vanilla:
-        raise AssertionError(f'the interaction click differs: vanilla {vanilla}; Horizon {rust}')
+        raise AssertionError(f'the interaction click differs: vanilla {vanilla}; Dusk {rust}')
     base.ensure_sources_unchanged(sources, hashes)
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], cases=len(vanilla),

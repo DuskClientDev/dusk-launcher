@@ -5,10 +5,10 @@
 
 In a scratch game folder, as a player would through the Mods page (its CLI):
 
-1. `horizon-launcher mods search --kind mod TEXT` finds the mod on Modrinth;
-2. `horizon-launcher mods check SLUG` downloads its jar (checksum checked) and says Works or Partly;
-3. `horizon-launcher mods install SLUG` ports it into horizon-mods/ and turns it on;
-4. the game opens a survival world with it (horizon-ctl, offscreen), and
+1. `dusk-launcher mods search --kind mod TEXT` finds the mod on Modrinth;
+2. `dusk-launcher mods check SLUG` downloads its jar (checksum checked) and says Works or Partly;
+3. `dusk-launcher mods install SLUG` ports it into dusk-mods/ and turns it on;
+4. the game opens a survival world with it (dusk-ctl, offscreen), and
 5. a ported block item is given, held, and placed: the world then holds the mod's block;
 6. a ported recipe with vanilla ingredients is crafted on a crafting table: the result slot shows
    the mod's item and taking it puts it in the inventory.
@@ -17,10 +17,10 @@ It also times the install and the world's load with the mod against the same wor
 (a ported mod must not slow a game that doesn't use it; this measures what one that does costs).
 Prints one JSON line per step and a summary; exits 1 when a step fails.
 
-Needs the launcher (launcher/target/debug/horizon-launcher, built with
-`--features gpui_platform/runtime_shaders` on macOS), the game and horizon-ctl
-(target/fast/horizon-client, target/fast/horizon-ctl, or --bin DIR) and the prepared resources in
-.local/horizon-client/26.3. Downloads from Modrinth.
+Needs the launcher (launcher/target/debug/dusk-launcher, built with
+`--features gpui_platform/runtime_shaders` on macOS), the game and dusk-ctl
+(target/fast/dusk-client, target/fast/dusk-ctl, or --bin DIR) and the prepared resources in
+.local/dusk-client/26.3. Downloads from Modrinth.
 """
 import argparse
 import json
@@ -99,7 +99,7 @@ def resources_loaded(log):
 
 def pick_block(mod):
     """A block the carry declares with its item."""
-    for f in sorted((mod / "data").glob("*/horizon/block/*.json")):
+    for f in sorted((mod / "data").glob("*/dusk/block/*.json")):
         decl = json.loads(f.read_text())
         if decl.get("item", True):
             return f"{f.parts[-4]}:{f.stem}"
@@ -164,16 +164,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mod", default="macaws-fences-and-walls", help="Modrinth slug of a Works or Partly mod")
     ap.add_argument("--query", default="macaw", help="the search text that finds it")
-    ap.add_argument("--launcher", default=str(ROOT / "launcher/target/debug/horizon-launcher"))
-    ap.add_argument("--bin", default=str(ROOT / "target/fast"), help="folder with horizon-client and horizon-ctl")
+    ap.add_argument("--launcher", default=str(ROOT / "launcher/target/debug/dusk-launcher"))
+    ap.add_argument("--bin", default=str(ROOT / "target/fast"), help="folder with dusk-client and dusk-ctl")
     ap.add_argument("--resources", default=str(lab.RESOURCES))
     ap.add_argument("--keep", action="store_true", help="keep the scratch game folder")
     args = ap.parse_args()
 
-    home = Path(tempfile.mkdtemp(prefix="horizon-mod-browser-"))
+    home = Path(tempfile.mkdtemp(prefix="dusk-mod-browser-"))
     env = lab.game_env(DUSK_HOME=home, DUSK_CONTROL=home / "ctl.sock")
     launcher = [args.launcher]
-    game = Game(str(lab.binary(Path(args.bin), "horizon-ctl")), str(lab.binary(Path(args.bin), "horizon-client")),
+    game = Game(str(lab.binary(Path(args.bin), "dusk-ctl")), str(lab.binary(Path(args.bin), "dusk-client")),
                 args.resources, home, env)
     summary = {"mod": args.mod}
     ok = False
@@ -207,11 +207,11 @@ def main():
         run(launcher + ["mods", "install", args.mod], env)
         summary["install_s"] = round(time.monotonic() - start, 2)
         mod_id = check["mod_id"]
-        mod = home / "horizon-mods" / mod_id
-        on = (home / "horizon-mods.txt").read_text()
+        mod = home / "dusk-mods" / mod_id
+        on = (home / "dusk-mods.txt").read_text()
         report("install", folder=str(mod.relative_to(home)), turned_on=f"mod.{mod_id}:true" in on,
                seconds=summary["install_s"])
-        if not (mod / "horizon-mod.toml").is_file() or f"mod.{mod_id}:true" not in on:
+        if not (mod / "dusk-mod.toml").is_file() or f"mod.{mod_id}:true" not in on:
             raise Failed("not installed or not turned on")
 
         os.chdir(home)
@@ -240,7 +240,7 @@ def main():
 
         recipe = pick_recipe(mod, mod_id)
         result = recipe["result"]["id"]
-        # A server command: horizon-ctl's own setblock changes the client's world only.
+        # A server command: dusk-ctl's own setblock changes the client's world only.
         game("command", f"setblock {x + 2} {y} {z + 2} minecraft:crafting_table")
         cells = grid_cells(recipe)
         game("select", 9)

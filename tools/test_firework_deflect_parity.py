@@ -54,11 +54,11 @@ def main():
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/integration_env.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/horizon-gameplay/src/fireworks.rs',
-               lab.ROOT / 'crates/horizon-client/src/game/entities/fireworks.rs',
-               lab.ROOT / 'crates/horizon-client/src/game/entities/fireworks/impact_tests.rs',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFireworkDeflectOracle.java',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java']
+               lab.ROOT / 'crates/dusk-gameplay/src/fireworks.rs',
+               lab.ROOT / 'crates/dusk-client/src/game/entities/fireworks.rs',
+               lab.ROOT / 'crates/dusk-client/src/game/entities/fireworks/impact_tests.rs',
+               lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaFireworkDeflectOracle.java',
+               lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'
@@ -68,10 +68,10 @@ def main():
                                                       {'client': client}, libraries, lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaFireworkDeflectOracle',
                      [inputs, build / 'client.txt'], 'client')
-    with tempfile.TemporaryDirectory(prefix='horizon-firework-deflect-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='dusk-firework-deflect-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         env.update(DUSK_FIREWORK_DEFLECT_INPUT=str(inputs), DUSK_FIREWORK_DEFLECT_OUTPUT=str(build / 'rust.txt'))
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                             'game::fireworks::impact::tests::firework_deflect_parity_fixture', '--', '--exact', '--ignored'],
                            build, 'rust', env=env)
     matched = harness.compare(build / 'client.txt', build / 'rust.txt', len(rows))
@@ -81,11 +81,11 @@ def main():
     wall_input_hash = lab.digest(wall_inputs, 'sha256')
     harness.java_run(build, classes, dependencies, 'VanillaFireworkDeflectOracle',
                      ['wall', wall_inputs, build / 'wall-client.txt'], 'wall-client')
-    with tempfile.TemporaryDirectory(prefix='horizon-firework-wall-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='dusk-firework-wall-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         env.update(DUSK_TEST_RESOURCES=str(lab.RESOURCES),
                    DUSK_FIREWORK_WALL_INPUT=str(wall_inputs), DUSK_FIREWORK_WALL_OUTPUT=str(build / 'wall-rust.txt'))
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'dusk-client', '--lib',
                             'game::fireworks::impact::tests::firework_wall_parity_fixture', '--', '--exact', '--ignored'],
                            build, 'wall-rust', env=env)
     wall_matched = harness.compare(build / 'wall-client.txt', build / 'wall-rust.txt', len(wall_rows))

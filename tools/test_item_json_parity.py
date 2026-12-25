@@ -22,13 +22,13 @@ def main():
     inputs = ''.join(json.dumps(case) + '\n' for case in cases)
     (work / 'cases.jsonl').write_text(inputs)
     vanilla.run('VanillaItemJsonOracle', work / 'cases.jsonl', work / 'vanilla.jsonl')
-    actual = subprocess.check_output(['cargo', 'run', '-q', '-p', 'horizon-items', '--example', 'item_json_probe'],
+    actual = subprocess.check_output(['cargo', 'run', '-q', '-p', 'dusk-items', '--example', 'item_json_probe'],
                                      input=inputs, text=True, cwd=lab.ROOT)
     expected = (work / 'vanilla.jsonl').read_text().splitlines()
     for case, java, rust in zip(cases, expected, actual.splitlines(), strict=True):
         # Compare serialized forms so Python cannot equate true and 1.
         if json.dumps(json.loads(java), sort_keys=True) != json.dumps(json.loads(rust), sort_keys=True):
-            raise SystemExit(f'{case}: vanilla {java}, Horizon {rust}')
+            raise SystemExit(f'{case}: vanilla {java}, Dusk {rust}')
 
 
 if __name__ == '__main__':

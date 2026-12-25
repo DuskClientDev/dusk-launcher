@@ -33,8 +33,8 @@ def make_input(build):
 def main():
     harness.differential("cloud-render-parity", "VanillaCloudRenderOracle", "cloud_fixture", make_input,
                          "Dimension height, camera-relative offset, face culling, interior winding flags and mesh traversal; not full framebuffer parity.",
-                         sources=[lab.ROOT / "crates/horizon-client-render/src/clouds.rs",
-                                  lab.ROOT / "crates/horizon-client-render/src/environment.rs"])
+                         sources=[lab.ROOT / "crates/dusk-client-render/src/clouds.rs",
+                                  lab.ROOT / "crates/dusk-client-render/src/environment.rs"])
 
 
 if __name__ == "__main__":

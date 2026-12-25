@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Compare Horizon's End-portal vehicle credits gate with vanilla 26.3's Entity.canTeleport.
+"""Compare Dusk's End-portal vehicle credits gate with vanilla 26.3's Entity.canTeleport.
 
 The oracle runs the actual canTeleport on allocated instances (a pig vehicle, a
 ServerPlayer passenger, levels with only their dimension key set). The Rust side
 drives a real pig vehicle with a guest rider through an End portal and reports
 whether a trip started. The direct-unseen-to-a-custom-dimension case is
-vanilla-only: a Horizon trip to an unregistered extra level cannot start, so
+vanilla-only: a Dusk trip to an unregistered extra level cannot start, so
 the Rust side covers the same != Overworld destination guard with the Nether.
 """
 import argparse
@@ -37,7 +37,7 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCanTeleportOracle.java'
+    source = lab.ROOT / 'mods/dusk/src/test/java/dev/dusklab/parity/VanillaCanTeleportOracle.java'
     reference = build / 'reference.json'
     dependency_path = os.pathsep.join(map(str, [jars['server'], *libraries]))
     def run(command, name, env=None):
@@ -47,7 +47,7 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
          '-cp', dependency_path, '-d', classes, source], 'compile-java')
     run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependency_path,
-         'dev.horizonlab.parity.VanillaCanTeleportOracle', reference], 'java')
+         'dev.dusklab.parity.VanillaCanTeleportOracle', reference], 'java')
     observed = json.loads(reference.read_text())
     if set(observed) != CASES or not all(isinstance(value, bool) for value in observed.values()):
         raise SystemExit('actual vanilla reference shape failed')
@@ -62,7 +62,7 @@ def main():
     env = lab.game_env(inherited, DUSK_TELEMETRY_URL="off", DUSK_TEST_RESOURCES=args.resources.resolve(strict=True),
                        DUSK_CAN_TELEPORT_REFERENCE=reference.resolve(),
                        DUSK_CAN_TELEPORT_REPORT=(build / 'native.json').resolve())
-    run(['cargo', 'test', '-p', 'horizon-client', '--lib', '--no-run',
+    run(['cargo', 'test', '-p', 'dusk-client', '--lib', '--no-run',
          '--message-format=json'], 'build-native', env)
     records = (json.loads(line) for line in (build / 'build-native.log').read_text(encoding='utf-8').splitlines()
                if line.startswith('{'))
@@ -70,7 +70,7 @@ def main():
                    and row.get('executable') and row.get('profile', {}).get('test')]
     if len(executables) != 1:
         raise SystemExit(f'expected one production test binary, got {executables}')
-    with tempfile.TemporaryDirectory(prefix='horizon-can-teleport-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='dusk-can-teleport-') as scratch:
         with (build / 'native.log').open('w', encoding='utf-8') as log:
             subprocess.run([executables[0], TEST, '--ignored', '--exact', '--nocapture'],
                            cwd=scratch, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)

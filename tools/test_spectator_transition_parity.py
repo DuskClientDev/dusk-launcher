@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spectator transitions through real vanilla and Horizon servers.
+"""Spectator transitions through real vanilla and Dusk servers.
 
 Vanilla `ServerPlayer.setGameMode` (26.3, ServerPlayer.java:1907-1927): an
 actual change *to* spectator calls `removeEntitiesOnShoulder` (the parrot
@@ -144,7 +144,7 @@ step('shoulder-wait-6', 'fallmove Alice 40.5 80 0.5 true')
 step('shoulder-wait-7', 'fallmove Alice 42.5 80 0.5 true')
 step('shoulder-wait-8', 'fallmove Alice 40.5 80 0.5 true')
 # Put the parrot at Alice's feet: vanilla's goal flies it onto her
-# shoulder from there at once, and Horizon's goal (which has no
+# shoulder from there at once, and Dusk's goal (which has no
 # move-to-shoulder movement of its own) fires on the bounds contact.
 # No-op when vanilla already landed it during the waits. Sent
 # without waiting for feedback: a failed execute condition may

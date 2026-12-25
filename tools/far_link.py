@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A slow, far away link between a Horizon client and a server, for far terrain benchmarks.
+"""A slow, far away link between a Dusk client and a server, for far terrain benchmarks.
 
     far_link.py LISTEN_PORT SERVER_PORT [--rate BYTES_PER_SECOND] [--delay MILLISECONDS]
 

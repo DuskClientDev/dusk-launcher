@@ -20,11 +20,11 @@ def main():
     args = parser.parse_args()
     target = prebuilt_game.ROOT / "target" / "world-views"
     staged = prebuilt_game.stage(target)
-    crate = staged / "crates/horizon-client-render"
+    crate = staged / "crates/dusk-client-render"
     shutil.copy2(crate / "fixtures/world_views.rs",
                  crate / "examples/world_views.rs")
     if args.check_only:
-        subprocess.run(["cargo", "check", "-p", "horizon-client-render", "--example", "world_views"],
+        subprocess.run(["cargo", "check", "-p", "dusk-client-render", "--example", "world_views"],
                        cwd=staged, env=lab.game_env(CARGO_TARGET_DIR=target / "build"), check=True)
         return
     output = args.output.resolve()
@@ -38,7 +38,7 @@ def main():
             homes[name] = str(path)
         env = lab.game_env(CARGO_TARGET_DIR=target / "build", **homes)
         subprocess.run(["cargo", "run", "--profile", "release" if args.bench else "dev", "-p",
-                        "horizon-client-render", "--example", "world_views", "--", str(output),
+                        "dusk-client-render", "--example", "world_views", "--", str(output),
                         *(["--bench"] if args.bench else ["--celestial"] if args.celestial else [])],
                        cwd=staged, env=env, check=True)
 

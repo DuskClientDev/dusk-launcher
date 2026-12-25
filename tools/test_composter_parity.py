@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare vanilla composters with Horizon's: by hand, through hoppers and from droppers.
+"""Compare vanilla composters with Dusk's: by hand, through hoppers and from droppers.
 
 Every case has a composter at a random level and runs one action over the
 headless level of the dispenser harness (`VanillaDispenserOracle` against
@@ -109,7 +109,7 @@ def main():
         args.count = 3000
     lock, jars, libraries = base.verify_artifacts()
     facts = h.load_facts()
-    resources = lab.LOCAL / 'horizon-client' / lock['minecraft']['version']
+    resources = lab.LOCAL / 'dusk-client' / lock['minecraft']['version']
     items = json.loads((resources / 'items.json').read_text())
     work = lab.LOCAL / 'composter-parity'
     work.mkdir(parents=True, exist_ok=True)
@@ -118,14 +118,14 @@ def main():
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    java_root = lab.ROOT / 'mods/horizon/src/test/java'
+    java_root = lab.ROOT / 'mods/dusk/src/test/java'
     d.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-sourcepath', str(java_root), '-nowarn',
-           '-cp', dependencies, '-d', str(classes), str(java_root / 'dev/horizonlab/parity/VanillaDispenserOracle.java')])
-    d.run(['java', '-Xmx3G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaDispenserOracle',
+           '-cp', dependencies, '-d', str(classes), str(java_root / 'dev/dusklab/parity/VanillaDispenserOracle.java')])
+    d.run(['java', '-Xmx3G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.dusklab.parity.VanillaDispenserOracle',
            str(resources), str(work / 'cases.jsonl'), str(work / 'native.txt')])
-    d.run([*fast_bins.command('horizon-client'), '-q'], cwd=lab.ROOT,
+    d.run([*fast_bins.command('dusk-client'), '-q'], cwd=lab.ROOT,
           env={**os.environ, 'CARGO_BUILD_JOBS': os.environ.get('CARGO_BUILD_JOBS', '3')})
-    d.run([str(lab.cargo_target() / 'fast/horizon-client'), '--resources', str(resources)], cwd=work,
+    d.run([str(lab.cargo_target() / 'fast/dusk-client'), '--resources', str(resources)], cwd=work,
           env=lab.game_env(DUSK_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
     ignore = tuple(prefix + ' ' for prefix in args.ignore.split(',') if prefix) + ('D ',)
     native = h.split_cases((work / 'native.txt').read_text(), ignore)

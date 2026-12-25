@@ -31,9 +31,9 @@ PROPERTIES = {
 }
 
 
-PROFILER_THREADS = ('horizon-profile', 'horizon-perf')
-PROFILER_CODE = ('horizon_threads::sampler', 'horizon_threads::profile', 'horizon_threads::heap_sample',
-                 'horizon_perf_format', 'framehop', 'gimli')
+PROFILER_THREADS = ('dusk-profile', 'dusk-perf')
+PROFILER_CODE = ('dusk_threads::sampler', 'dusk_threads::profile', 'dusk_threads::heap_sample',
+                 'dusk_perf_format', 'framehop', 'gimli')
 
 
 class Failed(Exception):
@@ -41,9 +41,9 @@ class Failed(Exception):
 
 
 def perf(bins, *args):
-    done = subprocess.run([bins / f'horizon-perf{EXE}', *map(str, args)], capture_output=True, text=True, timeout=60)
+    done = subprocess.run([bins / f'dusk-perf{EXE}', *map(str, args)], capture_output=True, text=True, timeout=60)
     if done.returncode:
-        raise Failed(f'horizon-perf {" ".join(map(str, args))}: {done.stderr or done.stdout}')
+        raise Failed(f'dusk-perf {" ".join(map(str, args))}: {done.stderr or done.stdout}')
     return done.stdout
 
 
@@ -65,7 +65,7 @@ def check(bins, scratch, out):
     props = dict(PROPERTIES, **{'server-port': str(port)})
     (folder / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()))
     (folder / 'eula.txt').write_text('eula=true\n')
-    command = [bins / f'horizon-client{EXE}', '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    command = [bins / f'dusk-client{EXE}', '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     server = Server(command, folder, out / 'server.log')
     bots = None
     try:
@@ -73,12 +73,12 @@ def check(bins, scratch, out):
         server.console(f'summon minecraft:cow 0 -59 0 {{CustomName:"{MOB}"}}')
         server.console(f'setblock 3 -60 3 minecraft:oak_sign{{front_text:{{messages:["{SIGN}","","",""]}}}}')
         bots = subprocess.Popen(
-            [bins / f'horizon-bots{EXE}', '--server', f'127.0.0.1:{port}', '--bots', '2', '--behaviour', 'walk',
+            [bins / f'dusk-bots{EXE}', '--server', f'127.0.0.1:{port}', '--bots', '2', '--behaviour', 'walk',
              '--seconds', '14', '--name', PLAYER, '--report', out / 'bots.json'],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         server.wait_for(rf'{PLAYER}1 joined the game', 60)
         time.sleep(2)
-        server.console('horizon-report 4')
+        server.console('dusk-report 4')
         deadline = time.time() + 60
         path = None
         while time.time() < deadline and path is None:

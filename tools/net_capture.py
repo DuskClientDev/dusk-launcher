@@ -12,10 +12,10 @@ stop after the client exits) and `diff --sealed A B [--start T --end U]
 [--mask player_position.teleport]`. This distinct format contains no login
 or serverbound records. Never share captures. See wire_fixture.py.
 
-The packet names come from crates/horizon-protocol/src/ids.rs, which is
+The packet names come from crates/dusk-protocol/src/ids.rs, which is
 generated from vanilla's packets report. `summary` prints what a capture
 contains, `diff` compares the packet sequences of two captures (for example
-Horizon hosting and a vanilla server serving the same world).
+Dusk hosting and a vanilla server serving the same world).
 """
 import argparse
 from contextlib import contextmanager
@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATES = ["handshake", "status", "login", "configuration", "play"]
 
 
-def load_names(path=ROOT / "crates/horizon-protocol/src/ids.rs"):
+def load_names(path=ROOT / "crates/dusk-protocol/src/ids.rs"):
     """{(state, direction): [name by id]} from the generated id tables."""
     text = path.read_text()
     names = {}

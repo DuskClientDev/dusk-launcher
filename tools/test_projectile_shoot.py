@@ -39,7 +39,7 @@ def main():
             '{Owner:$owner,Motion:[0.0d,-0.6d,0.0d]' + flag + '}')
         lines += ['at 3 ' + action, 'end']
         scenarios += lines
-    inputs, output = out / 'scenarios.txt', out / 'horizon.txt'
+    inputs, output = out / 'scenarios.txt', out / 'dusk.txt'
     inputs.write_text('\n'.join(scenarios) + '\n')
     with tempfile.TemporaryDirectory(prefix='hz-shoot-home-') as home, (out / 'game.log').open('w') as log:
         env = dict(os.environ, HOME=home, DUSK_SCULK_FIXTURE=f'{inputs},{output}')

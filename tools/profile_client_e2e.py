@@ -31,8 +31,8 @@ def run_json(words, cwd, env):
 
 
 def whole(bins, file, work, env):
-    """Whether horizon-perf reads the file, which it does only once the writer has closed the stream."""
-    result = subprocess.run([str(lab.binary(bins, 'horizon-perf')), 'summary', str(file)], cwd=work, env=env, capture_output=True)
+    """Whether dusk-perf reads the file, which it does only once the writer has closed the stream."""
+    result = subprocess.run([str(lab.binary(bins, 'dusk-perf')), 'summary', str(file)], cwd=work, env=env, capture_output=True)
     return result.returncode == 0
 
 
@@ -42,15 +42,15 @@ def profiler(ctl, action):
 
 def commands(bins, work, env):
     socket = work / 'c.sock'
-    ctl = lambda *words: run_json([lab.binary(bins, 'horizon-ctl'), '--socket', socket, *words], work, env)
-    perf = lambda *words: run_json([lab.binary(bins, 'horizon-perf'), *words], work, env)
+    ctl = lambda *words: run_json([lab.binary(bins, 'dusk-ctl'), '--socket', socket, *words], work, env)
+    perf = lambda *words: run_json([lab.binary(bins, 'dusk-perf'), *words], work, env)
     return ctl, perf, socket
 
 
 def check_ctl(bins, resources, official=False):
     """profile start, mark and stop in single player, and the file they leave: both sides, the window and the server thread.
 
-    `official`: horizon-client is the horizon-official build, which has the captures part (open_at, [Open] and [Share]).
+    `official`: dusk-client is the dusk-official build, which has the captures part (open_at, [Open] and [Share]).
     """
     work, env = ac.scratch('profile', resources)
     ctl, perf, socket = commands(bins, work, env)
@@ -256,19 +256,19 @@ def check_gpu_env(bins, resources):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bin-dir', help='prebuilt horizon-client, horizon-ctl and horizon-perf (default: build with the fast profile)')
-    parser.add_argument('--official', action='store_true', help='the horizon-client in --bin-dir is the horizon-official build: expect open_at and the [Open] and [Share] buttons')
+    parser.add_argument('--bin-dir', help='prebuilt dusk-client, dusk-ctl and dusk-perf (default: build with the fast profile)')
+    parser.add_argument('--official', action='store_true', help='the dusk-client in --bin-dir is the dusk-official build: expect open_at and the [Open] and [Share] buttons')
     args = parser.parse_args()
     if args.bin_dir:
         bins = Path(args.bin_dir).resolve()
     else:
-        subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'horizon-game', '-p', 'horizon-client-lib',
-                        '-p', 'horizon-perf', '--bins'], cwd=ROOT, check=True)
+        subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'dusk-game', '-p', 'dusk-client-lib',
+                        '-p', 'dusk-perf', '--bins'], cwd=ROOT, check=True)
         meta = json.loads(subprocess.run(['cargo', 'metadata', '--format-version', '1', '--no-deps'], cwd=ROOT,
                                          capture_output=True, text=True, check=True).stdout)
         bins = Path(meta['target_directory']) / 'fast'
     resources = lab.RESOURCES.resolve()
-    if not (resources / 'horizon-resources.json').exists():
+    if not (resources / 'dusk-resources.json').exists():
         sys.exit(f'no prepared resources in {resources}')
     passed = [check_ctl(bins, resources, args.official), check_env(bins, resources), check_gpu(bins, resources), check_gpu_env(bins, resources)]
     sys.exit(0 if all(passed) else 1)
