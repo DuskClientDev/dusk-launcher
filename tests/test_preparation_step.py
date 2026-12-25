@@ -125,7 +125,7 @@ class PreparationStepTests(unittest.TestCase):
             cargo.write_text('#!/bin/sh\nexit 0\n')
             cargo.chmod(0o755)
             (root / "target/release").mkdir(parents=True)
-            prepare = root / "target/release/horizon-prepare"
+            prepare = root / "target/release/dusk-prepare"
             prepare.write_text('#!/bin/sh\nmkdir .local/scratch\necho "SECRET No space left on device"\nexit 23\n')
             prepare.chmod(0o755)
             env = dict(os.environ, DUSK_PERSISTENT_CACHE="true", DUSK_PREPARED_CACHE=str(root / "cache"),
@@ -146,7 +146,7 @@ class PreparationStepTests(unittest.TestCase):
             again = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
                                    capture_output=True, text=True)
             self.assertEqual(again.returncode, 23, again.stderr)
-            self.assertIn('cache_state=missing-horizon-client', again.stdout)
+            self.assertIn('cache_state=missing-dusk-client', again.stdout)
             self.assertNotIn('SECRET', again.stdout + again.stderr)
             self.assertTrue((root / 'source/minecraft/26.3/prepared.json').exists())
 
@@ -166,7 +166,7 @@ class PreparationStepTests(unittest.TestCase):
             cargo.write_text(f'#!/bin/sh\ntouch "{(root / "cargo-ran").as_posix()}"\nexit 1\n')
             cargo.chmod(0o755)
             (root / "built").mkdir()
-            given = root / "built/horizon-prepare"
+            given = root / "built/dusk-prepare"
             given.write_text('#!/bin/sh\necho "the given preparer"\nexit 23\n')
             given.chmod(0o755)
             env = dict(os.environ, DUSK_PERSISTENT_CACHE="true", DUSK_PREPARED_CACHE=str(root / "cache"),
@@ -196,20 +196,20 @@ class PreparationStepTests(unittest.TestCase):
             (root / "source/minecraft/26.3").mkdir(parents=True)
             (root / "source/minecraft/26.3/prepared.json").write_text('{}')
             add_vanilla_inputs(root)
-            (root / "source/horizon-client/26.3").mkdir(parents=True)
-            (root / "source/horizon-client/26.3/assets/minecraft/sounds").mkdir(parents=True)
-            (root / "source/horizon-client/26.3/assets/minecraft/sounds.json").write_text('{}')
-            (root / "source/horizon-client/26.3/assets/minecraft/sounds/fixture.ogg").write_text('sound')
-            (root / "source/horizon-client/26.3/assets/minecraft/lang").mkdir(parents=True)
-            (root / "source/horizon-client/26.3/assets/minecraft/lang/fr_fr.json").write_text('language')
-            (root / "source/horizon-client/26.3/assets/pack.mcmeta").write_text('pack')
+            (root / "source/dusk-client/26.3").mkdir(parents=True)
+            (root / "source/dusk-client/26.3/assets/minecraft/sounds").mkdir(parents=True)
+            (root / "source/dusk-client/26.3/assets/minecraft/sounds.json").write_text('{}')
+            (root / "source/dusk-client/26.3/assets/minecraft/sounds/fixture.ogg").write_text('sound')
+            (root / "source/dusk-client/26.3/assets/minecraft/lang").mkdir(parents=True)
+            (root / "source/dusk-client/26.3/assets/minecraft/lang/fr_fr.json").write_text('language')
+            (root / "source/dusk-client/26.3/assets/pack.mcmeta").write_text('pack')
             (root / "bin").mkdir()
             cargo = root / "bin/cargo"
             cargo.write_text('#!/bin/sh\nexit 0\n')
             cargo.chmod(0o755)
             (root / "target/release").mkdir(parents=True)
-            prepare = root / "target/release/horizon-prepare"
-            prepare.write_text('#!/bin/sh\nmkdir -p .local/horizon-client/26.3\necho one > .local/horizon-client/26.3/a\n'
+            prepare = root / "target/release/dusk-prepare"
+            prepare.write_text('#!/bin/sh\nmkdir -p .local/dusk-client/26.3\necho one > .local/dusk-client/26.3/a\n'
                                'if [ "$1" != sounds ] && [ "$1" != languages ]; then echo "prepared" >> "$PREPARED_RUNS"; fi\n')
             prepare.chmod(0o755)
             env = dict(os.environ, DUSK_PERSISTENT_CACHE="true", DUSK_PREPARED_CACHE=str(root / "cache"),
@@ -227,19 +227,19 @@ class PreparationStepTests(unittest.TestCase):
             run()
             self.assertEqual((root / "runs").read_text().count("prepared"), 1)
             # The job reads its own copy, never the kept tree.
-            self.assertEqual((root / ".local/horizon-client").resolve(), (root / "cache/job/horizon-client").resolve())
-            (root / ".local/horizon-client/26.3/written-by-a-test").write_text("x")
-            self.assertFalse((kept / "horizon-client/26.3/written-by-a-test").exists())
+            self.assertEqual((root / ".local/dusk-client").resolve(), (root / "cache/job/dusk-client").resolve())
+            (root / ".local/dusk-client/26.3/written-by-a-test").write_text("x")
+            self.assertFalse((kept / "dusk-client/26.3/written-by-a-test").exists())
             self.assertIn("fresh", run())
             self.assertEqual((root / "runs").read_text().count("prepared"), 1)
-            self.assertFalse((root / ".local/horizon-client/26.3/written-by-a-test").exists())
+            self.assertFalse((root / ".local/dusk-client/26.3/written-by-a-test").exists())
             # A kept tree changed behind the script's back (or kept from before manifests) is prepared again.
-            (kept / "horizon-client/26.3/extra").write_text("x")
+            (kept / "dusk-client/26.3/extra").write_text("x")
             again = run()
             self.assertIn("does not match its manifest", again)
             self.assertIn("files added 1, removed 0, changed 0", again)
             self.assertEqual((root / "runs").read_text().count("prepared"), 2)
-            self.assertFalse((kept / "horizon-client/26.3/extra").exists())
+            self.assertFalse((kept / "dusk-client/26.3/extra").exists())
             (kept / ".manifest").unlink()
             (kept / ".manifest-files").unlink()
             self.assertIn("expected none", run())

@@ -25,7 +25,7 @@ HOSTED = re.compile(r"^(ubuntu-(latest|\d+\.\d+)|windows-(latest|\d+|11-vs\d+-ar
 # Repository variables as a configured repository has them: with them empty, signing would never be reached anyway.
 VARS = {"MAC_RUNNER": "own-mac-runner", "MACOS_SIGN_IDENTITY": "Developer ID Application: Test (TEAM)",
         "RELEASES_PAUSED": "", "DUSK_MSA_CLIENT_ID": "client",
-        "SIGNPATH_ORGANIZATION_ID": "test-org", "SIGNPATH_PROJECT_SLUG": "horizon-launcher",
+        "SIGNPATH_ORGANIZATION_ID": "test-org", "SIGNPATH_PROJECT_SLUG": "dusk-launcher",
         "SIGNPATH_SIGNING_POLICY_SLUG": "release-signing"}
 # The only secret a branch build reads: the mod browser's API key, built into every launcher.
 BRANCH_SECRETS = {"DUSK_CURSEFORGE_API_KEY"}
@@ -504,7 +504,7 @@ class BranchBuilds(unittest.TestCase):
         self.assertEqual(homebrew["secrets"], {"HOMEBREW_TAP_TOKEN"})
         steps = {step["name"]: step for step in homebrew["steps"]}
         update = steps["Update the Homebrew tap"]
-        self.assertEqual(update["env"]["TAP_REPOSITORY"], "horizon-rust/homebrew-tap")
+        self.assertEqual(update["env"]["TAP_REPOSITORY"], "dusk-rust/homebrew-tap")
         self.assertIn("packaging/macos/homebrew-cask.sh update", update["run"])
         for event, ref, inputs in [
             ("workflow_dispatch", "refs/heads/main", {"dry_run": True, "force": False}),

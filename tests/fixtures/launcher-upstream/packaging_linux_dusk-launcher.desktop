@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Horizon
+Name=Dusk
 GenericName=Game launcher
-Comment=Install, prepare and play Horizon, Minecraft: Java Edition 26.3 rewritten in Rust
-Exec=horizon-launcher
-Icon=horizon
+Comment=Install, prepare and play Dusk, Minecraft: Java Edition 26.3 rewritten in Rust
+Exec=dusk-launcher
+Icon=dusk
 Terminal=false
 Categories=Game;
-StartupWMClass=horizon-launcher
+StartupWMClass=dusk-launcher

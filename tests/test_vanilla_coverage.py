@@ -34,10 +34,10 @@ class FingerprintInputs(unittest.TestCase):
         write(root, "tools/command_exec_groups/setup.py", "group v1")
         write(root, "tools/parity_hosts.json", "{}")
         write(root, "tools/lab.py", "lab")
-        write(root, "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaOracle.java", "oracle")
-        write(root, "crates/horizon-world/src/lib.rs", "rust v1")
-        write(root, "crates/horizon-world/examples/probe/food_fixture.rs", "probe v1")
-        write(root, "crates/horizon-world/Cargo.toml", "[package]\nname = \"horizon-world\"\n")
+        write(root, "mods/dusk/src/test/java/dev/dusklab/parity/VanillaOracle.java", "oracle")
+        write(root, "crates/dusk-world/src/lib.rs", "rust v1")
+        write(root, "crates/dusk-world/examples/probe/food_fixture.rs", "probe v1")
+        write(root, "crates/dusk-world/Cargo.toml", "[package]\nname = \"dusk-world\"\n")
         write(root, "Cargo.toml", "[workspace]\n")
         write(root, "Cargo.lock", "lock v1")
         write(root, "research-lock.json", "{}")
@@ -48,16 +48,16 @@ class FingerprintInputs(unittest.TestCase):
             self.tree(root)
             paths = {path.relative_to(root).as_posix() for path in coverage.fingerprint_paths(root)}
             for expected in ("tools/orb_fire_corpus.py", "tools/command_exec_groups/setup.py",
-                             "tools/parity_hosts.json", "crates/horizon-world/src/lib.rs",
-                             "crates/horizon-world/examples/probe/food_fixture.rs",
-                             "crates/horizon-world/Cargo.toml", "Cargo.lock",
-                             "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaOracle.java"):
+                             "tools/parity_hosts.json", "crates/dusk-world/src/lib.rs",
+                             "crates/dusk-world/examples/probe/food_fixture.rs",
+                             "crates/dusk-world/Cargo.toml", "Cargo.lock",
+                             "mods/dusk/src/test/java/dev/dusklab/parity/VanillaOracle.java"):
                 self.assertIn(expected, paths)
             before = coverage.fingerprint({}, root=root)
-            for relative, text in (("crates/horizon-world/examples/probe/food_fixture.rs", "probe v2"),
+            for relative, text in (("crates/dusk-world/examples/probe/food_fixture.rs", "probe v2"),
                                    ("tools/orb_fire_corpus.py", "helper v2"),
                                    ("Cargo.lock", "lock v2"),
-                                   ("crates/horizon-world/Cargo.toml", "[package]\nname = \"x\"\n")):
+                                   ("crates/dusk-world/Cargo.toml", "[package]\nname = \"x\"\n")):
                 write(root, relative, text)
                 after = coverage.fingerprint({}, root=root)
                 self.assertNotEqual(before, after, f"{relative} must invalidate a resume")

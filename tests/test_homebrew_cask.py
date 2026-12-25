@@ -22,10 +22,10 @@ def sums_file(folder, arm=ARM_SHA, intel=INTEL_SHA):
     path = Path(folder) / "SHA256SUMS"
     lines = []
     if arm is not None:
-        lines.append(f"{arm}  horizon-launcher-macos-arm64.dmg")
+        lines.append(f"{arm}  dusk-launcher-macos-arm64.dmg")
     if intel is not None:
-        lines.append(f"{intel} *horizon-launcher-macos-x64.dmg")
-    lines.append(f"{'33' * 32}  horizon-launcher-windows-x64.zip")
+        lines.append(f"{intel} *dusk-launcher-macos-x64.dmg")
+    lines.append(f"{'33' * 32}  dusk-launcher-windows-x64.zip")
     path.write_text("\n".join(lines) + "\n")
     return path
 
@@ -35,7 +35,7 @@ class HomebrewCaskTests(unittest.TestCase):
     def render(self, version="0.2.99", arm=ARM_SHA, intel=INTEL_SHA):
         with tempfile.TemporaryDirectory() as folder:
             sums = sums_file(folder, arm=arm, intel=intel)
-            out = Path(folder) / "horizon.rb"
+            out = Path(folder) / "dusk.rb"
             result = subprocess.run([BASH, str(SCRIPT), "render", version, str(sums), str(out)],
                                     text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -43,30 +43,30 @@ class HomebrewCaskTests(unittest.TestCase):
 
     def test_render_pins_version_and_both_arch_dmg_checksums(self):
         cask = self.render()
-        self.assertIn('cask "horizon" do', cask)
+        self.assertIn('cask "dusk" do', cask)
         self.assertIn('version "0.2.99"', cask)
         arm = cask.split("on_arm do", 1)[1].split("end", 1)[0]
         intel = cask.split("on_intel do", 1)[1].split("end", 1)[0]
         self.assertIn(
             "https://github.com/DuskClientDev/dusk-launcher/releases/download/launcher@#{version}/"
-            "horizon-launcher-macos-arm64.dmg", arm)
+            "dusk-launcher-macos-arm64.dmg", arm)
         self.assertIn(f'sha256 "{ARM_SHA}"', arm)
         self.assertIn(
             "https://github.com/DuskClientDev/dusk-launcher/releases/download/launcher@#{version}/"
-            "horizon-launcher-macos-x64.dmg", intel)
+            "dusk-launcher-macos-x64.dmg", intel)
         self.assertIn(f'sha256 "{INTEL_SHA}"', intel)
         self.assertIn("auto_updates true", cask)
         self.assertIn("depends_on macos: :monterey", cask)
-        self.assertIn('app "Horizon.app"', cask)
+        self.assertIn('app "Dusk.app"', cask)
 
     def test_render_refuses_a_release_missing_a_mac_dmg_checksum(self):
         with tempfile.TemporaryDirectory() as folder:
             sums = sums_file(folder, intel=None)
-            out = Path(folder) / "horizon.rb"
+            out = Path(folder) / "dusk.rb"
             result = subprocess.run([BASH, str(SCRIPT), "render", "0.2.99", str(sums), str(out)],
                                     text=True, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("horizon-launcher-macos-x64.dmg", result.stderr)
+            self.assertIn("dusk-launcher-macos-x64.dmg", result.stderr)
             self.assertFalse(out.exists())
 
     def test_update_creates_the_cask_in_the_tap_with_the_generated_content(self):
@@ -94,17 +94,17 @@ source "$1" update "$2" "$3"
             lines = calls.read_text().splitlines()
             get = shlex.split(lines[0])
             put = shlex.split(lines[1])
-            self.assertEqual(get[:2], ["api", "repos/example/tap/contents/Casks/horizon.rb?ref=main"])
+            self.assertEqual(get[:2], ["api", "repos/example/tap/contents/Casks/dusk.rb?ref=main"])
             self.assertIn("--jq", get)
-            self.assertEqual(put[:5], ["api", "-X", "PUT", "repos/example/tap/contents/Casks/horizon.rb", "-f"])
-            self.assertIn("message=Horizon 0.2.99", put)
+            self.assertEqual(put[:5], ["api", "-X", "PUT", "repos/example/tap/contents/Casks/dusk.rb", "-f"])
+            self.assertIn("message=Dusk 0.2.99", put)
             self.assertIn("branch=main", put)
             self.assertIn("--jq", put)
             self.assertFalse(any(arg.startswith("sha=") for arg in put))
             content = next(arg[len("content="):] for arg in put if arg.startswith("content="))
             rendered = self.render()
             self.assertEqual(base64.b64decode(content).decode(), rendered)
-            self.assertIn("Updated example/tap Casks/horizon.rb to Horizon 0.2.99", result.stdout)
+            self.assertIn("Updated example/tap Casks/dusk.rb to Dusk 0.2.99", result.stdout)
 
     def test_update_without_a_token_skips_the_tap(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -85,7 +85,7 @@ class Runner(unittest.TestCase):
     def test_a_game_that_stops_answering_fails_its_scenario_and_the_next_one_runs(self):
         folder = Path(tempfile.mkdtemp(prefix='hz-split-e2e-test-'))
         self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
-        # horizon-ctl as a hung game leaves it: the launch starts a game (a process that never
+        # dusk-ctl as a hung game leaves it: the launch starts a game (a process that never
         # answers) and reports its pid, then no call answers.
         ctl, pid_file = folder / 'ctl', folder / 'game.pid'
         ctl.write_text('#!/bin/sh\ncase "$*" in\n'
@@ -126,7 +126,7 @@ class Runner(unittest.TestCase):
         self.assertEqual(os.environ['DUSK_ACCOUNT_SESSIONS'], '[]')
 
     def launch_words(self, **kwargs):
-        """The words of the `launch` a `Game` sends, with horizon-ctl faked."""
+        """The words of the `launch` a `Game` sends, with dusk-ctl faked."""
         sent = []
 
         def ctl(game, n, *words):

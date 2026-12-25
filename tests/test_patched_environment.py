@@ -72,7 +72,7 @@ class PatchedEnvironmentTests(unittest.TestCase):
         env = os.environ.copy()
         index = int(env.get("GIT_CONFIG_COUNT", "0"))
         env["GIT_CONFIG_COUNT"] = str(index + 1)
-        env[f"GIT_CONFIG_KEY_{index}"] = "horizon.fixture"
+        env[f"GIT_CONFIG_KEY_{index}"] = "dusk.fixture"
         env[f"GIT_CONFIG_VALUE_{index}"] = ""
 
         script = textwrap.dedent("""\
@@ -90,7 +90,7 @@ class PatchedEnvironmentTests(unittest.TestCase):
                         capture_output=True, text=True, check=True).stdout.strip() == "inside"
                 with tempfile.TemporaryDirectory() as folder:
                     subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
-                    value = subprocess.check_output(["git", "config", "--get", "horizon.fixture"],
+                    value = subprocess.check_output(["git", "config", "--get", "dusk.fixture"],
                                                     cwd=folder, text=True)
                     assert value == "\\n"
         """)

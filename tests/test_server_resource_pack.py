@@ -7,18 +7,18 @@ class ServerResourcePackTranscriptTests(unittest.TestCase):
     def test_projects_only_the_configuration_handshake_slot(self):
         brand = 'Alice config custom_payload minecraft:brand'
         features = 'Alice config update_enabled_features'
-        build = 'Alice config custom_payload horizon:build'
-        query = 'Alice config custom_payload horizon:payloads'
+        build = 'Alice config custom_payload dusk:build'
+        query = 'Alice config custom_payload dusk:payloads'
         packs = 'Alice config select_known_packs'
         outcome = ['Alice config registry_data x32', 'Alice disconnected in configuration: rejected']
         baseline = [brand, features, packs, *outcome]
         self.assertEqual(vanilla_config_view([brand, features, build, query, packs, *outcome]), baseline)
 
         for extra in ('Alice config custom_payload minecraft:other',
-                      'Alice config custom_payload horizon:other',
-                      'Alice play custom_payload horizon:payloads',
-                      'Alice config custom_payload horizon:payloads x2',
-                      'Bob config custom_payload horizon:payloads'):
+                      'Alice config custom_payload dusk:other',
+                      'Alice play custom_payload dusk:payloads',
+                      'Alice config custom_payload dusk:payloads x2',
+                      'Bob config custom_payload dusk:payloads'):
             with self.subTest(extra=extra):
                 trace = [brand, features, build, extra, packs, *outcome]
                 self.assertEqual(vanilla_config_view(trace), trace)

@@ -72,7 +72,7 @@ class PaintAndIgnoreParsingTests(unittest.TestCase):
     def test_paint_only_button_calls_count_but_definitions_do_not(self):
         text = ("screen_draw::button(a);\n"
                 "graphics_style::button(b);\n"
-                "horizon_client::screen_draw::button(c);\n"
+                "dusk_client::screen_draw::button(c);\n"
                 "// screen_draw::button(commented_out);\n"
                 'let s = "graphics_style::button(in_string)";\n'
                 "fn button() {}\n"

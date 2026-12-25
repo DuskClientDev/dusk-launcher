@@ -15,10 +15,10 @@ from tools import check_addresses
 REL = "crates/synthetic/src/lib.rs"
 HOST = "play.duskclientdev.github.io/dusk-launcher"
 DECODED_URL = "https://play.duskclientdev.github.io/dusk-launcher/ping"
-ESCAPED_URL = r"https://play\x2eplayhorizon\x2edev/ping"
+ESCAPED_URL = r"https://play\x2eplaydusk\x2edev/ping"
 ERROR = [
     "crates/synthetic/src/lib.rs: play.duskclientdev.github.io/dusk-launcher is a built-in address outside the address list. "
-    "A vanilla endpoint goes in 'vanilla', anything else in the Horizon layer's address home "
+    "A vanilla endpoint goes in 'vanilla', anything else in the Dusk layer's address home "
     "(docs/layers.md#built-in-addresses)"
 ]
 CONFIG = {"homes": [], "vanilla": {}, "not_addresses": {}, "allowed": []}
@@ -42,13 +42,13 @@ class RustStringEscapeTests(unittest.TestCase):
              f'const U: &str = "{DECODED_URL}";\n',
              [DECODED_URL], [HOST], ERROR),
             ("ASCII \\xNN escapes",
-             'const U: &str = "https://play\\x2eplayhorizon\\x2edev/ping";\n',
+             'const U: &str = "https://play\\x2eplaydusk\\x2edev/ping";\n',
              [DECODED_URL], [HOST], ERROR),
             ("\\u{...} escapes",
-             'const U: &str = "https://play\\u{2e}playhorizon\\u{2e}dev/ping";\n',
+             'const U: &str = "https://play\\u{2e}playdusk\\u{2e}dev/ping";\n',
              [DECODED_URL], [HOST], ERROR),
             ("\\u{...} with underscores between hex digits",
-             'const U: &str = "https://play\\u{00_2e}playhorizon\\u{00_2e}dev/ping";\n',
+             'const U: &str = "https://play\\u{00_2e}playdusk\\u{00_2e}dev/ping";\n',
              [DECODED_URL], [HOST], ERROR),
             ("\\u{...} with six hex digits and several underscores",
              'const U: &str = "https://play\\u{0_0_0_0_2_e}duskclientdev.github.io/dusk-launcher/ping";\n',
@@ -60,7 +60,7 @@ class RustStringEscapeTests(unittest.TestCase):
              'const U: &str = "https://play\\u{2e_}duskclientdev.github.io/dusk-launcher/ping";\n',
              [DECODED_URL], [HOST], ERROR),
             ("mixed \\xNN and \\u{...}",
-             'const U: &str = "https://play\\x2eplayhorizon\\u{2e}dev/ping";\n',
+             'const U: &str = "https://play\\x2eplaydusk\\u{2e}dev/ping";\n',
              [DECODED_URL], [HOST], ERROR),
             ("backslash-newline ASCII whitespace continuation",
              'const U: &str = "https://play\\\n'
@@ -92,7 +92,7 @@ class RustStringEscapeTests(unittest.TestCase):
 
     def test_scan_of_files_with_only_escaped_spellings_reports_the_same_host_and_policy(self):
         """Whole-file gate: scan()'s prefilter must not skip a file whose only host spelling is escaped."""
-        escaped_url = r"https\x3a\x2f\x2fplay\x2eplayhorizon\x2edev\x2fping"
+        escaped_url = r"https\x3a\x2f\x2fplay\x2eplaydusk\x2edev\x2fping"
         escaped_host = r"\x70lay.duskclientdev.github.io/dusk-launcher"
         cases = [
             ("plain control", f'const U: &str = "{DECODED_URL}";', {(REL, HOST)}, ERROR),

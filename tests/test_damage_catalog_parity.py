@@ -56,7 +56,7 @@ class DamageCatalogSnapshotTests(unittest.TestCase):
 
         def fake_run(cmd, **_kwargs):
             commands.append(cmd)
-            if "horizon-client" in cmd:
+            if "dusk-client" in cmd:
                 stdout = _cargo_ok(CLIENT_TESTS)
             else:
                 stdout = _cargo_ok(CLIENT_LIB_TESTS)
@@ -69,18 +69,18 @@ class DamageCatalogSnapshotTests(unittest.TestCase):
             log = (build / "snapshot-tests.log").read_text()
 
         self.assertEqual(commands, [
-            ["cargo", "test", "--locked", "-p", "horizon-client",
+            ["cargo", "test", "--locked", "-p", "dusk-client",
              "--lib", "datapack_damage_", "--", "--include-ignored"],
-            ["cargo", "test", "--locked", "-p", "horizon-client-lib",
+            ["cargo", "test", "--locked", "-p", "dusk-client-lib",
              "--lib", "datapack_damage_", "--", "--include-ignored"],
         ])
         self.assertEqual(passed, CLIENT_TESTS + CLIENT_LIB_TESTS)
-        self.assertIn("=== horizon-client (exit 0) ===", log)
-        self.assertIn("=== horizon-client-lib (exit 0) ===", log)
+        self.assertIn("=== dusk-client (exit 0) ===", log)
+        self.assertIn("=== dusk-client-lib (exit 0) ===", log)
         selections = parity.cargo_tests(commands)
         self.assertEqual(parity.prebuild_commands([], {}, selections), [
-            ["cargo", "test", "--locked", "--no-run", "-p", "horizon-client", "--lib"],
-            ["cargo", "test", "--locked", "--no-run", "-p", "horizon-client-lib", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "dusk-client", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "dusk-client-lib", "--lib"],
         ])
 
     def test_snapshot_tests_logs_failure_cause_and_stops(self):
@@ -101,7 +101,7 @@ class DamageCatalogSnapshotTests(unittest.TestCase):
 
         self.assertEqual(ctx.exception.returncode, -9)
         self.assertEqual(len(commands), 1)
-        self.assertIn("horizon-client", buf.getvalue())
+        self.assertIn("dusk-client", buf.getvalue())
         self.assertIn("signal 9", buf.getvalue())
         self.assertIn("killed by OOM", log)
 

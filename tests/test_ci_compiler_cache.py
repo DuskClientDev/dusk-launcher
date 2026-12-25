@@ -78,20 +78,20 @@ class CompilerCacheTests(unittest.TestCase):
                 return json.loads(result.stdout), calls.read_text().splitlines()
 
             for name, extra, expected_calls, gha_version in [
-                ("no_sccache", {"DUSK_NO_SCCACHE": "1", "SCCACHE_GHA_VERSION": "horizon-sccache-v1"},
-                 ["compiler"], "horizon-sccache-v1"),
-                ("gha_version_without_url_or_token", {"SCCACHE_GHA_VERSION": "horizon-sccache-v1"},
+                ("no_sccache", {"DUSK_NO_SCCACHE": "1", "SCCACHE_GHA_VERSION": "dusk-sccache-v1"},
+                 ["compiler"], "dusk-sccache-v1"),
+                ("gha_version_without_url_or_token", {"SCCACHE_GHA_VERSION": "dusk-sccache-v1"},
                  ["cache", "compiler"], None),
                 ("gha_url_without_token",
                  {"SCCACHE_GHA_ENABLED": "on", "SCCACHE_GHA_CACHE_URL": "https://cache.invalid"},
                  ["cache", "compiler"], None),
                 ("gha_token_without_url",
-                 {"SCCACHE_GHA_VERSION": "horizon-sccache-v1", "ACTIONS_RUNTIME_TOKEN": "token"},
+                 {"SCCACHE_GHA_VERSION": "dusk-sccache-v1", "ACTIONS_RUNTIME_TOKEN": "token"},
                  ["cache", "compiler"], None),
                 ("gha_url_and_token",
-                 {"SCCACHE_GHA_VERSION": "horizon-sccache-v1",
+                 {"SCCACHE_GHA_VERSION": "dusk-sccache-v1",
                   "SCCACHE_GHA_CACHE_URL": "https://cache.invalid", "SCCACHE_GHA_RUNTIME_TOKEN": "token"},
-                 ["cache", "compiler"], "horizon-sccache-v1"),
+                 ["cache", "compiler"], "dusk-sccache-v1"),
             ]:
                 with self.subTest(name=name):
                     seen, actual_calls = run(**extra)

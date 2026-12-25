@@ -41,12 +41,12 @@ def function(source, name):
 
 def gui_pointer_source():
     """Use the game's actual GUI sizing, projection and input adapters in the window fixtures."""
-    game = (ROOT / "crates/horizon-client/src/game.rs").read_text(encoding="utf-8")
-    game_hud = (ROOT / "crates/horizon-client/src/game/interface/hud.rs").read_text(
+    game = (ROOT / "crates/dusk-client/src/game.rs").read_text(encoding="utf-8")
+    game_hud = (ROOT / "crates/dusk-client/src/game/interface/hud.rs").read_text(
         encoding="utf-8"
     )
-    window = (ROOT / "crates/horizon-client-input/src/window.rs").read_text(encoding="utf-8")
-    hud = (ROOT / "crates/horizon-client-render/src/hud.rs").read_text(encoding="utf-8")
+    window = (ROOT / "crates/dusk-client-input/src/window.rs").read_text(encoding="utf-8")
+    hud = (ROOT / "crates/dusk-client-render/src/hud.rs").read_text(encoding="utf-8")
     return "\n".join([
         # Only the OS position type is supplied by the fixture.
         r"""
@@ -60,9 +60,9 @@ pub mod dpi {
     }
 }
 """,
-        "mod horizon_client_render { pub mod hud {", _block(hud, "pub struct GuiScale {"), "} }",
-        "use horizon_client_render::hud::GuiScale;",
-        "mod horizon_client_input { pub mod window {",
+        "mod dusk_client_render { pub mod hud {", _block(hud, "pub struct GuiScale {"), "} }",
+        "use dusk_client_render::hud::GuiScale;",
+        "mod dusk_client_input { pub mod window {",
         function(window, "calculate_scale"), function(window, "gui_scaled_size"), function(window, "scaled_pos"),
         "#[derive(Clone, Copy)]", _block(window, "pub struct GuiSize {"), _block(window, "impl GuiSize {"),
         "} }",
@@ -77,9 +77,9 @@ pub mod dpi {
 class WorldInputCaptureTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_capture_lifecycle(self):
-        source = "".join((ROOT / "crates/horizon-client/src" / path).read_text(encoding="utf-8")
+        source = "".join((ROOT / "crates/dusk-client/src" / path).read_text(encoding="utf-8")
                          for path in ("game.rs", "game/interface/pointer_capture.rs"))
-        mouse = (ROOT / "crates/horizon-client-input/src/mouse.rs").read_text(encoding="utf-8")
+        mouse = (ROOT / "crates/dusk-client-input/src/mouse.rs").read_text(encoding="utf-8")
         fixture = r'''
 use std::cell::Cell;
 #[derive(Clone, Copy, PartialEq)]
@@ -695,13 +695,13 @@ fn main() {
 }
 '''
         capture = method(source, "capture_inner").replace(
-            "horizon_client::mouse::mouse_position_after_grab_change",
+            "dusk_client::mouse::mouse_position_after_grab_change",
             "mouse_position_after_grab_change")
         grab_start = source.rindex("#[derive(", 0, source.index("struct Grab {"))
         grab_helpers = source[grab_start:source.index("\n#[cfg(test)]", grab_start)]
         fixture = fixture.replace("HELPER", function(mouse, "mouse_position_after_grab_change") +
                                   "\n" + grab_helpers)
-        hooks = (ROOT / "crates/horizon-client/src/game/native_hooks/shared.rs").read_text(encoding="utf-8")
+        hooks = (ROOT / "crates/dusk-client/src/game/native_hooks/shared.rs").read_text(encoding="utf-8")
         start = hooks.index("pub(in crate::game) fn refocus_regrabs(")
         refocus = hooks[start:hooks.index("\n}\n", start) + 2].replace("pub(in crate::game) fn", "pub fn", 1)
         fixture = fixture.replace("REFOCUS", refocus)
@@ -721,7 +721,7 @@ fn main() {
 
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_native_split_mouse_turns_only_its_owner(self):
-        source = "".join((ROOT / "crates/horizon-client/src" / path).read_text(encoding="utf-8")
+        source = "".join((ROOT / "crates/dusk-client/src" / path).read_text(encoding="utf-8")
                           for path in ("game/runtime/window_handler.rs", "game.rs"))
         fixture = r'''
 use std::time::Instant;
@@ -824,13 +824,13 @@ fn main() {
     }
 }
 '''
-        fixture = fixture.replace("MOUSE_PATH", (ROOT / "crates/horizon-client-input/src/mouse.rs").as_posix())
+        fixture = fixture.replace("MOUSE_PATH", (ROOT / "crates/dusk-client-input/src/mouse.rs").as_posix())
         fixture = fixture.replace("METHOD", method(source, "device_event"))
         self.run_fixture(fixture, "native-mouse")
 
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_split_layout_keeps_capture_in_the_same_window(self):
-        source = (next(ROOT.glob('crates/horizon-client/src/game/*/split/windows.rs'))).read_text(encoding="utf-8")
+        source = (next(ROOT.glob('crates/dusk-client/src/game/*/split/windows.rs'))).read_text(encoding="utf-8")
         body = function(source.replace("pub(super) fn", "pub fn"), "into_window").replace("Game<'_>", "Game")
         fixture = r'''
 use std::sync::Arc;
@@ -852,7 +852,7 @@ fn main() {
         self.run_fixture(fixture, "split-window")
 
     def run_fixture(self, fixture, name):
-        with tempfile.TemporaryDirectory(prefix="horizon-input-") as folder:
+        with tempfile.TemporaryDirectory(prefix="dusk-input-") as folder:
             folder = Path(folder)
             rust = folder / f"{name}.rs"
             binary = folder / (name + (".exe" if os.name == "nt" else ""))

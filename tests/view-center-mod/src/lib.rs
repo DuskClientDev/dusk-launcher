@@ -45,7 +45,7 @@ fn read_reply(line: &str) -> Option<Option<(i32, i32)>> {
     parse(&format!("view {}", line.strip_prefix(ACCEPTED)?))
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Fixture {
     fn server_chat(&self, host: &mut dyn ServerHost, event: &mut ServerChatEvent<'_>) -> Flow {
         let Some(view) = parse(event.raw_text) else {

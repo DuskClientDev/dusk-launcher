@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class MouseButtonEventsTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_order_cancellation_release_and_synthetic_input(self):
-        source = "".join((ROOT / "crates/horizon-client/src" / path).read_text(encoding="utf-8")
+        source = "".join((ROOT / "crates/dusk-client/src" / path).read_text(encoding="utf-8")
                           for path in ("game/runtime/window_handler.rs", "game.rs"))
         outer = method(source.replace("pub(super) fn", "fn"), "handle_window_event_as")
         # Exercise dispatch after Ctrl-click emulation, not the earlier raw input capture.

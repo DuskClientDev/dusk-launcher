@@ -42,10 +42,10 @@ class ParityRunnerTests(unittest.TestCase):
 
     def test_artifacts_keep_the_package_and_feature_selection(self):
         self.assertEqual(parity.artifacts_of(["cargo", "build", "--locked", "--profile=fast", "-j", "4", "--package",
-                                              "horizon-client", "--bins", "-F", "x"]),
-                         [["bins", "", "fast", ["-p", "horizon-client", "--features", "x"], False]])
-        self.assertEqual(parity.artifacts_of(["cargo", "build", "--release", "-p", "horizon-world", "--bin=horizon-world"]),
-                         [["bin", "horizon-world", "release", ["-p", "horizon-world"], False]])
+                                              "dusk-client", "--bins", "-F", "x"]),
+                         [["bins", "", "fast", ["-p", "dusk-client", "--features", "x"], False]])
+        self.assertEqual(parity.artifacts_of(["cargo", "build", "--release", "-p", "dusk-world", "--bin=dusk-world"]),
+                         [["bin", "dusk-world", "release", ["-p", "dusk-world"], False]])
 
     def test_artifacts_keep_combined_short_package_and_feature_flags(self):
         combined = parity.artifacts_of(["cargo", "run", "-pfoo", "-Ffeat", "--example", "p"])
@@ -60,176 +60,176 @@ class ParityRunnerTests(unittest.TestCase):
     def test_a_harnesses_cargo_test_is_recorded_with_its_selection_and_target_filters(self):
         commands = [
             # A test name filter before `--`, the test binary's arguments after it.
-            ["cargo", "test", "--locked", "-p", "horizon-client-lib", "--lib", "mobs::poi::vanilla_bed", "--",
+            ["cargo", "test", "--locked", "-p", "dusk-client-lib", "--lib", "mobs::poi::vanilla_bed", "--",
              "--include-ignored", "--nocapture"],
             # Output, job and run flags key no unit: the same selection as a plain run.
-            ["cargo", "test", "--profile", "fast", "-p", "horizon-client", "--lib", "--no-run",
+            ["cargo", "test", "--profile", "fast", "-p", "dusk-client", "--lib", "--no-run",
              "--message-format=json", "-j", "2"],
-            ["cargo", "test", "--profile=fast", "--package=horizon-client", "-j2", "--lib", "other_test"],
-            ["/usr/bin/cargo", "test", "-phorizon-client", "--lib", "--no-default-features", "--test", "wire"],
-            ["cargo", "test", "--manifest-path", str(parity.ROOT / "Cargo.toml"), "-p", "horizon-world", "--release",
+            ["cargo", "test", "--profile=fast", "--package=dusk-client", "-j2", "--lib", "other_test"],
+            ["/usr/bin/cargo", "test", "-pdusk-client", "--lib", "--no-default-features", "--test", "wire"],
+            ["cargo", "test", "--manifest-path", str(parity.ROOT / "Cargo.toml"), "-p", "dusk-world", "--release",
              "--lib"],
-            ["cargo", "build", "-p", "horizon-client", "--lib"],  # a build is an artifact, not a test
+            ["cargo", "build", "-p", "dusk-client", "--lib"],  # a build is an artifact, not a test
             ["cargo", "test", "--lib", "x"],  # no -p: which package depends on the harness's working folder
             ["cargo", "test", "--manifest-path", "/elsewhere/Cargo.toml", "-p", "probe", "--lib"],
-            ["cargo", "test", "--manifest-path", "Cargo.toml", "-p", "horizon-world", "--lib"],  # relative to which folder?
-            ["cargo", "test", "-p", "horizon-client", "--doc"],  # compiled when run
-            ["cargo", "test", "-p", "horizon-client", "--target-dir", "/t", "--lib"],  # unknown: not repeated
+            ["cargo", "test", "--manifest-path", "Cargo.toml", "-p", "dusk-world", "--lib"],  # relative to which folder?
+            ["cargo", "test", "-p", "dusk-client", "--doc"],  # compiled when run
+            ["cargo", "test", "-p", "dusk-client", "--target-dir", "/t", "--lib"],  # unknown: not repeated
             # A harness that forbids the network keeps that in its prebuild.
-            ["cargo", "test", "--frozen", "-p", "horizon-world", "--lib"],
+            ["cargo", "test", "--frozen", "-p", "dusk-world", "--lib"],
         ]
         self.assertEqual(parity.cargo_tests(commands), [
-            ["-p", "horizon-client-lib", "--lib"],
-            ["--profile", "fast", "-p", "horizon-client", "--lib"],
-            ["-p", "horizon-client", "--no-default-features", "--lib", "--test", "wire"],
-            ["--release", "-p", "horizon-world", "--lib"],
-            ["--offline", "-p", "horizon-world", "--lib"],
+            ["-p", "dusk-client-lib", "--lib"],
+            ["--profile", "fast", "-p", "dusk-client", "--lib"],
+            ["-p", "dusk-client", "--no-default-features", "--lib", "--test", "wire"],
+            ["--release", "-p", "dusk-world", "--lib"],
+            ["--offline", "-p", "dusk-world", "--lib"],
         ])
 
     def test_recorded_cargo_tests_are_prebuilt_with_no_run_before_and_apart_from_the_builds(self):
-        artifacts = [["bin", "horizon-client", "dev", ["-p", "horizon-client"], False]]
-        packages = {("bin", "horizon-client"): "horizon-client"}
-        tests = [["-p", "horizon-client", "--lib"], ["-p", "horizon-client", "--no-default-features", "--lib"],
-                 ["--profile", "fast", "-p", "horizon-client", "--lib"], ["-p", "horizon-client", "--lib"]]
+        artifacts = [["bin", "dusk-client", "dev", ["-p", "dusk-client"], False]]
+        packages = {("bin", "dusk-client"): "dusk-client"}
+        tests = [["-p", "dusk-client", "--lib"], ["-p", "dusk-client", "--no-default-features", "--lib"],
+                 ["--profile", "fast", "-p", "dusk-client", "--lib"], ["-p", "dusk-client", "--lib"]]
         self.assertEqual(parity.prebuild_commands(artifacts, packages, tests), [
-            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "horizon-client", "--lib"],
-            ["cargo", "test", "--locked", "--no-run", "-p", "horizon-client", "--lib"],
-            ["cargo", "test", "--locked", "--no-run", "-p", "horizon-client", "--no-default-features", "--lib"],
-            ["cargo", "build", "--locked", "--profile", "dev", "-p", "horizon-client", "--bin", "horizon-client"],
+            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "dusk-client", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "dusk-client", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "dusk-client", "--no-default-features", "--lib"],
+            ["cargo", "build", "--locked", "--profile", "dev", "-p", "dusk-client", "--bin", "dusk-client"],
         ])
         self.assertEqual(parity.prebuild_commands(artifacts, packages), parity.prebuild_commands(artifacts, packages, []))
         self.assertEqual(parity.describe_cargo_build(
-            ["cargo", "test", "--locked", "--no-run", "-p", "horizon-client", "--lib"], [], 0.0, 5.0),
-            "test -p horizon-client --lib: 5s, 0 crates compiled")
+            ["cargo", "test", "--locked", "--no-run", "-p", "dusk-client", "--lib"], [], 0.0, 5.0),
+            "test -p dusk-client --lib: 5s, 0 crates compiled")
         with tempfile.TemporaryDirectory() as temp:
             trace = Path(temp) / "trace.json"
             trace.write_text(json.dumps({"modules": [], "read": [], "commands": [
-                ["cargo", "test", "-p", "horizon-client", "--lib", "x", "--", "--exact"]]}))
+                ["cargo", "test", "-p", "dusk-client", "--lib", "x", "--", "--exact"]]}))
             script = Path(temp) / "test_x_parity.py"
             script.write_text("")
             record = parity.outcome("x", script, False, 1.0, trace)
-        self.assertEqual(record["tests"], [["-p", "horizon-client", "--lib"]])
+        self.assertEqual(record["tests"], [["-p", "dusk-client", "--lib"]])
         self.assertEqual(record["artifacts"], [])
 
     def test_prebuild_follows_a_moved_target_without_losing_features(self):
-        selection = ["-p", "horizon-client", "--no-default-features", "--features", "horizon-client/rng-trace"]
+        selection = ["-p", "dusk-client", "--no-default-features", "--features", "dusk-client/rng-trace"]
         artifacts = [["example", "client_probe", "fast", selection, True],
-                     ["bin", "horizon-ctl", "fast", selection, False]]
-        packages = {("example", "client_probe"): "horizon-client-lib", ("bin", "horizon-ctl"): "horizon-client-lib"}
+                     ["bin", "dusk-ctl", "fast", selection, False]]
+        packages = {("example", "client_probe"): "dusk-client-lib", ("bin", "dusk-ctl"): "dusk-client-lib"}
         commands = parity.prebuild_commands(artifacts, packages)
         self.assertEqual(len(commands), 2)
         for command in commands:
             self.assertEqual(command[:5], ["cargo", "build", "--locked", "--profile", "fast"])
             self.assertEqual(command[5:5 + len(selection)], selection)
-            self.assertEqual(command[5 + len(selection):7 + len(selection)], ["-p", "horizon-client-lib"])
+            self.assertEqual(command[5 + len(selection):7 + len(selection)], ["-p", "dusk-client-lib"])
         self.assertEqual(artifacts[0][3], selection)
 
     def test_old_broad_client_selections_include_the_moved_targets(self):
-        packages = {("bin", "horizon-client"): "horizon-client", ("bin", "horizon-ctl"): "horizon-client-lib",
-                    ("example", "client_probe"): "horizon-client-lib"}
+        packages = {("bin", "dusk-client"): "dusk-client", ("bin", "dusk-ctl"): "dusk-client-lib",
+                    ("example", "client_probe"): "dusk-client-lib"}
         for flag in ["--bins", "--examples"]:
-            command = ["cargo", "build", "-p", "horizon-client", "--no-default-features", flag]
+            command = ["cargo", "build", "-p", "dusk-client", "--no-default-features", flag]
             artifacts = parity.artifacts_of(command)
             before = [list(artifact[3]) for artifact in artifacts]
             self.assertEqual(parity.prebuild_commands(artifacts, packages),
-                             [["cargo", "build", "--locked", "--profile", "dev", "-p", "horizon-client",
-                               "--no-default-features", "-p", "horizon-client-lib", flag]])
+                             [["cargo", "build", "--locked", "--profile", "dev", "-p", "dusk-client",
+                               "--no-default-features", "-p", "dusk-client-lib", flag]])
             self.assertEqual([artifact[3] for artifact in artifacts], before)
 
     def test_prebuild_repeats_each_harness_selection(self):
         artifacts = [
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "horizon-world", "--example", "a"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "horizon-world", "--example", "b"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "horizon-world", "--bin", "horizon-world"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "--bin", "horizon-world"]),
-            *parity.artifacts_of(["cargo", "run", "-p", "horizon-client", "--example", "c"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "horizon-world", "--example", "renamed"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "dusk-world", "--example", "a"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "dusk-world", "--example", "b"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "dusk-world", "--bin", "dusk-world"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "--bin", "dusk-world"]),
+            *parity.artifacts_of(["cargo", "run", "-p", "dusk-client", "--example", "c"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "dusk-world", "--example", "renamed"]),
             ["example", "old", "fast"],  # recorded before selections were kept: its own crate's -p
             ["example", "unknown", "fast"],  # no longer in the workspace: left to its harness
         ]
-        packages = {("example", "a"): "horizon-world", ("example", "b"): "horizon-world", ("example", "c"): "horizon-client",
-                    ("bin", "horizon-world"): "horizon-world", ("example", "old"): "horizon-world"}
+        packages = {("example", "a"): "dusk-world", ("example", "b"): "dusk-world", ("example", "c"): "dusk-client",
+                    ("bin", "dusk-world"): "dusk-world", ("example", "old"): "dusk-world"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "dev", "-p", "horizon-client", "--example", "c"],
-            ["cargo", "build", "--locked", "--profile", "fast", "--bin", "horizon-world"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-world", "--bin", "horizon-world"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-world", "--example", "a", "--example", "b",
+            ["cargo", "build", "--locked", "--profile", "dev", "-p", "dusk-client", "--example", "c"],
+            ["cargo", "build", "--locked", "--profile", "fast", "--bin", "dusk-world"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-world", "--bin", "dusk-world"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-world", "--example", "a", "--example", "b",
              "--example", "old"],
         ])
 
     def test_release_records_are_prebuilt_in_the_fast_profile(self):
         # Records from before the harnesses moved to the fast profile are built as the harnesses build them now.
-        packages = {("example", "world_probe"): "horizon-world", ("bin", "horizon-parity"): "horizon-core",
-                    ("bin", "horizon-client"): "horizon-game"}
-        old = [*parity.artifacts_of(["cargo", "build", "--release", "-p", "horizon-world", "--example", "world_probe"]),
-               *parity.artifacts_of(["cargo", "build", "--profile", "release", "--bin", "horizon-parity"]),
-               ["bin", "horizon-client", "release", ["-p", "horizon-game"], False]]
+        packages = {("example", "world_probe"): "dusk-world", ("bin", "dusk-parity"): "dusk-core",
+                    ("bin", "dusk-client"): "dusk-game"}
+        old = [*parity.artifacts_of(["cargo", "build", "--release", "-p", "dusk-world", "--example", "world_probe"]),
+               *parity.artifacts_of(["cargo", "build", "--profile", "release", "--bin", "dusk-parity"]),
+               ["bin", "dusk-client", "release", ["-p", "dusk-game"], False]]
         self.assertEqual(parity.prebuild_commands(old, packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "--bin", "horizon-parity"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-game", "-p", "horizon-client-lib",
-             "-p", "horizon-ctl", "-p", "horizon-server", "-p", "horizon-official", "-p", "horizon-relay",
-             "--bin", "horizon-client"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-world", "--example", "world_probe"],
+            ["cargo", "build", "--locked", "--profile", "fast", "--bin", "dusk-parity"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-game", "-p", "dusk-client-lib",
+             "-p", "dusk-ctl", "-p", "dusk-server", "-p", "dusk-official", "-p", "dusk-relay",
+             "--bin", "dusk-client"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-world", "--example", "world_probe"],
         ])
-        tests = [parity.test_selection(["cargo", "test", flag, "-p", "horizon-world", "--lib"])
+        tests = [parity.test_selection(["cargo", "test", flag, "-p", "dusk-world", "--lib"])
                  for flag in ("--release", "-r")]
-        tests.append(["--profile", "release", "-p", "horizon-world", "--lib"])
+        tests.append(["--profile", "release", "-p", "dusk-world", "--lib"])
         self.assertEqual(parity.prebuild_commands([], packages, tests), [
-            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "horizon-world", "--lib"]])
+            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "dusk-world", "--lib"]])
 
     def test_the_harnesses_fast_programs_share_one_prebuild_run(self):
-        # The game alone (most server harnesses), with horizon-ctl (lan_e2e), with the server (management_protocol)
+        # The game alone (most server harnesses), with dusk-ctl (lan_e2e), with the server (management_protocol)
         # and the official game with the relay (friends_integration).
-        programs = [["horizon-client"], ["horizon-client", "horizon-ctl"], ["horizon-client", "horizon-server"],
-                    ["horizon-official", "horizon-ctl", "horizon-relay"]]
+        programs = [["dusk-client"], ["dusk-client", "dusk-ctl"], ["dusk-client", "dusk-server"],
+                    ["dusk-official", "dusk-ctl", "dusk-relay"]]
         artifacts = [artifact for names in programs for artifact in parity.artifacts_of(fast_bins.command(*names))]
-        packages = {("bin", "horizon-client"): "horizon-game", ("bin", "horizon-ctl"): "horizon-client-lib",
-                    ("bin", "horizon-server"): "horizon-server", ("bin", "horizon-official"): "horizon-official",
-                    ("bin", "horizon-relay"): "horizon-relay"}
+        packages = {("bin", "dusk-client"): "dusk-game", ("bin", "dusk-ctl"): "dusk-client-lib",
+                    ("bin", "dusk-server"): "dusk-server", ("bin", "dusk-official"): "dusk-official",
+                    ("bin", "dusk-relay"): "dusk-relay"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-game", "-p", "horizon-client-lib",
-             "-p", "horizon-ctl", "-p", "horizon-server", "-p", "horizon-official", "-p", "horizon-relay",
-             "--bin", "horizon-client",
-             "--bin", "horizon-ctl", "--bin", "horizon-server", "--bin", "horizon-official", "--bin", "horizon-relay"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-game", "-p", "dusk-client-lib",
+             "-p", "dusk-ctl", "-p", "dusk-server", "-p", "dusk-official", "-p", "dusk-relay",
+             "--bin", "dusk-client",
+             "--bin", "dusk-ctl", "--bin", "dusk-server", "--bin", "dusk-official", "--bin", "dusk-relay"],
         ])
 
     def test_records_of_the_old_fast_selections_are_prebuilt_as_the_shared_one(self):
         # Harness records from before tools/fast_bins.py: calls 12, 13 (as --bins), 14 and 16 of the old prebuild.
-        old = [["bin", "horizon-client", "fast", ["-p", "horizon-game"], False],
-               ["bins", "", "fast", ["-p", "horizon-game", "-p", "horizon-client-lib"], False],
-               ["bin", "horizon-client", "fast", ["-p", "horizon-game", "-p", "horizon-server"], False],
-               ["bin", "horizon-server", "fast", ["-p", "horizon-game", "-p", "horizon-server"], False],
-               *[["bin", name, "fast", ["-p", "horizon-official", "-p", "horizon-client-lib", "-p", "horizon-relay"], False]
-                 for name in ("horizon-official", "horizon-ctl", "horizon-relay")]]
+        old = [["bin", "dusk-client", "fast", ["-p", "dusk-game"], False],
+               ["bins", "", "fast", ["-p", "dusk-game", "-p", "dusk-client-lib"], False],
+               ["bin", "dusk-client", "fast", ["-p", "dusk-game", "-p", "dusk-server"], False],
+               ["bin", "dusk-server", "fast", ["-p", "dusk-game", "-p", "dusk-server"], False],
+               *[["bin", name, "fast", ["-p", "dusk-official", "-p", "dusk-client-lib", "-p", "dusk-relay"], False]
+                 for name in ("dusk-official", "dusk-ctl", "dusk-relay")]]
         untouched = [
-            ["example", "client_probe", "fast", ["-p", "horizon-client-lib"], True],
-            ["bin", "horizon-client", "fast", ["-p", "horizon-game", "--features", "x"], False],
-            ["bin", "horizon-mod-dimension-game", "fast", ["-p", "horizon-game", "-p", "horizon-mod-dimension-game"], False],
+            ["example", "client_probe", "fast", ["-p", "dusk-client-lib"], True],
+            ["bin", "dusk-client", "fast", ["-p", "dusk-game", "--features", "x"], False],
+            ["bin", "dusk-mod-dimension-game", "fast", ["-p", "dusk-game", "-p", "dusk-mod-dimension-game"], False],
         ]
-        packages = {("bin", "horizon-client"): "horizon-game", ("bin", "horizon-ctl"): "horizon-client-lib",
-                    ("bin", "horizon-server"): "horizon-server", ("bin", "horizon-official"): "horizon-official",
-                    ("bin", "horizon-relay"): "horizon-relay", ("example", "client_probe"): "horizon-client-lib",
-                    ("bin", "horizon-mod-dimension-game"): "horizon-mod-dimension-game"}
-        new = parity.artifacts_of(fast_bins.command("horizon-client"))  # a harness's record made since
+        packages = {("bin", "dusk-client"): "dusk-game", ("bin", "dusk-ctl"): "dusk-client-lib",
+                    ("bin", "dusk-server"): "dusk-server", ("bin", "dusk-official"): "dusk-official",
+                    ("bin", "dusk-relay"): "dusk-relay", ("example", "client_probe"): "dusk-client-lib",
+                    ("bin", "dusk-mod-dimension-game"): "dusk-mod-dimension-game"}
+        new = parity.artifacts_of(fast_bins.command("dusk-client"))  # a harness's record made since
         self.assertEqual(parity.prebuild_commands([*old, *untouched, *new], packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-client-lib", "--example", "client_probe"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-game", "--features", "x",
-             "--bin", "horizon-client"],
-            fast_bins.command("horizon-client", "horizon-ctl", "horizon-server", "horizon-official", "horizon-relay"),
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-game", "-p", "horizon-mod-dimension-game",
-             "--bin", "horizon-mod-dimension-game"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-client-lib", "--example", "client_probe"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-game", "--features", "x",
+             "--bin", "dusk-client"],
+            fast_bins.command("dusk-client", "dusk-ctl", "dusk-server", "dusk-official", "dusk-relay"),
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-game", "-p", "dusk-mod-dimension-game",
+             "--bin", "dusk-mod-dimension-game"],
         ])
 
     def test_a_prebuild_cargo_run_says_where_its_time_went(self):
-        command = ["cargo", "build", "--locked", "--profile", "release", "-p", "horizon-world", "--features", "f",
+        command = ["cargo", "build", "--locked", "--profile", "release", "-p", "dusk-world", "--features", "f",
                    "--example", "a", "--example", "b", "--bins"]
         # As Cargo prints them with CARGO_TERM_COLOR=always: a bold, coloured status word, then a reset.
         lines = [(10.0, "\x1b[1m\x1b[36m    Blocking\x1b[0m waiting for file lock on package cache\n"),
                  (12.0, "\x1b[1m\x1b[36m    Blocking\x1b[0m waiting for file lock on build directory\n"),
                  (700.0, "\x1b[1m\x1b[92m   Compiling\x1b[0m serde v1.0.0\n"),
-                 (900.0, "\x1b[1m\x1b[32m   Compiling\x1b[0m horizon-world v0.1.0 (/w)\n"),
+                 (900.0, "\x1b[1m\x1b[32m   Compiling\x1b[0m dusk-world v0.1.0 (/w)\n"),
                  (1000.0, "\x1b[1m\x1b[92m    Finished\x1b[0m `release` profile [optimized] target(s) in 16m 40s\n")]
-        expected = ("release -p horizon-world --features f --bins 2 targets: 1001s, 2 crates compiled, "
+        expected = ("release -p dusk-world --features f --bins 2 targets: 1001s, 2 crates compiled, "
                     "about 2s waiting for the package cache lock (to cargo's next line), "
                     "about 688s waiting for the build directory lock (to cargo's next line)")
         self.assertEqual(parity.describe_cargo_build(command, lines, 0.0, 1001.0), expected)
@@ -933,7 +933,7 @@ class ParityRunnerTests(unittest.TestCase):
 
     def test_a_probe_binary_depends_only_on_the_probes_it_ran(self):
         commands = [["/t/release/examples/world_probe", "a_fixture", "/dir"],
-                    ["cargo", "run", "-p", "horizon-client", "--example", "client_probe", "--", "b_fixture"]]
+                    ["cargo", "run", "-p", "dusk-client", "--example", "client_probe", "--", "b_fixture"]]
         self.assertEqual(parity.probes_run(commands), {"a_fixture", "b_fixture"})
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
             probe = Path(temp, "crates/w/examples/probe")
@@ -962,24 +962,24 @@ class ParityRunnerTests(unittest.TestCase):
         ]), {"a_fixture", "b_fixture"})
 
     def test_records_of_the_shared_probe_name_build_their_crates_probe(self):
-        record = {"dependencies": ["crates/horizon-world/examples/probe/a_fixture.rs", "crates/horizon-world/src/lib.rs"],
-                  "artifacts": [["example", "probe", "release", ["-p", "horizon-client"], True],
+        record = {"dependencies": ["crates/dusk-world/examples/probe/a_fixture.rs", "crates/dusk-world/src/lib.rs"],
+                  "artifacts": [["example", "probe", "release", ["-p", "dusk-client"], True],
                                 ["example", "probe", "release"],  # no selection: the crate of its probe sources
-                                ["example", "probe", "release", ["-p", "horizon-core", "-p", "horizon-world"], True],
-                                ["bin", "horizon-world", "release", ["-p", "horizon-world"], False]]}
+                                ["example", "probe", "release", ["-p", "dusk-core", "-p", "dusk-world"], True],
+                                ["bin", "dusk-world", "release", ["-p", "dusk-world"], False]]}
         artifacts = parity.recorded_artifacts(record)
-        self.assertEqual(artifacts, [["example", "client_probe", "release", ["-p", "horizon-client"], True],
+        self.assertEqual(artifacts, [["example", "client_probe", "release", ["-p", "dusk-client"], True],
                                      ["example", "world_probe", "release"],
-                                     ["example", "world_probe", "release", ["-p", "horizon-core", "-p", "horizon-world"], True],
-                                     ["bin", "horizon-world", "release", ["-p", "horizon-world"], False]])
-        packages = {("example", "client_probe"): "horizon-client", ("example", "world_probe"): "horizon-world",
-                    ("bin", "horizon-world"): "horizon-world"}
+                                     ["example", "world_probe", "release", ["-p", "dusk-core", "-p", "dusk-world"], True],
+                                     ["bin", "dusk-world", "release", ["-p", "dusk-world"], False]])
+        packages = {("example", "client_probe"): "dusk-client", ("example", "world_probe"): "dusk-world",
+                    ("bin", "dusk-world"): "dusk-world"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-client", "--example", "client_probe"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-core", "-p", "horizon-world",
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-client", "--example", "client_probe"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-core", "-p", "dusk-world",
              "--example", "world_probe"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-world", "--bin", "horizon-world"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "horizon-world", "--example", "world_probe"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-world", "--bin", "dusk-world"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "dusk-world", "--example", "world_probe"],
         ])
         self.assertEqual(parity.recorded_artifacts({"artifacts": [["example", "probe", "release"]]}),
                          [["example", "probe", "release"]])  # no crate to tell: left to its harness
@@ -1082,9 +1082,9 @@ class ParityRunnerTests(unittest.TestCase):
         executor._log.assert_called_once()
 
     def test_a_hosts_excludes_are_skipped_when_it_runs_parity_itself(self):
-        config = {"hosts": {"playhorizon": {"exclude": {"remote_fireworks": "starved"}}, "macmini": {"exclude": {}}}}
+        config = {"hosts": {"playdusk": {"exclude": {"remote_fireworks": "starved"}}, "macmini": {"exclude": {}}}}
         with mock.patch.object(parity.sys, "platform", "linux"):
-            self.assertEqual(parity.platform_skips(config, "playhorizon"), {"remote_fireworks": "starved"})
+            self.assertEqual(parity.platform_skips(config, "playdusk"), {"remote_fireworks": "starved"})
             self.assertEqual(parity.platform_skips(config, "macmini"), {})
             self.assertEqual(parity.platform_skips(config, "elsewhere"), {})
 
@@ -1202,7 +1202,7 @@ class DependencyPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
             found = {"probe": Path(temp, "tools/test_probe_parity.py")}
             for path in ("crates/w/examples/probe.rs", "crates/w/src/bin/probe.rs",
-                         "mods/horizon/src/test/java/Oracle.java"):
+                         "mods/dusk/src/test/java/Oracle.java"):
                 with self.subTest(path=path), mock.patch.object(parity, "changed_files", return_value={path}):
                     records = {"probe": {"dependencies": [path.replace("/", "\\")]}}
                     self.assertEqual(parity.changed_harnesses(found, records, "main"), {"probe"})
@@ -1216,12 +1216,12 @@ class DependencyPathTests(unittest.TestCase):
                 mock.patch.object(parity, "STATE_DIR", Path(temp, "state")):
             root = Path(temp)
             files = {
-                "crates/horizon-world/Cargo.toml": '[package]\nname = "horizon-world"\n'
+                "crates/dusk-world/Cargo.toml": '[package]\nname = "dusk-world"\n'
                                                    '\n[[example]]\nname = "world_probe"\npath = "examples/probe.rs"\n',
-                "crates/horizon-world/src/lib.rs": "pub mod used;\npub mod unused;\n",
-                "crates/horizon-world/src/used.rs": "pub fn f() {}\n",
-                "crates/horizon-world/src/unused.rs": "pub fn f() {}\n",
-                "crates/horizon-world/examples/probe.rs": "fn main() { horizon_world::used::f(); }\n",
+                "crates/dusk-world/src/lib.rs": "pub mod used;\npub mod unused;\n",
+                "crates/dusk-world/src/used.rs": "pub fn f() {}\n",
+                "crates/dusk-world/src/unused.rs": "pub fn f() {}\n",
+                "crates/dusk-world/examples/probe.rs": "fn main() { dusk_world::used::f(); }\n",
             }
             for path, text in files.items():
                 target = root / path
@@ -1231,8 +1231,8 @@ class DependencyPathTests(unittest.TestCase):
             dependencies[1] += "#keep:used"
             record = {"dependencies": dependencies, "artifacts": [["example", "probe", "release"]]}
             found = {"probe": root / "tools/test_probe_parity.py"}
-            for path, expected in (("crates/horizon-world/src/used.rs", {"probe"}),
-                                   ("crates/horizon-world/src/unused.rs", set())):
+            for path, expected in (("crates/dusk-world/src/used.rs", {"probe"}),
+                                   ("crates/dusk-world/src/unused.rs", set())):
                 with self.subTest(path=path):
                     self.assertEqual(parity.affected_harnesses(found, {"probe": record}, {path}), expected)
             self.assertEqual(record["dependencies"], dependencies)
@@ -1590,7 +1590,7 @@ class OracleReuseTests(unittest.TestCase):
         self.assertEqual((second / "server.txt").read_text(), "cases")
 
     def test_jvm_options_from_the_environment_give_another_folder(self):
-        # They can change what an oracle writes (VanillaCollisionOracle's horizon.prepare.reuse), and the shim runs such
+        # They can change what an oracle writes (VanillaCollisionOracle's dusk.prepare.reuse), and the shim runs such
         # a call each time: it must not find the outputs of a call without them.
         from tools import oracle_folders
         self.assertEqual(oracle_folders.UNKEYED, UNKEYED_VARIABLES)
@@ -1599,7 +1599,7 @@ class OracleReuseTests(unittest.TestCase):
         (build / "inputs.txt").write_text("cases")
         plain = self.own_folder(build, [build / "inputs.txt"])
         (plain / "server.txt").write_text("cases")
-        with patched_environment({"JAVA_TOOL_OPTIONS": "-Dhorizon.prepare.reuse=true"}):
+        with patched_environment({"JAVA_TOOL_OPTIONS": "-Ddusk.prepare.reuse=true"}):
             reusing = self.own_folder(build, [build / "inputs.txt"])
         self.assertNotEqual(reusing, plain)
         self.assertEqual(sorted(path.name for path in reusing.iterdir()), ["inputs.txt"])
@@ -1823,7 +1823,7 @@ class OracleReuseTests(unittest.TestCase):
                                      GITHUB_RUN_ID="8", DUSK_HOME="/elsewhere", BASE_SHA="c0ffee", GH_TOKEN="t",
                                      XDG_SESSION_ID="3"), 1)
         self.assertEqual(self.reasons(), ["no-record", "hit"])
-        # The same file name with other content: Horizon writes DUSK_ORDER's file.
+        # The same file name with other content: Dusk writes DUSK_ORDER's file.
         order.write_text("1 1\n")
         self.assertEqual(self.oracle(DUSK_PHASE="full", DUSK_ORDER=str(order)), 2)
         self.assertEqual(self.oracle(DUSK_PHASE="terrain", DUSK_ORDER=str(order)), 3)
@@ -2534,7 +2534,7 @@ class KnownFlakyTests(unittest.TestCase):
 
 
 class SoloTests(unittest.TestCase):
-    """Harnesses driving game windows run alone on a small machine (playhorizon's 4-CPU runner)."""
+    """Harnesses driving game windows run alone on a small machine (playdusk's 4-CPU runner)."""
 
     def executor(self, running):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(parity, "STATE_DIR", Path(tmp)):
@@ -2566,16 +2566,16 @@ class SoloTests(unittest.TestCase):
 
 class ClashTests(unittest.TestCase):
     """On Windows, harnesses that build one program with different selections don't run at once."""
-    PACKAGES = {("bin", "horizon-client"): "horizon-client", ("bin", "horizon-ctl"): "horizon-client-lib",
-                ("example", "client_probe"): "horizon-client-lib"}
-    SERVER = ["bin", "horizon-client", "fast", ["-p", "horizon-client"], False]
-    BOTH = ["bins", "", "fast", ["-p", "horizon-client", "-p", "horizon-client-lib"], False]
-    PROBE = ["example", "client_probe", "dev", ["-p", "horizon-client-lib"], True]
+    PACKAGES = {("bin", "dusk-client"): "dusk-client", ("bin", "dusk-ctl"): "dusk-client-lib",
+                ("example", "client_probe"): "dusk-client-lib"}
+    SERVER = ["bin", "dusk-client", "fast", ["-p", "dusk-client"], False]
+    BOTH = ["bins", "", "fast", ["-p", "dusk-client", "-p", "dusk-client-lib"], False]
+    PROBE = ["example", "client_probe", "dev", ["-p", "dusk-client-lib"], True]
 
     def test_a_run_naming_every_bin_builds_those_of_its_packages(self):
         self.assertEqual(parity.executables([self.BOTH], self.PACKAGES), {
-            ("bin", "horizon-client", "fast"): (("-p", "horizon-client", "-p", "horizon-client-lib"), False),
-            ("bin", "horizon-ctl", "fast"): (("-p", "horizon-client", "-p", "horizon-client-lib"), False)})
+            ("bin", "dusk-client", "fast"): (("-p", "dusk-client", "-p", "dusk-client-lib"), False),
+            ("bin", "dusk-ctl", "fast"): (("-p", "dusk-client", "-p", "dusk-client-lib"), False)})
 
     def test_another_selection_of_a_running_harness_program_waits(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(parity, "STATE_DIR", Path(tmp)):
@@ -2584,7 +2584,7 @@ class ClashTests(unittest.TestCase):
             "server": [self.SERVER], "same": [self.SERVER, self.PROBE], "both": [self.BOTH], "probe": [self.PROBE],
             "python_only": []}.items()}
         local.running = {"server": {}}
-        self.assertFalse(local.accepts("both"))  # it would relink horizon-client.exe while "server" runs it
+        self.assertFalse(local.accepts("both"))  # it would relink dusk-client.exe while "server" runs it
         self.assertTrue(local.accepts("same"))  # Cargo finds it fresh
         self.assertTrue(local.accepts("probe"))
         self.assertTrue(local.accepts("python_only"))
@@ -2601,8 +2601,8 @@ if __name__ == "__main__":
 
 class WorkspaceManifestTests(unittest.TestCase):
     """A crate split's Cargo.toml and Cargo.lock changes don't select every harness; a dependency change still does."""
-    CLIENT = '[package]\nname = "horizon-client"\n\n[dependencies]\nserde = "1"\nwgpu = { version = "27", features = ["x"] }\n'
-    LOCK = ('version = 4\n\n[[package]]\nname = "horizon-client"\nversion = "0.1.0"\ndependencies = [\n "serde",\n]\n\n'
+    CLIENT = '[package]\nname = "dusk-client"\n\n[dependencies]\nserde = "1"\nwgpu = { version = "27", features = ["x"] }\n'
+    LOCK = ('version = 4\n\n[[package]]\nname = "dusk-client"\nversion = "0.1.0"\ndependencies = [\n "serde",\n]\n\n'
             '[[package]]\nname = "serde"\nversion = "1.0.1"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n')
 
     def verdict(self, base, head):
@@ -2617,22 +2617,22 @@ class WorkspaceManifestTests(unittest.TestCase):
             return parity.workspace_only_manifests(set(head) | set(base), "base")
 
     def test_a_crate_split_is_left_out(self):
-        command = '[package]\nname = "horizon-command"\n\n[dependencies]\nserde = "1"\nhorizon-core = { path = "../horizon-core" }\n'
-        client = self.CLIENT + 'horizon-command = { path = "../horizon-command" }\n'
-        lock = self.LOCK.replace('[[package]]\nname = "serde"', '[[package]]\nname = "horizon-command"\nversion = "0.1.0"\n\n'
+        command = '[package]\nname = "dusk-command"\n\n[dependencies]\nserde = "1"\ndusk-core = { path = "../dusk-core" }\n'
+        client = self.CLIENT + 'dusk-command = { path = "../dusk-command" }\n'
+        lock = self.LOCK.replace('[[package]]\nname = "serde"', '[[package]]\nname = "dusk-command"\nversion = "0.1.0"\n\n'
                                  '[[package]]\nname = "serde"')
-        base = {"Cargo.toml": '[workspace]\nmembers = ["crates/horizon-client"]\nresolver = "2"\n',
-                "crates/horizon-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
-        head = {"Cargo.toml": '[workspace]\nmembers = ["crates/horizon-client", "crates/horizon-command"]\nresolver = "2"\n',
-                "crates/horizon-client/Cargo.toml": client, "crates/horizon-command/Cargo.toml": command, "Cargo.lock": lock}
+        base = {"Cargo.toml": '[workspace]\nmembers = ["crates/dusk-client"]\nresolver = "2"\n',
+                "crates/dusk-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
+        head = {"Cargo.toml": '[workspace]\nmembers = ["crates/dusk-client", "crates/dusk-command"]\nresolver = "2"\n',
+                "crates/dusk-client/Cargo.toml": client, "crates/dusk-command/Cargo.toml": command, "Cargo.lock": lock}
         self.assertEqual(self.verdict(base, head), set(head))
 
     def test_a_dependency_change_still_counts(self):
-        base = {"crates/horizon-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
-        bumped = {"crates/horizon-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK.replace("1.0.1", "1.0.2")}
+        base = {"crates/dusk-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
+        bumped = {"crates/dusk-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK.replace("1.0.1", "1.0.2")}
         self.assertEqual(self.verdict(base, bumped), set())
-        feature = {"crates/horizon-client/Cargo.toml": self.CLIENT.replace('["x"]', '["x", "y"]')}
-        self.assertEqual(self.verdict({"crates/horizon-client/Cargo.toml": self.CLIENT}, feature), set())
+        feature = {"crates/dusk-client/Cargo.toml": self.CLIENT.replace('["x"]', '["x", "y"]')}
+        self.assertEqual(self.verdict({"crates/dusk-client/Cargo.toml": self.CLIENT}, feature), set())
         resolver = {"Cargo.toml": '[workspace]\nmembers = ["a"]\nresolver = "3"\n'}
         self.assertEqual(self.verdict({"Cargo.toml": '[workspace]\nmembers = ["a"]\nresolver = "2"\n'}, resolver), set())
 
@@ -2645,25 +2645,25 @@ class WorkspaceManifestTests(unittest.TestCase):
         self.assertEqual(self.verdict({path: git.format("rev1")}, {path: git.format("rev2")}), set())
 
     def test_a_feature_of_a_workspace_crate_counts_through_its_sources(self):
-        items = '[package]\nname = "horizon-items"\n\n[features]\ntest-support = []\n'
-        client = self.CLIENT + '\n[dev-dependencies]\nhorizon-items = { path = "../horizon-items", features = ["test-support"] }\n'
-        head = {"crates/horizon-items/Cargo.toml": items, "crates/horizon-client/Cargo.toml": client,
-                "crates/horizon-items/src/lib.rs": '#[cfg(feature = "test-support")]\npub fn for_tests() {}\n'}
-        base = {"crates/horizon-client/Cargo.toml": self.CLIENT}
+        items = '[package]\nname = "dusk-items"\n\n[features]\ntest-support = []\n'
+        client = self.CLIENT + '\n[dev-dependencies]\ndusk-items = { path = "../dusk-items", features = ["test-support"] }\n'
+        head = {"crates/dusk-items/Cargo.toml": items, "crates/dusk-client/Cargo.toml": client,
+                "crates/dusk-items/src/lib.rs": '#[cfg(feature = "test-support")]\npub fn for_tests() {}\n'}
+        base = {"crates/dusk-client/Cargo.toml": self.CLIENT}
         # The new crate's files are all changed, the code the feature gates with them.
-        self.assertEqual(self.verdict(base, head), {"crates/horizon-items/Cargo.toml", "crates/horizon-client/Cargo.toml"})
+        self.assertEqual(self.verdict(base, head), {"crates/dusk-items/Cargo.toml", "crates/dusk-client/Cargo.toml"})
         # Turning on a feature of a crate whose gated code didn't change selects as before.
-        world = '[package]\nname = "horizon-world"\n\n[features]\nextra = ["more"]\nmore = []\n'
+        world = '[package]\nname = "dusk-world"\n\n[features]\nextra = ["more"]\nmore = []\n'
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
-            Path(temp, "crates/horizon-world/src").mkdir(parents=True)
-            Path(temp, "crates/horizon-world/Cargo.toml").write_text(world)
-            Path(temp, "crates/horizon-world/src/lib.rs").write_text('#[cfg(feature = "more")]\nfn x() {}\n')
-            self.assertFalse(parity.feature_sources_changed("horizon-world", "extra", {"crates/horizon-client/Cargo.toml"}))
-            self.assertTrue(parity.feature_sources_changed("horizon-world", "extra", {"crates/horizon-world/src/lib.rs"}))
-            self.assertFalse(parity.feature_sources_changed("horizon-nothing", "extra", set()))
+            Path(temp, "crates/dusk-world/src").mkdir(parents=True)
+            Path(temp, "crates/dusk-world/Cargo.toml").write_text(world)
+            Path(temp, "crates/dusk-world/src/lib.rs").write_text('#[cfg(feature = "more")]\nfn x() {}\n')
+            self.assertFalse(parity.feature_sources_changed("dusk-world", "extra", {"crates/dusk-client/Cargo.toml"}))
+            self.assertTrue(parity.feature_sources_changed("dusk-world", "extra", {"crates/dusk-world/src/lib.rs"}))
+            self.assertFalse(parity.feature_sources_changed("dusk-nothing", "extra", set()))
         # A feature that reaches an external package counts.
-        optional = {"crates/horizon-client/Cargo.toml": self.CLIENT + '\n[features]\nfast = ["wgpu/x"]\n'}
-        self.assertEqual(self.verdict({"crates/horizon-client/Cargo.toml": self.CLIENT}, optional), set())
+        optional = {"crates/dusk-client/Cargo.toml": self.CLIENT + '\n[features]\nfast = ["wgpu/x"]\n'}
+        self.assertEqual(self.verdict({"crates/dusk-client/Cargo.toml": self.CLIENT}, optional), set())
 
     def test_external_feature_sources_are_not_discarded(self):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):

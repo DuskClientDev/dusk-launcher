@@ -15,7 +15,7 @@ from unittest import mock
 
 from tools import l10n_merge_guard
 
-LANG = "crates/horizon-client/assets/horizon/lang"
+LANG = "crates/dusk-client/assets/dusk/lang"
 REVIEW = "tools/lang_review/game"
 LLANG = "launcher/lang"
 LREVIEW = "tools/lang_review/launcher"
@@ -100,7 +100,7 @@ class GuardTests(unittest.TestCase):
         self.assertIn("en_us.json: not a language file or a review record", out)
 
     def test_any_other_file_holds_it_too(self):
-        self.write("crates/horizon-client/Cargo.toml", "[package]\nname = \"horizon-client\"\n")
+        self.write("crates/dusk-client/Cargo.toml", "[package]\nname = \"dusk-client\"\n")
         self.commit("a manifest rode along")
         code, out, _ = self.guard()
         self.assertEqual(code, 1)

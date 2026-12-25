@@ -11,18 +11,18 @@ ROOT = Path(__file__).resolve().parents[1]
 class BlockHighlightHookTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_cancel_filters_only_the_target_outline(self):
-        source = (ROOT / "crates/horizon-client/src/game.rs").read_text(encoding="utf-8")
+        source = (ROOT / "crates/dusk-client/src/game.rs").read_text(encoding="utf-8")
         call = source.index("self.native_block_highlight(")
         gate = source.index("let spectator_hit =")
         end = source.index(".map(|h| {", call)
         assignment = source.index("pack_inputs.selected_block =", end)
         selection = source.rindex("\n        if ", end, assignment)
         selection_end = source.index("\n        }", assignment) + len("\n        }")
-        hud = (ROOT / "crates/horizon-client/src/game/interface/hud_render.rs").read_text(encoding="utf-8")
+        hud = (ROOT / "crates/dusk-client/src/game/interface/hud_render.rs").read_text(encoding="utf-8")
         gate_helper = hud.index("pub(super) fn block_outline_drawn(")
         gate_helper_end = hud.index("\n}", gate_helper) + 2
         hand = (
-            ROOT / "crates/horizon-client/src/game/items/hand.rs"
+            ROOT / "crates/dusk-client/src/game/items/hand.rs"
         ).read_text(encoding="utf-8")
         predicate = hand.index("fn block_outline_allowed")
         self.assertLess(predicate, hand.index("fn block_is_empty_lectern", predicate))

@@ -177,13 +177,13 @@ class ArtifactTests(unittest.TestCase):
 class PublicationTests(unittest.TestCase):
     def test_private_paths_rejected(self):
         for path in [".local/minecraft/source.java", "decompiled/Foo.txt", "game.JAR", "capture.jfr", "source/Foo.java",
-                     "fixtures/26.3/horizon-data.bin"]:
+                     "fixtures/26.3/dusk-data.bin"]:
             self.assertTrue(check_public_tree.prohibited(path), path)
-        for path in ["tools/lab.py", "crates/horizon-core/src/lib.rs", "Cargo.lock", "docs/analysis.md",
-                     "mods/horizon/src/main/java/dev/horizonlab/HorizonLab.java",
-                     "mods/horizon-lab/src/main/java/dev/horizonlab/HorizonLab.java"]:
+        for path in ["tools/lab.py", "crates/dusk-core/src/lib.rs", "Cargo.lock", "docs/analysis.md",
+                     "mods/dusk/src/main/java/dev/dusklab/DuskLab.java",
+                     "mods/dusk-lab/src/main/java/dev/dusklab/DuskLab.java"]:
             self.assertFalse(check_public_tree.prohibited(path), path)
-        self.assertTrue(check_public_tree.prohibited("mods/horizon/src/main/java/net/minecraft/Client.java"))
+        self.assertTrue(check_public_tree.prohibited("mods/dusk/src/main/java/net/minecraft/Client.java"))
         for path in ["tools/JfrSummary.java", "tests/java/JfrFixture.java"]:
             self.assertFalse(check_public_tree.prohibited(path), path)
         for path in ["tools/Minecraft.java", "tests/java/Client.java", ".local/tools/JfrSummary.java"]:
@@ -212,7 +212,7 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(check().returncode, 0, check().stderr)
             for path, text in [("crates/a/src/items.rs", flattening), ("data/states.txt", states),
                                ("data/states.json", json.dumps(states.splitlines())),
-                               ("crates/horizon-world/src/datafix/block_state_data.txt", states + "# retired copy\n")]:
+                               ("crates/dusk-world/src/datafix/block_state_data.txt", states + "# retired copy\n")]:
                 with self.subTest(path=path):
                     commit(path, text)
                     result = check()
@@ -229,7 +229,7 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(history.returncode, 1)
             for path in ("crates/a/src/items.rs", "data/states.txt", "data/states.json"):
                 self.assertIn(path, history.stderr)
-            self.assertNotIn("crates/horizon-world/src/datafix/block_state_data.txt", history.stderr)
+            self.assertNotIn("crates/dusk-world/src/datafix/block_state_data.txt", history.stderr)
 
     def test_force_added_ignored_file_is_detected_in_index_and_history(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -404,7 +404,7 @@ class ScratchCleanupTests(unittest.TestCase):
         with mock.patch.object(lab.shutil, "rmtree", side_effect=PermissionError("locked")), \
                 mock.patch.object(lab.time, "sleep"), \
                 mock.patch("sys.stderr", new_callable=io.StringIO) as stderr:
-            with lab.temp_folder("horizon-test-") as path:
+            with lab.temp_folder("dusk-test-") as path:
                 pass
             self.assertIn(path, stderr.getvalue())
             self.assertIn("locked", stderr.getvalue())

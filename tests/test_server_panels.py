@@ -1,4 +1,4 @@
-"""The hosting panel setups for horizon-server (docs/hosting.md, "Hosting panels"), the Pterodactyl egg and the AMP
+"""The hosting panel setups for dusk-server (docs/hosting.md, "Hosting panels"), the Pterodactyl egg and the AMP
 template, name only things the server has: its DUSK_* variables, its start script, its ready line and the `port`
 key of server.toml."""
 import json
@@ -20,12 +20,12 @@ SERVER = ROOT / "packaging/server"
 EGG = SERVER / "pterodactyl-egg.json"
 START = SERVER / "panel-start.sh"
 AMP = SERVER / "amp"
-INIT_RS = (ROOT / "crates/horizon-server/src/init.rs").read_text(encoding="utf-8")
-CONFIG_RS = (ROOT / "crates/horizon-server-launch/src/config.rs").read_text(encoding="utf-8")
-DEDICATED_RS = (next(ROOT.glob('crates/horizon-client/src/game/*/dedicated/mod.rs'))).read_text(encoding="utf-8")
+INIT_RS = (ROOT / "crates/dusk-server/src/init.rs").read_text(encoding="utf-8")
+CONFIG_RS = (ROOT / "crates/dusk-server-launch/src/config.rs").read_text(encoding="utf-8")
+DEDICATED_RS = (next(ROOT.glob('crates/dusk-client/src/game/*/dedicated/mod.rs'))).read_text(encoding="utf-8")
 # The leave lines are logged by the shared leave path (native_hooks/player_leave.rs).
-LAN_RS = (ROOT / "crates/horizon-client/src/game/network/lan/mod.rs").read_text(encoding="utf-8") + (
-    ROOT / "crates/horizon-client/src/game/native_hooks/player_leave.rs"
+LAN_RS = (ROOT / "crates/dusk-client/src/game/network/lan/mod.rs").read_text(encoding="utf-8") + (
+    ROOT / "crates/dusk-client/src/game/native_hooks/player_leave.rs"
 ).read_text(encoding="utf-8")
 
 # Read at install only, so init.rs does not know them.
@@ -91,7 +91,7 @@ class EggTests(unittest.TestCase):
         script = self.egg["scripts"]["installation"]["script"]
         embedded = script.split("<<'START'\n", 1)[1].split("\nSTART\n", 1)[0] + "\n"
         self.assertEqual(embedded, START.read_text(encoding="utf-8"))
-        self.assertIn("horizon-start.sh", self.egg["startup"])
+        self.assertIn("dusk-start.sh", self.egg["startup"])
 
     def test_the_ready_line_is_the_one_the_game_logs(self):
         done = json.loads(self.egg["config"]["startup"])["done"]
@@ -161,7 +161,7 @@ class EggTests(unittest.TestCase):
                 self.assertIn("packaging/server/install.sh", asked, good)  # it got as far as fetching the installer
 
     def test_the_install_script_installs_what_install_sh_installs(self):
-        """The release install.sh puts in `<dir>/current` becomes ./horizon, without the installer's game-files link,
+        """The release install.sh puts in `<dir>/current` becomes ./dusk, without the installer's game-files link,
         and the version asked for reaches install.sh."""
         bash = workflow_bash()
         if not bash:
@@ -171,29 +171,29 @@ class EggTests(unittest.TestCase):
             # The installer it fetches: lays a release out as install.sh does, named by the --version it was given.
             (tmp / "served.sh").write_text(
                 '#!/bin/sh\nwhile [ $# -gt 0 ]; do case "$1" in --version) v=$2 ;; --dir) d=$2 ;; esac; shift 2; done\n'
-                'mkdir -p "$d/releases/$v/.local" "$d/game-files"\nln -s "$d/game-files" "$d/releases/$v/.local/horizon-client"\n'
-                'printf "#!/bin/sh\\necho %s\\n" "$v" > "$d/releases/$v/horizon-server"\nchmod +x "$d/releases/$v/horizon-server"\n'
+                'mkdir -p "$d/releases/$v/.local" "$d/game-files"\nln -s "$d/game-files" "$d/releases/$v/.local/dusk-client"\n'
+                'printf "#!/bin/sh\\necho %s\\n" "$v" > "$d/releases/$v/dusk-server"\nchmod +x "$d/releases/$v/dusk-server"\n'
                 'ln -s "$d/releases/$v" "$d/current"\n',
                 newline="\n",
             )
             curl = ('#!/bin/sh\nwhile [ $# -gt 1 ]; do [ "$1" = -o ] && out=$2; shift; done\n'
                     'cp "$SERVED" "$out"\n')
             server = tmp / "srv"
-            (server / "horizon").mkdir(parents=True)
-            (server / "horizon" / "stale").write_text("old program")
+            (server / "dusk").mkdir(parents=True)
+            (server / "dusk" / "stale").write_text("old program")
             (server / "server.toml").write_text("port = 1\n")
             done = self.run_install(bash, tmp, curl, DUSK_VERSION="nightly-2026-12-06-89abcde")
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-            command = [str(server / "horizon" / "horizon-server")]
+            command = [str(server / "dusk" / "dusk-server")]
             if os.name == "nt":
                 # Windows cannot launch the installed #!/bin/sh fixture directly.
                 command.insert(0, bash)
             program = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(program.stdout.strip(), "nightly-2026-12-06-89abcde")
-            self.assertFalse((server / "horizon" / ".local").exists())
-            self.assertFalse((server / "horizon" / "stale").exists())
+            self.assertFalse((server / "dusk" / ".local").exists())
+            self.assertFalse((server / "dusk" / "stale").exists())
             self.assertEqual((server / "server.toml").read_text(), "port = 1\n")
-            self.assertTrue((server / "horizon-start.sh").is_file())
+            self.assertTrue((server / "dusk-start.sh").is_file())
 
     def test_the_install_script_falls_back_to_a_second_host_for_the_installer(self):
         """When dl.duskclientdev.github.io/dusk-launcher can't serve install.sh, the egg fetches it from GitHub and still installs."""
@@ -220,7 +220,7 @@ class EggTests(unittest.TestCase):
             self.assertEqual(len(asked), 2, asked)
             self.assertTrue(asked[0].startswith("https://dl.duskclientdev.github.io/dusk-launcher/"), asked)
             self.assertTrue(asked[1].startswith("https://raw.githubusercontent.com/"), asked)
-            self.assertTrue((tmp / "srv" / "horizon").is_dir())
+            self.assertTrue((tmp / "srv" / "dusk").is_dir())
 
 
 def read_kvp(path):
@@ -236,15 +236,15 @@ def read_kvp(path):
 class AmpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.kvp = read_kvp(AMP / "horizon.kvp")
-        cls.config = json.loads((AMP / "horizonconfig.json").read_text(encoding="utf-8"))
-        cls.updates = json.loads((AMP / "horizonupdates.json").read_text(encoding="utf-8"))
-        cls.ports = json.loads((AMP / "horizonports.json").read_text(encoding="utf-8"))
+        cls.kvp = read_kvp(AMP / "dusk.kvp")
+        cls.config = json.loads((AMP / "duskconfig.json").read_text(encoding="utf-8"))
+        cls.updates = json.loads((AMP / "duskupdates.json").read_text(encoding="utf-8"))
+        cls.ports = json.loads((AMP / "duskports.json").read_text(encoding="utf-8"))
         cls.egg = json.loads(EGG.read_text(encoding="utf-8"))
 
     def test_every_file_the_template_names_is_there(self):
         kvp = self.kvp
-        self.assertEqual(kvp["Meta.ConfigRoot"], "horizon.kvp")
+        self.assertEqual(kvp["Meta.ConfigRoot"], "dusk.kvp")
         for key in ("Meta.ConfigManifest", "Meta.MetaConfigManifest"):
             self.assertTrue((AMP / kvp[key]).is_file(), kvp[key])
         for key in ("App.Ports", "App.UpdateSources"):
@@ -285,9 +285,9 @@ class AmpTests(unittest.TestCase):
         run = next(u for u in self.updates if u["UpdateSource"] == "Executable")
         self.assertIn(script, run["UpdateSourceArgs"])
         self.assertIn("DUSK_INSTALL_DIR='{{$FullBaseDir}}'", run["UpdateSourceArgs"])
-        # The install script writes horizon-start.sh (panel-start.sh) beside the program; AMP runs it.
-        self.assertIn('cat > "$DIR/horizon-start.sh"', created["UpdateSourceData"])
-        self.assertTrue(self.kvp["App.CommandLineArgs"].endswith("horizon-start.sh"))
+        # The install script writes dusk-start.sh (panel-start.sh) beside the program; AMP runs it.
+        self.assertIn('cat > "$DIR/dusk-start.sh"', created["UpdateSourceData"])
+        self.assertTrue(self.kvp["App.CommandLineArgs"].endswith("dusk-start.sh"))
         self.assertEqual(self.kvp["App.ExitString"], "stop")
 
     def test_the_console_patterns_match_what_the_server_logs(self):

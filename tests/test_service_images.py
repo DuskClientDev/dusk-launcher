@@ -3,13 +3,13 @@
 Each service is its own workspace with its own Cargo.lock. When one of its crates gains a path dependency on
 another crate of the repository, the image must copy that crate too, and the host must rebuild when it changes
 (`deploy.json` watchPatterns): otherwise the next deploy fails (`no matching package named ...`) while the old
-deployment keeps running, and nobody sees it (2026-11-09: both services failed after horizon-addresses and
-horizon-release-sign joined them). A vendored `[patch.crates-io]` under `third_party/` counts the same way: the
+deployment keeps running, and nobody sees it (2026-11-09: both services failed after dusk-addresses and
+dusk-release-sign joined them). A vendored `[patch.crates-io]` under `third_party/` counts the same way: the
 image must copy it and the host watch it.
 
-A build script can read more than its own crate. horizon-mod-vocab's runs the mod API generator
-(horizon-mod-api-gen), which reads the game's hook sources and the crate each hook target names, so an image whose
-lockfile has horizon-mod-vocab copies every crate (`COPY crates crates`) and rebuilds when any of them changes (arismoko/horizon#3474).
+A build script can read more than its own crate. dusk-mod-vocab's runs the mod API generator
+(dusk-mod-api-gen), which reads the game's hook sources and the crate each hook target names, so an image whose
+lockfile has dusk-mod-vocab copies every crate (`COPY crates crates`) and rebuilds when any of them changes (arismoko/dusk#3474).
 """
 
 import json
@@ -19,10 +19,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVICES = ["horizon-telemetry-server", "horizon-mod-registry"]
+SERVICES = ["dusk-telemetry-server", "dusk-mod-registry"]
 # The crate whose build script runs the mod API generator, and the generator's sources.
-VOCAB = "horizon-mod-vocab"
-GENERATOR = ROOT / "crates" / "horizon-mod-api-gen" / "src"
+VOCAB = "dusk-mod-vocab"
+GENERATOR = ROOT / "crates" / "dusk-mod-api-gen" / "src"
 
 
 def all_crates() -> set[str]:
@@ -125,7 +125,7 @@ class ServiceImageTests(unittest.TestCase):
         # The generator also reads the crate each hook target names, known only when it runs: no list of crates is
         # complete, so the image copies them all and the host watches them all.
         named, dynamic = generator_reads()
-        self.assertIn("horizon-client", named)
+        self.assertIn("dusk-client", named)
         self.assertTrue(dynamic, "the generator no longer reads crates named at run time: a list of crates may do")
         for service in SERVICES:
             crate = ROOT / "crates" / service
@@ -165,14 +165,14 @@ class ServiceImageTests(unittest.TestCase):
     def test_the_checks_read_real_dockerfile_lines(self):
         # A COPY of a crate is recognised, a COPY of anything else is not, and a lockfile's registry packages
         # are not path packages.
-        sample = ROOT / "crates" / "horizon-mod-registry" / "Dockerfile"
-        self.assertIn("horizon-mod-registry", copied_crates(sample))
+        sample = ROOT / "crates" / "dusk-mod-registry" / "Dockerfile"
+        self.assertIn("dusk-mod-registry", copied_crates(sample))
         self.assertNotIn("Cargo.toml", copied_crates(sample))
-        self.assertNotIn("serde", path_packages(ROOT / "crates" / "horizon-mod-registry" / "Cargo.lock"))
+        self.assertNotIn("serde", path_packages(ROOT / "crates" / "dusk-mod-registry" / "Cargo.lock"))
         # A Dockerfile that names its crates one by one copies only those.
-        telemetry = ROOT / "crates" / "horizon-telemetry-server" / "Dockerfile"
+        telemetry = ROOT / "crates" / "dusk-telemetry-server" / "Dockerfile"
         self.assertFalse(copies_every_crate(telemetry))
-        self.assertNotIn("horizon-client", copied_crates(telemetry))
+        self.assertNotIn("dusk-client", copied_crates(telemetry))
 
 
 if __name__ == "__main__":

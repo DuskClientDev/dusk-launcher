@@ -17,14 +17,14 @@ KNOWN_FAILING = {
     "datafix": "#18133: runner's .local resolves into shared-local, so every shard refuses its default root",
     "dragon_render": "#18133: dragon tests exit 101; Rust log not in the artifact",
     "portal_cooldown": "#18133: cooldown test fails; Rust log not in the artifact",
-    "run_coordinate_feedback": "#25417: after the nether scene, Horizon answers 'That position is not loaded' for the forceloaded overworld chunk 0 0 where vanilla finds the test instance block",
-    "save_roundtrip": "#18133: level.dat gains fml and horizon keys",
+    "run_coordinate_feedback": "#25417: after the nether scene, Dusk answers 'That position is not loaded' for the forceloaded overworld chunk 0 0 where vanilla finds the test instance block",
+    "save_roundtrip": "#18133: level.dat gains fml and dusk keys",
     "seed_sync": "#18133: summoned armor stand gets a different UUID",
 }
 KNOWN_FLAKY = {
     "world_reopen": "counted 4 minecarts instead of 3 once on a loaded Mac mini runner, then passed at the same head (10-26)",
     "lunge_motion": "a loaded Mac mini runner: the server catches up with two ticks for one of the jump's moves (Alice falls a tick of gravity more, -0.3015 vs -0.2277; the harness now names it), and vanilla's own run once sent an extra motion while sprinting; the same trees pass alone (#5656, 11-01)",
-    "server_wool_vibration": "real-time dedicated servers: walk-stone missed Horizon's active sensor in 29 of 35 parity-main tries from 11-19 (#18133). Suspected cause: the phase was read 1 to 3 ticks before the sensor's 30 active ticks ended (hosted, 11-20: active 10-39 on vanilla and 12-41 on Horizon, read at 38-39). The hosted reads landed inside both windows, so the failure did not reproduce there. The walks are stepped a tick at a time since, compared tick by tick (the same on both servers); the other cases still run in real time. Off the list once parity-main passes it with no retry",
+    "server_wool_vibration": "real-time dedicated servers: walk-stone missed Dusk's active sensor in 29 of 35 parity-main tries from 11-19 (#18133). Suspected cause: the phase was read 1 to 3 ticks before the sensor's 30 active ticks ended (hosted, 11-20: active 10-39 on vanilla and 12-41 on Dusk, read at 38-39). The hosted reads landed inside both windows, so the failure did not reproduce there. The walks are stepped a tick at a time since, compared tick by tick (the same on both servers); the other cases still run in real time. Off the list once parity-main passes it with no retry",
 }
 DELIBERATE_FIELDS = {
     "next_weather_age": "absolute game time (CopperGolem.nextWeatheringTick)",
@@ -135,13 +135,13 @@ class ScorerTests(unittest.TestCase):
                  "predicate": "set_alike", "reason": "absolute game time (Villager.maybeDecayGossip)",
                  "contributing": "internal order"}
         unlike = differences.score_observations(
-            [{"field": "LastGossipDecay", "passed": False, "vanilla": "6612L", "horizon": "1294L"}], [field])[0]
+            [{"field": "LastGossipDecay", "passed": False, "vanilla": "6612L", "dusk": "1294L"}], [field])[0]
         self.assertEqual((unlike["failed"], unlike["stale"]), (1, False))  # excused: both set
         real = differences.score_observations(
-            [{"field": "LastGossipDecay", "passed": False, "vanilla": "6612L", "horizon": "0L"}], [field])[0]
+            [{"field": "LastGossipDecay", "passed": False, "vanilla": "6612L", "dusk": "0L"}], [field])[0]
         self.assertEqual((real["failed"], real["stale"]), (0, False))  # a real divergence, not excused
         equal = differences.score_observations(
-            [{"field": "LastGossipDecay", "passed": True, "vanilla": "5L", "horizon": "5L"}], [field])[0]
+            [{"field": "LastGossipDecay", "passed": True, "vanilla": "5L", "dusk": "5L"}], [field])[0]
         self.assertTrue(equal["stale"])  # excused case passes -> stale
 
     def test_quarantine_entries_score_like_the_other_excusing_kinds(self):

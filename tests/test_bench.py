@@ -136,7 +136,7 @@ class ServerAskTests(unittest.TestCase):
 
 class TableTests(unittest.TestCase):
     def test_table_marks_missing_numbers(self):
-        run = {'server': 'horizon', 'bots': 5, 'tps': 20.0, 'mspt': {'average': 3.0, 'p99': 9.0},
+        run = {'server': 'dusk', 'bots': 5, 'tps': 20.0, 'mspt': {'average': 3.0, 'p99': 9.0},
                'bytes_per_player_second': None, 'join_ms': {'p50': 80, 'worst': 120}}
         text = bench.table([run, {'server': 'pumpkin', 'error': 'no start\nmore'}])
         self.assertIn('| TPS | 20.0 |', text)
@@ -151,7 +151,7 @@ class TableTests(unittest.TestCase):
         self.assertIn('| MSPT average | unsupported |', bench.table([pumpkin]))
 
         with self.assertRaises(ValueError):
-            bench.summarize('horizon', args(), [], [], [], (100, 1300), 60.0, {}, 1.0, 60.0)
+            bench.summarize('dusk', args(), [], [], [], (100, 1300), 60.0, {}, 1.0, 60.0)
 
 
 if __name__ == '__main__':

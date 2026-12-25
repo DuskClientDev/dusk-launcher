@@ -22,8 +22,8 @@ ENTRY = "MQE_test"
 APP_BOT_ID = 14673881
 ENQUEUED = "2026-11-23T12:00:00Z"
 REVIEWER, AUTHOR, OTHER = ns.Actor("duzzl", 301), ns.Actor("dev", 302), ns.Actor("kacpherek", 101)
-GUARDED = ns.guarded_patterns("/.github/ @horizon-rust/council\n/launcher/src/backend.rs @horizon-rust/council\n")
-LIST = mc.read_grants("301 duzzl until 2026-12-20 /crates/horizon-client/ /tools/test_*_parity.py\n")
+GUARDED = ns.guarded_patterns("/.github/ @dusk-rust/council\n/launcher/src/backend.rs @dusk-rust/council\n")
+LIST = mc.read_grants("301 duzzl until 2026-12-20 /crates/dusk-client/ /tools/test_*_parity.py\n")
 
 
 def approval(by=REVIEWER, state="APPROVED", commit=HEAD):
@@ -44,7 +44,7 @@ def pull(**changes):
 
 
 class Fake:
-    def __init__(self, pr=None, files=(("crates/horizon-client/src/game.rs", None),), verify=("success",), past=(),
+    def __init__(self, pr=None, files=(("crates/dusk-client/src/game.rs", None),), verify=("success",), past=(),
                  queue_error=None, later=None, applied=None):
         self.pr = pull() if pr is None else pr
         self.later = later  # the pull request as a second read finds it; None: unchanged
@@ -101,9 +101,9 @@ class ParseTests(unittest.TestCase):
 
 class ListTests(unittest.TestCase):
     def test_a_line_names_account_day_and_folders(self):
-        grants = mc.read_grants("# trial\n301 duzzl until 2026-12-20 /crates/horizon-world/ /docs/  # added by x\n")
+        grants = mc.read_grants("# trial\n301 duzzl until 2026-12-20 /crates/dusk-world/ /docs/  # added by x\n")
         self.assertEqual([(g.id, g.login, g.until.isoformat(), g.paths) for g in grants.lines],
-                         [(301, "duzzl", "2026-12-20", ("/crates/horizon-world/", "/docs/"))])
+                         [(301, "duzzl", "2026-12-20", ("/crates/dusk-world/", "/docs/"))])
         self.assertFalse(grants.paused)
         self.assertEqual(grants.skipped, [])
 
@@ -155,11 +155,11 @@ class WhoTests(unittest.TestCase):
         self.assertEqual(api.reads, 2)
 
     def test_a_second_live_grant_does_not_keep_the_expired_folders(self):
-        grants = mc.read_grants("301 duzzl until 2026-12-20 /crates/horizon-client/\n"
-                                "301 duzzl until 2026-12-21 /crates/horizon-world/\n")
+        grants = mc.read_grants("301 duzzl until 2026-12-20 /crates/dusk-client/\n"
+                                "301 duzzl until 2026-12-21 /crates/dusk-world/\n")
         last_day = datetime(2026, 12, 20, 23, 59, tzinfo=timezone.utc)
-        api = Fake(files=[("crates/horizon-world/src/nbt.rs", None)],
-                   applied=[("crates/horizon-client/src/game.rs", None)])
+        api = Fake(files=[("crates/dusk-world/src/nbt.rs", None)],
+                   applied=[("crates/dusk-client/src/game.rs", None)])
         self.refused("outside the folders", api=api, grants=grants,
                      now=last_day, later=last_day + timedelta(minutes=1))
 
@@ -169,18 +169,18 @@ class WhoTests(unittest.TestCase):
         self.assertEqual(api.compared, [])
 
     def test_a_day_more_than_a_month_away_grants_nothing_yet(self):
-        far = mc.read_grants("301 duzzl until 2027-06-01 /crates/horizon-client/\n")
+        far = mc.read_grants("301 duzzl until 2027-06-01 /crates/dusk-client/\n")
         self.refused("more than 31 days", grants=far)
         self.assertEqual(len(do(grants=far, now=datetime(2027, 5, 1, tzinfo=timezone.utc))[1].queued), 1)
 
     def test_a_new_line_extends_an_ended_one(self):
-        both = mc.read_grants("301 duzzl until 2026-10-01 /docs/\n301 duzzl until 2026-12-20 /crates/horizon-client/\n")
+        both = mc.read_grants("301 duzzl until 2026-10-01 /docs/\n301 duzzl until 2026-12-20 /crates/dusk-client/\n")
         self.assertEqual(len(do(grants=both)[1].queued), 1)
         # The ended line's folders ended with it.
         self.refused("outside the folders", grants=both, api=Fake(files=[("docs/x.md", None)]))
 
     def test_paused_stops_every_reviewer(self):
-        self.refused("paused", grants=mc.read_grants("301 duzzl until 2026-12-20 /crates/horizon-client/\npaused\n"))
+        self.refused("paused", grants=mc.read_grants("301 duzzl until 2026-12-20 /crates/dusk-client/\npaused\n"))
 
     def test_without_the_apps_token_nothing_is_queued(self):
         self.refused("isn't switched on", switched_on=False)
@@ -300,24 +300,24 @@ class FilesTests(unittest.TestCase):
         self.assertEqual(api.queued, [])
 
     def test_every_file_is_in_the_reviewers_folders(self):
-        inside = [("crates/horizon-client/src/game/mobs/wither.rs", None), ("tools/test_mob_ai_parity.py", None)]
+        inside = [("crates/dusk-client/src/game/mobs/wither.rs", None), ("tools/test_mob_ai_parity.py", None)]
         api = do(Fake(pull(changed_files=2), files=inside))[1]
         self.assertEqual(len(api.queued), 1)
         # Read between the two commits the queue takes, not from the branch, which can move meanwhile.
         self.assertEqual(api.compared, [(BASE, HEAD), (BASE, MERGE)])
-        self.refused("`crates/horizon-world/src/nbt.rs`, outside the folders",
-                     inside + [("crates/horizon-world/src/nbt.rs", None)])
-        self.refused("outside the folders", [("crates/horizon-client-render/src/gfx.rs", None)])
+        self.refused("`crates/dusk-world/src/nbt.rs`, outside the folders",
+                     inside + [("crates/dusk-world/src/nbt.rs", None)])
+        self.refused("outside the folders", [("crates/dusk-client-render/src/gfx.rs", None)])
         self.refused("outside the folders", [("tools/parity.py", None)])
 
     def test_a_folder_or_file_pattern_covers_no_more_than_it_names(self):
-        paths = ["/crates/horizon-client/", "/tools/test_*_parity.py", "/docs/a.md", "/crates/horizon-w*/"]
-        for path in ("crates/horizon-client/src/x.rs", "tools/test_mob_ai_parity.py", "docs/a.md",
-                     "crates/horizon-world/src/nbt.rs"):
+        paths = ["/crates/dusk-client/", "/tools/test_*_parity.py", "/docs/a.md", "/crates/dusk-w*/"]
+        for path in ("crates/dusk-client/src/x.rs", "tools/test_mob_ai_parity.py", "docs/a.md",
+                     "crates/dusk-world/src/nbt.rs"):
             self.assertTrue(mc.covers(path, paths), path)
-        for path in ("crates/horizon-client-render/src/x.rs", "crates/horizon-client", "Crates/horizon-client/x.rs",
+        for path in ("crates/dusk-client-render/src/x.rs", "crates/dusk-client", "Crates/dusk-client/x.rs",
                      "tools/test_a_parity.py/evil.py", "tools/test_a/b_parity.py", "docs/a.md/x", "docs/a.mdx",
-                     "tools/ci/test_x_parity.py", "x/crates/horizon-client/y.rs"):
+                     "tools/ci/test_x_parity.py", "x/crates/dusk-client/y.rs"):
             self.assertFalse(mc.covers(path, paths), path)
 
     def test_a_files_name_cannot_write_into_the_answer(self):
@@ -327,12 +327,12 @@ class FilesTests(unittest.TestCase):
 
     def test_a_file_moved_out_of_another_folder_counts_there_too(self):
         self.refused("`launcher/src/main.rs`, outside the folders",
-                     [("crates/horizon-client/src/moved.rs", "launcher/src/main.rs")])
+                     [("crates/dusk-client/src/moved.rs", "launcher/src/main.rs")])
 
     def test_main_renaming_a_file_out_of_scope_holds_the_applied_diff(self):
-        api = Fake(files=[("crates/horizon-client/src/lan/conn.rs", None)],
-                   applied=[("crates/horizon-world/src/lan/conn.rs", None)])
-        with self.assertRaisesRegex(mc.Refused, "`crates/horizon-world/src/lan/conn.rs`, outside the folders"):
+        api = Fake(files=[("crates/dusk-client/src/lan/conn.rs", None)],
+                   applied=[("crates/dusk-world/src/lan/conn.rs", None)])
+        with self.assertRaisesRegex(mc.Refused, "`crates/dusk-world/src/lan/conn.rs`, outside the folders"):
             do(api)
         self.assertEqual(api.queued, [])
 
@@ -352,13 +352,13 @@ class FilesTests(unittest.TestCase):
                      grants=everything)
 
     def test_a_list_github_cut_short_is_refused(self):
-        self.refused("didn't list every file", [("crates/horizon-client/src/game.rs", None)], count=2)
-        self.refused("didn't list every file", [("crates/horizon-client/src/game.rs", None)] * mc.MAX_FILES)
+        self.refused("didn't list every file", [("crates/dusk-client/src/game.rs", None)], count=2)
+        self.refused("didn't list every file", [("crates/dusk-client/src/game.rs", None)] * mc.MAX_FILES)
         self.refused("didn't list every file", [], count=0)
 
 
 class MergeGroupTests(unittest.TestCase):
-    INSIDE = Path("crates/horizon-client/src/game/blocks/block.rs")
+    INSIDE = Path("crates/dusk-client/src/game/blocks/block.rs")
     OUTSIDE = Path("unowned/block.rs")
 
     def setUp(self):
@@ -367,8 +367,8 @@ class MergeGroupTests(unittest.TestCase):
         mc.git("config", "user.name", "Fixture")
         mc.git("config", "user.email", "fixture@example.invalid")
         mc.git("config", "commit.gpgSign", "false")
-        self.write(mc.GRANTS, "301 duzzl until 2026-12-20 /crates/horizon-client/src/game/blocks/\n")
-        self.write(ns.CODEOWNERS, "/.github/ @horizon-rust/council\n")
+        self.write(mc.GRANTS, "301 duzzl until 2026-12-20 /crates/dusk-client/src/game/blocks/\n")
+        self.write(ns.CODEOWNERS, "/.github/ @dusk-rust/council\n")
         self.write(self.INSIDE, "contents\n")
         self.base = self.commit()
         self.api = mock.Mock()
@@ -448,7 +448,7 @@ class MergeGroupTests(unittest.TestCase):
             self.check(self.entry(self.commit()))
 
     def test_expired_grant_fails_the_group_subcommand(self):
-        self.write(mc.GRANTS, "301 duzzl until 2026-11-22 /crates/horizon-client/src/game/blocks/\n")
+        self.write(mc.GRANTS, "301 duzzl until 2026-11-22 /crates/dusk-client/src/game/blocks/\n")
         self.base = self.commit()
         self.write(self.INSIDE, "updated\n")
         head = self.commit()

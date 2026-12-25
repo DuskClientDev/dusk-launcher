@@ -1,9 +1,9 @@
 """Which jobs may run on our own runners (docs/ci-runners.md).
 
-- horizon-light (playhorizon's and other small runners, which refuse a fork's pull request): main's own scripts only.
-- horizon-checks (isolated runners; an approved fork's pull request ending in 0 runs there too): no secret and
+- dusk-light (playdusk's and other small runners, which refuse a fork's pull request): main's own scripts only.
+- dusk-checks (isolated runners; an approved fork's pull request ending in 0 runs there too): no secret and
   no token that writes.
-- Neither takes a job that holds a secret or whose token can push, publish or start workflows: playhorizon is a
+- Neither takes a job that holds a secret or whose token can push, publish or start workflows: playdusk is a
   partner's server, and a checks runner keeps what a fork's job left behind.
 """
 import hashlib
@@ -25,8 +25,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
-LIGHT = ("horizon-light", "playhorizon-light", "playhorizon-ci")
-CHECKS = ("horizon-checks",)
+LIGHT = ("dusk-light", "playdusk-light", "playdusk-ci")
+CHECKS = ("dusk-checks",)
 FORK_GUARD = "github.event.pull_request.head.repo.full_name == github.repository"
 # verify-scope decides on a small runner which of the launcher and Rust parts start; it goes where they go.
 VERIFY_PARTS = ("verify-scope", "verify-tree", "verify-lint", "verify-server", "verify-launcher", "verify-test",
@@ -65,7 +65,7 @@ def gnu_date() -> bool:
 
 # verify's parts: our checks runners only with SELF_HOSTED_CI=all, Blacksmith's otherwise.
 ONLY_WITH_ALL = re.compile(r"^\$\{\{ vars\.SELF_HOSTED_CI == 'all' && fromJSON\('\[\"self-hosted\", \"linux\", "
-                           r"\"horizon-checks\"\]'\) \|\| 'blacksmith-\d+vcpu-ubuntu-2404' \}\}$")
+                           r"\"dusk-checks\"\]'\) \|\| 'blacksmith-\d+vcpu-ubuntu-2404' \}\}$")
 TRUSTED_WRITES = re.compile(r"^\s*(contents|actions|packages|id-token|deployments|attestations): write", re.M)
 # actions: write can start workflows too; cancel-on-close needs it to cancel runs and runs no checkout at all.
 CANCELS_RUNS = {"cancel-on-close.yml cancel"}
@@ -188,7 +188,7 @@ class OwnRunnerTests(unittest.TestCase):
         self.assertIn("if: always()", ci["verify"])
 
     def test_automatic_pr_parity_queues_only_with_a_game_runner(self):
-        # No repository runner advertises horizon-game now (#21695): an automatic parity job (a harness change, no
+        # No repository runner advertises dusk-game now (#21695): an automatic parity job (a harness change, no
         # label) would wait a day for one and fail. It queues only with SELF_HOSTED_PARITY=true; a run-parity or
         # frame-identity label (parity-scope's explicit) still queues it on purpose.
         ci = dict(jobs((WORKFLOWS / "ci.yml").read_text()))
@@ -253,16 +253,16 @@ class OwnRunnerTests(unittest.TestCase):
 
         # Deliberate labels -> explicit=true even without harness changes or SELF_HOSTED_PARITY.
         for label in ("run-parity", "frame-identity"):
-            out, log = run_scope("crates/horizon-core/src/lib.rs", labels=label)
+            out, log = run_scope("crates/dusk-core/src/lib.rs", labels=label)
             self.assertEqual(out, {"run": "true", "explicit": "true"}, label)
             self.assertNotIn("Automatic parity is off", log, label)
 
         # Unrelated change, no label -> run=false, explicit=false.
-        out, _ = run_scope("crates/horizon-core/src/lib.rs")
+        out, _ = run_scope("crates/dusk-core/src/lib.rs")
         self.assertEqual(out, {"run": "false", "explicit": "false"})
 
     def test_forks_reach_only_the_checks_runners(self):
-        # An approved fork's pull request ending in 0 runs on horizon-checks like this repository's own (GitHub's
+        # An approved fork's pull request ending in 0 runs on dusk-checks like this repository's own (GitHub's
         # 20-job pool is not the only place it may wait). Never the light runners: every light job that a pull request
         # can start carries the fork guard (test_light_runners_take_main_code_only), and ci.yml's two runs-on
         # expressions (the other workflows keep their own guards) no longer test the head repository.
@@ -280,7 +280,7 @@ class OwnRunnerTests(unittest.TestCase):
         self.assertIn('echo "DUSK_RUNNER_POOL=checks"', script)
         # Only inside the branch of the runner that has the rust toolchain (the checks runner), never the light ones.
         env = script.split('echo "DUSK_RUNNER_POOL=checks"')[0].rsplit("if [", 1)[1]
-        self.assertTrue(env.startswith(' "$label" = playhorizon-ci'), env)
+        self.assertTrue(env.startswith(' "$label" = playdusk-ci'), env)
 
     def test_the_light_runners_refuse_forks_themselves(self):
         script = (ROOT / "tools/ci/checks-runners.sh").read_text()
@@ -1026,10 +1026,10 @@ class VerifyGateTests(unittest.TestCase):
         self.assertEqual(cache["with"], {"shared-key": "${{ matrix.cache-key }}",
                                          "save-if": "${{ github.ref == 'refs/heads/main' }}"})
         self.assertEqual(test["if"], "${{ matrix.leg == 'mod-wasm' }}")
-        self.assertEqual(test["run"], "cargo test --locked --target x86_64-pc-windows-msvc -p horizon-mod-wasm --lib module_cache")
+        self.assertEqual(test["run"], "cargo test --locked --target x86_64-pc-windows-msvc -p dusk-mod-wasm --lib module_cache")
         self.assertEqual(store_test["if"], "${{ matrix.leg == 'chunk-store' }}")
         self.assertEqual(store_test["env"]["CARGO_PROFILE_TEST_OPT_LEVEL"], "2")
-        self.assertEqual(store_test["run"], "cargo test --locked --target x86_64-pc-windows-msvc -p horizon-chunk-store --features test-support")
+        self.assertEqual(store_test["run"], "cargo test --locked --target x86_64-pc-windows-msvc -p dusk-chunk-store --features test-support")
 
     def test_verify_requires_the_windows_cache_result_only_on_selected_pull_requests(self):
         for event in ("push", "merge_group", "workflow_dispatch"):
@@ -1271,7 +1271,7 @@ class TryRunTests(unittest.TestCase):
         self.assertIn("github.event_name == 'pull_request'", report[0])
         # The job runs only where verify-scope's answer let it start: no step asks again.
         self.assertNotIn("steps.rust", report[0])
-        self.assertIn("cargo build --locked --quiet -p horizon-stage --bin horizon-stage\n", report[0])
+        self.assertIn("cargo build --locked --quiet -p dusk-stage --bin dusk-stage\n", report[0])
         self.assertIn("DUSK_STAGE_TOOL=", report[0])
         self.assertIn("EVENT: ${{ github.event_name }}\n", report[0])
         self.assertNotIn("continue-on-error", report[0])
@@ -1330,8 +1330,8 @@ class NativeClippyTests(unittest.TestCase):
                     "platform-specific crates")
         command = shlex.split(lint)
         packages = {command[i + 1] for i, arg in enumerate(command) if arg == "-p"}
-        self.assertEqual(packages, {"horizon-client", "horizon-threads", "horizon-perf-format",
-                                    "horizon-perf-share", "horizon-server"})
+        self.assertEqual(packages, {"dusk-client", "dusk-threads", "dusk-perf-format",
+                                    "dusk-perf-share", "dusk-server"})
         for flag in ("--all-targets", "--locked", "--no-default-features"):
             self.assertIn(flag, command)
         self.assertEqual(command[-3:], ["--", "-D", "warnings"])

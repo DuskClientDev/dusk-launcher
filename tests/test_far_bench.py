@@ -53,7 +53,7 @@ class FarBenchWindowTests(unittest.TestCase):
                     patch.object(bench.time, 'time', side_effect=lambda: clock[0]), \
                     patch.object(bench.time, 'sleep', side_effect=delay):
                 result = bench.run(directory, 'test', 8, 'together', 32, None, directory,
-                                   out, False, 'horizon-bots', 90)
+                                   out, False, 'dusk-bots', 90)
         self.assertEqual(result['server_cpu_seconds'], 9.0)
         self.assertEqual(result['far_cpu_seconds'], 4.0)
         self.assertEqual(result['measured_seconds'], 9.0)
@@ -132,14 +132,14 @@ class FarDiskTests(unittest.TestCase):
     def test_what_a_server_keeps_of_far_terrain_is_counted_per_folder(self):
         with tempfile.TemporaryDirectory() as directory:
             world = Path(directory)
-            bake = world / 'dimensions' / 'minecraft' / 'overworld' / 'horizon_lod'
+            bake = world / 'dimensions' / 'minecraft' / 'overworld' / 'dusk_lod'
             bake.mkdir(parents=True)
             (bake / 'a.bin').write_bytes(b'x' * 100)
             (bake / 'b.bin').write_bytes(b'y' * 20)
             (world / 'region').mkdir()
             (world / 'region' / 'r.0.0.mca').write_bytes(b'z' * 5000)
             got = bench.disk_use(world)
-        self.assertEqual(got, {'dimensions/minecraft/overworld/horizon_lod': {'bytes': 120, 'files': 2}})
+        self.assertEqual(got, {'dimensions/minecraft/overworld/dusk_lod': {'bytes': 120, 'files': 2}})
 
 
 class FarRestartsTests(unittest.TestCase):
@@ -151,13 +151,13 @@ class FarRestartsTests(unittest.TestCase):
             with patch.object(bench, 'server', side_effect=RuntimeError('no server')):
                 with self.assertRaisesRegex(RuntimeError, 'no server'):
                     bench.restarts(None, 'test', 1, 'together', 32, None, base / 'scratch', out, False,
-                                   'horizon-bots', 90)
+                                   'dusk-bots', 90)
 
     def test_kept_folders_of_each_dimension_stay_apart(self):
         def server(binary, folder, out, name, extra):
             (out / f'{name}.log').write_text('')
             for dimension in ('overworld', 'the_nether'):
-                kept = folder / 'world' / 'dimensions' / 'minecraft' / dimension / 'horizon_lod'
+                kept = folder / 'world' / 'dimensions' / 'minecraft' / dimension / 'dusk_lod'
                 kept.mkdir(parents=True, exist_ok=True)
                 (kept / 'which.txt').write_text(dimension)
             return SimpleNamespace(stop=lambda: None), 25565
@@ -170,9 +170,9 @@ class FarRestartsTests(unittest.TestCase):
                     patch.object(bench, 'ask', return_value={}), \
                     patch.object(bench, 'disk_use', return_value={}):
                 bench.restarts(None, 'test', 1, 'together', 32, None, base / 'scratch', out, False,
-                               'horizon-bots', 90, keep=True)
+                               'dusk-bots', 90, keep=True)
             kept = {p.name: (p / 'which.txt').read_text()
-                    for p in out.glob('*-cold-*horizon_lod') if p.is_dir()}
+                    for p in out.glob('*-cold-*dusk_lod') if p.is_dir()}
         self.assertTrue(kept)
         self.assertEqual(sorted(kept.values()), ['overworld', 'the_nether'])
         self.assertEqual(len(kept), 2)
@@ -184,7 +184,7 @@ class FarRestartsTests(unittest.TestCase):
         def server(binary, folder, out, name, extra):
             (out / f'{name}.log').write_text('')
             if name.endswith('-cold'):
-                seen['cold_had_samples'] = any((folder / 'world').rglob('horizon_lod'))
+                seen['cold_had_samples'] = any((folder / 'world').rglob('dusk_lod'))
             return SimpleNamespace(stop=lambda: None), 25565
 
         def ask(*args, **kwargs):
@@ -197,7 +197,7 @@ class FarRestartsTests(unittest.TestCase):
             out = base / 'out'
             out.mkdir()
             world = base / 'template-world'
-            kept = world / 'dimensions' / 'minecraft' / 'overworld' / 'horizon_lod'
+            kept = world / 'dimensions' / 'minecraft' / 'overworld' / 'dusk_lod'
             kept.mkdir(parents=True)
             (kept / 'a.bin').write_bytes(b'x')
             link = (1250000.0, 50.0)
@@ -205,7 +205,7 @@ class FarRestartsTests(unittest.TestCase):
                     patch.object(bench, 'ask', side_effect=ask), \
                     patch.object(bench, 'disk_use', return_value={}):
                 bench.restarts(None, 'test', 1, 'together', 32, world, base / 'scratch', out, False,
-                               'horizon-bots', 90, link=link)
+                               'dusk-bots', 90, link=link)
             # The source world keeps its samples; only the scratch copy's were removed.
             self.assertTrue((kept / 'a.bin').exists())
         self.assertFalse(seen['cold_had_samples'])
@@ -215,7 +215,7 @@ class FarRestartsTests(unittest.TestCase):
 
 class FarServerTests(unittest.TestCase):
     def test_a_property_given_both_ways_merges_instead_of_refusing_to_start(self):
-        # `--prop horizon-lod-distance=128` puts the key in EXTRA_PROPERTIES as well as in the
+        # `--prop dusk-lod-distance=128` puts the key in EXTRA_PROPERTIES as well as in the
         # `extra` every run passes: merging must not raise on the duplicate.
         class Started:
             def wait_for(self, done, timeout):
@@ -229,11 +229,11 @@ class FarServerTests(unittest.TestCase):
             folder = base / 'server'
             folder.mkdir()
             with patch.object(bench, 'Server', server_class), \
-                    patch.object(bench, 'EXTRA_PROPERTIES', {'horizon-lod-distance': '128'}):
-                _, port = bench.server(Path('bin'), folder, base, 'test', {'horizon-lod-distance': '256'})
+                    patch.object(bench, 'EXTRA_PROPERTIES', {'dusk-lod-distance': '128'}):
+                _, port = bench.server(Path('bin'), folder, base, 'test', {'dusk-lod-distance': '256'})
             props = dict(line.split('=', 1) for line in (folder / 'server.properties').read_text().splitlines())
         # EXTRA_PROPERTIES wins over the run's own, and the allocated port is written either way.
-        self.assertEqual(props['horizon-lod-distance'], '128')
+        self.assertEqual(props['dusk-lod-distance'], '128')
         self.assertEqual(int(props['server-port']), port)
 
 
@@ -280,7 +280,7 @@ class FarFollowTests(unittest.TestCase):
                     patch.object(bench.time, 'time', side_effect=lambda: clock[0]), \
                     patch.object(bench.time, 'sleep', side_effect=lambda s: clock.__setitem__(0, clock[0] + s)):
                 result = bench.follow(directory, 'test', 'tp', 1, 32, None, directory, out,
-                                      'horizon-bots', 90, 10, 100, '1.0',
+                                      'dusk-bots', 90, 10, 100, '1.0',
                                       ['--far-inflight', '1'], (1250000.0, 50.0))
         command = launched['command']
         # The bots go through the link to the server, with the bot arguments asked for.

@@ -17,7 +17,7 @@ class PrepareExportersTests(unittest.TestCase):
             for i, folder in enumerate(folders):
                 folder.mkdir()
                 (folder / 'stable.nbt').write_bytes(b'unchanged')
-                (folder / 'horizon-resources.json').write_text('{"schema":7}')
+                (folder / 'dusk-resources.json').write_text('{"schema":7}')
                 (folder / 'block-behaviours.json').write_text(json.dumps({
                     'fields': {'shape': f'<Block$$Lambda/0x{i:08x}>', 'solid': True}}))
                 (folder / 'creative-inventory.json').write_text(json.dumps({
@@ -28,7 +28,7 @@ class PrepareExportersTests(unittest.TestCase):
                     ('stable.nbt', b'changed'),
                     ('block-behaviours.json', b'{"fields":{"shape":"<Block$$Lambda/0x1234>","solid":false}}'),
                     ('creative-inventory.json', b'{"tabs":[{},{"tags":[["a","b"]],"items":["dirt"]}]}'),
-                    ('horizon-resources.json', b'{"schema":8}'),
+                    ('dusk-resources.json', b'{"schema":8}'),
                 ]:
                     for folder in folders[2:]:
                         path = folder / name

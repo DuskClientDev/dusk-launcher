@@ -311,12 +311,12 @@ class ReleaseTrainTests(unittest.TestCase):
                                      "tag=launcher@0.2.0\nversion=0.2.0\nrelease=true\nhead=head\n")
 
     def test_player_facing_paths(self):
-        exporters = {"mods/horizon/src/test/java/dev/horizonlab/parity/VanillaMobDataExporter.java"}
+        exporters = {"mods/dusk/src/test/java/dev/dusklab/parity/VanillaMobDataExporter.java"}
         self.assertTrue(train.player_facing("crates/dusk-client/src/game.rs", "game"))
         self.assertTrue(train.player_facing("Cargo.lock", "game"))
         self.assertTrue(train.player_facing("xtask/src/main.rs", "game"))
         self.assertTrue(train.player_facing(next(iter(exporters)), "game", exporters))
-        self.assertFalse(train.player_facing("mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFoodOracle.java", "game", exporters))
+        self.assertFalse(train.player_facing("mods/dusk/src/test/java/dev/dusklab/parity/VanillaFoodOracle.java", "game", exporters))
         self.assertFalse(train.player_facing("crates/dusk-world/examples/probe.rs", "game"))
         self.assertFalse(train.player_facing("crates/dusk-client/README.md", "game"))
         self.assertFalse(train.player_facing("tools/test_food_parity.py", "game"))
@@ -329,7 +329,7 @@ class ReleaseTrainTests(unittest.TestCase):
         self.assertFalse(train.player_facing("crates/dusk-mod-api-gen/dispatch-tests/src/fixtures/api/DragonPhase.rs", "game"))
         self.assertTrue(train.player_facing("crates/dusk-mod-api-gen/src/build.rs", "launcher"))
 
-    def test_the_exporters_are_those_horizon_prepare_names(self):
+    def test_the_exporters_are_those_dusk_prepare_names(self):
         found = train.exporters()
         self.assertIn(train.EXPORTERS + "VanillaMobDataExporter.java", found)
         self.assertTrue(all(path.endswith(".java") for path in found))

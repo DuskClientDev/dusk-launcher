@@ -8,8 +8,8 @@ import unittest
 from test_world_input_capture import method
 
 ROOT = Path(__file__).resolve().parents[1]
-LEVEL = ROOT / "crates/horizon-world/src/level"
-CLIENT = ROOT / "crates/horizon-client/src"
+LEVEL = ROOT / "crates/dusk-world/src/level"
+CLIENT = ROOT / "crates/dusk-client/src"
 
 
 def between(source, start, end):
@@ -51,7 +51,7 @@ struct Blocks { templated: Vec<BlockStateId> }
 impl Blocks { fn has_flag(&self, s: BlockStateId, _f: u32) -> bool { self.templated.contains(&s) } }
 #[derive(Default)] struct Entities(std::collections::HashMap<(i32, i32, i32), BlockEntity>);
 impl std::ops::Deref for Entities { type Target = std::collections::HashMap<(i32, i32, i32), BlockEntity>; fn deref(&self) -> &Self::Target { &self.0 } }
-// BlockEntities::mods_near has its own test in horizon-client-render; here every mod entity is near.
+// BlockEntities::mods_near has its own test in dusk-client-render; here every mod entity is near.
 impl Entities {
     fn stateful_entity(&self, state: u32) -> bool { state == 2 }
     fn has_mods(&self) -> bool { self.0.values().any(|e| matches!(e, BlockEntity::Mod(_))) }

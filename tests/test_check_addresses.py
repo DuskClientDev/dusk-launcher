@@ -19,10 +19,10 @@ def strings(source):
 
 
 CONFIG = {
-    "homes": ["crates/horizon-addresses/src/lib.rs"],
+    "homes": ["crates/dusk-addresses/src/lib.rs"],
     "vanilla": {"textures.minecraft.net": "skins"},
     "not_addresses": {"ddns.net": "a suffix"},
-    "allowed": ["crates/horizon-telemetry/src/lib.rs telemetry.duskclientdev.github.io/dusk-launcher"],
+    "allowed": ["crates/dusk-telemetry/src/lib.rs telemetry.duskclientdev.github.io/dusk-launcher"],
 }
 
 
@@ -73,14 +73,14 @@ class CheckTests(unittest.TestCase):
         return check_addresses.check(CONFIG, set(found), base)
 
     def test_home_vanilla_not_addresses_and_allowed_pass(self):
-        found = [("crates/horizon-addresses/src/lib.rs", "cosmetics.duskclientdev.github.io/dusk-launcher"),
-                 ("crates/horizon-client-render/src/skins.rs", "textures.minecraft.net"),
-                 ("crates/horizon-friends/src/portmap.rs", "ddns.net"),
-                 ("crates/horizon-telemetry/src/lib.rs", "telemetry.duskclientdev.github.io/dusk-launcher")]
+        found = [("crates/dusk-addresses/src/lib.rs", "cosmetics.duskclientdev.github.io/dusk-launcher"),
+                 ("crates/dusk-client-render/src/skins.rs", "textures.minecraft.net"),
+                 ("crates/dusk-friends/src/portmap.rs", "ddns.net"),
+                 ("crates/dusk-telemetry/src/lib.rs", "telemetry.duskclientdev.github.io/dusk-launcher")]
         self.assertEqual(self.run_check(found), ([], []))
 
     def test_a_new_address_outside_the_home_fails_and_names_the_doc(self):
-        problems, _ = self.run_check([("crates/horizon-client/src/net.rs", "relay.duskclientdev.github.io/dusk-launcher")])
+        problems, _ = self.run_check([("crates/dusk-client/src/net.rs", "relay.duskclientdev.github.io/dusk-launcher")])
         self.assertIn("relay.duskclientdev.github.io/dusk-launcher", problems[0])
         self.assertIn("docs/layers.md#built-in-addresses", problems[0])
 
@@ -96,9 +96,9 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(any("grew from 1 to 2" in p for p in problems))
 
     def test_an_entry_may_move_with_its_code(self):
-        moved = {"allowed": ["crates/horizon-telemetry/src/upload.rs telemetry.duskclientdev.github.io/dusk-launcher"]}
+        moved = {"allowed": ["crates/dusk-telemetry/src/upload.rs telemetry.duskclientdev.github.io/dusk-launcher"]}
         config = dict(CONFIG, allowed=moved["allowed"])
-        found = {("crates/horizon-telemetry/src/upload.rs", "telemetry.duskclientdev.github.io/dusk-launcher")}
+        found = {("crates/dusk-telemetry/src/upload.rs", "telemetry.duskclientdev.github.io/dusk-launcher")}
         self.assertEqual(check_addresses.check(config, found, {"allowed": CONFIG["allowed"]}), ([], []))
 
 
@@ -231,7 +231,7 @@ class BaseConfigTests(unittest.TestCase):
                 (root / "tools" / "addresses.json").write_text(json.dumps({"allowed": list(entries)}))
 
             run("init", "-q", "-b", "main")
-            allow("crates/horizon-telemetry/src/lib.rs telemetry.duskclientdev.github.io/dusk-launcher")
+            allow("crates/dusk-telemetry/src/lib.rs telemetry.duskclientdev.github.io/dusk-launcher")
             run("add", ".")
             run("commit", "-q", "-m", "base")
             run("checkout", "-q", "-b", "work")
@@ -241,7 +241,7 @@ class BaseConfigTests(unittest.TestCase):
             run("commit", "-q", "-am", "main drops the entry")
             run("checkout", "-q", "work")
             with mock.patch.object(check_addresses, "ROOT", root):
-                self.assertEqual(check_addresses.base_config("main"), {"allowed": ["crates/horizon-telemetry/src/lib.rs telemetry.duskclientdev.github.io/dusk-launcher"]})
+                self.assertEqual(check_addresses.base_config("main"), {"allowed": ["crates/dusk-telemetry/src/lib.rs telemetry.duskclientdev.github.io/dusk-launcher"]})
 
 
 if __name__ == "__main__":

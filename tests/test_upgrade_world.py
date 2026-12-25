@@ -26,13 +26,13 @@ class UpgradeWorldTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source, dest = root / 'source', root / 'dest'
-            store = source / 'dimensions/test/custom/nested/chunks.horizon'
+            store = source / 'dimensions/test/custom/nested/chunks.dusk'
             store.mkdir(parents=True)
             (store / 'commit.sec').touch()
             (source / 'level.dat').touch()
             with patch.object(sys, 'argv', ['upgrade_world.py', str(source), str(dest)]), \
                     patch.object(upgrade_world.subprocess, 'Popen') as vanilla:
-                with self.assertRaisesRegex(SystemExit, 'uses native Horizon chunk storage'):
+                with self.assertRaisesRegex(SystemExit, 'uses native Dusk chunk storage'):
                     upgrade_world.main()
             vanilla.assert_not_called()
             self.assertFalse(dest.exists())
@@ -41,16 +41,16 @@ class UpgradeWorldTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             dimension = root / 'dimensions/test/custom'
-            (dimension / 'chunks.horizon/region').mkdir(parents=True)
-            (root / 'dimensions/test/nested/chunks.horizon/leaf/region').mkdir(parents=True)
-            (dimension / 'chunks.horizon.backup/chunks.horizon').mkdir(parents=True)
-            (dimension / '.chunk-convert-staging-test/chunks.horizon').mkdir(parents=True)
+            (dimension / 'chunks.dusk/region').mkdir(parents=True)
+            (root / 'dimensions/test/nested/chunks.dusk/leaf/region').mkdir(parents=True)
+            (dimension / 'chunks.dusk.backup/chunks.dusk').mkdir(parents=True)
+            (dimension / '.chunk-convert-staging-test/chunks.dusk').mkdir(parents=True)
             self.assertFalse(upgrade_world.uses_native_storage(root))
 
     def test_native_dimension_under_backup_like_namespace_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            store = root / 'dimensions/chunks.horizon.backup/custom/chunks.horizon'
+            store = root / 'dimensions/chunks.dusk.backup/custom/chunks.dusk'
             store.mkdir(parents=True)
             (store / 'r.0.0.sr').touch()
             self.assertTrue(upgrade_world.uses_native_storage(root))
@@ -59,7 +59,7 @@ class UpgradeWorldTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'dimensions/test/a/region').mkdir(parents=True)
-            empty = root / 'dimensions/test/a/chunks.horizon'
+            empty = root / 'dimensions/test/a/chunks.dusk'
             empty.mkdir()
             self.assertFalse(upgrade_world.uses_native_storage(root))
             (empty / 'commit.sec').touch()

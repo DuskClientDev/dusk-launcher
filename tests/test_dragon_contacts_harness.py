@@ -18,7 +18,7 @@ class RustTimeLimitTests(unittest.TestCase):
 
         def run(command, **kwargs):
             calls.append((command, kwargs.get("timeout")))
-            if "dev.horizonlab.parity.VanillaCommandExecOracle" in command:
+            if "dev.dusklab.parity.VanillaCommandExecOracle" in command:
                 Path(command[-2]).write_text(json.dumps(cases))
             elif command[:2] == ["cargo", "test"] and "--no-run" not in command:
                 Path(kwargs["env"]["DUSK_DRAGON_CONTACT_OUTPUT"]).write_text(json.dumps(cases))
@@ -33,8 +33,8 @@ class RustTimeLimitTests(unittest.TestCase):
             harness.main()
         cargo = [(command, timeout) for command, timeout in calls if command[:2] == ["cargo", "test"]]
         self.assertEqual(cargo, [
-            (["cargo", "test", "--locked", "-p", "horizon-client-lib", "--lib", "--no-run"], None),
-            (["cargo", "test", "--locked", "-p", "horizon-client-lib", "--lib", "mobs::dragon_contacts::", "--",
+            (["cargo", "test", "--locked", "-p", "dusk-client-lib", "--lib", "--no-run"], None),
+            (["cargo", "test", "--locked", "-p", "dusk-client-lib", "--lib", "mobs::dragon_contacts::", "--",
               "--include-ignored"], 240)])
         # Everything else keeps its 240 s.
         self.assertEqual({timeout for command, timeout in calls if command[:2] != ["cargo", "test"]}, {240})

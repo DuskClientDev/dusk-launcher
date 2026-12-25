@@ -2,7 +2,7 @@
 
 The game logs into DUSK_HOME and falls back to the player's own game folder when it is unset, so every
 spawn goes through lab.game_env, which sets fresh scratch folders. This test fails for a script in tools/
-that starts the game (or horizon-ctl, the launcher or the dedicated server) without it."""
+that starts the game (or dusk-ctl, the launcher or the dedicated server) without it."""
 
 import ast
 import os
@@ -18,8 +18,8 @@ TOOLS = Path(lab.ROOT) / "tools"
 
 # Strings that mean "this script starts the game": a binary a harness runs, or the audio switch every game run sets.
 SPAWN_MARKERS = {
-    "DUSK_NO_AUDIO", "horizon-ctl", "horizon-ctl.exe", "horizon-server", "horizon-server.exe",
-    "horizon-client.exe", "release/horizon-client", "fast/horizon-client", "debug/horizon-client",
+    "DUSK_NO_AUDIO", "dusk-ctl", "dusk-ctl.exe", "dusk-server", "dusk-server.exe",
+    "dusk-client.exe", "release/dusk-client", "fast/dusk-client", "debug/dusk-client",
 }
 
 # Scripts that mention those strings without starting a game themselves, and why.
@@ -139,14 +139,14 @@ class SpawnerDetectorTests(unittest.TestCase):
             # Exercise the real file scanner, not mocked detector results. Each
             # suite includes setUpClass and must see the latest file contents.
             cases = (
-                ("lab.game_env(); run('horizon-ctl')", set()),
-                ("run('horizon-ctl')", {"test_every_script_that_starts_the_game_uses_game_env"}),
+                ("lab.game_env(); run('dusk-ctl')", set()),
+                ("run('dusk-ctl')", {"test_every_script_that_starts_the_game_uses_game_env"}),
                 ("lab.game_env(); env['DUSK_NO_AUDIO'] = '1'",
                  {"test_nobody_sets_the_audio_switch_by_hand"}),
-                ("lab.game_env(); run('horizon-ctl')", set()),
+                ("lab.game_env(); run('dusk-ctl')", set()),
             )
             # An exempt file still stays exempt, including in subdirectories.
-            (script.parent / "lab.py").write_text("run('horizon-ctl')", encoding="utf-8")
+            (script.parent / "lab.py").write_text("run('dusk-ctl')", encoding="utf-8")
             with mock.patch(__name__ + ".TOOLS", tools):
                 for source, expected in cases:
                     script.write_text(source, encoding="utf-8")

@@ -117,10 +117,10 @@ class DivergenceTest(unittest.TestCase):
         return {'from': legacy(scrambled(42)), 'to': legacy(to_state, gaussian), 'steps': steps}
 
     def test_reseeded_segment_names_state_divergence_not_gaussian(self):
-        # reseeded (steps unknown), horizon in a different reachable state: a state divergence
+        # reseeded (steps unknown), dusk in a different reachable state: a state divergence
         seg = self.segment(advance(scrambled(42), 5), None)
         text = rng_tape.divergence(seg, legacy(advance(scrambled(42), 3)), 100)
-        self.assertIn('horizon state after 3 primitive steps differs from the taped end state', text)
+        self.assertIn('dusk state after 3 primitive steps differs from the taped end state', text)
         self.assertIn('reseeded', text)
         self.assertIn('draw index 103', text)
         self.assertNotIn('cached gaussian differs', text)
@@ -134,11 +134,11 @@ class DivergenceTest(unittest.TestCase):
 
 
 class CheckTest(unittest.TestCase):
-    def tape_and_dump(self, horizon_rows):
+    def tape_and_dump(self, dusk_rows):
         folder = Path(tempfile.mkdtemp())
         tape_path = folder / 'tape.jsonl'
         rng_tape.write_tape(rng_tape.derive(self.write(vanilla_rows()), 10, 100), tape_path)
-        return tape_path, self.write(horizon_rows)
+        return tape_path, self.write(dusk_rows)
 
     def test_matching_dump_checks_clean(self):
         tape_path, dump = self.tape_and_dump(vanilla_rows())
@@ -157,7 +157,7 @@ class CheckTest(unittest.TestCase):
         self.assertFalse(clean)
         self.assertIn(f'source=entity:{PIG}', first)
         self.assertIn('tick=1', first)
-        # cumulative before tick 1 is 0 (tick 0 is the initial state); the tape has 1 step, horizon drew 2
+        # cumulative before tick 1 is 0 (tick 0 is the initial state); the tape has 1 step, dusk drew 2
         self.assertIn('first divergent draw index 1', first)
         self.assertEqual(counts[0], 2)
 
@@ -169,30 +169,30 @@ class CheckTest(unittest.TestCase):
             row(11, scrambled(43), advance(scrambled(7), 1)),
             row(12, advance(scrambled(43), 1), advance(scrambled(7), 3)),
         ]
-        horizon = copy.deepcopy(vanilla)
-        horizon[2]['level_random'] = None
+        dusk = copy.deepcopy(vanilla)
+        dusk[2]['level_random'] = None
         folder = Path(tempfile.mkdtemp())
         tape_path = folder / 'tape.jsonl'
         rng_tape.write_tape(rng_tape.derive(self.write(vanilla), 10, 100), tape_path)
-        clean, first, counts = rng_tape.check_tape(tape_path, self.write(horizon), 10)
+        clean, first, counts = rng_tape.check_tape(tape_path, self.write(dusk), 10)
         self.assertFalse(clean)
         self.assertIsNone(first)
         self.assertEqual(counts, (0, 1))
 
     def test_source_present_at_untaped_tick_is_unavailable(self):
-        # the pig is taped at ticks 0 and 2 but horizon also holds it at tick 1: coverage is
+        # the pig is taped at ticks 0 and 2 but dusk also holds it at tick 1: coverage is
         # per (tick, source), so that tick's draws are untaped even though every segment matches
         vanilla = [
             row(10, scrambled(42), scrambled(7)),
             row(11, advance(scrambled(42), 3)),
             row(12, advance(scrambled(42), 3), scrambled(9)),
         ]
-        horizon = copy.deepcopy(vanilla)
-        horizon[1] = row(11, advance(scrambled(42), 3), scrambled(9))
+        dusk = copy.deepcopy(vanilla)
+        dusk[1] = row(11, advance(scrambled(42), 3), scrambled(9))
         folder = Path(tempfile.mkdtemp())
         tape_path = folder / 'tape.jsonl'
         rng_tape.write_tape(rng_tape.derive(self.write(vanilla), 10, 100), tape_path)
-        clean, first, counts = rng_tape.check_tape(tape_path, self.write(horizon), 10)
+        clean, first, counts = rng_tape.check_tape(tape_path, self.write(dusk), 10)
         self.assertFalse(clean)
         self.assertIsNone(first)
         self.assertEqual(counts, (0, 1))

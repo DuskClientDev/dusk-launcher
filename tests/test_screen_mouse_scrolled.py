@@ -22,12 +22,12 @@ def block(source, start_text):
 class ScreenMouseScrolledTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_pre_cancellation_and_post_scheduling(self):
-        source = (ROOT / "crates/horizon-client/src/game.rs").read_text(encoding="utf-8")
+        source = (ROOT / "crates/dusk-client/src/game.rs").read_text(encoding="utf-8")
         dispatch = block(source, "if self.screen_mouse_hooks_input()\n                        && let Some(screen)")
-        hooks = (ROOT / "crates/horizon-client/src/game/native_hooks/base.rs").read_text(encoding="utf-8")
+        hooks = (ROOT / "crates/dusk-client/src/game/native_hooks/base.rs").read_text(encoding="utf-8")
         pre = block(hooks, "    pub(in crate::game) fn native_screen_mouse_scrolled_pre(")
         pre = pre.replace("pub(in crate::game) ", "")
-        editor = (ROOT / "crates/horizon-client/src/game/interface/editor_overlay.rs").read_text(encoding="utf-8")
+        editor = (ROOT / "crates/dusk-client/src/game/interface/editor_overlay.rs").read_text(encoding="utf-8")
         gate = block(editor, "    pub(super) fn screen_mouse_hooks_input(").replace("pub(super) ", "")
         fixture = r"""
 use std::cell::RefCell;

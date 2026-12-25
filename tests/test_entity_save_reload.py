@@ -12,25 +12,25 @@ from tools import entity_save_reload as harness
 
 
 def binary_for(path):
-    return harness.horizon_binary(argparse.Namespace(binary=path), Path('unused'))
+    return harness.dusk_binary(argparse.Namespace(binary=path), Path('unused'))
 
 
-class HorizonBinaryTests(unittest.TestCase):
+class DuskBinaryTests(unittest.TestCase):
     def test_relative_binary_is_resolved_against_the_callers_directory(self):
         # Each server runs with its world as the working directory, so the path must not stay relative.
         before = os.getcwd()
         with tempfile.TemporaryDirectory() as caller:
             os.chdir(caller)
             try:
-                found = binary_for('target/fast/horizon-client')
-                expected = Path(os.getcwd()) / 'target' / 'fast' / 'horizon-client'
+                found = binary_for('target/fast/dusk-client')
+                expected = Path(os.getcwd()) / 'target' / 'fast' / 'dusk-client'
             finally:
                 os.chdir(before)
         self.assertTrue(found.is_absolute())
         self.assertEqual(found, expected)
 
     def test_absolute_binary_is_kept(self):
-        binary = Path(os.path.abspath('horizon-client'))
+        binary = Path(os.path.abspath('dusk-client'))
         self.assertEqual(binary_for(str(binary)), binary)
 
     def test_build_failure_prints_log_path_and_contents(self):
@@ -44,7 +44,7 @@ class HorizonBinaryTests(unittest.TestCase):
             with mock.patch.object(harness.subprocess, 'run', side_effect=fake_run), \
                  contextlib.redirect_stderr(err):
                 with self.assertRaises(subprocess.CalledProcessError) as ctx:
-                    harness.horizon_binary(argparse.Namespace(binary=None), build)
+                    harness.dusk_binary(argparse.Namespace(binary=None), build)
             log_path = build / 'cargo-build.log'
             self.assertTrue(log_path.is_file())
             self.assertIn('cannot find value `missing`', log_path.read_text())

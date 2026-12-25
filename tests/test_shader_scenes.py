@@ -108,20 +108,20 @@ class ResourcesTests(unittest.TestCase):
             install = Path(temp).resolve()
             (install / "research-lock.json").write_text(
                 json.dumps({"minecraft": {"version": lab.VERSION}}))
-            prepared = install / ".local" / "horizon-client" / lab.VERSION
+            prepared = install / ".local" / "dusk-client" / lab.VERSION
             prepared.mkdir(parents=True)
-            (prepared / "horizon-resources.json").write_text("{}")
-            self.assertEqual(scenes.prepared_resources(install / "horizon-client"), prepared)
-            (prepared / "horizon-resources.json").unlink()
-            self.assertIsNone(scenes.prepared_resources(install / "horizon-client"))
+            (prepared / "dusk-resources.json").write_text("{}")
+            self.assertEqual(scenes.prepared_resources(install / "dusk-client"), prepared)
+            (prepared / "dusk-resources.json").unlink()
+            self.assertIsNone(scenes.prepared_resources(install / "dusk-client"))
 
     def test_falls_back_to_the_only_prepared_version(self):
         with tempfile.TemporaryDirectory() as temp:
             install = Path(temp).resolve()
-            prepared = install / ".local" / "horizon-client" / lab.VERSION
+            prepared = install / ".local" / "dusk-client" / lab.VERSION
             prepared.mkdir(parents=True)
-            (prepared / "horizon-resources.json").write_text("{}")
-            self.assertEqual(scenes.prepared_resources(install / "horizon-client"), prepared)
+            (prepared / "dusk-resources.json").write_text("{}")
+            self.assertEqual(scenes.prepared_resources(install / "dusk-client"), prepared)
 
 
 class CameraTests(unittest.TestCase):
@@ -245,27 +245,27 @@ class CompareTests(unittest.TestCase):
 
     def test_report_finds_missing_and_ranks(self):
         with tempfile.TemporaryDirectory() as temp:
-            horizon, reference = Path(temp) / "hz", Path(temp) / "ref"
-            horizon.mkdir()
+            dusk, reference = Path(temp) / "hz", Path(temp) / "ref"
+            dusk.mkdir()
             reference.mkdir()
-            compare.write_png(horizon / "same.png", image(4, 4, (50, 50, 50)))
+            compare.write_png(dusk / "same.png", image(4, 4, (50, 50, 50)))
             compare.write_png(reference / "same.png", image(4, 4, (50, 50, 50)))
-            compare.write_png(horizon / "far.png", image(4, 4, (0, 0, 0)))
+            compare.write_png(dusk / "far.png", image(4, 4, (0, 0, 0)))
             compare.write_png(reference / "far.png", image(4, 4, (255, 255, 255)))
-            compare.write_png(horizon / "lonely.png", image(4, 4, (0, 0, 0)))
+            compare.write_png(dusk / "lonely.png", image(4, 4, (0, 0, 0)))
             compare.write_png(reference / "orphan.png", image(4, 4, (255, 255, 255)))
-            report = compare.compare_dirs(horizon, reference)
+            report = compare.compare_dirs(dusk, reference)
             self.assertEqual(report["ranked"], ["far", "same"])
             by_name = {entry["scene"]: entry for entry in report["scenes"]}
             self.assertEqual(by_name["same"]["difference"], 0.0)
             self.assertEqual(by_name["lonely"]["missing"], "reference")
             # A picture is flagged on its own, with or without the other side.
-            self.assertEqual(by_name["lonely"]["horizon_flags"], ["black", "flat"])
+            self.assertEqual(by_name["lonely"]["dusk_flags"], ["black", "flat"])
             self.assertEqual(by_name["orphan"]["reference_flags"], ["washed-out", "flat"])
             text = compare.markdown(report)
             self.assertIn("far | 255.00", text)
             self.assertIn("| lonely | no reference | black, flat | missing |", text)
-            self.assertIn("| orphan | no horizon | missing | washed-out, flat |", text)
+            self.assertIn("| orphan | no dusk | missing | washed-out, flat |", text)
             self.assertIn("Missing a picture: lonely, orphan", text)
 
     def test_scene_names_reads_a_spec(self):

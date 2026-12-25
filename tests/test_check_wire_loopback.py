@@ -11,7 +11,7 @@ class WireLoopbackRootTests(unittest.TestCase):
         for before in (None, ROOT):
             found = check_wire_loopback.problems(now, before)
             self.assertEqual(len(found), 1)
-            self.assertIn(":4: hand-written module line; add crates/horizon-mod-wasm/wire-loopback/tests/wire_loopback/"
+            self.assertIn(":4: hand-written module line; add crates/dusk-mod-wasm/wire-loopback/tests/wire_loopback/"
                           "<topic>.rs; it is discovered", found[0])
 
     def test_the_root_may_not_gain_a_test(self):
@@ -20,7 +20,7 @@ class WireLoopbackRootTests(unittest.TestCase):
         self.assertEqual(check_wire_loopback.problems(ROOT, grown), [])
         found = check_wire_loopback.problems(grown, ROOT)
         self.assertEqual(len(found), 1)
-        self.assertIn("2 #[test]s, 1 at the merge base; add crates/horizon-mod-wasm/wire-loopback/tests/wire_loopback/",
+        self.assertIn("2 #[test]s, 1 at the merge base; add crates/dusk-mod-wasm/wire-loopback/tests/wire_loopback/",
                       found[0])
         self.assertEqual(check_wire_loopback.problems(grown, None), [])
 
@@ -29,13 +29,13 @@ class WireLoopbackRootTests(unittest.TestCase):
         self.assertEqual(check_wire_loopback.hook_problems("f.rs", fragment, False), [])
         self.assertEqual(check_wire_loopback.hook_problems("f.rs", "impl Hooks for Native {}\n", False), [])
         for text in ("impl mod_api::Hooks for Mod {}\n", "impl Hooks for ItemTossHooks {}\n",
-                     "fn __horizon_mod_hooks() -> Box<dyn Hooks> { todo!() }\n"):
+                     "fn __dusk_mod_hooks() -> Box<dyn Hooks> { todo!() }\n"):
             found = check_wire_loopback.hook_problems("f.rs", text, False)
             self.assertEqual(len(found), 1, text)
             self.assertIn("<Feature>Hooks", found[0])
         self.assertEqual(check_wire_loopback.hook_problems("r.rs", "impl Hooks for First {}\n", True), [])
         self.assertEqual(len(check_wire_loopback.hook_problems("r.rs", "impl Hooks for Mod {}\n", True)), 1)
-        export = "fn __horizon_mod_hooks() -> Box<dyn Hooks> {\n    Box::new(Mod)\n}\n"
+        export = "fn __dusk_mod_hooks() -> Box<dyn Hooks> {\n    Box::new(Mod)\n}\n"
         self.assertEqual(check_wire_loopback.hook_problems("r.rs", export, True), [])
 
 

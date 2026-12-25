@@ -18,7 +18,7 @@ class FishingReferenceSetupTests(unittest.TestCase):
                 self.assertIn("--reference-only", command)
                 self.assertEqual(command[command.index("--only") + 1], "scoreboard")
                 self.assertNotIn("cargo", command)
-                self.assertIn("-Dhorizon.fishingReference=true", kwargs["env"]["JAVA_TOOL_OPTIONS"])
+                self.assertIn("-Ddusk.fishingReference=true", kwargs["env"]["JAVA_TOOL_OPTIONS"])
                 for key in ("DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
                     self.assertTrue(Path(kwargs["env"][key]).is_relative_to(work))
                 for name in ("fishing-reference.json", "fishing-casts-reference.json"):

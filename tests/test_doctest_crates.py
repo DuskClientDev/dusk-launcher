@@ -36,8 +36,8 @@ def metadata(*packages, members=None):
 
 # The five crates wave-2 W2-10 proved have zero doctests (`cargo test --doc
 # -- --list` = 0); with doctest=false they must never be listed.
-ZERO_DOCTEST = ("horizon-protocol", "horizon-core", "horizon-client-core",
-                "horizon-items", "horizon-command")
+ZERO_DOCTEST = ("dusk-protocol", "dusk-core", "dusk-client-core",
+                "dusk-items", "dusk-command")
 
 
 class CratesWithDoctestsTests(unittest.TestCase):

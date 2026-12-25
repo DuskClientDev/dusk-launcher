@@ -157,10 +157,10 @@ class BuildFileTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'vanilla: the click on .* left minecraft:lever.*powered=true.*"off"'):
             rd.left(second, 'minecraft:lever[face=floor,facing=north,powered=true]', 'vanilla')
 
-    def test_a_horizon_click_that_leaves_the_other_state_stops(self):
+    def test_a_dusk_click_that_leaves_the_other_state_stops(self):
         ctl = mock.Mock()
         ctl.json.side_effect = [{'blocks': [[0, 0, 0, f'minecraft:lever[face=floor,facing=north,powered={p}]']]} for p in ('true', 'false')]
-        with mock.patch.object(rd.time, 'sleep'), self.assertRaisesRegex(SystemExit, 'horizon: the click on 0 0 0 left'):
+        with mock.patch.object(rd.time, 'sleep'), self.assertRaisesRegex(SystemExit, 'dusk: the click on 0 0 0 left'):
             rd.click(ctl, {'use': [0, 0, 0], 'stand': [0.5, 1, 1.5], 'back': [0, 10, 0], 'want': 'on'})
 
     def test_a_lever_input_whose_click_would_undo_its_state_stops(self):

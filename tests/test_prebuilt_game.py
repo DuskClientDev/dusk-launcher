@@ -47,8 +47,8 @@ def write_build_data(root: Path, identity: dict | None = None, commit: str = COM
         (root / name).write_text(json.dumps({"schema": 1, "build": {"commit": commit}}))
     so, exe = prebuilt_game.dylib_suffix(), ".exe" if sys.platform == "win32" else ""
     lib = prebuilt_game.dylib_prefix()
-    members = {"runtime": [f"bin/horizon-client{exe}",
-                           f"deps/{lib}horizon_mod_host{so}", f"deps/{lib}horizon_mod_wasm{so}",
+    members = {"runtime": [f"bin/dusk-client{exe}",
+                           f"deps/{lib}dusk_mod_host{so}", f"deps/{lib}dusk_mod_wasm{so}",
                            *[f"deps/{lib}{crate}{so}" for crate in ("mod_api", "mod_vocab", "mod_points")]],
                "api": [prebuilt_game.NATIVE_MODS_TEMPLATE, "deps/libmod_api-1.rmeta", "deps/libmod_points-1.rmeta"]}
     for name in members["runtime"] + members["api"]:
@@ -94,7 +94,7 @@ class StageToolTests(unittest.TestCase):
             source.mkdir()
             committed = b"fn first() {}\nfn second() {}\n"
             (source / "tracked.rs").write_bytes(committed)
-            manifest = source / "crates/horizon-mod-wasm/Cargo.toml"
+            manifest = source / "crates/dusk-mod-wasm/Cargo.toml"
             manifest.parent.mkdir(parents=True)
             manifest.write_text("[package]\nname = 'fixture'\n")
             git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"]
@@ -107,7 +107,7 @@ class StageToolTests(unittest.TestCase):
             (source / "tracked.rs").write_bytes(committed.replace(b"\n", b"\r\n") + b"fn edited() {}\r\n")
             (source / "untracked.rs").write_text("not copied")
             target = root / "output"
-            tool = root / "unused" / ".." / "horizon-stage"
+            tool = root / "unused" / ".." / "dusk-stage"
             calls = []
             real_run = prebuilt_game.run
 
@@ -265,7 +265,7 @@ class RegistryPatchTests(unittest.TestCase):
             declared = patch / "Cargo.toml"
             declared.write_text("manifest")
             (sdk / "deps").mkdir()
-            for crate in ("horizon_mod_wasm", "horizon_mod_host"):
+            for crate in ("dusk_mod_wasm", "dusk_mod_host"):
                 (sdk / "deps" / f"lib{crate}.so").write_bytes(b"")
             write_build_data(sdk, {"patch_files": {
                 "patches/allocator-sys/Cargo.toml": prebuilt_game.sha256(declared)}})
@@ -285,15 +285,15 @@ class RegistryPatchTests(unittest.TestCase):
 
 
 class SdkAssetTests(unittest.TestCase):
-    RUNTIME = ["deps/libhorizon_mod_host.so", "deps/libhorizon_mod_wasm.so", "bin/horizon-client",
+    RUNTIME = ["deps/libdusk_mod_host.so", "deps/libdusk_mod_wasm.so", "bin/dusk-client",
                "deps/libmod_api.so", "deps/libmod_vocab.so", "deps/libmod_points.so"]
     API = ["deps/libmod_api-1.rmeta", "deps/libmod_points-1.rmeta", "host/libserde_derive.so"]
-    ENGINE = ["deps/libhorizon_client-1.rmeta", "native/libwindows.a"]
+    ENGINE = ["deps/libdusk_client-1.rmeta", "native/libwindows.a"]
 
     def setUp(self):
         # The fixture is a Linux build (`out`), so its executable has no ".exe" on whatever OS the tests run:
         # `EXECUTABLE` is set when the tool is imported, which the `sys.platform` patches below come after.
-        patcher = patch.object(prebuilt_game, "EXECUTABLE", "horizon-client")
+        patcher = patch.object(prebuilt_game, "EXECUTABLE", "dusk-client")
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -318,7 +318,7 @@ class SdkAssetTests(unittest.TestCase):
             (dist / "surface.json").write_text('{"hash": "ab"}')
             (dist / "calls.json").write_text('{"schema": 1}')
         with patch.object(prebuilt_game, "head", return_value=COMMIT), patch.object(prebuilt_game, "run", side_effect=run):
-            prebuilt_game.pack(out, dist, stage_tool=Path("horizon-stage"))
+            prebuilt_game.pack(out, dist, stage_tool=Path("dusk-stage"))
 
     @packs_the_linux_fixture
     def test_pack_writes_three_archives_that_split_the_package_and_the_same_every_run(self):
@@ -390,7 +390,7 @@ class SdkAssetTests(unittest.TestCase):
     def test_check_refuses_slices_naming_absent_or_shared_files(self):
         api = [*self.API, *prebuilt_game.API_BUILD_DATA, prebuilt_game.NATIVE_MODS_TEMPLATE]
         for change, why in (({"api": [*api, "deps/libgone-1.rmeta"]}, "absent files"),
-                            ({"api": [*api, "deps/libhorizon_mod_host.so"]}, "overlap"),
+                            ({"api": [*api, "deps/libdusk_mod_host.so"]}, "overlap"),
                             # Each slice holds the members the required inputs name (so neither is empty).
                             ({"api": []}, "lack required members"),
                             ({"runtime": [prebuilt_game.IDENTITY, *self.RUNTIME[:2]]}, "lack required members"),
@@ -417,36 +417,36 @@ class SdkAssetTests(unittest.TestCase):
             return ({"id": name, "name": name, "targets": [{"kind": [kind]}]},
                     {"id": name, "deps": [{"pkg": dep, "dep_kinds": [{"kind": dep_kind}]} for dep, dep_kind in deps]})
         packages, nodes = zip(
-            package("horizon-mod-api", deps=[("vocab", None), ("macros", None), ("tool", "build")]),
-            package("horizon-mod-points", deps=[("vocab", None)]),
+            package("dusk-mod-api", deps=[("vocab", None), ("macros", None), ("tool", "build")]),
+            package("dusk-mod-points", deps=[("vocab", None)]),
             package("vocab", deps=[("serde", None)]),
             package("serde"),
             package("macros", "proc-macro", deps=[("syn", None)]),
             package("syn"),
             package("tool"),
-            package("horizon-mod-host", "dylib", deps=[("horizon-mod-api", None), ("engine", None)]),
-            package("horizon-mod-wasm", "dylib"),
+            package("dusk-mod-host", "dylib", deps=[("dusk-mod-api", None), ("engine", None)]),
+            package("dusk-mod-wasm", "dylib"),
             package("engine"),
         )
         metadata = {"packages": list(packages), "resolve": {"nodes": list(nodes)}}
         self.assertEqual(prebuilt_game.api_closure(metadata),
-                         {"horizon-mod-api", "horizon-mod-points", "vocab", "serde", "macros"})
-        copied = {name: [f"deps/lib{name}-1.rmeta"] for name in ("horizon-mod-api", "horizon-mod-points", "vocab",
+                         {"dusk-mod-api", "dusk-mod-points", "vocab", "serde", "macros"})
+        copied = {name: [f"deps/lib{name}-1.rmeta"] for name in ("dusk-mod-api", "dusk-mod-points", "vocab",
                                                                   "serde", "syn", "tool", "engine")}
         copied["macros"] = ["host/libmacros-1.so"]
-        copied["horizon-mod-host"] = ["deps/libhorizon_mod_host.so"]
-        copied["horizon-mod-wasm"] = ["deps/libhorizon_mod_wasm.so"]
-        sliced = prebuilt_game.slices(metadata, copied, ["bin/horizon-client"])
-        self.assertEqual(sliced["runtime"], sorted([prebuilt_game.IDENTITY, "bin/horizon-client",
-                                                    "deps/libhorizon_mod_host.so", "deps/libhorizon_mod_wasm.so"]))
+        copied["dusk-mod-host"] = ["deps/libdusk_mod_host.so"]
+        copied["dusk-mod-wasm"] = ["deps/libdusk_mod_wasm.so"]
+        sliced = prebuilt_game.slices(metadata, copied, ["bin/dusk-client"])
+        self.assertEqual(sliced["runtime"], sorted([prebuilt_game.IDENTITY, "bin/dusk-client",
+                                                    "deps/libdusk_mod_host.so", "deps/libdusk_mod_wasm.so"]))
         self.assertEqual(sliced["api"], sorted([
-            "deps/libhorizon-mod-api-1.rmeta", "deps/libhorizon-mod-points-1.rmeta", "deps/libvocab-1.rmeta",
+            "deps/libdusk-mod-api-1.rmeta", "deps/libdusk-mod-points-1.rmeta", "deps/libvocab-1.rmeta",
             "deps/libserde-1.rmeta", "host/libmacros-1.so", *prebuilt_game.API_BUILD_DATA,
             prebuilt_game.NATIVE_MODS_TEMPLATE]))
         # Each slice unpacks to its own folder, so a game library inside the API closure is refused.
-        nodes[1]["deps"].append({"pkg": "horizon-mod-wasm", "dep_kinds": [{"kind": None}]})
-        with self.assertRaisesRegex(SystemExit, "horizon-mod-wasm"):
-            prebuilt_game.slices(metadata, copied, ["bin/horizon-client"])
+        nodes[1]["deps"].append({"pkg": "dusk-mod-wasm", "dep_kinds": [{"kind": None}]})
+        with self.assertRaisesRegex(SystemExit, "dusk-mod-wasm"):
+            prebuilt_game.slices(metadata, copied, ["bin/dusk-client"])
 
     @packs_the_linux_fixture
     def test_gather_takes_every_legs_archives_once_and_one_build_data_that_all_copies_match(self):
@@ -495,22 +495,22 @@ class SdkAssetTests(unittest.TestCase):
             refused("no build-data.tar.xz", lambda leg: (leg / "build-data.tar.xz").unlink())
 
     def test_pack_exports_the_surface_with_the_tool_staging_built(self):
-        # Staging builds horizon-stage in <target>/prebuilt/tools: the surface export runs that binary, and builds one
+        # Staging builds dusk-stage in <target>/prebuilt/tools: the surface export runs that binary, and builds one
         # in the same place only when staging left none, never a second copy in <target>/release.
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "cargo-target"
             tools = (target / "prebuilt" / "tools").resolve()
-            for platform, name in (("linux", "horizon-stage"), ("darwin", "horizon-stage"), ("win32", "horizon-stage.exe")):
+            for platform, name in (("linux", "dusk-stage"), ("darwin", "dusk-stage"), ("win32", "dusk-stage.exe")):
                 with self.subTest(platform=platform), patch.object(sys, "platform", platform), \
                         sdk_environment(CARGO_TARGET_DIR=str(target)), \
                         contextlib.redirect_stdout(io.StringIO()):
                     # No staged tool: Cargo builds it in staging's target folder.
                     command, env = prebuilt_game.surface_tool()
                     self.assertEqual(command, ["cargo", "run", "--locked", "--release", "-q", "-p",
-                                               "horizon-stage", "--bin", "horizon-stage", "--"])
+                                               "dusk-stage", "--bin", "dusk-stage", "--"])
                     self.assertEqual(env["CARGO_TARGET_DIR"], str(tools))
                     # Another platform's name is not this platform's tool.
-                    other = tools / "release" / ("horizon-stage" if name.endswith(".exe") else "horizon-stage.exe")
+                    other = tools / "release" / ("dusk-stage" if name.endswith(".exe") else "dusk-stage.exe")
                     other.parent.mkdir(parents=True, exist_ok=True)
                     other.write_bytes(b"")
                     self.assertEqual(prebuilt_game.surface_tool()[0][0], "cargo")
@@ -529,7 +529,7 @@ class SdkAssetTests(unittest.TestCase):
             self.assertFalse((root / "dist").exists())
 
     def test_the_rust_reader_fixture_is_what_pack_writes(self):
-        # crates/horizon-mod-package/src/sdk/fixture.tar.xz is unpacked by the Rust reader's test: the two agree,
+        # crates/dusk-mod-package/src/sdk/fixture.tar.xz is unpacked by the Rust reader's test: the two agree,
         # whatever the umask (0002, 0022 and 0027 give these modes).
         for folder_mode, file_mode in ((0o775, 0o664), (0o755, 0o644), (0o750, 0o640)):
             with self.subTest(folder=oct(folder_mode)), tempfile.TemporaryDirectory() as directory:
@@ -541,7 +541,7 @@ class SdkAssetTests(unittest.TestCase):
                 for path in (root / "deps", root / "deps/a.rmeta"):
                     os.utime(path, (0, 0))
                 prebuilt_game.tar_xz(root, prebuilt_game.tree(root), root / "fixture.tar.xz")
-                fixture = prebuilt_game.ROOT / "crates/horizon-mod-package/src/sdk/fixture.tar.xz"
+                fixture = prebuilt_game.ROOT / "crates/dusk-mod-package/src/sdk/fixture.tar.xz"
                 written = (root / "fixture.tar.xz").read_bytes()
                 if os.name == "nt":
                     # Windows has no POSIX modes (a folder stats as 0o777, a file as 0o666) and the archive keeps the
@@ -570,7 +570,7 @@ class AllocatorSelectionTests(unittest.TestCase):
     def test_package_format_comes_from_its_one_place(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            number = root / "crates/horizon-mod-package/src/sdk/package-format"
+            number = root / "crates/dusk-mod-package/src/sdk/package-format"
             number.parent.mkdir(parents=True)
             for good in ("7\n", "7\r\n", "7"):
                 number.write_bytes(good.encode())
@@ -583,8 +583,8 @@ class AllocatorSelectionTests(unittest.TestCase):
         self.assertEqual(prebuilt_game.package_format(prebuilt_game.ROOT), 6)
 
     def test_only_windows_splits_render_exports_with_the_system_allocator(self):
-        allocator = ["--features", "horizon-mod-host/system-allocator"]
-        windows = [*allocator, "--features", "horizon-mod-wasm/sdk-render"]
+        allocator = ["--features", "dusk-mod-host/system-allocator"]
+        windows = [*allocator, "--features", "dusk-mod-wasm/sdk-render"]
         for platform, features in (("win32", windows), ("darwin", allocator)):
             with self.subTest(platform=platform):
                 self.assertEqual(prebuilt_game.cargo_features(False, platform), features)
@@ -634,7 +634,7 @@ class AllocatorSelectionTests(unittest.TestCase):
         self.assertEqual(server[:2], ["cargo", "rustc"])
         self.assertNotIn(prebuilt_game.OFFICIAL, server)
         for command in (client, server):
-            self.assertIn("horizon-mod-wasm/sdk-render", command)
+            self.assertIn("dusk-mod-wasm/sdk-render", command)
         # An rlib root would make the parts' own crates bitcode only (`-C linker-plugin-lto`), which rustc refuses with
         # prefer-dynamic on Windows; the server's dylib-only build keeps the profile as it is.
         self.assertEqual(lto, ["false", "false", "fat-sentinel"])
@@ -645,18 +645,18 @@ class AllocatorSelectionTests(unittest.TestCase):
             target = root / "target" / "host"
             deps = target / "release/deps"
             deps.mkdir(parents=True)
-            for name in ("libhorizon_official-1.rlib", "libhorizon_official-1.rmeta", "libserde-2.rlib", "libserde-2.rmeta"):
+            for name in ("libdusk_official-1.rlib", "libdusk_official-1.rmeta", "libserde-2.rlib", "libserde-2.rmeta"):
                 (deps / name).write_bytes(name.encode())
             # Cargo lists only the metadata when RUSTFLAGS carries --emit=metadata; a dylib has no rlib beside it.
             artifacts = [
-                {"reason": "compiler-artifact", "filenames": [str(deps / "libhorizon_official-1.rmeta")]},
+                {"reason": "compiler-artifact", "filenames": [str(deps / "libdusk_official-1.rmeta")]},
                 {"reason": "compiler-artifact", "filenames": [str(deps / "libserde-2.rlib"), str(deps / "libserde-2.rmeta")]},
-                {"reason": "compiler-artifact", "filenames": [str(deps / "horizon_mod_host.dll")]},
+                {"reason": "compiler-artifact", "filenames": [str(deps / "dusk_mod_host.dll")]},
                 {"reason": "build-script-executed"},
             ]
             folder = prebuilt_game.official_link(artifacts, target, root / "official-link")
             self.assertEqual(sorted(path.name for path in folder.iterdir()),
-                             ["libhorizon_official-1.rlib", "libserde-2.rlib"])
+                             ["libdusk_official-1.rlib", "libserde-2.rlib"])
 
     def test_a_crate_shared_with_the_official_parts_compiled_twice_stops_the_build(self):
         target = Path("target-dir")
@@ -671,7 +671,7 @@ class AllocatorSelectionTests(unittest.TestCase):
             with self.subTest(crate), self.assertRaisesRegex(SystemExit, crate):
                 prebuilt_game.compiled_once([*once, artifact(crate, "b")], target)
         # A host build of the same crate (a build script's) is not a second copy in the game.
-        host = {**artifact("horizon_hooks", "h"), "filenames": [str(Path("elsewhere/libhorizon_hooks-h.rlib"))]}
+        host = {**artifact("dusk_hooks", "h"), "filenames": [str(Path("elsewhere/libdusk_hooks-h.rlib"))]}
         prebuilt_game.compiled_once([*once, host], target)
 
     def test_a_client_executable_registers_the_official_parts_and_a_server_one_does_not(self):
@@ -684,9 +684,9 @@ class AllocatorSelectionTests(unittest.TestCase):
                 target = root / "target" / "host"
                 deps = target / "release/deps"
                 deps.mkdir(parents=True)
-                for name in ("libhorizon_official-0123.rlib", "libhorizon_official-0123.rmeta"):
+                for name in ("libdusk_official-0123.rlib", "libdusk_official-0123.rmeta"):
                     (deps / name).write_bytes(b"")
-                record = {"reason": "compiler-artifact", "filenames": [str(deps / "libhorizon_official-0123.rmeta")]}
+                record = {"reason": "compiler-artifact", "filenames": [str(deps / "libdusk_official-0123.rmeta")]}
                 link = prebuilt_game.official_link([record], target, root / "official-link")
                 commands = []
                 with patch.object(prebuilt_game, "extern_args", side_effect=lambda _, crate: ["--extern", crate]), \
@@ -697,10 +697,10 @@ class AllocatorSelectionTests(unittest.TestCase):
                     prebuilt_game.api_route(out, [], link if official else None)
                 [command] = commands
                 self.assertEqual("--cfg" in command, official)
-                self.assertEqual(any(arg.startswith("horizon_official=") for arg in command), official)
+                self.assertEqual(any(arg.startswith("dusk_official=") for arg in command), official)
                 if official:
-                    self.assertEqual(command[command.index("--cfg") + 1], "horizon_official")
-                    self.assertIn(f"horizon_official={link / 'libhorizon_official-0123.rlib'}", command)
+                    self.assertEqual(command[command.index("--cfg") + 1], "dusk_official")
+                    self.assertIn(f"dusk_official={link / 'libdusk_official-0123.rlib'}", command)
                     self.assertIn(f"dependency={link}", command)
 
 
@@ -730,7 +730,7 @@ class ExecutableIconTests(unittest.TestCase):
                 self.assertNotIn("link-arg=icon.o", self.link(platform, icons=0))
 
     def test_a_windows_executable_without_the_icon_fails_the_build(self):
-        with self.assertRaisesRegex(SystemExit, "without Horizon's icon"):
+        with self.assertRaisesRegex(SystemExit, "without Dusk's icon"):
             self.link("win32", icons=0)
 
     @unittest.skipUnless(sys.platform == "win32" and shutil.which("windres") and shutil.which("gcc"),
@@ -755,10 +755,10 @@ class ExecutableLinkPolicyTests(unittest.TestCase):
             # Isolate unrelated code generation/resource compilation, but execute the actual
             # engine build script and its real shared link policy, as the SDK build does.
             stubs = {
-                "horizon_game_discovery": 'pub fn declarations(_: &std::path::Path, _: &[&str]) '
+                "dusk_game_discovery": 'pub fn declarations(_: &std::path::Path, _: &[&str]) '
                     '-> std::io::Result<String> { Ok(String::new()) } '
                     'pub fn folder_modules(_: &std::path::Path)->Result<String,String>{Ok(String::new())}',
-                "horizon_mod_api_gen": 'pub enum Target { Client } '
+                "dusk_mod_api_gen": 'pub enum Target { Client } '
                     'pub fn generate(_: &std::path::Path, _: &std::path::Path, _: Target) '
                     '-> std::io::Result<()> { Ok(()) } '
                     'pub fn mob_turn(_: &std::path::Path) -> Option<&\'static str> { None }',
@@ -777,7 +777,7 @@ class ExecutableLinkPolicyTests(unittest.TestCase):
                 externs.extend(["--extern", f"{name}={library}"])
             binary = root / ("producer.exe" if sys.platform == "win32" else "producer")
             subprocess.run([compiler, "--edition=2024",
-                            str(prebuilt_game.ROOT / "crates/horizon-client/build.rs"),
+                            str(prebuilt_game.ROOT / "crates/dusk-client/build.rs"),
                             *externs, "-o", str(binary)], check=True)
             for target_os, env, expected in [("windows", "msvc", ["/STACK:142606336"]),
                                       ("windows", "gnu", ["-Wl,--stack,142606336"]),
@@ -786,8 +786,8 @@ class ExecutableLinkPolicyTests(unittest.TestCase):
                     output = root / "output"
                     output.write_text(subprocess.check_output([str(binary)], text=True, env={
                         **os.environ,
-                        "CARGO_MANIFEST_DIR": str(prebuilt_game.ROOT / "crates/horizon-client"),
-                        "OUT_DIR": str(root), "CARGO_PKG_NAME": "horizon-client",
+                        "CARGO_MANIFEST_DIR": str(prebuilt_game.ROOT / "crates/dusk-client"),
+                        "OUT_DIR": str(root), "CARGO_PKG_NAME": "dusk-client",
                         "CARGO_CFG_TARGET_OS": target_os, "CARGO_CFG_TARGET_ENV": env,
                     }))
                     identity = {"link_args": prebuilt_game.executable_link_args(output)}
@@ -809,7 +809,7 @@ class PrebuiltContentsTests(unittest.TestCase):
             "cache/host/release/deps/libshared-target.rmeta",
             "cache/host/release/deps/libshared-second-version.rmeta",
             "cache/host/release/deps/libshared-target.rlib",
-            "cache/host/release/deps/libhorizon_client.so",
+            "cache/host/release/deps/libdusk_client.so",
         )
         output, macros = root / "sdk/deps", root / "sdk/host"
         output.mkdir(parents=True)
@@ -823,18 +823,18 @@ class PrebuiltContentsTests(unittest.TestCase):
             artifact("cache/host/release/deps/libshared-target.rmeta", "lib"),
             artifact("cache/host/release/deps/libshared-second-version.rmeta", "lib"),
             artifact("cache/host/release/deps/libshared-target.rlib", "lib"),
-            artifact("cache/host/release/deps/libhorizon_client.so", "dylib"),
+            artifact("cache/host/release/deps/libdusk_client.so", "dylib"),
             {"reason": "build-finished", "success": True},
         ], output, macros, root / "cache/host")
         self.assertEqual({path.name for path in output.iterdir()}, {
-            "libshared-target.rmeta", "libshared-second-version.rmeta", "libhorizon_client.so",
+            "libshared-target.rmeta", "libshared-second-version.rmeta", "libdusk_client.so",
         })
         self.assertEqual({path.name for path in macros.iterdir()}, {"libderive.so"})
         # Each copied file is recorded under its package, as the slices read them.
         self.assertEqual(copied, {"libderive.so": ["host/libderive.so"],
                                   "libshared-target.rmeta": ["deps/libshared-target.rmeta"],
                                   "libshared-second-version.rmeta": ["deps/libshared-second-version.rmeta"],
-                                  "libhorizon_client.so": ["deps/libhorizon_client.so"]})
+                                  "libdusk_client.so": ["deps/libdusk_client.so"]})
         # Multiple legitimate target versions remain available to rustc's transitive lookup.
         # Only explicit extern/facade lookup must reject ambiguous names.
         with self.assertRaises(ValueError):
@@ -864,30 +864,30 @@ class PrebuiltContentsTests(unittest.TestCase):
             ]}
 
         metadata = {
-            "packages": [package("horizon-mod-host", "dylib"), package("horizon-client"),
-                         package("horizon-mod-wasm", "rlib"), package("point_shape"), package("horizon_core"),
+            "packages": [package("dusk-mod-host", "dylib"), package("dusk-client"),
+                         package("dusk-mod-wasm", "rlib"), package("point_shape"), package("dusk_core"),
                          package("build_tool"), package("derive", "proc-macro"), package("macro_helper")],
             "resolve": {"nodes": [
-                node("horizon-mod-host", ("horizon-client", None), ("horizon-mod-wasm", None),
-                     ("build_tool", "build")), node("horizon-mod-wasm"),
-                node("horizon-client", ("point_shape", None), ("horizon_core", None), ("derive", None)),
-                node("point_shape"), node("horizon_core"), node("build_tool"),
+                node("dusk-mod-host", ("dusk-client", None), ("dusk-mod-wasm", None),
+                     ("build_tool", "build")), node("dusk-mod-wasm"),
+                node("dusk-client", ("point_shape", None), ("dusk_core", None), ("derive", None)),
+                node("point_shape"), node("dusk_core"), node("build_tool"),
                 node("derive", ("macro_helper", None)), node("macro_helper"),
             ]},
         }
-        runtime = prebuilt_game.runtime_crates(metadata, "horizon-mod-host")
-        self.assertEqual(runtime, {"horizon_mod_host", "horizon_mod_wasm", "horizon_client", "point_shape", "horizon_core"})
+        runtime = prebuilt_game.runtime_crates(metadata, "dusk-mod-host")
+        self.assertEqual(runtime, {"dusk_mod_host", "dusk_mod_wasm", "dusk_client", "point_shape", "dusk_core"})
         deps = self.folder("libpoint_shape-host.rmeta", "libpoint_shape-target.rmeta",
-                           "libhorizon_core-one.rmeta", "libbuild_tool-one.rmeta", "libmacro_helper-one.rmeta",
-                           "libhorizon_mod_host.so", "libhorizon_mod_wasm-one.rmeta", "libhorizon_client-one.rmeta")
+                           "libdusk_core-one.rmeta", "libbuild_tool-one.rmeta", "libmacro_helper-one.rmeta",
+                           "libdusk_mod_host.so", "libdusk_mod_wasm-one.rmeta", "libdusk_client-one.rmeta")
         eligible = prebuilt_game.facade_crates(deps, runtime)
-        self.assertEqual(eligible, ["horizon_client", "horizon_core", "horizon_mod_host", "horizon_mod_wasm"])
+        self.assertEqual(eligible, ["dusk_client", "dusk_core", "dusk_mod_host", "dusk_mod_wasm"])
 
     def test_native_link_inventory_uses_package_identity_not_a_same_named_host_variant(self):
         def package(package_id, version, library=None):
-            return {"id": package_id, "name": "native-sys" if library else "horizon-mod-host",
+            return {"id": package_id, "name": "native-sys" if library else "dusk-mod-host",
                     "version": version, "links": library,
-                    "targets": [{"name": "native_sys" if library else "horizon_client", "kind": ["lib"]}]}
+                    "targets": [{"name": "native_sys" if library else "dusk_client", "kind": ["lib"]}]}
         metadata = {
             "packages": [package("game", "1.0.0"), package("target", "1.0.0", "native"),
                          package("host", "2.0.0", "native")],
@@ -897,29 +897,29 @@ class PrebuiltContentsTests(unittest.TestCase):
                 {"id": "target", "deps": []}, {"id": "host", "deps": []},
             ]},
         }
-        self.assertEqual(prebuilt_game.native_links(metadata, "horizon-mod-host"), [
+        self.assertEqual(prebuilt_game.native_links(metadata, "dusk-mod-host"), [
             {"name": "native-sys", "version": "1.0.0", "library": "native"},
         ])
 
     def test_sdk_assertion_refuses_a_duplicate_eligible_facade_on_every_os(self):
-        root = self.folder("deps/libhorizon_core-one.rmeta", "deps/libmod_api-one.rmeta",
-                           "deps/libhorizon_mod_package-one.rmeta")
-        prebuilt_game.assert_externs(root, ["horizon_core"])
-        (root / "deps/libhorizon_core-two.rmeta").write_bytes(b"")
-        with self.assertRaisesRegex(ValueError, "expected exactly one SDK metadata for horizon_core"):
-            prebuilt_game.assert_externs(root, ["horizon_core"])
+        root = self.folder("deps/libdusk_core-one.rmeta", "deps/libmod_api-one.rmeta",
+                           "deps/libdusk_mod_package-one.rmeta")
+        prebuilt_game.assert_externs(root, ["dusk_core"])
+        (root / "deps/libdusk_core-two.rmeta").write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "expected exactly one SDK metadata for dusk_core"):
+            prebuilt_game.assert_externs(root, ["dusk_core"])
 
     def test_native_extern_lookup_refuses_a_second_package_variant(self):
-        root = self.folder("libhorizon_mod_package-runtime.rmeta")
-        self.assertEqual(prebuilt_game.extern_args(root, "horizon_mod_package"), [
-            "--extern", f"horizon_mod_package={root / 'libhorizon_mod_package-runtime.rmeta'}",
+        root = self.folder("libdusk_mod_package-runtime.rmeta")
+        self.assertEqual(prebuilt_game.extern_args(root, "dusk_mod_package"), [
+            "--extern", f"dusk_mod_package={root / 'libdusk_mod_package-runtime.rmeta'}",
         ])
-        (root / "libhorizon_mod_package-build.rmeta").write_bytes(b"")
-        with self.assertRaisesRegex(ValueError, "expected exactly one SDK metadata for horizon_mod_package"):
-            prebuilt_game.extern_args(root, "horizon_mod_package")
+        (root / "libdusk_mod_package-build.rmeta").write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "expected exactly one SDK metadata for dusk_mod_package"):
+            prebuilt_game.extern_args(root, "dusk_mod_package")
 
     def test_host_macros_pass_but_host_dependency_metadata_is_refused(self):
-        root = self.folder("deps/libhorizon_client.so", "deps/libhorizon_mod_wasm.so", "deps/libhorizon_mod_host.so",
+        root = self.folder("deps/libdusk_client.so", "deps/libdusk_mod_wasm.so", "deps/libdusk_mod_host.so",
                            "host/libderive.so", "host/derive.dll", "host/libderive.dylib")
         write_build_data(root)
         prebuilt_game.check(root)
@@ -928,23 +928,23 @@ class PrebuiltContentsTests(unittest.TestCase):
             prebuilt_game.check(root)
 
     def test_unrelated_multiversion_dependencies_do_not_break_named_externs(self):
-        root = self.folder("deps/libmod_api-one.rmeta", "deps/libhorizon_mod_package-one.rmeta",
+        root = self.folder("deps/libmod_api-one.rmeta", "deps/libdusk_mod_package-one.rmeta",
                            "deps/libshared-v1.rmeta", "deps/libshared-v2.rmeta",
                            "host/libmod_api-host.so")
         prebuilt_game.assert_externs(root, [])
 
     def test_compiler_outputs_pass(self):
         root = self.folder(
-            "horizon-prebuilt.json", "Cargo.lock", "native_main.rs.template", "deps/libhorizon_client.so", "deps/libmod_api-1.rmeta",
+            "dusk-prebuilt.json", "Cargo.lock", "native_main.rs.template", "deps/libdusk_client.so", "deps/libmod_api-1.rmeta",
             "native/libwindows.0.52.0.a",
-            "deps/libserde_derive-2.so", "deps/libhorizon_client.dll.a", "deps/libhorizon_mod_wasm.so",
-            "deps/horizon_mod_wasm.dll", "deps/libhorizon_mod_wasm.dylib", "deps/libhorizon_mod_host.so",
+            "deps/libserde_derive-2.so", "deps/libdusk_client.dll.a", "deps/libdusk_mod_wasm.so",
+            "deps/dusk_mod_wasm.dll", "deps/libdusk_mod_wasm.dylib", "deps/libdusk_mod_host.so",
         )
         write_build_data(root)
         prebuilt_game.check(root)
 
     def test_build_data_without_its_header_for_this_commit_is_refused(self):
-        root = self.folder("deps/libhorizon_mod_host.so", "deps/libhorizon_mod_wasm.so")
+        root = self.folder("deps/libdusk_mod_host.so", "deps/libdusk_mod_wasm.so")
         for name in prebuilt_game.BUILD_DATA:
             for broken in ('{"build": {"commit": "%s"}}' % COMMIT, '{"schema": 2, "build": {"commit": "%s"}}' % COMMIT,
                            '{"schema": 1, "build": {"commit": "%s"}}' % ("d" * 40), '{"schema": 1}', "[]", None):
@@ -960,21 +960,21 @@ class PrebuiltContentsTests(unittest.TestCase):
     def test_anything_else_is_refused(self):
         for stray in ("assets/minecraft/lang/en_us.json", "deps/Cargo.lock", "deps/client.jar", "deps/libmod_api-3.rlib", "native/libfoo.so", "deps/internals.json", "notes.txt"):
             with self.subTest(stray), self.assertRaises(SystemExit):
-                prebuilt_game.check(self.folder("deps/libhorizon_client.so", "deps/libhorizon_mod_wasm.so", stray))
+                prebuilt_game.check(self.folder("deps/libdusk_client.so", "deps/libdusk_mod_wasm.so", stray))
 
     def test_a_folder_without_either_runtime_is_refused(self):
-        for present, missing in (("horizon_mod_host", "horizon-mod-wasm"), ("horizon_mod_wasm", "horizon-mod-host")):
+        for present, missing in (("dusk_mod_host", "dusk-mod-wasm"), ("dusk_mod_wasm", "dusk-mod-host")):
             with self.subTest(present), self.assertRaisesRegex(SystemExit, missing):
                 prebuilt_game.check(self.folder(f"deps/lib{present}.so"))
 
     def test_host_carries_engine_code_with_engine_metadata_for_mods(self):
-        root = self.folder("deps/libhorizon_mod_host.so", "deps/libhorizon_mod_wasm.so", "deps/libhorizon_client-123.rmeta")
+        root = self.folder("deps/libdusk_mod_host.so", "deps/libdusk_mod_wasm.so", "deps/libdusk_client-123.rmeta")
         write_build_data(root)
         prebuilt_game.check(root)
 
     def test_engine_and_wasm_without_host_are_refused(self):
-        with self.assertRaisesRegex(SystemExit, "horizon-mod-host"):
-            prebuilt_game.check(self.folder("deps/libhorizon_client.so", "deps/libhorizon_mod_wasm.so"))
+        with self.assertRaisesRegex(SystemExit, "dusk-mod-host"):
+            prebuilt_game.check(self.folder("deps/libdusk_client.so", "deps/libdusk_mod_wasm.so"))
 
     def dll(self, root: Path, name: str, count: int, pe64: bool = True) -> None:
         # One PE section: RVA 0x1000 maps to raw offset 0x200, holding the export directory.
@@ -994,14 +994,14 @@ class PrebuiltContentsTests(unittest.TestCase):
         (root / "deps" / name).write_bytes(data)
 
     def test_exports_reports_every_dll(self):
-        root = self.folder("deps/libhorizon_client.so")
-        self.dll(root, "horizon_client.dll", 45000)
-        self.dll(root, "horizon_mod_wasm.dll", 12000)
+        root = self.folder("deps/libdusk_client.so")
+        self.dll(root, "dusk_client.dll", 45000)
+        self.dll(root, "dusk_mod_wasm.dll", 12000)
         self.dll(root, "serde_derive.dll", 1, pe64=False)
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             prebuilt_game.exports(root)
-        for name, count in (("horizon_client", 45000), ("horizon_mod_wasm", 12000), ("serde_derive", 1)):
+        for name, count in (("dusk_client", 45000), ("dusk_mod_wasm", 12000), ("serde_derive", 1)):
             self.assertIn(f"{name}.dll: {count} exported names", output.getvalue())
 
     def test_exports_requires_a_complete_export_directory_even_for_zero_names(self):
@@ -1030,9 +1030,9 @@ class PrebuiltContentsTests(unittest.TestCase):
                     prebuilt_game.exports(root)
 
     def test_exports_warns_past_80_percent_without_failing(self):
-        for large in ("horizon_client", "horizon_mod_wasm"):
-            root = self.folder("deps/libhorizon_client.so")
-            for name in ("horizon_client", "horizon_mod_wasm"):
+        for large in ("dusk_client", "dusk_mod_wasm"):
+            root = self.folder("deps/libdusk_client.so")
+            for name in ("dusk_client", "dusk_mod_wasm"):
                 self.dll(root, f"{name}.dll", 52429 if name == large else 52428)
             output = io.StringIO()
             with self.subTest(large), contextlib.redirect_stdout(output):
@@ -1043,27 +1043,27 @@ class PrebuiltContentsTests(unittest.TestCase):
             self.assertEqual(output.getvalue().count("exported names (Windows' limit"), 2)
 
     def test_exports_fails_past_90_percent_after_reporting_every_dll(self):
-        root = self.folder("deps/libhorizon_client.so")
-        self.dll(root, "horizon_client.dll", 58982)
-        self.dll(root, "horizon_mod_wasm.dll", 58981)
+        root = self.folder("deps/libdusk_client.so")
+        self.dll(root, "dusk_client.dll", 58982)
+        self.dll(root, "dusk_mod_wasm.dll", 58981)
         self.dll(root, "mod_api.dll", 171)
         output = io.StringIO()
         with contextlib.redirect_stdout(output), self.assertRaises(SystemExit) as failed:
             prebuilt_game.exports(root)
-        self.assertIn("horizon_client.dll (58,982)", str(failed.exception.code))
-        self.assertNotIn("horizon_mod_wasm", str(failed.exception.code))
+        self.assertIn("dusk_client.dll (58,982)", str(failed.exception.code))
+        self.assertNotIn("dusk_mod_wasm", str(failed.exception.code))
         self.assertEqual(output.getvalue().count("exported names (Windows' limit"), 3)
 
     def test_exports_is_silent_without_dlls(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            prebuilt_game.exports(self.folder("deps/libhorizon_client.so", "deps/libhorizon_mod_wasm.so"))
+            prebuilt_game.exports(self.folder("deps/libdusk_client.so", "deps/libdusk_mod_wasm.so"))
         self.assertEqual(output.getvalue(), "")
 
 
-# `start` bundles the installation into a Horizon.app and probes it on macOS, which the stubbed `subprocess.run`
+# `start` bundles the installation into a Dusk.app and probes it on macOS, which the stubbed `subprocess.run`
 # these tests give it cannot answer; every other platform takes the plain executable's path.
-@unittest.skipIf(sys.platform == "darwin", "start bundles and probes a Horizon.app on macOS")
+@unittest.skipIf(sys.platform == "darwin", "start bundles and probes a Dusk.app on macOS")
 class SmokeStartTests(unittest.TestCase):
     def test_only_expected_missing_resources_exit_is_accepted_and_homes_are_scratch(self):
         from types import SimpleNamespace
@@ -1089,7 +1089,7 @@ class SmokeStartTests(unittest.TestCase):
     def test_a_client_without_the_official_parts_or_a_server_with_them_fails(self):
         from types import SimpleNamespace
         # Only the official parts' hooks point the missing-files error at the launcher (#19384).
-        missing = f"{prebuilt_game.NO_RESOURCES}: no horizon-resources.json in /x\n"
+        missing = f"{prebuilt_game.NO_RESOURCES}: no dusk-resources.json in /x\n"
         official = missing + f"{prebuilt_game.OFFICIAL_PARTS}: download it at https://example.org (Download)."
         for side, stdout, passes in (("client", official, True), ("client", missing, False),
                                      ("server", missing, True), ("server", official, False)):
@@ -1149,7 +1149,7 @@ class PublicationInventoryTests(unittest.TestCase):
                     "third_party/fix/Cargo.toml": "[package]\nname='fix'\nversion='0.1.0'\n",
                     "third_party/fix/src/lib.rs": "pub fn fixed() {}\n",
                     "tools/ci/rust-version": "1.99.1\n",
-                    "crates/horizon-mod-package/src/sdk/package-format": "6\n"}.items():
+                    "crates/dusk-mod-package/src/sdk/package-format": "6\n"}.items():
                 path = source / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 # LF as the commit keeps it: Windows' text mode would write CRLF, which the patch copy carries and

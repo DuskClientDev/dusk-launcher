@@ -1,12 +1,12 @@
 """The server installers trust exactly the releases list's keys in packaging/server/releases-list-keys.txt, each one
-of Horizon's release keys (crates/horizon-release-sign/release-keys.txt), and fetch Horizon's releases list from the
-first of horizon_addresses::DIST_BASES.
+of Dusk's release keys (crates/dusk-release-sign/release-keys.txt), and fetch Dusk's releases list from the
+first of dusk_addresses::DIST_BASES.
 
 PURPOSE: packaging/server/install.sh and install.ps1 carry their own copy of the keys the roles' `releases` role
 names, and their signature tests swap in a throwaway key, so a key added to (or removed from) that list and not to
 them would go unnoticed until a server install refused a real list (docs/release-flow.md, "Rotating the key").
 release-keys.txt may list more: GitHub's key still signs releases there, but the roles don't name it.
-REFS: crates/horizon-release-sign/src/lib.rs (parse_keys), tests/test_install_sh_signature.py,
+REFS: crates/dusk-release-sign/src/lib.rs (parse_keys), tests/test_install_sh_signature.py,
 tests/test_install_ps1_signature.py. No network.
 """
 
@@ -38,7 +38,7 @@ class ReleaseKeyCopies(unittest.TestCase):
         self.assertTrue(listed_keys(), "releases-list-keys.txt lists no key")
 
     def test_each_list_key_is_a_release_key(self):
-        release_keys = keys_in("crates/horizon-release-sign/release-keys.txt")
+        release_keys = keys_in("crates/dusk-release-sign/release-keys.txt")
         self.assertEqual([key for key in listed_keys() if key not in release_keys], [])
 
     def test_install_sh_trusts_the_listed_keys(self):
@@ -50,7 +50,7 @@ class ReleaseKeyCopies(unittest.TestCase):
         self.assertEqual(keys, listed_keys())
 
     def test_both_installers_fetch_the_list_from_the_built_in_base(self):
-        addresses = (ROOT / "crates/horizon-addresses/src/lib.rs").read_text(encoding="utf-8")
+        addresses = (ROOT / "crates/dusk-addresses/src/lib.rs").read_text(encoding="utf-8")
         first = re.search(r'pub const DIST_BASES: &\[&str\] = &\["([^"]+)"', addresses).group(1)
         self.assertEqual(one_line("packaging/server/install.sh", r'^DIST="([^"]*)"$'), first)
         self.assertEqual(one_line("packaging/server/install.ps1", r'^\$Dist = "([^"]*)"$'), first)

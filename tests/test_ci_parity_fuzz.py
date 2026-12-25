@@ -122,16 +122,16 @@ class ParityFuzzWorkflowTests(unittest.TestCase):
             self.assertNotIn(word, build)
         self.assertEqual(self.fuzz["jobs"]["build"]["needs"], "plan")
         made = named(self.fuzz, "build", "The game in the fast profile, and the preparer")["run"]
-        self.assertIn("cargo build --release --locked -p horizon-prepare", made)
+        self.assertIn("cargo build --release --locked -p dusk-prepare", made)
         for job in ("plan", "fuzz", "summary"):
             for step in steps(self.fuzz, job):
                 self.assertNotRegex(step.get("run", ""), r"\bcargo\b", (job, step.get("name")))
                 self.assertNotIn("rust-toolchain", str(step.get("uses", "")), job)
         prepared = named(self.fuzz, "fuzz", "Vanilla data, and resources prepared by the built preparer")["run"]
-        self.assertIn('DUSK_PREPARE_BINARY="$RUNNER_TEMP/built/horizon-prepare" bash tools/ci/vanilla-data.sh', prepared)
+        self.assertIn('DUSK_PREPARE_BINARY="$RUNNER_TEMP/built/dusk-prepare" bash tools/ci/vanilla-data.sh', prepared)
         script = (ROOT / "tools/ci/vanilla-data.sh").read_text(encoding="utf-8")
         given = script.index('if [ -n "$preparer" ]; then')
-        self.assertLess(given, script.index("cargo build --release --locked -p horizon-prepare"))
+        self.assertLess(given, script.index("cargo build --release --locked -p dusk-prepare"))
         self.assertIn('resource-export "$RUNNER_TEMP/prepare.log" "$preparer"', script)
 
     def test_only_the_slices_staged_results_are_uploaded(self):

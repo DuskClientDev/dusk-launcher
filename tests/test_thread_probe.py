@@ -70,11 +70,11 @@ class ThreadProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "run.json"
             report.write_text(json.dumps({"threads": [
-                {"comm": "horizon-helper", "cpu_ns": 1_250_000_000, "matches_process_name": False},
-                {"comm": "horizon-client", "cpu_ns": 2_000_000_000, "matches_process_name": True},
+                {"comm": "dusk-helper", "cpu_ns": 1_250_000_000, "matches_process_name": False},
+                {"comm": "dusk-client", "cpu_ns": 2_000_000_000, "matches_process_name": True},
             ]}), encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, str(probe.__file__), "summarize", "--comm", "horizon-helper",
+                [sys.executable, str(probe.__file__), "summarize", "--comm", "dusk-helper",
                  "--check-thread-names", str(report)],
                 text=True, capture_output=True, timeout=10,
             )
