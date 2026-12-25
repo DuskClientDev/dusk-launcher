@@ -1,2 +1,2 @@
 # Supply both the locally compiled fixture and DUSK_WASM_STD explicitly; no adopted workflow builds them.
-horizon-client game::stats::stat_award_tests::wasm_real_break_and_jump_rewrite_awards DUSK_WASM_FIXTURE needs
+dusk-client game::stats::stat_award_tests::wasm_real_break_and_jump_rewrite_awards DUSK_WASM_FIXTURE needs
