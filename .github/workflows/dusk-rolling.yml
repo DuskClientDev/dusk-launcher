@@ -1,6 +1,6 @@
 name: dusk rolling build
-# Simple Dusk rolling build: builds the Linux client on GitHub (no vanilla-data secrets)
-# and publishes it to the rolling `nightly` pre-release.
+# Simple Dusk rolling build: builds the Dusk client on GitHub (no vanilla-data secrets)
+# and publishes it to the rolling pre-release.
 on:
   schedule:
     - cron: '17 4 * * *'
@@ -11,47 +11,89 @@ concurrency:
   group: dusk-rolling
   cancel-in-progress: false
 jobs:
-  build-linux:
-    runs-on: ubuntu-24.04
+  build:
+    name: build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            bin: dusk-client
+            asset: dusk-linux-x86_64.tar.gz
+            dir: dusk-linux-x86_64
+            archive: tar
+          - name: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: dusk-client.exe
+            asset: dusk-windows-x64.zip
+            dir: dusk-windows-x64
+            archive: zip
+          - name: macos-arm64
+            os: macos-14
+            target: aarch64-apple-darwin
+            bin: dusk-client
+            asset: dusk-macos-arm64.zip
+            dir: dusk-macos-arm64
+            archive: zip
+          - name: macos-x64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            bin: dusk-client
+            asset: dusk-macos-x64.zip
+            dir: dusk-macos-x64
+            archive: zip
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: rust
+        shell: bash
         run: echo "version=$(cat tools/ci/rust-version)" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
           toolchain: ${{ steps.rust.outputs.version }}
+          targets: ${{ matrix.target }}
       - name: Install Linux dependencies
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev pkg-config
       - name: Build dusk-client
+        shell: bash
         env:
           CARGO_PROFILE_RELEASE_LTO: "false"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
           HORIZON_VERSION: 26.4.1
-        run: cargo build --release -p dusk-game --bin dusk-client
+        run: cargo build --release -p dusk-game --bin dusk-client --target ${{ matrix.target }}
       - name: Package
+        shell: bash
         run: |
           set -euo pipefail
-          dir=dusk-linux-x86_64
+          dir="${{ matrix.dir }}"
           mkdir -p "$dir"
-          cp target/release/dusk-client "$dir/dusk-client"
-          chmod +x "$dir/dusk-client"
-          tar -czf dusk-linux-x86_64.tar.gz "$dir"
-          sha256sum dusk-linux-x86_64.tar.gz > SHA256SUMS
-          cat SHA256SUMS
+          cp "target/${{ matrix.target }}/release/${{ matrix.bin }}" "$dir/${{ matrix.bin }}"
+          chmod +x "$dir/${{ matrix.bin }}" || true
+          if [ "${{ matrix.archive }}" = "tar" ]; then
+            tar -czf "${{ matrix.asset }}" "$dir"
+          else
+            if command -v zip >/dev/null 2>&1; then
+              zip -r "${{ matrix.asset }}" "$dir"
+            else
+              7z a "${{ matrix.asset }}" "$dir"
+            fi
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dusk-linux-x86_64
-          path: |
-            dusk-linux-x86_64.tar.gz
-            SHA256SUMS
+          name: ${{ matrix.dir }}
+          path: ${{ matrix.asset }}
           if-no-files-found: error
           retention-days: 14
 
   publish:
-    needs: build-linux
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -59,8 +101,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dusk-linux-x86_64
           path: dist
+          pattern: dusk-*
+          merge-multiple: true
       - name: Publish rolling pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,10 +111,13 @@ jobs:
         run: |
           set -euo pipefail
           tag=rolling
-          notes="Dusk rolling build (Linux x86_64, no vanilla-data pipeline). Built from ${GITHUB_SHA}."
+          cd dist
+          sha256sum dusk-* > SHA256SUMS
+          cat SHA256SUMS
+          notes="Dusk rolling build (no vanilla-data pipeline). Built from ${GITHUB_SHA}."
           if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/* --repo "$REPO" --clobber
+            gh release upload "$tag" ./* --repo "$REPO" --clobber
             gh release edit "$tag" --repo "$REPO" --prerelease --title "Dusk Rolling" --notes "$notes"
           else
-            gh release create "$tag" dist/* --repo "$REPO" --prerelease --title "Dusk Rolling" --notes "$notes" --target "$GITHUB_SHA"
+            gh release create "$tag" ./* --repo "$REPO" --prerelease --title "Dusk Rolling" --notes "$notes" --target "$GITHUB_SHA"
           fi
