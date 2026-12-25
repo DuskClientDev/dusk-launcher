@@ -125,7 +125,7 @@ pub struct Night {
 }
 
 pub const NIGHT: Night = Night {
-    // Dusk default (from dusk_themes.zip): deep teal skies, quiet forest, warm fading horizon.
+    // Dusk default (from dusk_themes.zip): deep teal skies, quiet forest, warm fading skyline.
     sky: [0x1A0F33, 0x241A4F, 0x2E1A4F, 0x3A154F, 0x45104F, 0x4F0A4F],
     page: 0x09151b,
     side: 0x071116,
@@ -159,10 +159,10 @@ pub const NIGHT: Night = Night {
     },
 };
 
-// The default dusk backdrop: a deep twilight indigo fading to a crimson horizon, the
+// The default dusk backdrop: a deep twilight indigo fading to a crimson skyline, the
 // after-sunset hour Dusk starts on when no other theme is picked.
 pub const DEFAULT_BACKDROP_NIGHT: Night = Night {
-    // Deep indigo/crimson gradient: twilight sky fading to crimson at the horizon.
+    // Deep indigo/crimson gradient: twilight sky fading to crimson at the skyline.
     sky: [0x0B0A20, 0x151032, 0x241342, 0x3B164B, 0x5A1A4C, 0x9E2A45],
     page: 0x0C0A1A,
     side: 0x0A0816,

@@ -220,10 +220,10 @@ fn sky(rd: vec3f, time: f32) -> vec3f {
 
     let top = night_top * night_w + dawn_top * dawn_w + day_top * day_w + dusk_top * dusk_w;
     let mid = night_mid * night_w + dawn_mid * dawn_w + day_mid * day_w + dusk_mid * dusk_w;
-    let horizon = night_hor * night_w + dawn_hor * dawn_w + day_hor * day_w + dusk_hor * dusk_w;
+    let skyline = night_hor * night_w + dawn_hor * dawn_w + day_hor * day_w + dusk_hor * dusk_w;
     let warm = night_warm * night_w + dawn_warm * dawn_w + day_warm * day_w + dusk_warm * dusk_w;
 
-    var col = mix(horizon, mid, smoothstep(0.34, 0.62, y));
+    var col = mix(skyline, mid, smoothstep(0.34, 0.62, y));
     col = mix(col, top, smoothstep(0.62, 1.0, y));
     col += warm * pow(1.0 - abs(rd.y - 0.06), 10.0) * 0.22;
     col += nebula(rd, time) * (0.4 + 0.9 * night_w + 0.35 * dusk_w);
