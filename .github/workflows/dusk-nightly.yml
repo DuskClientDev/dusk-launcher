@@ -1,0 +1,77 @@
+name: dusk nightly
+# Simple Dusk nightly: builds the Linux client on GitHub (no vanilla-data secrets)
+# and publishes it to the rolling `nightly` pre-release.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dusk-nightly
+  cancel-in-progress: false
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: rust
+        run: echo "version=$(cat tools/ci/rust-version)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+      - name: Install Linux dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev pkg-config
+      - name: Build dusk-client
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "false"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          HORIZON_VERSION: 26.4.1
+        run: cargo build --release -p dusk-game --bin dusk-client
+      - name: Package
+        run: |
+          set -euo pipefail
+          dir=dusk-linux-x86_64
+          mkdir -p "$dir"
+          cp target/release/dusk-client "$dir/dusk-client"
+          chmod +x "$dir/dusk-client"
+          tar -czf dusk-linux-x86_64.tar.gz "$dir"
+          sha256sum dusk-linux-x86_64.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dusk-linux-x86_64
+          path: |
+            dusk-linux-x86_64.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dusk-linux-x86_64
+          path: dist
+      - name: Publish nightly pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=nightly
+          notes="Dusk nightly build (Linux x86_64, no vanilla-data pipeline). Built from ${GITHUB_SHA}."
+          if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --repo "$REPO" --clobber
+            gh release edit "$tag" --repo "$REPO" --prerelease --title "Dusk Nightly" --notes "$notes"
+          else
+            gh release create "$tag" dist/* --repo "$REPO" --prerelease --title "Dusk Nightly" --notes "$notes" --target "$GITHUB_SHA"
+          fi
