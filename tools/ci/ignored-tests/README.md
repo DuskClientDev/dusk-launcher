@@ -43,7 +43,7 @@ on Windows; a manual row documents the command when no adopted workflow runs it.
 verify-tree also checks both directions statically: a `#[ignore = "daily"]` function with no row, or a row with no
 such function, fails (`check_ignored_test_rows.py`). Daily selection matches the package, Cargo target and complete
 logical libtest path, including inline modules. Game area folders do not add path segments: the source-only
-`horizon-game-discovery` CLI calls the build script's canonical discovery and traverses Rust modules with `syn`.
+`dusk-game-discovery` CLI calls the build script's canonical discovery and traverses Rust modules with `syn`.
 The guard invokes that small helper once for all targets; it does not build Game, the SDK or prepared resources.
 
 Every descriptive `#[ignore = "..."]` other than `daily` fails unless its exact package, logical test path and
@@ -55,7 +55,7 @@ must not be indiscriminately selected as prepared-resource daily tests. Ordinary
 use `daily` and one `resources` or `child-process` row here.
 
 `python3 tools/ci/ignored_inventory.py` emits the machine-readable inventory with canonical identities and ignore
-reasons. It accepts `DUSK_GAME_DISCOVERY=/absolute/path/to/horizon-game-discovery` to reuse a built helper;
+reasons. It accepts `DUSK_GAME_DISCOVERY=/absolute/path/to/dusk-game-discovery` to reuse a built helper;
 otherwise it builds/runs only that lightweight package. Comments, examples in strings and unreferenced source
 copies are not treated as runnable tests.
 
