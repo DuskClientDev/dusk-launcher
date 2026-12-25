@@ -48,7 +48,7 @@ MOD_API_GEN = [
     "tools/layering/mod_vocab_state.json",
 ]
 READERS = {
-    "cargo-horizon-mod": [
+    "cargo-dusk-mod": [
         "Cargo.lock", "crates/horizon-mod-api", "crates/horizon-mod-package/src/sdk/fixture.tar.xz",
         "crates/horizon-mod-package/tests/index", "docs/modding/src/how-to/native-mods.md", "tools/ci/rust-version",
     ],

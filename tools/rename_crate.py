@@ -50,7 +50,7 @@ def rewrite(path, source):
         source = source.replace("../horizon-mods\"", "../horizon-mod-package\"")
         source = source.replace("../horizon-mods'", "../horizon-mod-package'")
         source = source.replace("dependencies.horizon-mods]", "dependencies.horizon-mod-package]")
-    if path in {"crates/cargo-horizon-mod/src/check.rs", "crates/horizon-mod-registry/tests/submit.rs"}:
+    if path in {"crates/cargo-dusk-mod/src/check.rs", "crates/horizon-mod-registry/tests/submit.rs"}:
         source = source.replace("../horizon-mods/tests/", "../horizon-mod-package/tests/")
     if path == "launcher/src/native_mods/api.rs":
         source = re.sub(r'(?m)^(\s*)"horizon-mods",$', rf'\1"{NEW}",', source)

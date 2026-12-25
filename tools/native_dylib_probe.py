@@ -186,7 +186,7 @@ def main():
     shipped.mkdir(exist_ok=True)
     route = ["rustc", "--edition", "2024", "-C", "prefer-dynamic", "-C", "opt-level=3", "-L", f"dependency={deps}",
              "-L", f"dependency={sdk / 'host'}", "-L", f"native={sdk / 'native'}", "-L", f"dependency={shipped}"]
-    starter = (sdk_tools.ROOT / "crates/cargo-horizon-mod/template/native/lib.rs").read_text()
+    starter = (sdk_tools.ROOT / "crates/cargo-dusk-mod/template/native/lib.rs").read_text()
     (shipped / "mod_0.rs").write_text(starter.replace("{id}", "probe"))
     subprocess.run([*route, "--crate-type", "rlib", "--crate-name", "mod_0", *extern("mod_api"),
                     "--out-dir", str(shipped), str(shipped / "mod_0.rs")], check=True)

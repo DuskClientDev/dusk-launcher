@@ -10,7 +10,7 @@ function of the same file. A function starts one when its body:
   process; a `use ... as` alias of one counts too);
 - calls a function of the same file that starts one (bare, `self.`, `Self::`, `super::` or `Type::`), until nothing
   changes.
-Starting a process on a loaded machine can take ten times its measured time (cargo-horizon-mod's internals test:
+Starting a process on a loaded machine can take ten times its measured time (cargo-dusk-mod's internals test:
 0.5 s measured, 5.47 s on the runner), so the daily run, not `verify`, runs these tests. Move one with
 `#[ignore = "daily"]` and its row, `python3 tools/ci/move_to_daily.py apply LIST`, reason `child-process`.
 

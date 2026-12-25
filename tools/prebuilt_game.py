@@ -800,7 +800,7 @@ def smoke(out: Path) -> None:
     origin = {"linux": ["-Wl,-rpath,$ORIGIN"], "darwin": ["-Wl,-rpath,@executable_path"]}.get(sys.platform, [])
     identity = json.loads((out / IDENTITY).read_text())
     release = next(line.removeprefix("release: ") for line in identity["rustc"].splitlines() if line.startswith("release: "))
-    starter = (ROOT / "crates/cargo-horizon-mod/template/native/lib.rs").read_text()
+    starter = (ROOT / "crates/cargo-dusk-mod/template/native/lib.rs").read_text()
     template = (out / NATIVE_MODS_TEMPLATE).read_text()
     smoke_library = installed / f"{dylib_prefix()}smoke{dylib_suffix()}"
     # `smoke_user` calls `smoke` through its library, as a mod calls a declared dependency: rustc links it against
@@ -868,7 +868,7 @@ def install_package(folder: Path, mod: str, source: str, dependencies: str) -> N
     """Mod MOD's package as the launcher leaves it beside the executable, which reads it back at start
     (horizon-mod-package `runtime::Runtime::load`): the starter manifest with its DEPENDENCIES table and its
     [native] pins, and its source."""
-    manifest = (ROOT / "crates/cargo-horizon-mod/template/native/horizon-mod.toml").read_text()
+    manifest = (ROOT / "crates/cargo-dusk-mod/template/native/horizon-mod.toml").read_text()
     manifest = manifest.replace("{id}", mod).replace("{name}", mod) + dependencies
     mixins = re.search(r'pub const REV: &str = "([0-9a-f]{40})";',
                        (ROOT / "crates/horizon-mod-package/src/mixins_tool.rs").read_text())[1]

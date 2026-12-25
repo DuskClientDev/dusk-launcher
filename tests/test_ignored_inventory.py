@@ -43,7 +43,7 @@ class IgnoredInventory(unittest.TestCase):
             functions = ignored_inventory.tests(root)
             self.assertEqual(len(functions), 2)
             daily = ignored_tests.Row("horizon-client", "game::widget::tests::daily_test", "lib", "daily",
-                                      "daily-horizon-client.txt", "resources")
+                                      "daily-dusk-client.txt", "resources")
             failures = ignored_inventory.problems([daily], functions, {})
             self.assertEqual(len(failures), 1)
             self.assertIn("horizon-relay tests::otherwise_unselected", failures[0])

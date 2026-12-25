@@ -45,7 +45,7 @@ API = "horizon-mod-api"
 WASM = "wasm32-unknown-unknown"
 GENERATED = "generated"
 ROOT_TOKEN = "{horizon-api-source-root}"
-TEMPLATE = ROOT / "crates/cargo-horizon-mod/template/native"
+TEMPLATE = ROOT / "crates/cargo-dusk-mod/template/native"
 # Where a mod finds the API source (design: the SDK fetched into the mod's `.horizon/sdk/`).
 MOD_PATH = ".horizon/sdk/api"
 # Marks a scratch folder `check` made, which a later check may empty.
@@ -520,7 +520,7 @@ def archive_sizes(folder: Path) -> dict[str, int]:
 def starter_mod(folder: Path) -> None:
     """The native template as `cargo horizon-mod new` writes it, with the API dependency in the path form."""
     def fill(text: str) -> str:
-        # A native mod's manifest carries no SDK metadata block (cargo-horizon-mod's `new`).
+        # A native mod's manifest carries no SDK metadata block (cargo-dusk-mod's `new`).
         return text.replace("{id}", "starter").replace("{name}", "Starter").replace("{metadata}", "")
 
     manifest, count = re.subn(r"^horizon-mod-api = .*$", f'horizon-mod-api = {{ path = "{MOD_PATH}/crates/{API}" }}',

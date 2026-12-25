@@ -15,7 +15,7 @@ import tools.horizon_mod_binstall as binstall
 def _manifest_with_pkg_url(directory, pkg_url):
     manifest = Path(directory, "Cargo.toml")
     manifest.write_text(
-        '[package]\nname = "cargo-horizon-mod"\nversion = "1.2.3"\n'
+        '[package]\nname = "cargo-dusk-mod"\nversion = "1.2.3"\n'
         f'[package.metadata.binstall]\npkg-url = "{pkg_url}"\n'
     )
     return manifest
@@ -51,7 +51,7 @@ class PlaceholderTests(unittest.TestCase):
             )
             self.assertEqual(
                 binstall.url("x86_64-pc-windows-msvc", manifest),
-                "https://example.invalid/cargo-horizon-mod/1.2.3/x86_64-pc-windows-msvc/.exe.tar.gz",
+                "https://example.invalid/cargo-dusk-mod/1.2.3/x86_64-pc-windows-msvc/.exe.tar.gz",
             )
 
 

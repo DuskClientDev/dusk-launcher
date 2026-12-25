@@ -1,2 +1,0 @@
-# A mob's step_height attribute is its maxUpStep (DuskClientDev/dusk-launcher#20733), using prepared vanilla resources.
-horizon-client game::living_attributes::tests::a_mobs_step_height_attribute_is_its_max_up_step lib daily resources

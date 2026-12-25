@@ -37,7 +37,7 @@ whose test no longer runs fails. Its package's shard runs it when that shard bui
 leg runs every other one; the static guard fails a row no full-matrix leg selects. `python3 tools/ci/move_to_daily.py apply LIST` writes the
 attribute and the row (its docstring has the list format). The attribute is the source's mark and the row is the
 daily run's list of what must run: an attribute without a row in a package no shard covers would run nowhere.
-A launcher test is moved the same way (a new `daily-horizon-launcher-TOPIC.txt`): its own leg, `daily-rows-launcher`,
+A launcher test is moved the same way (a new `daily-dusk-launcher-TOPIC.txt`): its own leg, `daily-rows-launcher`,
 runs it from `launcher/`, its own workspace, against its own lockfile. Windows-only process tests must be invoked
 on Windows; a manual row documents the command when no adopted workflow runs it.
 verify-tree also checks both directions statically: a `#[ignore = "daily"]` function with no row, or a row with no

@@ -47,7 +47,7 @@
     "horizon-threads": "engine",
     "horizon-guest-stack": "engine",
     "horizon-world": "engine",
-    "cargo-horizon-mod": "tool",
+    "cargo-dusk-mod": "tool",
     "horizon-anticheat": "platform",
     "horizon-antidupe": "platform",
     "horizon-chat-filter": "platform",

@@ -1,19 +1,19 @@
 [
   {
-    "package": "cargo-horizon-mod",
-    "target": "bin:cargo-horizon-mod",
+    "package": "cargo-dusk-mod",
+    "target": "bin:cargo-dusk-mod",
     "test": "layouts::tests::field_changes_invalidate_the_cached_probe",
-    "path": "crates/cargo-horizon-mod/src/layouts.rs",
+    "path": "crates/cargo-dusk-mod/src/layouts.rs",
     "reason": "compiles the real layout probe (minutes cold)",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-cargo-horizon-mod.txt: compiles the real layout probe (minutes cold). Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-cargo-dusk-mod.txt: compiles the real layout probe (minutes cold). Not selected by daily shards."
   },
   {
-    "package": "cargo-horizon-mod",
+    "package": "cargo-dusk-mod",
     "target": "test:internals",
     "test": "write_launcher_actor",
-    "path": "crates/cargo-horizon-mod/tests/internals.rs",
+    "path": "crates/cargo-dusk-mod/tests/internals.rs",
     "reason": "fixture writer subprocess only",
-    "rationale": "Existing explicit manual runner subprocess in tools/ci/ignored-tests/manual-cargo-horizon-mod.txt: fixture writer subprocess only. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner subprocess in tools/ci/ignored-tests/manual-cargo-dusk-mod.txt: fixture writer subprocess only. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -61,7 +61,7 @@
     "test": "game::creatures::mob_islands::tests::a_fast_mob_joins_only_the_herds_its_bound_reaches",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -69,7 +69,7 @@
     "test": "game::creatures::mob_islands::tests::a_fox_eating_chorus_fruit_joins_the_herd_below",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -77,7 +77,7 @@
     "test": "game::creatures::mob_islands::tests::a_pet_teleports_to_its_owner_while_a_far_herd_ticks_apart",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -85,7 +85,7 @@
     "test": "game::creatures::mob_islands::tests::a_raid_shares_one_group_beside_a_herd",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -93,7 +93,7 @@
     "test": "game::creatures::mob_islands::tests::actual_reaches_cover_links_villages_and_bounded_moves",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -101,7 +101,7 @@
     "test": "game::creatures::mob_islands::tests::cloud_doses_keep_the_join_order_on_islands",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -109,7 +109,7 @@
     "test": "game::creatures::mob_islands::tests::foreign_lookup_observes_serial_visibility_and_unwind",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -117,7 +117,7 @@
     "test": "game::creatures::mob_islands::tests::islands_tick_their_mobs_as_one_thread_does",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -125,7 +125,7 @@
     "test": "game::creatures::mob_islands::tests::mobs_on_their_own_random_leave_the_level_stream_alone",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -133,7 +133,7 @@
     "test": "game::creatures::mob_islands::tests::moved_riders_use_loaded_and_ticking_state_at_their_turn",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -141,7 +141,7 @@
     "test": "game::creatures::mob_islands::tests::startup_and_turn_failures_release_lanes_and_preserve_payload",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -149,7 +149,7 @@
     "test": "game::creatures::mob_islands::tests::verification_detects_snapshot_and_gaussian_only_differences",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -157,7 +157,7 @@
     "test": "game::creatures::mob_islands::tests::villagers_on_their_own_random_tick_in_groups_as_serial",
     "path": "crates/horizon-client/src/game/creatures/mob_islands.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -165,7 +165,7 @@
     "test": "game::creatures::prep::tests::preparation_refreshes_climbing_and_nearest_after_a_move",
     "path": "crates/horizon-client/src/game/creatures/prep.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -381,7 +381,7 @@
     "test": "game::natural_spawning::parallel::tests::a_lane_reads_the_worlds_biome_tags",
     "path": "crates/horizon-client/src/game/mobs/natural_spawning/parallel.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -389,7 +389,7 @@
     "test": "game::natural_spawning::parallel::tests::the_second_of_two_proposals_over_a_players_cap_is_dropped",
     "path": "crates/horizon-client/src/game/mobs/natural_spawning/parallel.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -397,7 +397,7 @@
     "test": "game::natural_spawning::parallel::tests::the_spawns_are_the_same_in_any_number_of_lanes",
     "path": "crates/horizon-client/src/game/mobs/natural_spawning/parallel.rs",
     "reason": "needs the upstream-parallel-mobs feature and prepared resources",
-    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-parallel-mobs.txt. Not selected by daily shards."
+    "rationale": "Compiled only with the upstream-parallel-mobs feature, which no daily shard builds; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-parallel-mobs.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-client",
@@ -541,7 +541,7 @@
     "test": "lang::tests::every_lang_file_of_a_pack_reads",
     "path": "crates/horizon-client-core/src/lang.rs",
     "reason": "needs a downloaded pack in DUSK_LANG_PACK_DIR",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-core.txt: needs a downloaded pack in DUSK_LANG_PACK_DIR. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-core.txt: needs a downloaded pack in DUSK_LANG_PACK_DIR. Not selected by daily shards."
   },
   {
     "package": "horizon-client-lib",
@@ -725,7 +725,7 @@
     "test": "gfx::pack_post::indirect_tests::an_unsupported_indirect_device_keeps_the_direct_and_render_passes",
     "path": "crates/horizon-client-render/src/gfx/pack_post/indirect_tests.rs",
     "reason": "requires an explicit capability mask",
-    "rationale": "Exact opt-in adapter capability control, not an ordinary daily selection: requires a real GPU and DUSK_SHADER_PACK_WITHOUT=indirect. Its by-hand row in tools/ci/ignored-tests/manual-horizon-client-render.txt gives the exact cargo test command. Preserve the explicit environment assertion, unsupported-indirect diagnostic and direct/render pixel assertions."
+    "rationale": "Exact opt-in adapter capability control, not an ordinary daily selection: requires a real GPU and DUSK_SHADER_PACK_WITHOUT=indirect. Its by-hand row in tools/ci/ignored-tests/manual-dusk-client-render.txt gives the exact cargo test command. Preserve the explicit environment assertion, unsupported-indirect diagnostic and direct/render pixel assertions."
   },
   {
     "package": "horizon-client-render",
@@ -853,7 +853,7 @@
     "test": "level_loading::styled_loading_overlay_blends_the_logo_fills_on_gpu",
     "path": "crates/horizon-client-render/src/level_loading.rs",
     "reason": "requires a software Vulkan adapter",
-    "rationale": "Explicit software Vulkan test in tools/ci/ignored-tests/manual-horizon-client-render.txt; asserts both logo halves and the stock and styled progress bar on the real HUD pipeline."
+    "rationale": "Explicit software Vulkan test in tools/ci/ignored-tests/manual-dusk-client-render.txt; asserts both logo halves and the stock and styled progress bar on the real HUD pipeline."
   },
   {
     "package": "horizon-client-render",
@@ -885,7 +885,7 @@
     "test": "atomic_member_values::reads_of_atomic_members_see_the_atomic_updates",
     "path": "crates/horizon-client-render/tests/it/atomic_member_values.rs",
     "reason": "requires a host GPU; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-render",
@@ -893,7 +893,7 @@
     "test": "fragment_output_components::component_qualified_outputs_write_their_own_channels",
     "path": "crates/horizon-client-render/tests/it/fragment_output_components.rs",
     "reason": "requires a host GPU; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-render",
@@ -901,7 +901,7 @@
     "test": "sunrise_shader::sunrise_sectors_match_reference_on_real_gpu",
     "path": "crates/horizon-client-render/tests/it/sunrise_shader.rs",
     "reason": "requires a host GPU; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-render",
@@ -909,7 +909,7 @@
     "test": "texture_matrix::texture_matrix_is_the_identity_in_the_vertex_stage_and_zero_in_the_fragment_stage",
     "path": "crates/horizon-client-render/tests/it/texture_matrix.rs",
     "reason": "requires a host GPU; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-render",
@@ -917,7 +917,7 @@
     "test": "uniform_initial_render::authored_defaults_render_and_runtime_values_override_including_zero",
     "path": "crates/horizon-client-render/tests/it/uniform_initial_render.rs",
     "reason": "requires a host GPU; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-render.txt: requires a host GPU; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-render",
@@ -925,7 +925,7 @@
     "test": "world_view_slot_delivers_only_drawable_requests",
     "path": "crates/horizon-client-render/tests/world_view_slots.rs",
     "reason": "requires a Vulkan/Metal/DX12 adapter",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-render.txt: requires a Vulkan/Metal/DX12 adapter; cargo test -p horizon-client-render --test world_view_slots -- --ignored. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-render.txt: requires a Vulkan/Metal/DX12 adapter; cargo test -p horizon-client-render --test world_view_slots -- --ignored. Not selected by daily shards."
   },
   {
     "package": "horizon-client-render",
@@ -941,7 +941,7 @@
     "test": "paletted::tests::benchmark_pack",
     "path": "crates/horizon-core/src/paletted.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-core",
@@ -949,7 +949,7 @@
     "test": "paletted::tests::benchmark_pack_and_unpack_widths",
     "path": "crates/horizon-core/src/paletted/tests.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-core",
@@ -957,7 +957,7 @@
     "test": "paletted::tests::benchmark_palette_ids",
     "path": "crates/horizon-core/src/paletted.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-core",
@@ -965,7 +965,7 @@
     "test": "paletted::tests::benchmark_unpack",
     "path": "crates/horizon-core/src/paletted.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-core",
@@ -973,7 +973,7 @@
     "test": "random::positional::tests::benchmark_legacy_positional_at",
     "path": "crates/horizon-core/src/random/positional.rs",
     "reason": "benchmark",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-core.txt: benchmark. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-core.txt: benchmark. Not selected by daily shards."
   },
   {
     "package": "horizon-core",
@@ -981,7 +981,7 @@
     "test": "storage::tests::benchmark_unpack",
     "path": "crates/horizon-core/src/storage.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-core.txt: microbenchmark of PackedStorage::unpack_into; run with --release --ignored --nocapture. Not selected by daily shards; its correctness is covered by the other storage tests."
+    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-core.txt: microbenchmark of PackedStorage::unpack_into; run with --release --ignored --nocapture. Not selected by daily shards; its correctness is covered by the other storage tests."
   },
   {
     "package": "horizon-items",
@@ -997,7 +997,7 @@
     "test": "cull::desktop_tests::desktop_list_renders_the_viewport_after_scrollbar_jumps",
     "path": "launcher/src/cull.rs",
     "reason": "requires an interactive desktop and graphics adapter",
-    "rationale": "Compiled only on Windows (cfg(all(test, target_os = \"windows\"))) and opens a real window; explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt. Not selected by daily shards."
+    "rationale": "Compiled only on Windows (cfg(all(test, target_os = \"windows\"))) and opens a real window; explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1005,7 +1005,7 @@
     "test": "account::tests::secrets_file_writer",
     "path": "launcher/src/account/tests.rs",
     "reason": "a child process of processes_sharing_the_secrets_file_lose_nothing",
-    "rationale": "Existing explicit manual runner subprocess in tools/ci/ignored-tests/manual-horizon-launcher.txt: a child process of processes_sharing_the_secrets_file_lose_nothing. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner subprocess in tools/ci/ignored-tests/manual-dusk-launcher.txt: a child process of processes_sharing_the_secrets_file_lose_nothing. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1013,7 +1013,7 @@
     "test": "account::tests::system_keychain_keeps_long_secrets",
     "path": "launcher/src/account/tests.rs",
     "reason": "writes to the OS keychain",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: writes to the OS keychain. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: writes to the OS keychain. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1021,7 +1021,7 @@
     "test": "backend::release_loading_tests::benchmark_shared_startup_response",
     "path": "launcher/src/backend/release_loading_tests.rs",
     "reason": "local release-loading benchmark; run explicitly with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: local release-loading benchmark; run explicitly with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: local release-loading benchmark; run explicitly with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1029,7 +1029,7 @@
     "test": "browser::tests::live_modrinth_search_pick_and_download",
     "path": "launcher/src/browser/tests.rs",
     "reason": "needs the network",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: needs the network. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: needs the network. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1045,7 +1045,7 @@
     "test": "native_mods::registry_compile::tests::real_sdk_registry_compile",
     "path": "launcher/src/native_mods/registry_compile.rs",
     "reason": "requires an explicitly prepared private SDK, mod and launcher executable",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: requires an explicitly prepared private SDK, mod and launcher executable. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: requires an explicitly prepared private SDK, mod and launcher executable. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1053,7 +1053,7 @@
     "test": "pictures::tests::a_32k_screenshot_is_read_in_little_memory",
     "path": "launcher/src/pictures.rs",
     "reason": "slow soak: 2 GiB of pixels; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: slow soak: 2 GiB of pixels; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: slow soak: 2 GiB of pixels; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1061,7 +1061,7 @@
     "test": "rust_toolchain::tests::managed_arm64_toolchain_builds_the_game",
     "path": "launcher/src/rust_toolchain.rs",
     "reason": "downloads the managed Windows ARM64 toolchain and builds Horizon",
-    "rationale": "Existing explicit manual runner ci.yml in tools/ci/ignored-tests/manual-horizon-launcher.txt: downloads the managed Windows ARM64 toolchain and builds Horizon. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner ci.yml in tools/ci/ignored-tests/manual-dusk-launcher.txt: downloads the managed Windows ARM64 toolchain and builds Horizon. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1069,7 +1069,7 @@
     "test": "storage::inventory::eviction_tests::allocated_forty_gib_cleanup_proof",
     "path": "launcher/src/storage/inventory.rs",
     "reason": "manual allocated 40 GiB proof; requires DUSK_EVICTION_PROOF_ROOT in checkout scratch",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: manual allocated 40 GiB proof; requires DUSK_EVICTION_PROOF_ROOT in checkout scratch. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: manual allocated 40 GiB proof; requires DUSK_EVICTION_PROOF_ROOT in checkout scratch. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1077,7 +1077,7 @@
     "test": "telemetry::tests::official_count_follows_the_srv_record",
     "path": "launcher/src/telemetry.rs",
     "reason": "asks the live official server",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: asks the live official server. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: asks the live official server. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1085,7 +1085,7 @@
     "test": "cli_settings_work_with_one_mib_process_stack",
     "path": "launcher/tests/startup.rs",
     "reason": "the Windows launcher-processes job runs it by name",
-    "rationale": "Explicit by-hand Windows runner in tools/ci/ignored-tests/manual-horizon-launcher.txt: from launcher/, select cli_settings_work_with_one_mib_process_stack in test:startup with --ignored --exact. The fork's launcher-windows-check workflow is not adopted. Not selected by daily shards."
+    "rationale": "Explicit by-hand Windows runner in tools/ci/ignored-tests/manual-dusk-launcher.txt: from launcher/, select cli_settings_work_with_one_mib_process_stack in test:startup with --ignored --exact. The fork's launcher-windows-check workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1093,7 +1093,7 @@
     "test": "hardware_probes_run_hidden_after_the_first_frame",
     "path": "launcher/tests/startup.rs",
     "reason": "requires an interactive Windows desktop and graphics adapter",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: requires an interactive Windows desktop and graphics adapter. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-launcher.txt: requires an interactive Windows desktop and graphics adapter. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-api",
@@ -1101,7 +1101,7 @@
     "test": "subscriber_tick_benchmark",
     "path": "crates/horizon-mod-api/tests/dispatch_benchmark.rs",
     "reason": "optimized hot-hook microbenchmark",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-api.txt: optimized hot-hook microbenchmark. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-api.txt: optimized hot-hook microbenchmark. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-api-gen",
@@ -1109,7 +1109,7 @@
     "test": "patch::census::refusal_census",
     "path": "crates/horizon-mod-api-gen/src/patch.rs",
     "reason": "measurement: prints the census",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-api-gen.txt: measurement: prints the census. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-api-gen.txt: measurement: prints the census. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-api-gen",
@@ -1117,7 +1117,7 @@
     "test": "patch::spike::write_patch_crate",
     "path": "crates/horizon-mod-api-gen/src/patch.rs",
     "reason": "manual: writes a patch crate",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-api-gen.txt: manual: writes a patch crate. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-api-gen.txt: manual: writes a patch crate. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-package",
@@ -1125,7 +1125,7 @@
     "test": "holder::game_entry::tests::write_missing_registration_actor",
     "path": "crates/horizon-mod-package/src/holder/game_entry.rs",
     "reason": "fixture writer subprocess only",
-    "rationale": "Existing explicit manual runner subprocess in tools/ci/ignored-tests/manual-horizon-mod-package.txt: fixture writer subprocess only. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner subprocess in tools/ci/ignored-tests/manual-dusk-mod-package.txt: fixture writer subprocess only. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-vocab",
@@ -1133,7 +1133,7 @@
     "test": "hooks_tests::subscriber_tick_benchmark",
     "path": "crates/horizon-mod-vocab/src/hooks_tests.rs",
     "reason": "optimized hot-hook microbenchmark",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-vocab.txt: optimized hot-hook microbenchmark. Optimized microbenchmark, not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-vocab.txt: optimized hot-hook microbenchmark. Optimized microbenchmark, not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1141,7 +1141,7 @@
     "test": "module_cache::tests::measure_child_compile",
     "path": "crates/horizon-mod-wasm/src/module_cache_tests.rs",
     "reason": "local child measurement; set DUSK_CACHE_BENCH_WASM",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local child measurement; set DUSK_CACHE_BENCH_WASM. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: local child measurement; set DUSK_CACHE_BENCH_WASM. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1149,7 +1149,7 @@
     "test": "module_cache::tests::measure_compile_and_cached_load",
     "path": "crates/horizon-mod-wasm/src/module_cache_tests.rs",
     "reason": "local timing measurement; set DUSK_CACHE_BENCH_WASM",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local timing measurement; set DUSK_CACHE_BENCH_WASM. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: local timing measurement; set DUSK_CACHE_BENCH_WASM. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1157,7 +1157,7 @@
     "test": "module_cache::tests::measure_serialized_sizes",
     "path": "crates/horizon-mod-wasm/src/module_cache_tests.rs",
     "reason": "local size measurement; set DUSK_CACHE_SIZE_MODULES",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local size measurement; set DUSK_CACHE_SIZE_MODULES. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: local size measurement; set DUSK_CACHE_SIZE_MODULES. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1165,7 +1165,7 @@
     "test": "runtime::runtime_tests::guest_input_pool_stays_flat_for_100k_no_import_calls",
     "path": "crates/horizon-mod-wasm/src/runtime_tests.rs",
     "reason": "requires shared std and the real noop fixture",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires locally built shared std and the real noop fixture. No adopted workflow supplies these inputs. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: requires locally built shared std and the real noop fixture. No adopted workflow supplies these inputs. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1173,7 +1173,7 @@
     "test": "block_entity_ticks",
     "path": "crates/horizon-mod-wasm/tests/bench.rs",
     "reason": "measurement; requires a built fixture and shared std",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: measurement requiring a locally built fixture and shared std. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: measurement requiring a locally built fixture and shared std. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1181,7 +1181,7 @@
     "test": "empty_subscribed_listener",
     "path": "crates/horizon-mod-wasm/tests/bench.rs",
     "reason": "measurement; requires a built fixture and shared std",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: measurement; requires a built fixture and shared std. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: measurement; requires a built fixture and shared std. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1189,7 +1189,7 @@
     "test": "compiled_guest_capability_registration_order_and_proxy_metadata",
     "path": "crates/horizon-mod-wasm/tests/capability_registration.rs",
     "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1197,7 +1197,7 @@
     "test": "compiled_guest_proxy_false_then_true_refuses_registration",
     "path": "crates/horizon-mod-wasm/tests/capability_registration.rs",
     "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1205,7 +1205,7 @@
     "test": "compiled_guest_proxy_true_then_false_refuses_registration",
     "path": "crates/horizon-mod-wasm/tests/capability_registration.rs",
     "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1213,7 +1213,7 @@
     "test": "real_wasm_datapack_reads_preserve_values_and_ordering",
     "path": "crates/horizon-mod-wasm/tests/datapack_reads.rs",
     "reason": "requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1221,7 +1221,7 @@
     "test": "generated_mixed_outputs_cross_real_guest_boundary",
     "path": "crates/horizon-mod-wasm/tests/listener_outputs.rs",
     "reason": "needs DUSK_WASM_MIXED_OUTPUT_FIXTURE and DUSK_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_MIXED_OUTPUT_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: supply locally built DUSK_WASM_MIXED_OUTPUT_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1229,7 +1229,7 @@
     "test": "dump_members",
     "path": "crates/horizon-mod-wasm/tests/real_member.rs",
     "reason": "needs DUSK_WASM_STD or DUSK_WASM_FIXTURE_RAW; prints a member's sections",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_STD or DUSK_WASM_FIXTURE_RAW to inspect a member's sections. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: supply locally built DUSK_WASM_STD or DUSK_WASM_FIXTURE_RAW to inspect a member's sections. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1237,7 +1237,7 @@
     "test": "real_member",
     "path": "crates/horizon-mod-wasm/tests/real_member.rs",
     "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD, which the wasm-mods workflow builds",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1245,7 +1245,7 @@
     "test": "real_wasm_command_listener_receives_ordered_selector_handles",
     "path": "crates/horizon-mod-wasm/tests/selector_commands.rs",
     "reason": "requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1253,7 +1253,7 @@
     "test": "real_member_self_refusal",
     "path": "crates/horizon-mod-wasm/tests/self_refusal.rs",
     "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD, built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1261,7 +1261,7 @@
     "test": "compiled_guest_strict_math_matches_literal_jdk_vectors",
     "path": "crates/horizon-mod-wasm/tests/strict_math.rs",
     "reason": "requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built locally from this tree. Not selected by daily shards."
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-dusk-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built locally from this tree. Not selected by daily shards."
   },
   {
     "package": "horizon-perf",
@@ -1269,7 +1269,7 @@
     "test": "pacing_fixture::write_the_pacing_fixture",
     "path": "crates/horizon-perf/tests/it/pacing_fixture.rs",
     "reason": "rewrites tests/fixtures/pacing_slow_frames.hzperf",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-perf.txt: rewrites tests/fixtures/pacing_slow_frames.hzperf. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-perf.txt: rewrites tests/fixtures/pacing_slow_frames.hzperf. Not selected by daily shards."
   },
   {
     "package": "horizon-protocol",
@@ -1277,7 +1277,7 @@
     "test": "connection::tests::packet_decoder_in_memory_microbenchmark",
     "path": "crates/horizon-protocol/src/connection.rs",
     "reason": "manual release-mode microbenchmark",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-protocol.txt: manual release-mode microbenchmark. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-protocol.txt: manual release-mode microbenchmark. Not selected by daily shards."
   },
   {
     "package": "horizon-server",
@@ -1285,7 +1285,7 @@
     "test": "service::tests::windows_task_installs_without_elevation",
     "path": "crates/horizon-server/src/service.rs",
     "reason": "creates a scheduled task on this computer",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-server.txt: creates a scheduled task on this computer (Windows only). Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-server.txt: creates a scheduled task on this computer (Windows only). Not selected by daily shards."
   },
   {
     "package": "horizon-shaders",
@@ -1293,7 +1293,7 @@
     "test": "real_packs::real_packs_read",
     "path": "crates/horizon-shaders/tests/it/real_packs.rs",
     "reason": "needs DUSK_TEST_SHADER_PACKS",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-shaders.txt: needs DUSK_TEST_SHADER_PACKS. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-shaders.txt: needs DUSK_TEST_SHADER_PACKS. Not selected by daily shards."
   },
   {
     "package": "horizon-threads",
@@ -1301,7 +1301,7 @@
     "test": "sampler::tests::handler_cost_per_sample",
     "path": "crates/horizon-threads/src/sampler/tests.rs",
     "reason": "measurement: cargo test -p horizon-threads --release handler_cost -- --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-threads.txt: measurement: cargo test -p horizon-threads --release handler_cost -- --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-threads.txt: measurement: cargo test -p horizon-threads --release handler_cost -- --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-threads",
@@ -1309,7 +1309,7 @@
     "test": "sampler::tests::unwind_cost_per_sample",
     "path": "crates/horizon-threads/src/sampler/tests.rs",
     "reason": "measurement: cargo test -p horizon-threads --release unwind_cost -- --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-threads.txt: measurement: cargo test -p horizon-threads --release unwind_cost -- --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-threads.txt: measurement: cargo test -p horizon-threads --release unwind_cost -- --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-threads",
@@ -1317,7 +1317,7 @@
     "test": "work::tests::store_cost",
     "path": "crates/horizon-threads/src/work/tests.rs",
     "reason": "measurement: cargo test -p horizon-threads --release store_cost -- --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-threads.txt: measurement: cargo test -p horizon-threads --release store_cost -- --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-threads.txt: measurement: cargo test -p horizon-threads --release store_cost -- --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-world",
@@ -1325,7 +1325,7 @@
     "test": "chunk::tests::benchmark_block_section_from_nbt",
     "path": "crates/horizon-world/src/chunk/tests.rs",
     "reason": "microbenchmark: cargo test --release -p horizon-world --lib chunk::tests::benchmark_block_section_from_nbt -- --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-world.txt: microbenchmark from_nbt A/B (baseline replay vs packed storage); run with --release --ignored --nocapture. Opt-in measurement, not an ordinary daily correctness check: the correctness comparison against the baseline replay runs inside the benchmark, but timing is not a daily gate. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-world.txt: microbenchmark from_nbt A/B (baseline replay vs packed storage); run with --release --ignored --nocapture. Opt-in measurement, not an ordinary daily correctness check: the correctness comparison against the baseline replay runs inside the benchmark, but timing is not a daily gate. Not selected by daily shards."
   },
   {
     "package": "horizon-world",
@@ -1373,7 +1373,7 @@
     "test": "world_io::benchmark_saving_into_a_full_region",
     "path": "crates/horizon-world/tests/it/world_io.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-world.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-world.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-lib",
@@ -1389,7 +1389,7 @@
     "test": "tests::chest_transaction_latency",
     "path": "crates/horizon-antidupe/src/tests.rs",
     "reason": "manual latency measurement",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-antidupe.txt: manual latency measurement. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-antidupe.txt: manual latency measurement. Not selected by daily shards."
   },
   {
     "package": "horizon-client-lib",
@@ -1397,7 +1397,7 @@
     "test": "lan::hub::tests::provenance_tests::provenance_click_bench",
     "path": "crates/horizon-client/src/lan/hub/tests/provenance_tests.rs",
     "reason": "measures 8000 full chest clicks per sink",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-lib-antidupe.txt: measures 8000 full chest clicks per sink. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-lib-antidupe.txt: measures 8000 full chest clicks per sink. Not selected by daily shards."
   },
   {
     "package": "horizon-client-lib",
@@ -1405,7 +1405,7 @@
     "test": "lan::hub::tests::provenance_tests::provenance_click_soak",
     "path": "crates/horizon-client/src/lan/hub/tests/provenance_tests.rs",
     "reason": "runs 56000 clean clicks and repeated durable census cycles",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-lib-antidupe.txt: runs 56000 clean clicks and repeated durable census cycles. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-lib-antidupe.txt: runs 56000 clean clicks and repeated durable census cycles. Not selected by daily shards."
   },
   {
     "package": "horizon-core",
@@ -1413,7 +1413,7 @@
     "test": "paletted::tests::benchmark_warm_reads",
     "path": "crates/horizon-core/src/paletted/tests.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-core.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-render",
@@ -1421,7 +1421,7 @@
     "test": "chunk::light_rows::bench::benchmark_rows_against_a_layer",
     "path": "crates/horizon-client-render/src/chunk/light_rows.rs",
     "reason": "microbenchmark; run with --ignored --nocapture",
-    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-render.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
+    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-render.txt: microbenchmark; run with --ignored --nocapture. Not selected by daily shards."
   },
   {
     "package": "horizon-client-lib",
@@ -1429,7 +1429,7 @@
     "test": "mobs::ai::contact_scan_tests::hazard_scan_bench",
     "path": "crates/horizon-client/src/mobs/contact_scan_tests.rs",
     "reason": "performance measurement; requires DUSK_CONTACT_SCAN_BENCH=1 on an idle machine",
-    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-lib-contact-scans.txt: timing of the mob block-contact scans with and without the per-section hazard skip; run with DUSK_CONTACT_SCAN_BENCH=1 --ignored --nocapture on an idle machine. Not selected by daily shards; the scans' results are covered by the other contact_scan_tests."
+    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-lib-contact-scans.txt: timing of the mob block-contact scans with and without the per-section hazard skip; run with DUSK_CONTACT_SCAN_BENCH=1 --ignored --nocapture on an idle machine. Not selected by daily shards; the scans' results are covered by the other contact_scan_tests."
   },
   {
     "package": "horizon-client-lib",
@@ -1437,6 +1437,6 @@
     "test": "mobs::path_bench_tests::finder_bench",
     "path": "crates/horizon-client/src/mobs/path_bench_tests.rs",
     "reason": "times 60 path searches per scene and prints a digest of the paths",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-lib-path-finder.txt: times 60 path searches per scene and prints a digest of the paths. Not selected by daily shards."
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-dusk-client-lib-path-finder.txt: times 60 path searches per scene and prints a digest of the paths. Not selected by daily shards."
   }
 ]

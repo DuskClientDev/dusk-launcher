@@ -254,9 +254,9 @@ class IgnoredTests(unittest.TestCase):
         return code, execute, log.getvalue(), json.loads(report.read_text())
 
     def test_daily_rows_of_a_shards_targets_must_run_and_pass_in_that_shard(self):
-        rows = [ignored_tests.Row("horizon-world", f"slow::{name}", "lib", "daily", "daily-horizon-world.txt", "slow")
+        rows = [ignored_tests.Row("horizon-world", f"slow::{name}", "lib", "daily", "daily-dusk-world.txt", "slow")
                 for name in ("passes", "fails", "gone")]
-        rows.append(ignored_tests.Row("horizon-world", "it::slow", "test:integration", "daily", "daily-horizon-world.txt", "slow"))
+        rows.append(ignored_tests.Row("horizon-world", "it::slow", "test:integration", "daily", "daily-dusk-world.txt", "slow"))
         code, execute, log, report = self.daily_main(
             ["horizon-world"], rows, lambda *args, **kwargs: {"slow::passes": True, "slow::fails": False})
         self.assertEqual(code, 1)
@@ -269,11 +269,11 @@ class IgnoredTests(unittest.TestCase):
 
     def test_the_daily_rows_leg_runs_every_other_daily_row_by_package_and_target(self):
         rows = [
-            ignored_tests.Row("horizon-relay", "b", "test:tunnel", "daily", "daily-horizon-relay.txt", "slow"),
-            ignored_tests.Row("horizon-relay", "a", "test:tunnel", "daily", "daily-horizon-relay.txt", "slow"),
-            ignored_tests.Row("horizon-core", "c", "lib", "daily", "daily-horizon-core.txt", "slow"),
-            ignored_tests.Row("horizon-world", "d", "lib", "daily", "daily-horizon-world.txt", "slow"),
-            ignored_tests.Row("horizon-world", "e", "test:integration", "daily", "daily-horizon-world.txt", "slow"),
+            ignored_tests.Row("horizon-relay", "b", "test:tunnel", "daily", "daily-dusk-relay.txt", "slow"),
+            ignored_tests.Row("horizon-relay", "a", "test:tunnel", "daily", "daily-dusk-relay.txt", "slow"),
+            ignored_tests.Row("horizon-core", "c", "lib", "daily", "daily-dusk-core.txt", "slow"),
+            ignored_tests.Row("horizon-world", "d", "lib", "daily", "daily-dusk-world.txt", "slow"),
+            ignored_tests.Row("horizon-world", "e", "test:integration", "daily", "daily-dusk-world.txt", "slow"),
         ]
         results = {("horizon-relay", "test:tunnel"): {"a": True, "b": True}, ("horizon-core", "lib"): {},
                    ("horizon-world", "test:integration"): {"e": False}}
@@ -303,8 +303,8 @@ class IgnoredTests(unittest.TestCase):
         self.assertEqual(command[command.index("--") + 1:], ["--ignored", "--exact", "--test-threads=4", "a", "b"])
 
     def test_each_daily_rows_leg_runs_only_its_workspaces_groups(self):
-        rows = [ignored_tests.Row("horizon-relay", "a", "test:tunnel", "daily", "daily-horizon-relay.txt", "slow"),
-                ignored_tests.Row("horizon-launcher", "b", "lib", "daily", "daily-horizon-launcher.txt", "child-process")]
+        rows = [ignored_tests.Row("horizon-relay", "a", "test:tunnel", "daily", "daily-dusk-relay.txt", "slow"),
+                ignored_tests.Row("horizon-launcher", "b", "lib", "daily", "daily-dusk-launcher.txt", "child-process")]
         relay = []
         for leg in ("daily-rows#1of2", "daily-rows#2of2"):
             _, execute, _, _ = self.daily_main([leg], rows, lambda package, skip, only: {only[1][0]: True})

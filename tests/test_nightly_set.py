@@ -230,7 +230,7 @@ class RefusalTests(unittest.TestCase):
         # Siblings of the single files CODEOWNERS named first: they verify SDKs, install the launcher's own
         # update, resolve what is downloaded, or set how the release archives are built.
         for path in ("launcher/src/backend/release_selection.rs", "launcher/src/update_handoff.rs",
-                     "launcher/src/native_mods/sdk_cache.rs", "crates/cargo-horizon-mod/src/sdk_fetch.rs",
+                     "launcher/src/native_mods/sdk_cache.rs", "crates/cargo-dusk-mod/src/sdk_fetch.rs",
                      "xtask/src/main.rs", ".cargo/config.toml"):
             self.assertTrue(ns.guarded(path, ns.guarded_patterns("")), path)  # even if CODEOWNERS lost it
             # The real CODEOWNERS names the council for it: read here, apart from the fallback list.

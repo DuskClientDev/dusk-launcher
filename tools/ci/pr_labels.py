@@ -49,7 +49,7 @@ AREAS = [
      r"|crowdin\.yml$|\.github/crowdin-approved\.yml$|\.github/workflows/crowdin\.yml$|tools/crowdin_import\.py$)"),
     ("launcher", "Changes the launcher", r"^launcher/"),
     ("mods", "Area: mods, mod SDK, modpack porting",
-     r"^crates/(?:horizon-mod|cargo-horizon-mod|horizon-port-pack)|" + _GAME
+     r"^crates/(?:horizon-mod|cargo-dusk-mod|horizon-port-pack)|" + _GAME
      + r"(?:native_hooks/|(?:mods|mod_content|mod_list|native_\w+)\.rs$)|^docs/(?:mods|native-mods|modpacks)"),
     ("worldgen", "Area: world generation", r"^crates/horizon-world/src/worldgen/|/vanillagen\.rs$"),
     ("mobs", "Area: mobs, their AI, spawning and models",
