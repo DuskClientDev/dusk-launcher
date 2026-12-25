@@ -23,7 +23,7 @@ pub(crate) struct NativeSurface {
     /// query; `None` for non-Win32 surfaces.
     #[cfg(windows)]
     hdr_source: Option<crate::auxil::dxgi::hdr::DxgiHdrSource>,
-    /// Horizon: made from a Wayland surface (`acquire_on_cpu`).
+    /// Dusk: made from a Wayland surface (`acquire_on_cpu`).
     wayland: bool,
     /// A caller-provided `pNext` chain to attach to the [`vk::SwapchainCreateInfoKHR`]
     /// of the next swapchain created for this surface.
@@ -53,7 +53,7 @@ impl NativeSurface {
         }
     }
 
-    /// Horizon: marks a surface made from a Wayland `wl_surface`.
+    /// Dusk: marks a surface made from a Wayland `wl_surface`.
     pub fn on_wayland(mut self) -> Self {
         self.wayland = true;
         self
@@ -292,7 +292,7 @@ impl Surface for NativeSurface {
         // https://github.com/gfx-rs/wgpu/issues/8310 and
         // https://github.com/gfx-rs/wgpu/issues/8354 for more details. In other present modes it
         // only adds acquire latency, see https://github.com/gfx-rs/wgpu/issues/9559.
-        // Horizon: NVIDIA's driver on a Wayland surface gets it in every present mode but
+        // Dusk: NVIDIA's driver on a Wayland surface gets it in every present mode but
         // Immediate, so the CPU waits until the compositor has given the image back and no
         // submission waits for that on the GPU (`acquire_on_cpu`).
         let fence = if (cfg!(target_os = "windows")
@@ -561,7 +561,7 @@ impl Swapchain for NativeSwapchain {
             unsafe {
                 // The `wait_all` argument must be `true` to avoid crash on some Android devices. See https://github.com/gfx-rs/wgpu/pull/8769
                 //
-                // Horizon: the image is ours from here, so a wait that times out goes on (a
+                // Dusk: the image is ours from here, so a wait that times out goes on (a
                 // compositor slow to give the image back stalls this thread, never the GPU), with a
                 // warning a second, for up to five seconds; then the swapchain is given up as lost
                 // and the caller makes a new one.

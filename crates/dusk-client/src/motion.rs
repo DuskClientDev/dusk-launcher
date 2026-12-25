@@ -3321,7 +3321,7 @@ impl EntityMoveWorld for MotionWorld<'_, '_, '_> {
         )?;
         Ok(())
     }
-    /// `LocalPlayer.isDusktalCollisionMinor`: the move that hit a wall was
+    /// `LocalPlayer.isHorizontalCollisionMinor`: the move that hit a wall was
     /// within 8 degrees of the direction the input asked for.
     fn minor_horizontal_collision(&mut self, movement: Vec3) -> Result<bool> {
         Ok(horizontal_collision_minor(
@@ -3707,7 +3707,7 @@ impl LivingMotionWorld for MotionWorld<'_, '_, '_> {
     }
 }
 
-/// `LocalPlayer.isDusktalCollisionMinor` for the input `[xxa, zza]`.
+/// `LocalPlayer.isHorizontalCollisionMinor` for the input `[xxa, zza]`.
 fn horizontal_collision_minor(yaw: f32, input: [f32; 2], movement: Vec3) -> bool {
     let rad = yaw * (std::f32::consts::PI / 180.0);
     let sin = f64::from(dusk_core::geometry::trig::sin(f64::from(rad)));

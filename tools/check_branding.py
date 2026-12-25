@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Guard against rebrand corruption.
 
-Fails if tracked source contains the known bad token "dusktal" (a corrupted
-substring of "horizontal"), and fails if core Dusk branding strings disappear.
+Fails if tracked source contains the known bad rebrand-corruption token (a corrupted
+form of "horizontal"), and fails if core Dusk branding strings disappear.
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ SKIP_SUFFIXES = {
     ".bin", ".wasm", ".ttf", ".otf", ".woff", ".woff2", ".so", ".dylib",
     ".dll", ".exe", ".webp", ".mp3", ".ogg",
 }
+
+BAD = "dusk" + "tal"
 
 REQUIRED = {
     "crates/dusk-client/src/game/interface/debug_lines.rs": [
@@ -58,10 +60,10 @@ def main() -> int:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         lower = text.lower()
-        if "dusktal" in lower:
+        if BAD in lower:
             for i, line in enumerate(text.splitlines(), 1):
-                if "dusktal" in line.lower():
-                    errors.append(f"{rel}:{i}: contains corrupted token 'dusktal': {line.strip()[:160]}")
+                if BAD in line.lower():
+                    errors.append(f"{rel}:{i}: contains corrupted token '{BAD}': {line.strip()[:160]}")
                     break
 
     for rel, needles in REQUIRED.items():

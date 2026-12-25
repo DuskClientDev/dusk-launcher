@@ -208,7 +208,7 @@ fn classify(name: &str, prop: &dyn Fn(&str) -> Option<String>) -> Animate {
         "end_portal" => Animate::EndPortal,
         "lever" if powered => Animate::Lever {
             facing: facing(),
-            // FaceAttachedDusktalDirectionalBlock.getConnectedDirection.
+            // FaceAttachedHorizontalDirectionalBlock.getConnectedDirection.
             connected: match prop("face").as_deref() {
                 Some("ceiling") => [0, -1, 0],
                 Some("floor") => [0, 1, 0],

@@ -26,7 +26,7 @@ pub mod wgsl;
 
 pub mod pipeline_constants;
 
-/// Horizon: the loops a backend need not bound (THIRD_PARTY_NOTICES.md).
+/// Dusk: the loops a backend need not bound (THIRD_PARTY_NOTICES.md).
 pub mod bounded_loop;
 
 #[cfg(any(hlsl_out, glsl_out))]

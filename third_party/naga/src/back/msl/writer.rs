@@ -4343,7 +4343,7 @@ impl<W: Write> Writer<W> {
                     ref continuing,
                     break_if,
                 } => {
-                    // Horizon: a loop that ends by itself needs no bound, and keeps a trip
+                    // Dusk: a loop that ends by itself needs no bound, and keeps a trip
                     // count the driver's compiler can see (`back::bounded_loop`).
                     let bound = context.expression.force_loop_bounding
                         && !(back::bounded_loop::enabled()

@@ -61,7 +61,6 @@ To play, use [the launcher](../launcher/README.md); the project site is [github.
 - [Shader packs](shaders.md): Dusk's own WGSL shader packs, how to make and check one (`dusk-shader`).
 - [Upgrading a 26.2 data pack](datapack-upgrade.md): `dusk-port-pack upgrade-datapack` rewrites a 26.2 worldgen pack in 26.3's formats, and how the rewrite is checked against vanilla.
 - [Modpacks](modpacks.md): porting whole packs (ATM10 and smaller): import, inventory, carry-over, an agent per mod with a harness against the Java original, coverage, and how "10x" is measured.
-- [Agent control](agent-control.md): what external tools can drive in the launcher and the game, and the design of the control socket, `dusk-ctl`.
 - [dusk-ctl commands](dusk-ctl-commands.md): every command `dusk-ctl` takes, its CLI arguments, and the corresponding tools for driving the game.
 
 ## Performance and telemetry

@@ -272,13 +272,13 @@ impl Block {
             .find(|c| c.starts_with(VANILLA_PACKAGE))
             .map_or("", String::as_str)
     }
-    /// The vanilla class a template must have. No vanilla block is a plain `DusktalDirectionalBlock`
+    /// The vanilla class a template must have. No vanilla block is a plain `HorizontalDirectionalBlock`
     /// (it is abstract); glazed terracotta adds the least to it, and faces the player when placed.
     fn template_class(&self) -> String {
         let class = self.vanilla_class();
         match class.strip_prefix(VANILLA_PACKAGE) {
-            Some(c) if c.ends_with("DusktalDirectionalBlock") => {
-                class.replace("DusktalDirectionalBlock", "GlazedTerracottaBlock")
+            Some(c) if c.ends_with("HorizontalDirectionalBlock") => {
+                class.replace("HorizontalDirectionalBlock", "GlazedTerracottaBlock")
             }
             _ => class.to_owned(),
         }
@@ -1191,7 +1191,7 @@ mod tests {
         let cube = json!([[0, 0, 0, 1, 1, 1]]);
         let ore = ["net.minecraft.world.level.block.DropExperienceBlock"];
         let pillar = ["net.minecraft.world.level.block.RotatedPillarBlock"];
-        let horizontal = "net.minecraft.world.level.block.DusktalDirectionalBlock";
+        let horizontal = "net.minecraft.world.level.block.HorizontalDirectionalBlock";
         let s = |h| state(h, "stone", cube.clone());
         let mut column = block(
             &["m.Column", pillar[0]],

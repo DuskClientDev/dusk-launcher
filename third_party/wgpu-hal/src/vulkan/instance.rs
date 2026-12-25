@@ -581,7 +581,7 @@ impl super::Instance {
             crate::InstanceError::with_source(String::from("WaylandSurface failed"), err)
         })?;
 
-        // Horizon: a Wayland surface is marked, for its acquire fence on NVIDIA
+        // Dusk: a Wayland surface is marked, for its acquire fence on NVIDIA
         // (swapchain/native.rs, `acquire_on_cpu`).
         let native_surface =
             crate::vulkan::swapchain::NativeSurface::from_vk_surface_khr(self, surface, None)

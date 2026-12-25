@@ -17,7 +17,7 @@ focus = true                     # optional: one of the 3 to 5 Now items in the 
 ongoing = true                   # optional: a workstream that goes on after its pull requests merge
 owner = "levzzz5154"             # Now items: the GitHub login who leads it (a person, or the account an agent works as)
 issue = "#3911"                  # Now items: the tracking issue that holds the checklist
-plain = """Servers that show dialogs ... will work in Horizon."""   # players' words, at most 240 characters
+plain = """Servers that show dialogs ... will work in Dusk."""   # players' words, at most 240 characters
 dev = """26.3's dialog packets and model (#1720), ..."""             # crates, approach, what is left
 links = ["#1720", "#1734", "docs/hosting.md"]                       # #N, a repository path, or https://
 shipped_in = "v0.2.58"           # shipped items only: a game tag, launcher@x.y.z, or "website"
@@ -79,7 +79,7 @@ requests no release has yet, and the weekly summaries above.
 merged pull request, release, shipped item and weekly summary, newest first, the latest 300.
 
 ```json
-{ "format": "horizon-journal", "version": 2, "generated": "…", "url": "https://duskclientdev.github.io/dusk-launcher/hub#journal",
+{ "format": "dusk-journal", "version": 2, "generated": "…", "url": "https://duskclientdev.github.io/dusk-launcher/hub#journal",
   "entries": [
     { "id": "pr-1234", "kind": "merge", "date": "…", "title": "the pull request's title", "url": "…",
       "number": 1234, "item": "example", "item_title": "Example",

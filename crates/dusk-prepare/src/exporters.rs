@@ -72,8 +72,8 @@ fn outputs(dir: &Path) -> Result<Value, String> {
         if path.extension().is_some_and(|e| e == "class") {
             let name = relative_display(&path, dir)?.replace('\\', "/");
             // javac's sourcepath contains our sources only; enforce that at packaging too.
-            if !name.starts_with("server/dev/horizonlab/parity/")
-                && !name.starts_with("client/dev/horizonlab/parity/")
+            if !name.starts_with("server/dev/dusklab/parity/")
+                && !name.starts_with("client/dev/dusklab/parity/")
             {
                 return Err(format!("Non-Dusk class in exporter bundle: {name}"));
             }
@@ -136,7 +136,7 @@ pub(crate) fn classes(run: &Run) -> Result<PathBuf, String> {
             "-cp".into(),
             cp.to_string(),
             "-sourcepath".into(),
-            arg(&run.root.join("mods/horizon/src/test/java")),
+            arg(&run.root.join("mods/dusk/src/test/java")),
             "-d".into(),
             arg(&classes),
         ];
@@ -151,7 +151,7 @@ pub(crate) fn classes(run: &Run) -> Result<PathBuf, String> {
                 if cfg!(windows) { ";" } else { ":" },
                 cp
             ),
-            "dev.horizonlab.parity.PrepareWorker".into(),
+            "dev.dusklab.parity.PrepareWorker".into(),
             "validate".into(),
             arg(&classes),
         ];

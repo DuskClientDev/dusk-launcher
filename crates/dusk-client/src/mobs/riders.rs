@@ -524,7 +524,7 @@ fn standing_box(at: Vec3, width: f32, height: f32) -> Aabb {
         Vec3::new(at.x + half, at.y + f64::from(height), at.z + half),
     )
 }
-/// `Entity.getCollisionDusktalEscapeVector`: out of the vehicle's box
+/// `Entity.getCollisionHorizontalEscapeVector`: out of the vehicle's box
 /// along `yaw`, to the edge of the square it spans.
 fn escape_vector(vehicle_width: f64, passenger_width: f64, yaw: f32) -> Vec3 {
     // 1.0E-5F: a float literal widened to double.

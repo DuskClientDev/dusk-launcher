@@ -3820,7 +3820,7 @@ impl BlockContext<'_> {
                         spirv::SelectionControl::NONE,
                     ));
 
-                    // Horizon: a loop that ends by itself needs no bound, and keeps a trip
+                    // Dusk: a loop that ends by itself needs no bound, and keeps a trip
                     // count the driver's compiler can see (`back::bounded_loop`).
                     let bound = self.force_loop_bounding
                         && !(crate::back::bounded_loop::enabled()

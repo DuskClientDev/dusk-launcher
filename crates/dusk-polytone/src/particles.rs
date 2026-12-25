@@ -271,7 +271,7 @@ pub struct Gpu {
     pub color_end: Option<u32>,
     /// Fractions of the life spent fading in and out.
     pub fade: [f64; 2],
-    /// Dusktal wobble amplitude (blocks), roll speed (radians per tick), height over width.
+    /// Horizontal wobble amplitude (blocks), roll speed (radians per tick), height over width.
     pub sway: f64,
     pub spin: f64,
     pub aspect: f64,

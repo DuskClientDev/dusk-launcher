@@ -276,7 +276,7 @@ or name its own wall form. Both forms share the primary block's item for `Block.
 and the wall form's pick-block; give each form its own loot table as needed.
 
 With `wall_block`, `"attachment_direction": "down"` (the default for non-signs) tries
-the primary form against a floor; `"up"` tries it against a ceiling instead. Dusktal
+the primary form against a floor; `"up"` tries it against a ceiling instead. Horizontal
 directions try the wall form, in the normal placement order. Pairing does not change
 either block's support rules: choose suitable templates and, in native mods, give
 each block its own `state_for_placement` hook to set its properties. Neither hook

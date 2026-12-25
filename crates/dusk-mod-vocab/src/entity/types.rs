@@ -461,7 +461,7 @@ pub enum GoalSpec {
         /// Pick flying destinations.
         flying: bool,
     },
-    /// `LookAtPlayerGoal(range, probability, onlyDusktal)`: the nearest
+    /// `LookAtPlayerGoal(range, probability, onlyHorizontal)`: the nearest
     /// player, the nearest mob with `mobs`, or only mobs of `only`'s
     /// species.
     LookAtPlayer {
@@ -914,21 +914,21 @@ pub enum Billboard {
     Fixed,
     /// Vertical.
     Vertical,
-    /// Dusktal.
-    Dusktal,
+    /// Horizontal.
+    Horizontal,
     /// Center.
     Center,
 }
 
 impl Billboard {
     /// Every constraint, in ordinal order.
-    pub const ALL: [Self; 4] = [Self::Fixed, Self::Vertical, Self::Dusktal, Self::Center];
+    pub const ALL: [Self; 4] = [Self::Fixed, Self::Vertical, Self::Horizontal, Self::Center];
     /// `getSerializedName`: `fixed`, `vertical`, `horizontal` or `center`.
     pub fn name(self) -> &'static str {
         match self {
             Self::Fixed => "fixed",
             Self::Vertical => "vertical",
-            Self::Dusktal => "horizontal",
+            Self::Horizontal => "horizontal",
             Self::Center => "center",
         }
     }

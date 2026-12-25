@@ -659,10 +659,10 @@ impl ConnectedTextures {
             Method::OverlayRandom => Method::Random,
             Method::OverlayRepeat => Method::Repeat,
             Method::OverlayFixed => Method::Fixed,
-            Method::OverlayDusktal => Method::Dusktal,
+            Method::OverlayHorizontal => Method::Horizontal,
             Method::OverlayVertical => Method::Vertical,
-            Method::OverlayDusktalVertical => Method::DusktalVertical,
-            Method::OverlayVerticalDusktal => Method::VerticalDusktal,
+            Method::OverlayHorizontalVertical => Method::HorizontalVertical,
+            Method::OverlayVerticalHorizontal => Method::VerticalHorizontal,
             m => m,
         };
         let index = match method {
@@ -682,10 +682,10 @@ impl ConnectedTextures {
                     }
                 }
             }
-            Method::Dusktal => geometry::horizontal(mask()),
+            Method::Horizontal => geometry::horizontal(mask()),
             Method::Vertical => geometry::vertical(mask()),
-            Method::DusktalVertical => geometry::horizontal_vertical(mask()),
-            Method::VerticalDusktal => geometry::vertical_horizontal(mask()),
+            Method::HorizontalVertical => geometry::horizontal_vertical(mask()),
+            Method::VerticalHorizontal => geometry::vertical_horizontal(mask()),
             Method::Top => {
                 // Only sides join the block above: the top and bottom go on to the next rule.
                 if matches!(face, Face::Up | Face::Down) {

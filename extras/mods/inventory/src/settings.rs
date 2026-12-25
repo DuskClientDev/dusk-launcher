@@ -1,15 +1,15 @@
-//! Settings, keybind registration, and legacy `horizon-extras.txt` preference parsing
-//! for the built-in `horizon_inventory` client mod.
+//! Settings, keybind registration, and legacy `dusk-extras.txt` preference parsing
+//! for the built-in `dusk_inventory` client mod.
 
 use mod_api::{ClientHost, KeyConflictContext, KeyRegistration, Registrar, SettingSpec};
 
-pub const MOD_ID: &str = "horizon_inventory";
+pub const MOD_ID: &str = "dusk_inventory";
 pub const KEY_MOUSE_TWEAKS: &str = "mouse_tweaks";
 pub const KEY_MOUSE_TWEAKS_WHEEL: &str = "mouse_tweaks_wheel";
 pub const KEY_SORT: &str = "sort";
 pub const KEYBIND_SORT: &str = "sort";
 
-/// Effective runtime preferences for `horizon_inventory`.
+/// Effective runtime preferences for `dusk_inventory`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Preferences {
     pub mouse_tweaks: bool,
@@ -27,7 +27,7 @@ impl Default for Preferences {
     }
 }
 
-/// Values extracted from a legacy `horizon-extras.txt` file.
+/// Values extracted from a legacy `dusk-extras.txt` file.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LegacyExtras {
     pub mouse_tweaks: Option<bool>,
@@ -38,30 +38,30 @@ pub struct LegacyExtras {
 
 /// Register the mod's settings and keybind during `register`.
 pub fn register(reg: &mut dyn Registrar) {
-    let mut mt = SettingSpec::toggle(KEY_MOUSE_TWEAKS, "horizon.extras.mouse_tweaks", true);
-    mt.tooltip = Some("horizon.extras.mouse_tweaks.tooltip".into());
+    let mut mt = SettingSpec::toggle(KEY_MOUSE_TWEAKS, "dusk.extras.mouse_tweaks", true);
+    mt.tooltip = Some("dusk.extras.mouse_tweaks.tooltip".into());
     let _ = reg.register_setting(mt);
 
     let mut wheel = SettingSpec::toggle(
         KEY_MOUSE_TWEAKS_WHEEL,
-        "horizon.extras.mouse_tweaks_wheel",
+        "dusk.extras.mouse_tweaks_wheel",
         true,
     );
-    wheel.tooltip = Some("horizon.extras.mouse_tweaks_wheel.tooltip".into());
+    wheel.tooltip = Some("dusk.extras.mouse_tweaks_wheel.tooltip".into());
     let _ = reg.register_setting(wheel);
 
-    let mut sort = SettingSpec::toggle(KEY_SORT, "horizon.extras.sort", true);
-    sort.tooltip = Some("horizon.extras.sort.tooltip".into());
+    let mut sort = SettingSpec::toggle(KEY_SORT, "dusk.extras.sort", true);
+    sort.tooltip = Some("dusk.extras.sort.tooltip".into());
     let _ = reg.register_setting(sort);
 
     let mut sort_key =
         KeyRegistration::new(KEYBIND_SORT, "key.keyboard.unknown").context(KeyConflictContext::Gui);
-    sort_key.label = "horizon.extras.sort_key".into();
-    sort_key.category = "horizon.extras.header.inventory".into();
+    sort_key.label = "dusk.extras.sort_key".into();
+    sort_key.category = "dusk.extras.header.inventory".into();
     reg.register_key_mapping(sort_key);
 }
 
-/// Parse legacy `horizon-extras.txt` keys relevant to Mouse Tweaks and sorting.
+/// Parse legacy `dusk-extras.txt` keys relevant to Mouse Tweaks and sorting.
 pub fn parse_legacy_extras(text: &str) -> LegacyExtras {
     let mut out = LegacyExtras::default();
     for line in text.lines() {
@@ -116,7 +116,7 @@ pub fn read_preferences(host: &dyn ClientHost) -> Preferences {
     }
 }
 
-/// Resolve legacy `horizon-extras.txt` preferences into effective feature flags when a user
+/// Resolve legacy `dusk-extras.txt` preferences into effective feature flags when a user
 /// previously enabled only Mouse Tweaks or only Sorting.
 pub fn resolve_legacy_preferences(legacy: &LegacyExtras) -> Preferences {
     let has_any = legacy.mouse_tweaks.is_some() || legacy.sort.is_some();

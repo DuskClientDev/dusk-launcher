@@ -41,7 +41,7 @@ pub enum ScreenAction {
     Back,
     /// Right-stick scroll in wheel lines, after controller speed but before mouse-wheel settings.
     Scroll {
-        /// Dusktal lines; negative scrolls right.
+        /// Horizontal lines; negative scrolls right.
         x: f32,
         /// Vertical lines; positive scrolls up.
         y: f32,

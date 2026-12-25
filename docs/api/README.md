@@ -9,7 +9,7 @@ section has one page per surface, plus the rules every surface follows:
 | --- | --- | --- | --- | --- |
 | [Mods](../mods.md) | mod authors | content mods: manifest `api` 0.2; native mods: a dusk-mixins bundle ([native-mods.md](../native-mods.md)) | preview (content), experimental (native) | [mods.md](../mods.md) |
 | [Shaders](shaders.md) | shader authors | API 0.2 (sky, vertex, material, weather, post and tonemap stages in linear light, coloured block light, options, hot reload) | preview (final) | [shaders-reference-0.2.md](shaders-reference-0.2.md) |
-| [Agent control](agent-control.md) | agents, scripts, tests | `dusk-ctl`, its server, the game's control socket | preview | [dusk-ctl-commands.md](../dusk-ctl-commands.md) (generated) |
+| [Agent control](../dusk-ctl-commands.md) | agents, scripts, tests | `dusk-ctl`, its server, the game's control socket | preview | [dusk-ctl-commands.md](../dusk-ctl-commands.md) (generated) |
 | [Servers](server.md) | hosts, panels, bots | `dusk-server` commands, `server.toml`, control API `/api/v1` | stable | [server-reference.md](server-reference.md) (generated) |
 | [Launcher](launcher.md) | players' agents, pack makers | `dusk-launcher` commands and its server | preview | [launcher-commands.md](../launcher-commands.md) (generated) |
 | [Launch](launch.md) | other launchers | `dusk-client`'s launch options, the session JSON, exit codes; `dusk-prepare`'s output, `--check` and `--progress json` | experimental | [launch-reference.md](launch-reference.md) (generated) |

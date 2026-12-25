@@ -6215,7 +6215,7 @@ fn initial_spawn_center_in_bounds(center: [i32; 2]) -> bool {
         .all(|&v| (-134217723..=134217721).contains(&i64::from(v).div_euclid(16)))
 }
 
-/// Dusktal block coordinates at which a new Overworld spawn search begins.
+/// Horizontal block coordinates at which a new Overworld spawn search begins.
 /// The coordinates are signed `[x, z]` block positions, not chunks or a final
 /// player spawn. `None` preserves the generator's normal origin.
 pub fn initial_spawn_search_center(world: &Path) -> Option<[i32; 2]> {

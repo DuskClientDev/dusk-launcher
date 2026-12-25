@@ -1376,7 +1376,7 @@ impl MeshTables {
             let emissive = name == "magma_block"
                 || (matches!(name, "sculk_sensor" | "calibrated_sculk_sensor")
                     && props.get("sculk_sensor_phase").map(String::as_str) == Some("active"));
-            // OffsetType.XZ/XYZ with getMaxDusktalOffset/getMaxVerticalOffset.
+            // OffsetType.XZ/XYZ with getMaxHorizontalOffset/getMaxVerticalOffset.
             let offset = s.max_offset();
             let mut face = [0u8; 6];
             let mut cover = [0f32; 6];

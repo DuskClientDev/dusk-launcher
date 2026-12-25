@@ -1758,7 +1758,7 @@ impl Game<'_> {
     }
 }
 
-/// `Level.isInWorldBoundsDusktal`: x and z inside the 30,000,000-block limit.
+/// `Level.isInWorldBoundsHorizontal`: x and z inside the 30,000,000-block limit.
 fn horizontal_in_bounds(pos: [i32; 3]) -> bool {
     (-30_000_000..30_000_000).contains(&pos[0]) && (-30_000_000..30_000_000).contains(&pos[2])
 }
@@ -4807,7 +4807,7 @@ mod environment_read_tests {
             let [x, y, z] = found.position;
             assert_eq!(y, 0, "the start chunk's corner at y 0");
             assert_eq!((x.rem_euclid(16), z.rem_euclid(16)), (0, 0));
-            // `findBiomeDusktal` then moves each ring position up to 112 blocks.
+            // `findBiomeHorizontal` then moves each ring position up to 112 blocks.
             let chunks = f64::from(x.div_euclid(16)).hypot(f64::from(z.div_euclid(16)));
             assert!((81.0..=175.0).contains(&chunks), "{chunks} chunks out");
             assert_eq!(

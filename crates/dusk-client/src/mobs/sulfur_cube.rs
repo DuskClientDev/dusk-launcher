@@ -1303,7 +1303,7 @@ fn normalize(v: [f64; 3]) -> [f64; 3] {
         [v[0] / length, v[1] / length, v[2] / length]
     }
 }
-/// `SulfurCube.applyDusktalHitAngleScale`: the knock's direction turned by how far the
+/// `SulfurCube.applyHorizontalHitAngleScale`: the knock's direction turned by how far the
 /// attacker's aim is from the cube, in the horizontal plane, times the scale.
 fn horizontal_hit_angle_scale(
     scale: f32,
@@ -1521,7 +1521,7 @@ fn launch(
 /// (`source.getSourcePosition()`) with `knockback(0.4, ...)`. A source with a causing entity goes
 /// through `SulfurCube.knockback`; one with none (a cactus, a fall) through `super.knockback`.
 fn deal_default_knockback(m: &mut Mob, level: &mut DamageLevel<'_>, source: &Damage, damage: f32) {
-    // A projectile knocks the way it travelled (`calculateDusktalHurtKnockbackDirection`),
+    // A projectile knocks the way it travelled (`calculateHorizontalHurtKnockbackDirection`),
     // else from the source's position.
     let (xd, zd) = match m.projectile_motion.take() {
         Some([x, z]) => (-x, -z),

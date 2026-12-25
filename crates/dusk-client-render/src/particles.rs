@@ -4074,7 +4074,7 @@ impl ParticleEngine {
                 {
                     p.removed = true;
                 }
-                // randomDusktalWiggling, then a second, horizontal move.
+                // randomHorizontalWiggling, then a second, horizontal move.
                 let wiggle = |r: &mut LegacyRandom| {
                     let f = r.next_float() * 0.003;
                     f64::from(if r.next_boolean() { f } else { -f }) * 0.5

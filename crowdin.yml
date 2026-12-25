@@ -1,4 +1,4 @@
-# Horizon's own text, translated and proofread in Crowdin (docs/translations.md). Vanilla's text is
+# Dusk's own text, translated and proofread in Crowdin (docs/translations.md). Vanilla's text is
 # not here: it comes from the player's own Minecraft install.
 #
 # No token and no project id: .github/workflows/crowdin.yml passes CROWDIN_PROJECT_ID and
@@ -10,7 +10,7 @@ preserve_hierarchy: true
 files:
   - # The reference every language is translated against; the game falls back to it for a key a
     # language does not have.
-    source: /crates/horizon-client/assets/horizon/lang/en_us.json
+    source: /crates/dusk-client/assets/dusk/lang/en_us.json
     # A staging folder, never committed (`.gitignore`): tools/crowdin_import.py turns it into the
     # lang files and the review record, so a translation lands through a pull request instead of
     # behind the tooling's back.

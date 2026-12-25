@@ -1,5 +1,5 @@
-//! Built-in client mod (`horizon_inventory`) providing Mouse Tweaks controls and
-//! inventory stack sorting on Horizon's typed mod API.
+//! Built-in client mod (`dusk_inventory`) providing Mouse Tweaks controls and
+//! inventory stack sorting on Dusk's typed mod API.
 
 #![forbid(unsafe_code)]
 
@@ -16,17 +16,17 @@ use mod_api::{
 use std::sync::Mutex;
 use tweaks::TweaksState;
 
-/// Embedded manifest for `horizon_inventory`.
-pub const MANIFEST_TOML: &str = include_str!("../horizon-mod.toml");
+/// Embedded manifest for `dusk_inventory`.
+pub const MANIFEST_TOML: &str = include_str!("../dusk-mod.toml");
 
-/// Static built-in identity descriptor for `horizon-mod-host`.
+/// Static built-in identity descriptor for `dusk-mod-host`.
 pub const BUILT: mod_api::__private::native::BuiltMod = mod_api::__private::native::BuiltMod {
     id: settings::MOD_ID,
     version: "0.1.0",
     side: Side::Client,
 };
 
-/// Construct the `ModEntry` for `horizon_inventory`.
+/// Construct the `ModEntry` for `dusk_inventory`.
 pub fn entry() -> ModEntry {
     ModEntry::new(settings::MOD_ID, Box::new(DuskInventory::default()))
 }

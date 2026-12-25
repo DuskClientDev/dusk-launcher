@@ -509,7 +509,7 @@ of its own), and the blocks left out. When no vanilla block of the class has the
 the one sharing the most of its properties is the template and the block declares the rest
 (`state_properties`, with its defaults in `default_state`): an ore with a `lit` flag, a pillar with a
 growth stage. Only a block with a property name or value the content format cannot spell (upper
-case, say) is left out for its states. A plain `DusktalDirectionalBlock` takes glazed terracotta, since vanilla's
+case, say) is left out for its states. A plain `HorizontalDirectionalBlock` takes glazed terracotta, since vanilla's
 class is abstract, with `push_reaction` set back to `PUSH_PULL`. An ore's template drops the experience the oracle exports for it
 (`xp_range`, a `DropExperienceBlock`'s `xpRange`): iron ore for none, diamond ore for 3–7; with facts exported before
 that, a template dropping none. An item of a vanilla tool or armour class

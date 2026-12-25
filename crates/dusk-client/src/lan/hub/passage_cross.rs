@@ -28,7 +28,7 @@ const REFUSALS: [Refusal; 12] = [
 ];
 
 /// Where a crossing starts on the server: the client's `from` clamped as a move's position
-/// is (`ServerGamePacketListenerImpl.clampDusktal`, `clampVertical`).
+/// is (`ServerGamePacketListenerImpl.clampHorizontal`, `clampVertical`).
 pub fn crossing_source(from: [f64; 3]) -> [f64; 3] {
     [
         from[0].clamp(-3.0E7, 3.0E7),

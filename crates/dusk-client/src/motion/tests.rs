@@ -12,7 +12,7 @@ fn a_glide_hurts_by_what_a_collision_took_off_its_speed() {
 
 use super::*;
 
-/// `LocalPlayer.isDusktalCollisionMinor`: sliding along a wall at a
+/// `LocalPlayer.isHorizontalCollisionMinor`: sliding along a wall at a
 /// small angle to the input is minor; a sideways slide is not.
 #[test]
 fn horizontal_collision_minor_by_angle() {

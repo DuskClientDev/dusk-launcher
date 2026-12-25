@@ -1052,7 +1052,7 @@ impl super::Device {
     }
 }
 
-/// Horizon: what `Device::poll` asks of a fence on a lost device. wgpu panics on any error
+/// Dusk: what `Device::poll` asks of a fence on a lost device. wgpu panics on any error
 /// from a poll but a timeout, so the work reads as not finished, and the next submission or
 /// surface acquire reports the loss on a path that recovers.
 fn lost_as_unfinished<T>(

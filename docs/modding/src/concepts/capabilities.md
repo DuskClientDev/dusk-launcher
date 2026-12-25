@@ -178,7 +178,7 @@ Composters need no block entity. Their top and unsided `ITEMS` ports each expose
 slot: below level seven, each insertion consumes **one** compostable item, even when offered a
 stack, and evaluates the same vanilla layers provider and random draw algorithm as hopper insertion.
 Their bottom port exposes one bone meal only at level eight; extraction empties the composter.
-Dusktal faces have no game-provided handler. Retained handlers recheck the current level.
+Horizontal faces have no game-provided handler. Retained handlers recheck the current level.
 State changes are visible inside the transaction, but fill feedback, game events, maturation
 scheduling and outward block updates wait for the outermost commit. Aborting restores the
 level without those effects. The capability also journals its composter-local random stream,

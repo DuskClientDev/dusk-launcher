@@ -596,7 +596,7 @@ pub struct Hud {
     /// How far the last hit landed from the eyes, for 3 seconds; it only measures.
     pub reach: bool,
     pub reach_corner: Corner,
-    /// Dusktal speed in blocks per second.
+    /// Horizontal speed in blocks per second.
     pub speed: bool,
     pub speed_corner: Corner,
     /// A dark box behind each widget.

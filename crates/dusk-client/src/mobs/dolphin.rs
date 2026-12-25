@@ -314,7 +314,7 @@ impl FollowPlayerRidden {
             leading: false,
         }
     }
-    /// `Entity.hasMovedDusktallyRecently` of the rider, and the player's
+    /// `Entity.hasMovedHorizontallyRecently` of the rider, and the player's
     /// own position (its yaw gives the directions).
     fn rider<'a>(&self, cx: &'a Cx) -> Option<&'a super::PlayerView> {
         cx.w.selected_player().filter(|p| {

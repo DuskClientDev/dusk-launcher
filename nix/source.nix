@@ -16,7 +16,7 @@ let
   ];
 in
 lib.cleanSourceWith {
-  name = "horizon-source";
+  name = "dusk-source";
   src = lib.cleanSource root;
   filter =
     path: _type:

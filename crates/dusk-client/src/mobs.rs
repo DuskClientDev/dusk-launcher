@@ -964,7 +964,7 @@ impl Damage {
     }
     /// `DamageSources.fireworks(rocket, owner)`: `attacker` is the owner
     /// (none for a rocket nobody fired), `from` the rocket's position, which
-    /// the knockback pushes away from (`calculateDusktalHurtKnockbackDirection`).
+    /// the knockback pushes away from (`calculateHorizontalHurtKnockbackDirection`).
     pub fn fireworks(attacker: Option<Who>, from: [f64; 3]) -> Self {
         Self {
             kind: DamageKind::Fireworks,
@@ -1860,7 +1860,7 @@ pub struct Mob {
     /// whoever deals the blow (`Game::hurt_by_player`) and cleared once it is dealt.
     pub creative_attacker: bool,
     /// The horizontal motion `(x, z)` of the projectile that is the direct entity of the blow
-    /// being dealt (`Projectile.calculateDusktalHurtKnockbackDirection`): the knock goes the
+    /// being dealt (`Projectile.calculateHorizontalHurtKnockbackDirection`): the knock goes the
     /// way it was travelling. None for any other direct entity.
     pub projectile_motion: Option<[f64; 2]>,
     pub climbing: bool,
@@ -5003,7 +5003,7 @@ impl Mob {
         // random direction.
         if knock && !source.no_knockback() && !(blocked > 0.0 && amount <= 0.0) {
             // dealDefaultKnockback: a projectile knocks the way it travelled
-            // (`calculateDusktalHurtKnockbackDirection`), else from the source's position.
+            // (`calculateHorizontalHurtKnockbackDirection`), else from the source's position.
             let (dx, dz) = match self.projectile_motion {
                 Some([x, z]) => (-x, -z),
                 None => source.from.map_or((0.0, 0.0), |f| {

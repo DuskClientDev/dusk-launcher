@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dusk_bench",
+  "version": "1.0.0",
+  "name": "Dusk benchmark driver",
+  "description": "Dev-only: flies the vanilla client along tools/perf_bench.py's paths and records frame times. Never shipped.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.dusklab.bench.VanillaBench"
+    ]
+  },
+  "mixins": [
+    "dusk_bench.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3"
+  }
+}

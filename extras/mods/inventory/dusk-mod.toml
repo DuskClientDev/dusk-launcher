@@ -1,0 +1,14 @@
+id = "dusk_inventory"
+name = "Dusk Inventory"
+version = "0.1.0"
+description = "Mouse Tweaks inventory drag/wheel controls and one-click stack sorting."
+authors = ["Dusk"]
+api = "0.2"
+side = "client"
+builtin = true
+default_enabled = false
+capabilities = ["registries"]
+legacy_enabled_from = [
+    { file = "dusk-extras.txt", key = "mouseTweaks" },
+    { file = "dusk-extras.txt", key = "sort" },
+]
