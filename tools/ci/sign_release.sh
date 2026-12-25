@@ -60,7 +60,8 @@ else
   for name in RELEASE_SIGNING_KEY RELEASE_SIGNING_KEY_NEXT; do
     if [[ -n "${!name:-}" ]]; then
       # From the environment into a private temporary file: never an argument, never printed.
-      printf '%s' "${!name}" | base64 --decode > "$work/key"
+      # Strip whitespace/newlines so pasted secrets decode reliably.
+      printf '%s' "${!name}" | tr -d '\r\n[:space:]' | base64 --decode > "$work/key"
       sign_with "$work/key"
     fi
   done
