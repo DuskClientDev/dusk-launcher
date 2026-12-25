@@ -574,7 +574,7 @@ dusk-ctl profile mark NAME
   profile (...)` and `Dusk: NAME's server profile saved to PATH`. The client treats a server as Dusk when its brand
   is `dusk`: `dusk:block_registry` is only sent when content mods are loaded, so it would miss ordinary Dusk
   servers. `profile server start|stop` on such a server waits for those answers (10 s for the first); a bare `profile start`
-  also sends `Start` and a refusal becomes the warning `SERVER_NOT_HORIZON`, `SERVER_DENIED` or `SERVER_ALREADY_RUNNING` in
+  also sends `Start` and a refusal becomes the warning `SERVER_NOT_DUSK`, `SERVER_DENIED` or `SERVER_ALREADY_RUNNING` in
   the client's file, and `Started` leaves the mark `server_started`. The server's file follows.
   For tests only, `dusk-ctl lan op NAME LEVEL` sets a connected guest's operator level on a LAN host.
 - **As built:** `Finished` carries the size of the server's file, and that many bytes follow as `Chunk` replies of at most

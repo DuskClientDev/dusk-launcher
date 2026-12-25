@@ -40,7 +40,7 @@ around it.
 
 ```sh
 python3 tools/rng_tape.py derive VANILLA.jsonl --base <setup-end tick> --out tape.jsonl
-python3 tools/rng_tape.py check tape.jsonl HORIZON.jsonl --base <dusk setup-end tick>
+python3 tools/rng_tape.py check tape.jsonl DUSK.jsonl --base <dusk setup-end tick>
 ```
 
 `check` is the offline, no-resync comparison: it reports the first segment whose end state the
