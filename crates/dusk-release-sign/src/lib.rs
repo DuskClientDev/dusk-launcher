@@ -39,7 +39,7 @@ pub type PublicKey = [u8; 32];
 /// The public keys built in: those in `release-keys.txt`. A file that doesn't parse gives none,
 /// so every download is refused rather than trusted (a test keeps the file valid).
 pub fn trusted_keys() -> Vec<PublicKey> {
-    trusted_keys_for("dusk-rust/dusk")
+    trusted_keys_for(REPOSITORY)
 }
 
 /// Repository-scoped release trust: `release-keys.txt` for dusk-rust/dusk. Any other repository has no
@@ -91,9 +91,12 @@ fn extra_sdk_keys() -> Vec<PublicKey> {
     Vec::new()
 }
 
+/// The repository Dusk's own releases and updates come from.
+pub const REPOSITORY: &str = "DuskClientDev/dusk-launcher";
+
 fn repository_keys<'a>(repository: &str, keys: &'a str) -> &'a str {
     match repository {
-        "dusk-rust/dusk" => keys,
+        REPOSITORY | "dusk-rust/dusk" => keys,
         _ => "",
     }
 }

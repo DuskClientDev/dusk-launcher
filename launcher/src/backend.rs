@@ -15,7 +15,7 @@ mod prepare_store;
 use prepare_store::{prepare_minecraft_dir, OwnerDownload, PrepareMinecraft};
 
 /// Authority for game, launcher and native SDK release reads on this fork.
-pub const REPO: &str = "dusk-rust/dusk";
+pub const REPO: &str = "DuskClientDev/dusk-launcher";
 
 /// Where a crash is reported.
 pub fn issues_url() -> String {

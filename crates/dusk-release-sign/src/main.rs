@@ -97,7 +97,7 @@ fn check_folder(args: &[String]) -> Result<(), String> {
     let repository = repositories
         .first()
         .map(String::as_str)
-        .unwrap_or("dusk-rust/dusk");
+        .unwrap_or(dusk_release_sign::REPOSITORY);
     let (only, rest) = options(&rest, "--only");
     let (signature_file, rest) = options(&rest, "--signature");
     let signature_file = signature_file
@@ -123,13 +123,13 @@ fn check_folder(args: &[String]) -> Result<(), String> {
     let sums = std::fs::read(folder.join(SUMS)).map_err(|e| format!("{SUMS}: {e}"))?;
     let listed = match std::fs::read_to_string(folder.join(&signature_file)) {
         Ok(signature) if !keys.is_empty() => verify(&tag, &sums, &signature, &keys)?,
-        Ok(_) if publishing && repository == "dusk-rust/dusk" => {
+        Ok(_) if publishing && repository == dusk_release_sign::REPOSITORY => {
             println!(
                 "::warning::{tag}: signed, but release-keys.txt lists no key yet, so launchers can't check it"
             );
             dusk_release_sign::parse_sums(&String::from_utf8_lossy(&sums))?
         }
-        Err(_) if publishing && keys.is_empty() && repository == "dusk-rust/dusk" => {
+        Err(_) if publishing && keys.is_empty() && repository == dusk_release_sign::REPOSITORY => {
             println!(
                 "::warning::{tag}: published with {SUMS} but unsigned: release-keys.txt lists no key yet"
             );

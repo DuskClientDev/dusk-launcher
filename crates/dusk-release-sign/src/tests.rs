@@ -41,6 +41,7 @@ fn repository_trust_is_isolated_and_unknown_repositories_fail_closed() {
         trusted_keys_for("dusk-rust/dusk"),
         parse_keys(KEYS).unwrap()
     );
+    assert_eq!(trusted_keys_for(REPOSITORY), parse_keys(KEYS).unwrap());
 }
 
 /// Runs in both profiles (CI runs it with `--release` too): the variable's key is trusted for an SDK

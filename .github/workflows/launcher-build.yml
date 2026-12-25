@@ -133,11 +133,36 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/ci/sign_release.sh
+            crates/dusk-release-sign
+            Cargo.toml
+            Cargo.lock
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
+
+      - name: Sign checksums
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          RELEASE_SIGNING_KEY_NEXT: ${{ secrets.RELEASE_SIGNING_KEY_NEXT }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          files=()
+          for f in dist/*.tar.gz dist/*.zip dist/*.dmg; do
+            [ -f "$f" ] && files+=("$f")
+          done
+          bash tools/ci/sign_release.sh "$TAG" "${files[@]}"
+          [ -f dist/SHA256SUMS.sig ] || { echo "::error::RELEASE_SIGNING_KEY is missing"; exit 1; }
+          cargo run --locked --quiet -p dusk-release-sign -- verify --tag "$TAG" --publishing dist
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -150,3 +175,5 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
             dist/*.dmg
+            dist/SHA256SUMS
+            dist/SHA256SUMS.sig
