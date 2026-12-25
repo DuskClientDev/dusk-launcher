@@ -88,7 +88,7 @@ jobs:
           mkdir -p "$out"
           cp "launcher/target/${{ matrix.target }}/release/${{ matrix.binary }}" "$out/dusk"
           chmod 755 "$out/dusk"
-          tar -C "$out" -cJf "$out/dusk-launcher-linux-x64.tar.xz" dusk
+          tar -C "$out" -czf "$out/dusk-launcher-linux-x86_64.tar.gz" dusk
           rm -f "$out/dusk"
 
       - name: Package Windows launcher
@@ -122,7 +122,7 @@ jobs:
         with:
           name: dusk-launcher-${{ matrix.os-name }}
           path: |
-            dist/*.tar.xz
+            dist/*.tar.gz
             dist/*.zip
             dist/*.dmg
           if-no-files-found: error
@@ -147,6 +147,6 @@ jobs:
           prerelease: false
           generate_release_notes: true
           files: |
-            dist/*.tar.xz
+            dist/*.tar.gz
             dist/*.zip
             dist/*.dmg
