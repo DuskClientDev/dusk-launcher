@@ -1,6 +1,6 @@
 # The mod's crate
 
-The root `Cargo.toml` and `src/` form the mod's crate. It depends on `horizon-mod-api` (lib
+The root `Cargo.toml` and `src/` form the mod's crate. It depends on `dusk-mod-api` (lib
 `mod_api`), never directly on the game. The launcher supplies the pinned SDK and declared
 [mod dependencies](../../concepts/dependencies.md).
 
@@ -13,14 +13,14 @@ changes the native build's cache identity.
 Generate it explicitly after choosing your registry dependencies:
 
 ```sh
-horizon-launcher native-lock path/to/mod
+dusk-launcher native-lock path/to/mod
 # To deliberately resolve fresh pins and replace an existing lock:
-horizon-launcher native-lock path/to/mod --update-lock
+dusk-launcher native-lock path/to/mod --update-lock
 ```
 
 The launcher consumes this **registry dependency lock** during staging. Ordinary Cargo may not
 resolve the original pinned SDK declaration offline. The command creates an inert copy
-of the manifests, removes only SDK dependencies naming the exact pinned Horizon repository and
+of the manifests, removes only SDK dependencies naming the exact pinned Dusk repository and
 revision, and resolves registry metadata. It does not copy or execute mod sources, build scripts
 or proc macros. It does not modify the original manifests or Cargo configuration. Existing pins
 are not replaced without `--update-lock`; a refused input leaves the existing lock untouched.
@@ -87,12 +87,12 @@ before the system's when libraries are looked up.
 
 A mod may split its code into local crates inside its folder, under `src/` (the package carries only `.rs` and
 `.toml` files there), joined to the root crate by path dependencies. Their manifests follow the same rules, and
-none of them may hold `[workspace]`. A local crate may depend on `horizon-mod-api` and `horizon-mod-points` itself,
+none of them may hold `[workspace]`. A local crate may depend on `dusk-mod-api` and `dusk-mod-points` itself,
 naming the mod's one SDK copy from its own folder:
 
 ```toml
 # src/engine/Cargo.toml
-horizon-mod-api = { path = "../../.horizon/sdk/api/crates/horizon-mod-api" }
+dusk-mod-api = { path = "../../.dusk/sdk/api/crates/dusk-mod-api" }
 ```
 
 The launcher takes that dependency out and compiles the crate against the pinned SDK's libraries, as it does the
@@ -101,7 +101,7 @@ crate, the SDK comes with its pinned features: asking for others (`features`, or
 refused under `E_NATIVE_FEATURES`. The SDK is always there, so a local crate can't make it `optional` either: no
 feature can switch it off. A proc-macro crate runs on the build machine, where the SDK's libraries don't
 link, so it may not name the SDK at all: keep the API calls in the crates its macros expand into.
-`horizon-internals` is the root crate's alone: the facade is generated for the mod's crate. A mod with local
+`dusk-internals` is the root crate's alone: the facade is generated for the mod's crate. A mod with local
 crates builds with Cargo against the SDK, the route registry dependencies take.
 
 ## Build restrictions

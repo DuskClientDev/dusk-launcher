@@ -1,6 +1,6 @@
 # Summary
 
-[Modding Horizon](introduction.md)
+[Modding Dusk](introduction.md)
 
 # Getting started
 
@@ -63,7 +63,7 @@
 # Reference
 
 - [The manifest and the package](reference/manifest.md)
-- [FML loader APIs and their Horizon routes](reference/fml-loader-apis.md)
+- [FML loader APIs and their Dusk routes](reference/fml-loader-apis.md)
 - [The registry index and `.hpack`](reference/registry-index.md)
 - [The mod API reference](reference/api.md)
 - [The mod SDK](reference/sdk.md)

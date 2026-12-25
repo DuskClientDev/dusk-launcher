@@ -73,7 +73,7 @@ produces the swing and its packet.
 ## Shaping gameplay controller sticks (native)
 
 Use `Hooks::controller_move` and `Hooks::controller_look` to replace a native mod's raw stick
-response without replacing engine functions. Returning `None` keeps Horizon's stock calculation;
+response without replacing engine functions. Returning `None` keeps Dusk's stock calculation;
 the first mod returning `Some` supplies the answer. Both hooks run after the existing controller,
 screen, focus and radial-menu guards. They see non-centered `[right, up]` axes in `[-1, 1]` before
 the gameplay dead zones, not keyboard or mouse input. Neither changes menu navigation or bindings.

@@ -4,7 +4,7 @@ A client mod that makes its images while the game runs (an emoji set it download
 glyphs from its own font) creates each one under a name and draws it in the HUD or in the world, with no resource
 reload. This is vanilla's `DynamicTexture`: Java registers one with `TextureManager.register(id, texture)`, sends its
 pixels with `DynamicTexture.upload()`, draws it with `GuiGraphics.blit(id, ...)` or an entity `RenderType`, and
-frees it with `TextureManager.release(id)`. In Horizon each live dynamic texture owns a standalone `Rgba8Unorm` GPU
+frees it with `TextureManager.release(id)`. In Dusk each live dynamic texture owns a standalone `Rgba8Unorm` GPU
 texture (nearest filtering, repeat addressing, one mip) keyed by its id.
 
 ```rust,ignore

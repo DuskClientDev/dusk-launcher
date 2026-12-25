@@ -80,14 +80,14 @@ schema:
 | `--checksum-json-key` / `--checksum-regex` | oracle value collected from every valid run; agreement is reported only when every valid run produced one (either option alone works) |
 
 Bench arguments go after `--`. Two placeholders are substituted on the box:
-`{RESOURCES}` (prepared client resources at `~/.local/horizon-client/26.3`,
-copied from `--copy-resources-from` or `<repo>/.local/horizon-client/26.3`)
+`{RESOURCES}` (prepared client resources at `~/.local/dusk-client/26.3`,
+copied from `--copy-resources-from` or `<repo>/.local/dusk-client/26.3`)
 and `{OUT}` (a per-run JSON path, for benches taking `--json out.json`).
 `TMPDIR` is redirected into the run directory so benches using
 `std::env::temp_dir()` never touch the box's `/tmp`.
 
 ```sh
-python3 tools/cpu_bench_compare.py -p horizon-world --example palette_bench \
+python3 tools/cpu_bench_compare.py -p dusk-world --example palette_bench \
     --metric-json-key baselines.0.set.median -- --json --repeats 3
 
 python3 tools/cpu_bench_compare.py --analyze-only .local/cpu-bench/<run>
@@ -121,7 +121,7 @@ installs it if missing). Use small inputs: Callgrind slows execution roughly
 20–50× and serialises threads, so `--radius 2`-scale presets, not defaults.
 
 ```sh
-python3 tools/cpu_bench_callgrind.py -p horizon-world \
+python3 tools/cpu_bench_callgrind.py -p dusk-world \
     --example deco_order_bench -- 16 32
 ```
 
@@ -137,45 +137,45 @@ drive the real game and are not deterministic CPU instruments.
 
 | bench | package | input | output / oracle |
 |---|---|---|---|
-| `chunk_load_bench` | horizon-client-lib | seed (default 1234), centre, radius; real terrain gen+light, then single-thread mesh best-of-rounds + parallel mesh | mesh checksum (vertices/visibility), `--json out` |
-| `gen_light_bench` | horizon-client-lib | seed, radius, worker counts (re-execs per count) | blocks+light checksum, `--json` |
-| `chunkgen_bench` | horizon-world | seed, size, threads, dimension | sanity map / snapshot diff, `--json` |
-| `deco_order_bench` | horizon-world | fixed centres, calls arg, radius arg | per-call timing on stderr; built to be divided into callgrind Ir ("so Callgrind can divide its instruction count by the call count") |
-| `lod_grid_bench` | horizon-world | seed, tiles, levels | checksums of far tiles |
+| `chunk_load_bench` | dusk-client-lib | seed (default 1234), centre, radius; real terrain gen+light, then single-thread mesh best-of-rounds + parallel mesh | mesh checksum (vertices/visibility), `--json out` |
+| `gen_light_bench` | dusk-client-lib | seed, radius, worker counts (re-execs per count) | blocks+light checksum, `--json` |
+| `chunkgen_bench` | dusk-world | seed, size, threads, dimension | sanity map / snapshot diff, `--json` |
+| `deco_order_bench` | dusk-world | fixed centres, calls arg, radius arg | per-call timing on stderr; built to be divided into callgrind Ir ("so Callgrind can divide its instruction count by the call count") |
+| `lod_grid_bench` | dusk-world | seed, tiles, levels | checksums of far tiles |
 
 ### Asset load / startup
 
 | bench | package | input | output / oracle |
 |---|---|---|---|
-| `model_library_bench` | horizon-client-lib | prepared resources root (full load; no smaller input) | `block_ms`/`item_ms`/`total_ms`/`retained_bytes` lines; `--parity` mode |
-| `pack_load_bench` | horizon-client-render | self-generated packs from a fixed PRNG stream, `--scale` | median ms per stage (generation excluded from timing) |
-| `json_load_bench` | horizon-client-lib | `gameplay-facts.json`/`facts.json` under resources root, repetitions | reader-vs-slice medians; asserts both parses equal |
-| `gameplay_decode_profile` | horizon-client-lib | one phase per process (`validate`/`typed`) | `phase_ms`/`total_ms` lines |
-| `shared_json_startup_profile` | horizon-client-lib | facts+behaviour phases, one mode per process | CPU/RSS per phase |
-| `model_states_bench` | horizon-client-lib | synthetic blockstate fixture in a temp dir (sized by arg) | old-vs-new catalog timings |
+| `model_library_bench` | dusk-client-lib | prepared resources root (full load; no smaller input) | `block_ms`/`item_ms`/`total_ms`/`retained_bytes` lines; `--parity` mode |
+| `pack_load_bench` | dusk-client-render | self-generated packs from a fixed PRNG stream, `--scale` | median ms per stage (generation excluded from timing) |
+| `json_load_bench` | dusk-client-lib | `gameplay-facts.json`/`facts.json` under resources root, repetitions | reader-vs-slice medians; asserts both parses equal |
+| `gameplay_decode_profile` | dusk-client-lib | one phase per process (`validate`/`typed`) | `phase_ms`/`total_ms` lines |
+| `shared_json_startup_profile` | dusk-client-lib | facts+behaviour phases, one mode per process | CPU/RSS per phase |
+| `model_states_bench` | dusk-client-lib | synthetic blockstate fixture in a temp dir (sized by arg) | old-vs-new catalog timings |
 
 ### Chunk encode/decode and save codecs
 
 | bench | package | input | output / oracle |
 |---|---|---|---|
-| `chunk_encoding_bench` | horizon-client-lib | synthetic filled columns for separated players | encode batches timed; bodies built from fixed fixtures |
-| `save_codec_bench` | horizon-client-lib | deterministic synthetic overworld columns (no game files); optional real `--world` region dir for NBT rows | NBT/wire/zlib/lz4 stages, medians + range; read-back equality asserted |
-| `save_batch_bench` | horizon-client-lib | synthetic village/storage batches | snapshot + full NBT encode, `--split` stage timings; exact NBT equality asserted |
-| `palette_bench` | horizon-world | fixed synthetic sections, 100k edits | `--json` medians/MAD per op; independent expected-NBT model asserted |
-| `tag_lookup_bench` | horizon-world | fixed synthetic tags | `--json` medians/MAD |
-| `region_write_bench` | horizon-world | scratch dir; digest covers the published region | stage timings + digest |
+| `chunk_encoding_bench` | dusk-client-lib | synthetic filled columns for separated players | encode batches timed; bodies built from fixed fixtures |
+| `save_codec_bench` | dusk-client-lib | deterministic synthetic overworld columns (no game files); optional real `--world` region dir for NBT rows | NBT/wire/zlib/lz4 stages, medians + range; read-back equality asserted |
+| `save_batch_bench` | dusk-client-lib | synthetic village/storage batches | snapshot + full NBT encode, `--split` stage timings; exact NBT equality asserted |
+| `palette_bench` | dusk-world | fixed synthetic sections, 100k edits | `--json` medians/MAD per op; independent expected-NBT model asserted |
+| `tag_lookup_bench` | dusk-world | fixed synthetic tags | `--json` medians/MAD |
+| `region_write_bench` | dusk-world | scratch dir; digest covers the published region | stage timings + digest |
 
 ### Entity, particles, misc CPU
 
 | bench | package | input | output / oracle |
 |---|---|---|---|
-| `portal_scan_bench` | horizon-client-lib | synthetic entity reaches vs resident section cache | scan timings |
-| `random_tick_eligibility_bench` | horizon-client-lib | synthetic sections from resources facts | selection-cost timings |
-| `fx_bench` | horizon-cosmetics | companions/trails/auras at format limits, 0–64 wearers | CPU per frame by wearer count (cosmetics particles-adjacent, not the particle system) |
-| `audio_bench` | horizon-client-render | synthetic sounds, 1 s cache | occlusion/attenuation/mixing timings |
-| `perlin_volume_bench` | horizon-core | fixed-seed synthetic volumes; `DUSK_SIMD` env picks ISA | per-op timings |
-| `level_ticks_bench` | horizon-core | synthetic ticks | collection/dispatch timings |
-| `compression_bench`, `nbt_write_bench` | horizon-protocol | capture replay / synthetic packet bodies | `--json` samples; `--digest` oracle mode |
+| `portal_scan_bench` | dusk-client-lib | synthetic entity reaches vs resident section cache | scan timings |
+| `random_tick_eligibility_bench` | dusk-client-lib | synthetic sections from resources facts | selection-cost timings |
+| `fx_bench` | dusk-cosmetics | companions/trails/auras at format limits, 0–64 wearers | CPU per frame by wearer count (cosmetics particles-adjacent, not the particle system) |
+| `audio_bench` | dusk-client-render | synthetic sounds, 1 s cache | occlusion/attenuation/mixing timings |
+| `perlin_volume_bench` | dusk-core | fixed-seed synthetic volumes; `DUSK_SIMD` env picks ISA | per-op timings |
+| `level_ticks_bench` | dusk-core | synthetic ticks | collection/dispatch timings |
+| `compression_bench`, `nbt_write_bench` | dusk-protocol | capture replay / synthetic packet bodies | `--json` samples; `--digest` oracle mode |
 | `entity_occlusion_bench.py` | tools (game-driven) | drives the game; not an `--example` | — |
 
 ### Gaps
@@ -264,11 +264,11 @@ Notes on reading this table:
   them as complete-work measurements. Their top functions are still the
   observed hot spots of the parts that ran: JSON parsing
   (`serde_json`/`from_utf8`) dominates the asset-load prefix of both, ahead
-  of perlin noise (`PerlinNoise::get3_y0`, `horizon_simd` volume kernels)
+  of perlin noise (`PerlinNoise::get3_y0`, `dusk_simd` volume kernels)
   in `chunk_load_bench`.
 - `model_library_bench` at 3.26B Ir is the only complete, small-input row:
   full asset+item load, JSON token skipping and path component iteration
-  lead, `horizon_assets::bake::bake_face` is the top Horizon function
+  lead, `dusk_assets::bake::bake_face` is the top Dusk function
   observed (38M).
 
 Rerun attempts with `--main-stacksize=256MiB` and `MALLOC_MMAP_THRESHOLD_` crash at the same point (~21.96B Ir, rustix vdso auxv init on first `thread_cpu` clock call, exit 139): those two benches need a valgrind-compatible clock path, which is a src change outside this slice.

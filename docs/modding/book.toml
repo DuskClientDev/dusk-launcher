@@ -1,6 +1,6 @@
 [book]
-title = "Modding Horizon"
-description = "Guide and reference for making Horizon mods: content, native and WebAssembly"
+title = "Modding Dusk"
+description = "Guide and reference for making Dusk mods: content, native and WebAssembly"
 language = "en"
 src = "src"
 
@@ -65,7 +65,7 @@ before = ["links"]
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "coal"
-additional-css = ["theme/horizon.css"]
+additional-css = ["theme/dusk.css"]
 git-repository-url = "https://github.com/DuskClientDev/dusk-launcher"
 edit-url-template = "https://github.com/DuskClientDev/dusk-launcher/edit/main/docs/modding/{path}"
 

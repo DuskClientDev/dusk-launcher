@@ -2,7 +2,7 @@
 
 A block's `BlockPart::on_neighbor_change` receives the changed block entity's
 position in `neighbor`. On authoritative servers, the comparator invalidation
-walk visits the four horizontal neighbours, skipping unloaded adjacent chunks.
+walk visits the four dusktal neighbours, skipping unloaded adjacent chunks.
 Vanilla comparator processing at each cell runs before its part is notified.
 This is separate from `neighbor_changed`, the vanilla block neighbour callback.
 

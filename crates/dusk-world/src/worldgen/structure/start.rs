@@ -234,7 +234,7 @@ impl RingSections {
 
 /// YUNG's Better Desert and Jungle Temples' placement: no start when a
 /// biome of the set is found around the chunk's middle block at height `y`
-/// (BiomeSource.findBiomeHorizontal with `radius` blocks and `step` quarts
+/// (BiomeSource.findBiomeDusktal with `radius` blocks and `step` quarts
 /// between samples, closest first).
 ///
 /// ```json
@@ -1271,7 +1271,7 @@ pub trait StartContext: JigsawContext {
     /// Noise biome at a quart position (caching resolver, no zoom).
     fn noise_biome(&mut self, quart: [i32; 3]) -> BiomeId;
     /// Noise biomes of `quarts` in order through one resolver, as
-    /// BiomeSource.findBiomeHorizontal samples: each climate lookup starts
+    /// BiomeSource.findBiomeDusktal samples: each climate lookup starts
     /// from the previous result, which a tie keeps.
     fn noise_biomes(&mut self, quarts: &[[i32; 3]]) -> Vec<BiomeId>;
     /// `GenerationContext.validBiome`'s set: `None` is the `biome -> true`

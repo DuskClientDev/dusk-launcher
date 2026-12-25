@@ -32,14 +32,14 @@ tools/testbox_job.sh --driver worldgen --bench palette_bench --mode both
 # Generic example via chunkload (note: wrapper strips --release/--locked
 # from the cargo head, see "Known driver bug" below):
 tools/testbox_job.sh --driver chunkload \
-  --example-cmd "cargo run --release -p horizon-core --example level_ticks_bench -- --json --repeats 7" \
+  --example-cmd "cargo run --release -p dusk-core --example level_ticks_bench -- --json --repeats 7" \
   --pairs 4
 
 # Reuse an already-warmed box (never stopped by the wrapper):
 tools/testbox_job.sh --driver worldgen --bench chunkgen_bench --box-id tbx_...
 
 # Bench needs prepared game files (synced once by the wrapper to the box's
-# ~/.local/horizon-client/<version>/, outside the synced checkout):
+# ~/.local/dusk-client/<version>/, outside the synced checkout):
 tools/testbox_job.sh --driver worldgen --bench chunkgen_bench --with-data
 
 # Plumbing self-test: same commit both arms, must agree.

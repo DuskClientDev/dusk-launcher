@@ -1,13 +1,13 @@
 # Shared state dump
 
 One canonical JSONL format that vanilla (through the test agent
-`mods/horizon/src/test/java/dev/horizonlab/parity/StateDumpAgent.java`) and a
-`state-digest` Horizon server (`DUSK_STATE_DUMP=<file>`, see
-[`crates/horizon-client/src/game/world/state_digest.rs`](../crates/horizon-client/src/game/world/state_digest.rs))
+`mods/dusk/src/test/java/dev/dusklab/parity/StateDumpAgent.java`) and a
+`state-digest` Dusk server (`DUSK_STATE_DUMP=<file>`, see
+[`crates/dusk-client/src/game/world/state_digest.rs`](../crates/dusk-client/src/game/world/state_digest.rs))
 both write, one line per level tick. `tools/state_dump.py` runs the same small
 scene on both engines and diffs the dumps; `tools/state_dump.py diff A B`
 diffs two existing dumps. This is the cross-engine companion to the
-Horizon-only hashed [state digest](parity-workflow.md#state-digest): the
+Dusk-only hashed [state digest](parity-workflow.md#state-digest): the
 digest compares a build against itself, the dump compares against vanilla.
 
 ## Format, version 1
@@ -26,7 +26,7 @@ between ticks. Numbers are JSON numbers; a non-finite float is written as
 | `dimension` | registry id, e.g. `minecraft:overworld` |
 | `level_random` | the level's `RandomSource` state (below) |
 | `rand_value` | `Level.randValue`, the LCG behind random-tick positions |
-| `counters.next_entity` | the process entity-id counter's next value (vanilla writes its counter + 1; Horizon's field holds the last assigned id, so its writer writes it + 1) |
+| `counters.next_entity` | the process entity-id counter's next value (vanilla writes its counter + 1; Dusk's field holds the last assigned id, so its writer writes it + 1) |
 | `entities` | every entity the level holds, in each engine's own list order |
 | `block_entities` | every block entity, sorted by position |
 | `scheduled_ticks.block` / `.fluid` | pending scheduled ticks, sorted by `(trigger_tick, type, pos, priority, sub_tick_order)` |
@@ -35,7 +35,7 @@ An entity is `{uuid, type, id, pos, motion, rotation, health, random}`:
 identity is `uuid` + `type` (a registry id); `id` is the numeric entity id;
 `pos`, `motion` and `rotation` `[yaw, pitch]` are as the engine holds them;
 `health` is a living entity's health, else `null`; `random` is the entity's
-own `RandomSource` state where the engine keeps one, else `null` (in Horizon,
+own `RandomSource` state where the engine keeps one, else `null` (in Dusk,
 for example, an armor stand, a falling block and primed TNT keep no own
 random, while vanilla dumps their `Entity.random` object). These per-tick states are also what
 the [RNG tape](rng-tape.md) is derived from: consecutive states of one source give its primitive
@@ -43,7 +43,7 @@ draw count for the tick.
 
 A block entity is `{type, pos, data}`: `type` is its registry id and `data`
 its saved NBT payload without the `id`/`x`/`y`/`z` bookkeeping (vanilla's
-`saveWithoutMetadata`; Horizon strips `id`, `x`, `y`, `z` and `keepPacked`
+`saveWithoutMetadata`; Dusk strips `id`, `x`, `y`, `z` and `keepPacked`
 from its chunk encode, `keepPacked` being chunk-save bookkeeping, not block
 entity state, and overlays the transient fields its save prep adds — a
 hopper's `TransferCooldown`, a comparator's `OutputSignal` — which its chunk
@@ -62,7 +62,7 @@ any other vanilla implementation is `{"impl": "<simple class name>"}`: vanilla
 exposes no portable state for it. Both engines seed sync the same way the
 command harness does (docs/parity-workflow.md, "Randoms that repeat"):
 `tools/state_dump.py` gives vanilla the seed agent plus the dump agent's
-first-tick sync, and Horizon `digest-sync` under `DUSK_TEST_SEEDS=1`.
+first-tick sync, and Dusk `digest-sync` under `DUSK_TEST_SEEDS=1`.
 
 ### NBT in JSON
 
@@ -103,20 +103,20 @@ Volatile fields, ignored unless `--strict`, each with its reason:
 ## Running the comparison scene
 
 ```sh
-python3 tools/state_dump.py run --binary <state-digest horizon-client> --out OUT
+python3 tools/state_dump.py run --binary <state-digest dusk-client> --out OUT
 ```
 
 `--binary` must be built with `--features state-digest`. The scene (fixed
 world seed, flat world, frozen before setup, a few summoned entities with
 fixed UUIDs, a chest, a hopper, a dispenser, falling sand and flowing water,
 then 20 stepped ticks) runs on vanilla's dedicated server with
-`-javaagent` SeedAgent and StateDumpAgent and on the Horizon dedicated
+`-javaagent` SeedAgent and StateDumpAgent and on the Dusk dedicated
 server, both from fresh scratch worlds under `--out` (an `--out` whose server
 directories already hold a saved `world` is rejected rather than reused), and
 prints the diff. The runner freezes each server only after its `Done (` line
 and fails unless the frozen/stepping replies arrive.
 A clean diff needs the randoms synced before the setup on both sides, which
-the runner does (`digest-sync` on Horizon's console; the dump agent's
+the runner does (`digest-sync` on Dusk's console; the dump agent's
 first-tick sync on vanilla's server thread, where the seed agent's
 uniquifier lives).
 
@@ -131,7 +131,7 @@ mid-flight and the diff still names the first differing tick and field.
 
 ```sh
 python3 tools/state_sessions.py list
-python3 tools/state_sessions.py run --binary <state-digest horizon-client> --out OUT
+python3 tools/state_sessions.py run --binary <state-digest dusk-client> --out OUT
     [--session NAME ...] [--session-file FILE ...] [--strict]
 ```
 
@@ -151,7 +151,7 @@ session's verdict and exits 0 when every session is identical, 1 when some
 session differs, and 2 when a capture failed (the remaining sessions still
 run). It reuses `state_dump.py`'s launcher, agents and diff, and syncs the
 randoms the same way before the first step. With the current sync points —
-vanilla's agent syncs its level random on the first tick, Horizon's
+vanilla's agent syncs its level random on the first tick, Dusk's
 `digest-sync` runs at the freeze — the two engines draw differently between
 vanilla's sync and the freeze, so `level_random` is expected to differ from
 tick 0 (the single-scene runner above shows the same first difference); the

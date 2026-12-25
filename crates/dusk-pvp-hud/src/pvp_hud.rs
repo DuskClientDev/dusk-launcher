@@ -238,7 +238,7 @@ impl Clicks {
     }
 }
 
-/// Horizontal speed in blocks per second, from the player's own position sampled at most
+/// Dusktal speed in blocks per second, from the player's own position sampled at most
 /// every [`Speed::SAMPLE`] seconds (nothing is asked of the server).
 #[derive(Default)]
 pub struct Speed {

@@ -80,7 +80,7 @@ close: the level is not dropped, and the write goes with its next save. Only `un
 
 `delete(id)` removes a level for good: its folder `dimensions/<namespace>/<path>/` and the
 structure references the game keeps beside the world for it
-(`data/horizon_structure_references_<namespace>_<path>.json`, kept if another id would share that
+(`data/dusk_structure_references_<namespace>_<path>.json`, kept if another id would share that
 file and its level exists: `a_b:c` and `a:b_c` do), then the folders those leave empty. It works for the levels of the calling mod's namespace only, with the same refusals as
 `unload` (`InvalidId`, `OutsideNamespace`, `ReservedId`), and the folder it removes comes from
 the validated id and nothing else.
@@ -146,14 +146,14 @@ the new seed when somebody next enters them. Maps, the world border and the play
 ## Players and clients
 
 A player goes into a runtime level and out of it as into any level, with
-`entity.teleport_to_level`. Its client, vanilla or Horizon, learns the level on the way in: the
+`entity.teleport_to_level`. Its client, vanilla or Dusk, learns the level on the way in: the
 Respawn names it and its dimension type, which the client has had since it joined. On the way out
-a Horizon client forgets a level the server opened after it logged in, so a long session through
+a Dusk client forgets a level the server opened after it logged in, so a long session through
 many instances keeps none of them. A level opened again under the same id after a `delete`
 reaches the client afresh, with nothing of the old one.
 
 A runtime level opened after a player logged in is viewed through [chunk areas](../entities/chunk-areas.md)
-like any other level, by a Horizon client of this version. A client of an older version names the
+like any other level, by a Dusk client of this version. A client of an older version names the
 levels it views by their place in the list it got at login, where such a level is not: the areas
 there are kept, but nothing of the level is sent to it, and it sees the level only by going in.
 When a runtime level closes, by `unload` or `delete`, every client that viewed it drops its world
@@ -162,8 +162,8 @@ of it; the areas stay, and show the level again once it is open again.
 ## The cap
 
 A server keeps at most 64 runtime levels open or waiting, whichever mods opened them: the
-65th `open` is `CapReached`. A server sets another number with `horizon-max-runtime-levels` in
-`server.properties`; a server run by `horizon-server` sets it under `[properties]` in `server.toml`
+65th `open` is `CapReached`. A server sets another number with `dusk-max-runtime-levels` in
+`server.properties`; a server run by `dusk-server` sets it under `[properties]` in `server.toml`
 ([hosting](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/hosting.md)). An unloaded or deleted level frees its place when the request is applied; the idle close does not free it.
 
 Every refusal is also logged with the name of the mod that asked.

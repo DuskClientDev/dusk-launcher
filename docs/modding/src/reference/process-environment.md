@@ -9,8 +9,8 @@ A mod can ask which kind of process it runs in and which game it runs on, before
 | Method | Answers |
 | --- | --- |
 | `dist()` | `Dist::Client` in the physical client process (its integrated server included), `Dist::DedicatedServer` in a dedicated server |
-| `game_version()` | Minecraft's version, exactly `horizon_core::VANILLA_VERSION` |
-| `horizon_version()` | Horizon's version, the string crash reports print |
+| `game_version()` | Minecraft's version, exactly `dusk_core::VANILLA_VERSION` |
+| `dusk_version()` | Dusk's version, the string crash reports print |
 | `game_tests_enabled()` | Whether the process runs with game tests on |
 
 `dist()` names the process, not the logical side of the hook that is running: a hook on the integrated server of a
@@ -22,7 +22,7 @@ The `Host` gives the same distribution and versions on both sides, and `game_tes
 values are captured once, before mods register, and are the same for native and WebAssembly mods.
 
 `server_data_version() -> i32` is also available from `Host` on both sides, before any world is open. It returns
-the engine's constant `DataVersion` written into level data and chunks (`horizon_core::version::DATA_VERSION`),
+the engine's constant `DataVersion` written into level data and chunks (`dusk_core::version::DATA_VERSION`),
 not a remote server's version or an older save's version.
 
 `game_protocol_version() -> i32` is the network protocol number of this build (`SharedConstants.getProtocolVersion()`,

@@ -132,7 +132,7 @@ outside that sandbox and can access the host adapters.
 ## H2 — WGPU selection attempts — DONE
 
 An adapter inventory example already exists at
-`crates/horizon-client/examples/wgpu_adapter_inventory.rs`; no source changes
+`crates/dusk-client/examples/wgpu_adapter_inventory.rs`; no source changes
 were needed. It enumerates `Backends::all()` and prints adapter name, type,
 backend, and shader-f64 support.
 
@@ -141,10 +141,10 @@ The first four inventories were run inside the sandbox and each printed only:
 
 | Command | Result |
 |---|---|
-| `cargo run -p horizon-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
-| `WGPU_BACKEND=vulkan cargo run -p horizon-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
-| `WGPU_BACKEND=gl cargo run -p horizon-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
-| `WGPU_BACKEND=vulkan WGPU_POWER_PREF=high cargo run -p horizon-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
+| `cargo run -p dusk-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
+| `WGPU_BACKEND=vulkan cargo run -p dusk-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
+| `WGPU_BACKEND=gl cargo run -p dusk-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
+| `WGPU_BACKEND=vulkan WGPU_POWER_PREF=high cargo run -p dusk-client-lib --example wgpu_adapter_inventory` | **[VERIFIED]** llvmpipe only |
 
 The inventory was rerun outside the sandbox after host access was approved.
 Each of the same four commands (no env, Vulkan, GL, Vulkan plus high power
@@ -177,11 +177,11 @@ compilation options and `WGPU_ADAPTER_NAME=llvmpipe`.
 
 | Command | Result |
 |---|---|
-| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p horizon-client-lib --example wgpu_perlin_probe` | **[VERIFIED]** llvmpipe; Perlin and Smeared Perlin each 0/60,000 |
-| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p horizon-client-lib --example wgpu_lattice_probe` | **[VERIFIED]** llvmpipe; total lattice mismatches 0/60,000 |
-| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p horizon-client-lib --example wgpu_density_interp_probe` | **[VERIFIED]** llvmpipe; interpolation and blend mismatches 0/60,000 |
-| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p horizon-client-lib --example wgpu_density_graph_probe` | **[VERIFIED]** llvmpipe; strict and explicit-FMA graph stages each 0/60,000 |
-| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p horizon-client-lib --example wgpu_sqrt_probe` | **[VERIFIED]** llvmpipe; sqrt 232/60,006 |
+| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p dusk-client-lib --example wgpu_perlin_probe` | **[VERIFIED]** llvmpipe; Perlin and Smeared Perlin each 0/60,000 |
+| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p dusk-client-lib --example wgpu_lattice_probe` | **[VERIFIED]** llvmpipe; total lattice mismatches 0/60,000 |
+| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p dusk-client-lib --example wgpu_density_interp_probe` | **[VERIFIED]** llvmpipe; interpolation and blend mismatches 0/60,000 |
+| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p dusk-client-lib --example wgpu_density_graph_probe` | **[VERIFIED]** llvmpipe; strict and explicit-FMA graph stages each 0/60,000 |
+| `WGPU_ADAPTER_NAME=llvmpipe cargo run -p dusk-client-lib --example wgpu_sqrt_probe` | **[VERIFIED]** llvmpipe; sqrt 232/60,006 |
 
 ### H7 — Hardware probe suite — DONE; parity failures captured
 
@@ -265,12 +265,12 @@ No device mapping, driver, ICD, or persistent permission change was made.
 
 ## Reproduction commands for a GPU-enabled host
 
-From the Horizon checkout, run the inventory and the complete existing probe
+From the Dusk checkout, run the inventory and the complete existing probe
 suite with Vulkan/high-performance selection:
 
 ```sh
 set -u
-cargo run -p horizon-client-lib --example wgpu_adapter_inventory
+cargo run -p dusk-client-lib --example wgpu_adapter_inventory
 failed=
 for probe in \
   wgpu_perlin_probe \
@@ -280,7 +280,7 @@ for probe in \
   wgpu_sqrt_probe
 do
   if ! WGPU_BACKEND=vulkan WGPU_POWER_PREF=high \
-    cargo run -p horizon-client-lib --example "$probe"
+    cargo run -p dusk-client-lib --example "$probe"
   then
     failed="$failed $probe"
   fi

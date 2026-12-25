@@ -207,7 +207,7 @@ impl PlacementContext {
             }
         }
     }
-    /// `UseOnContext.getHorizontalDirection` / `DirectionalPlaceContext.getHorizontalDirection`.
+    /// `UseOnContext.getDusktalDirection` / `DirectionalPlaceContext.getDusktalDirection`.
     pub(crate) fn horizontal_direction(&self) -> Direction {
         match self.source {
             PlacementSource::Player { yaw, .. } => from_y_rot(f64::from(yaw)),
@@ -1047,7 +1047,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             }
             Class::LightningRod => Some(wl(table.set_dir(default, p.facing, ctx.face))),
             Class::ShulkerBox => Some(table.set_dir(default, p.facing, ctx.face)),
-            Class::FaceAttachedHorizontalDirectional => {
+            Class::FaceAttachedDusktalDirectional => {
                 for direction in ctx.nearest_looking_directions() {
                     let state = if axis_of(direction) == Axis::Y {
                         let face = if direction == Direction::Up {
@@ -2152,7 +2152,7 @@ mod placed_against_tests {
         assert_eq!(player.nearest_looking_vertical(), Some(Direction::Down));
         assert_eq!(directional_south.nearest_looking_vertical(), None);
 
-        // DirectionalPlaceContext.getHorizontalDirection returns North for Up/Down.
+        // DirectionalPlaceContext.getDusktalDirection returns North for Up/Down.
         for vertical in [Direction::Up, Direction::Down] {
             let ctx = base(PlacementSource::Directional {
                 direction: vertical,

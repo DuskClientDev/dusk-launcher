@@ -3,7 +3,7 @@
 The modding book (`docs/modding`, read as Markdown in this repository; `modding-book.yml` checks that it builds) is the manual for mod
 authors: it describes what the game does on main, nothing else. Designs, proposals, plans, trackers and coverage
 ledgers live in [`docs/design/`](design/) (mod API designs in [`docs/design/mod-api/`](design/mod-api/)), and
-notes for people working on Horizon itself in [`docs/mod-api/`](mod-api/). The book build refuses a page whose
+notes for people working on Dusk itself in [`docs/mod-api/`](mod-api/). The book build refuses a page whose
 title reads as a design, a plan or a work list.
 
 ## Where each doc lives
@@ -15,13 +15,13 @@ The book follows [Diátaxis](https://diataxis.fr): a page is one of four kinds, 
 | Tutorial | Take a newcomer to a working result | Getting started (`start/`) |
 | Explanation | Say how the pieces fit, with no steps | Concepts (`concepts/`) |
 | How-to | One task, steps only | How-to (`how-to/`), grouped by what the mod changes |
-| Reference | Facts, complete and dry | Reference (`reference/`), and the rustdoc of `horizon-mod-api` |
+| Reference | Facts, complete and dry | Reference (`reference/`), and the rustdoc of `dusk-mod-api` |
 
-- **A hook, event or `Host` method:** its `///` lines in the declaration under `crates/horizon-mod-vocab/src/hooks/`.
-  The generator writes it as `///` on the generated item; `cargo doc -p horizon-mod-api` shows it. A hook without
+- **A hook, event or `Host` method:** its `///` lines in the declaration under `crates/dusk-mod-vocab/src/hooks/`.
+  The generator writes it as `///` on the generated item; `cargo doc -p dusk-mod-api` shows it. A hook without
   a `doc` fails the build.
 - **A hook whose game target has many parameters:** a `native_*` target takes at most 7 parameters (receiver included;
-  `MAX_TARGET_PARAMETERS` in `crates/horizon-mod-api-gen/src/dispatch.rs`). A hook with more declares its parameters
+  `MAX_TARGET_PARAMETERS` in `crates/dusk-mod-api-gen/src/dispatch.rs`). A hook with more declares its parameters
   on the hook (`fn update_shape(dimension: LevelDimension, ...);`, as written in `hooks/*.rs`) and the target takes them
   as one generated `<Name>Call` (`native_update_shape(&self, ticks, call: UpdateShapeCall<'_>)`),
   handed to `dispatch_<name>(host, call)`. The generator refuses a flat target over the limit, and a target never carries
@@ -48,7 +48,7 @@ The book follows [Diátaxis](https://diataxis.fr): a page is one of four kinds, 
   own filled box so a figure reads on the light and the dark themes alike.
 - `src/llms.txt` is the index for agents; keep it in step with `SUMMARY.md`.
 
-Build the book with `mdbook build docs/modding` and the reference with `cargo doc -p horizon-mod-api --no-deps`.
+Build the book with `mdbook build docs/modding` and the reference with `cargo doc -p dusk-mod-api --no-deps`.
 
 ## How the book reads
 
@@ -58,10 +58,10 @@ The book is the manual a mod author reads: it says what the game does, and how t
 - **No status words** (provisional, not built yet, planned, for now, today, currently, as of, still, no longer,
   first slice, follow-up). A feature that does not exist is not mentioned. A request the game refuses is
   documented as behaviour: what is refused, when, and the message or error the author sees.
-- **No history:** no "used to", "replaces the old…", migration notes or comparisons with an earlier Horizon.
+- **No history:** no "used to", "replaces the old…", migration notes or comparisons with an earlier Dusk.
   Naming the NeoForge or vanilla counterpart of a concept is welcome.
 - **No issue or PR numbers, dates, commit hashes, rulings, review notes, test names or benchmark logs,** and no
-  instructions for people changing Horizon itself: those go in `docs/mod-api/`.
+  instructions for people changing Dusk itself: those go in `docs/mod-api/`.
 - **Short.** Lead with what the reader can do and one example; then rules and limits as a list or table.
 - **Names exactly as in code,** in backticks. When the code and a page disagree, the code wins: fix the page.
 - **Code samples** are `{{#include}}`d from `docs/modding/examples`, which compiles. An inline sample that is not
@@ -82,8 +82,8 @@ building. A new item's `///` doc is its reference.
 
 ## A catalog point and the wasm fixture
 
-A new or changed catalog point is proven by the wasm fixture: real wasm mods (`crates/horizon-mod-wasm/tests/fixture`,
-`library-fixture` and `groups`) built with `cargo horizon-mod build --wasm` and loaded by the real loader. The
+A new or changed catalog point is proven by the wasm fixture: real wasm mods (`crates/dusk-mod-wasm/tests/fixture`,
+`library-fixture` and `groups`) built with `cargo dusk-mod build --wasm` and loaded by the real loader. The
 `wasm-mods` CI job does all of it on pushes to main and on manual dispatch; it does not run on pull requests. Main
 pushes coalesce: a started run finishes and only the newest waiting push runs next, so the newest finished main run
 proves every commit before it. A red is attributed by reading the error, with a manual dispatch on a suspect commit

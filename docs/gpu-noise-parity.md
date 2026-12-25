@@ -10,8 +10,8 @@
 Run the WGSL comparison with:
 
 ```sh
-LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p horizon-client-lib --example wgpu_perlin_probe
-LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p horizon-client-lib --example density_program_probe
+LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p dusk-client-lib --example wgpu_perlin_probe
+LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p dusk-client-lib --example density_program_probe
 ```
 
 The probe uses a deterministic set of 60,000 coordinates. Rust computes the
@@ -64,7 +64,7 @@ to contract or reassociate. The passthrough probe removes the translator:
 tools/perlin_spirv_probe.sh
 ```
 
-It assembles `crates/horizon-client/examples/spv/perlin_ladder.spvasm` with
+It assembles `crates/dusk-client/examples/spv/perlin_ladder.spvasm` with
 `spirv-as`, submits it through
 `device.create_shader_module_passthrough` (`Features::PASSTHROUGH_SHADERS`,
 Vulkan only), and prints the adapter, driver, the f32
@@ -91,11 +91,11 @@ only when the `base` table is 0/60,000 on every rung.
 Run the narrower stages independently:
 
 ```sh
-cargo run -p horizon-client-lib --example wgpu_lattice_probe
-cargo run -p horizon-client-lib --example wgpu_density_interp_probe
-cargo run -p horizon-client-lib --example wgpu_density_graph_probe
-cargo run -p horizon-client-lib --example wgpu_sqrt_probe
-cargo run -p horizon-client-lib --example wgpu_adapter_inventory
+cargo run -p dusk-client-lib --example wgpu_lattice_probe
+cargo run -p dusk-client-lib --example wgpu_density_interp_probe
+cargo run -p dusk-client-lib --example wgpu_density_graph_probe
+cargo run -p dusk-client-lib --example wgpu_sqrt_probe
+cargo run -p dusk-client-lib --example wgpu_adapter_inventory
 ```
 
 The lattice probe checks f32 coordinate stages and the permutation/gradient
@@ -119,7 +119,7 @@ are specific to the tested adapter and sample set.
 
 ## Density-program IR ladder
 
-`horizon_core::density::program::DensityProgram` is an additive prototype. Its
+`dusk_core::density::program::DensityProgram` is an additive prototype. Its
 CPU evaluator and WGSL code generator are exercised by `density_program_probe`.
 `DensityCompiler::export_to_program` now exports a limited definition subset;
 the IR is not used by production world generation. The detailed graph inventory,

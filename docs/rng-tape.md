@@ -1,7 +1,7 @@
 # RNG tape
 
 A tape records one vanilla session's random draws source by source, so the same session can be
-replayed into Horizon with Horizon's own streams replaced by vanilla's. With the tape replayed,
+replayed into Dusk with Dusk's own streams replaced by vanilla's. With the tape replayed,
 any remaining [state dump](shared-state-dump.md) difference is logic, not RNG drift, and the
 first draw that cannot be served or diverges names the RNG divergence by source, tick and draw
 index. `tools/rng_tape.py` derives the tape, replays it, and checks dumps against it offline.
@@ -40,26 +40,26 @@ around it.
 
 ```sh
 python3 tools/rng_tape.py derive VANILLA.jsonl --base <setup-end tick> --out tape.jsonl
-python3 tools/rng_tape.py check tape.jsonl HORIZON.jsonl --base <horizon setup-end tick>
+python3 tools/rng_tape.py check tape.jsonl HORIZON.jsonl --base <dusk setup-end tick>
 ```
 
 `check` is the offline, no-resync comparison: it reports the first segment whose end state the
-Horizon dump did not reach (mismatch), sources present on one side only (unavailable), and exits
+Dusk dump did not reach (mismatch), sources present on one side only (unavailable), and exits
 non-zero unless clean. It is stricter than the replay, which resyncs at every tick boundary.
 
 ```sh
-python3 tools/rng_tape.py run --binary <state-digest horizon-client> --out OUT
+python3 tools/rng_tape.py run --binary <state-digest dusk-client> --out OUT
 ```
 
 `run` records a vanilla dump of a small deterministic scene (tools/state_dump.py's setup plus a
 redstone-powered dispenser, so the level random draws; the NoAI chicken still ticks its egg
-logic), derives the tape from it, replays it into a Horizon dedicated server, then prints the
+logic), derives the tape from it, replays it into a Dusk dedicated server, then prints the
 replay report and the shared-state diff. It exits non-zero unless the replay is clean and the
 dumps diff clean.
 
 ## Replay semantics
 
-The replay lives in the state-digest build (`crates/horizon-client/src/game/world/state_digest.rs`).
+The replay lives in the state-digest build (`crates/dusk-client/src/game/world/state_digest.rs`).
 `rng-tape-load` on the dedicated console (with `DUSK_RNG_TAPE=<tape>` and
 `DUSK_RNG_TAPE_REPORT=<report>`) takes the current game time as tick 0 and resyncs the level
 random and every present entity's own random to their tick-0 taped states — issue it after the
@@ -68,13 +68,13 @@ it then, per source:
 
 1. compares the source's state and cached gaussian against the segment's `to`;
 2. on a mismatch, records the first divergent draw index (cumulative primitive steps: the first
-   missing draw when Horizon drew too few steps this tick, the first extra draw when it drew too
+   missing draw when Dusk drew too few steps this tick, the first extra draw when it drew too
    many; a gaussian-only difference names the cache, an unreachable state a reseed or an untaped
    stream);
 3. resyncs the source to the taped `to`, so the next tick starts on vanilla's stream.
 
-Segments for sources Horizon does not hold (absent, or a kind that keeps no own random, such as
-a falling block), Horizon sources with no taped segment, and ticking past the tape's last tick
+Segments for sources Dusk does not hold (absent, or a kind that keeps no own random, such as
+a falling block), Dusk sources with no taped segment, and ticking past the tape's last tick
 are reported as unavailable (once per source, at its first such tick). The report (rewritten each tick) ends with `result=clean` only when
 there are no mismatches and nothing unavailable. Every mismatch is also logged to the console as
 `RNG-TAPE-MISMATCH ...`.

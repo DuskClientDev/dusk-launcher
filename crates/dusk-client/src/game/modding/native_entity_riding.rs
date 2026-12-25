@@ -1907,7 +1907,7 @@ mod tests {
             let strider = add_mob(game, 151, "minecraft:strider", at);
             game.mobs[0].yaw = 45.0;
 
-            // `getCollisionHorizontalEscapeVector` at 45 degrees: the longer axis reaches the
+            // `getCollisionDusktalEscapeVector` at 45 degrees: the longer axis reaches the
             // distance, so both do, `(1.375 * sqrt 2 + 0.6 + 1e-5) / 2` out from a boat's centre.
             let past_boat = [-0.77229, 64.0, 1.77229];
             // `(0.9 + 0.6 + 1e-5) / 2` from a strider's: the centre of the block there.

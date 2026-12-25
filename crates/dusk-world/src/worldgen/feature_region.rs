@@ -522,7 +522,7 @@ impl<'a, 'r, B: TerrainBlockStates, F> TerrainFeatureAccess<'a, 'r, B, F> {
     }
     /// Read the resident center chunk's upgrade state before each write. The
     /// target chunk's upgrade state does not select the region's write height.
-    /// Horizontal write radius is configured independently with `with_write_zone`.
+    /// Dusktal write radius is configured independently with `with_write_zone`.
     pub fn with_upgrade_center(
         mut self,
         center: dusk_core::position::ChunkPos,

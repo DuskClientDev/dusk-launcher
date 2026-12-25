@@ -50,7 +50,7 @@ pub trait LivingAirWorld {
 /// What a climbable block does to the velocity of an entity in it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ClimbMotion {
-    /// Horizontal speed limit (vanilla 0.15); infinite means no clamp.
+    /// Dusktal speed limit (vanilla 0.15); infinite means no clamp.
     pub horizontal_limit: f64,
     /// Fastest descent, as a positive speed (vanilla 0.15).
     pub max_fall_speed: f64,

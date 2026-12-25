@@ -94,7 +94,7 @@ not send a packet.
 
 ## Viewed levels
 
-A server can open other levels for a client to view besides the one the player is in (`horizon:levels`,
+A server can open other levels for a client to view besides the one the player is in (`dusk:levels`,
 as Immersive Portals' `ClientWorldLoader` keeps a `ClientLevel` per dimension). On a client,
 `host.level("minecraft:the_nether")` also returns a handle for each such level while the server keeps it
 open. Its block reads read the viewed level's own world, never the player's: `block_state`, `block`,
@@ -191,7 +191,7 @@ These read the local player as the client sees it. None of them sends packets.
   the server's own broadcast. It reads 0 before the server's first measurement, as vanilla does, and
   `None` outside a world.
 - `ClientHost::client_session().client_server_brand()` is the connected server's brand as it sent
-  it on `minecraft:brand` (`ClientPacketListener.serverBrand`): "vanilla", "Paper", "horizon" and so
+  it on `minecraft:brand` (`ClientPacketListener.serverBrand`): "vanilla", "Paper", "dusk" and so
   on, the integrated server's in single player. `None` outside a world or before the server sends
   one.
 - `ClientHost::client_session().client_tab_list()` is the player list as the Tab overlay draws it:
@@ -201,7 +201,7 @@ These read the local player as the client sees it. None of them sends packets.
   spectator). Entries come in the overlay's order (`getPlayerInfos`: list order, spectators last,
   team name, name) and stop at the 80 it draws. Header and footer are `None` when empty. It is what
   this client has been sent and changes as the server updates the list; `None` outside a world.
-  There is no NeoForge call for this: it is Horizon's own read.
+  There is no NeoForge call for this: it is Dusk's own read.
 - `ClientHost::client_session().client_waypoints()` is the locator bar's tracked waypoints:
   `ClientWaypoints { entries }`. Each `ClientWaypointEntry` has the waypoint's `id` (`Uuid` for
   a player's waypoint, `Name` for a named one), its `target` (`Block`, `Chunk`, `Azimuth` or

@@ -24,7 +24,7 @@ supports only a documented pointwise subset.
 ## Existing graph and sampler inventory
 
 `GraphNode` is declared in
-[`graph/mod.rs`](../crates/horizon-core/src/density/graph/mod.rs#L63). Its
+[`graph/mod.rs`](../crates/dusk-core/src/density/graph/mod.rs#L63). Its
 definition variants and current disposition are:
 
 | Definition kind | Definition location | Existing compiled behavior | IR disposition |
@@ -63,10 +63,10 @@ export entry is `export_to_program` (`:75-77`) with its detailed recursive
 lowering at `try_export_to_program` (`:81-155`) and complete blocker list in
 `export_blockers` (`:157-212`). The router
 compiles its eight roots through `DensityCompiler::get_sampler` at
-[`router.rs:71-81`](../crates/horizon-world/src/worldgen/router.rs#L71-L81).
+[`router.rs:71-81`](../crates/dusk-world/src/worldgen/router.rs#L71-L81).
 The final-density root is selected as a trait object by the generator
 (`generator.rs:2883-2900`) and reaches
-[`fill_noise_inner`](../crates/horizon-world/src/worldgen/terrain.rs#L654),
+[`fill_noise_inner`](../crates/dusk-world/src/worldgen/terrain.rs#L654),
 which calls `final_density.sample_volume(...)` at `terrain.rs:675`.
 
 ### WGSL representation assessment
@@ -94,7 +94,7 @@ diagnosis](gpu-noise-parity.md).
 
 ## Proposed enum schema and ladder
 
-The additive module is `horizon_core::density::program`; it does not alter
+The additive module is `dusk_core::density::program`; it does not alter
 `DensityCompiler` or existing sampler behavior.
 
 ```rust

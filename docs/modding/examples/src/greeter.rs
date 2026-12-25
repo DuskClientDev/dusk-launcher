@@ -1,4 +1,4 @@
-//! The native mod the "Your first native mod" page builds: `cargo horizon-mod new greeter --template native`.
+//! The native mod the "Your first native mod" page builds: `cargo dusk-mod new greeter --template native`.
 // ANCHOR: mod
 use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};
 

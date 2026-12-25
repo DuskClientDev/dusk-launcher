@@ -22,7 +22,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 const SOCKET: u64 = 1;
 static CONNECTED: AtomicBool = AtomicBool::new(false);
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for MyMod {
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent<'_>) {
         if CONNECTED.load(Ordering::Acquire) {

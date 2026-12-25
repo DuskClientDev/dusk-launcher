@@ -7,35 +7,35 @@ Create a project, edit its JSON files, then build and run it.
 
 ```sh
 # A prebuilt binary for Linux x86_64/aarch64, macOS x86_64/arm64 or Windows x86_64:
-cargo binstall --git https://github.com/DuskClientDev/dusk-launcher cargo-horizon-mod
+cargo binstall --git https://github.com/DuskClientDev/dusk-launcher cargo-dusk-mod
 # Or build it from source, without cargo-binstall:
-cargo install --git https://github.com/DuskClientDev/dusk-launcher cargo-horizon-mod
-cargo horizon-mod new my-mod        # a content mod: manifest, one block with its model, loot and recipe
+cargo install --git https://github.com/DuskClientDev/dusk-launcher cargo-dusk-mod
+cargo dusk-mod new my-mod        # a content mod: manifest, one block with its model, loot and recipe
 cd my-mod
-cargo horizon-mod run               # build my-mod.hmod, then start the game with it turned on
-cargo horizon-mod build             # only build: target/horizon-mod/my_mod.hmod
-cargo horizon-mod check target/horizon-mod/my_mod.hmod   # the registry's checks; --json for JSON
+cargo dusk-mod run               # build my-mod.hmod, then start the game with it turned on
+cargo dusk-mod build             # only build: target/dusk-mod/my_mod.hmod
+cargo dusk-mod check target/dusk-mod/my_mod.hmod   # the registry's checks; --json for JSON
 ```
 
 - `new <path> [--name "Name"]` writes the content template. `--template native` writes
-  a flat native mod instead, and `--template wasm` a wasm one: `horizon-mod.toml`, root `Cargo.toml`
+  a flat native mod instead, and `--template wasm` a wasm one: `dusk-mod.toml`, root `Cargo.toml`
   and `src/lib.rs`, and empty `assets/` and `data/` directories. The mod is pinned to the build of the current
-  Nightly (players have it), or to `--horizon`'s: `nightly-<YYYY-MM-DD>`, or a commit sha (7 hex digits are enough when
-  they name one build). A native mod pins it in `[native] horizon`, a wasm mod in `Cargo.toml`'s
-  `[package.metadata.horizon] sdk`. `Cargo.toml` names the API by path,
-  `horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }`, the only form the tool and the launcher
+  Nightly (players have it), or to `--dusk`'s: `nightly-<YYYY-MM-DD>`, or a commit sha (7 hex digits are enough when
+  they name one build). A native mod pins it in `[native] dusk`, a wasm mod in `Cargo.toml`'s
+  `[package.metadata.dusk] sdk`. `Cargo.toml` names the API by path,
+  `dusk-mod-api = { path = ".dusk/sdk/api/crates/dusk-mod-api" }`, the only form the tool and the launcher
   take. Every other form is refused under `E_SDK_SOURCE`, naming why: the old git form, a version alone (Cargo
-  would take the crate from crates.io, where anyone can publish its name), another source, or another path. `new` fetches that build's SDK into `.horizon/sdk/`,
+  would take the crate from crates.io, where anyone can publish its name), another source, or another path. `new` fetches that build's SDK into `.dusk/sdk/`,
   and every command that compiles the mod fetches it again when it is missing or another build's, so a fresh clone
-  works after one command; your editor needs that first command too. `.horizon/` is in the template's `.gitignore`
-  and is never packed. The fetch checks Horizon's signature on the release and every file against its `sdk.json`;
+  works after one command; your editor needs that first command too. `.dusk/` is in the template's `.gitignore`
+  and is never packed. The fetch checks Dusk's signature on the release and every file against its `sdk.json`;
   `DUSK_SDK_BASE` (a URL or a folder) reads the releases from a mirror instead. When that Nightly has no SDK,
-  `new` says so and asks for `--horizon`. `update` repins a native mod the same way
+  `new` says so and asks for `--dusk`. `update` repins a native mod the same way
   ([the SDK in a mod project](../reference/sdk/03-in-a-project.md)). Its root `impl Hooks` uses
-  `#[mod_api::horizon_mod]`. Compile it with `horizon-launcher native-build <path> --trust-native-code`
+  `#[mod_api::dusk_mod]`. Compile it with `dusk-launcher native-build <path> --trust-native-code`
   ([writing hooks](../start/writing-hooks.md)). Any other `--template` is refused.
-- `build` removes any earlier `target/horizon-mod/<id>.hmod`, checks the project, and packs it into
-  `target/horizon-mod/<id>.hmod`: `horizon-mod.toml`, `assets/`, `data/`, optional `icon.png` and, for code,
+- `build` removes any earlier `target/dusk-mod/<id>.hmod`, checks the project, and packs it into
+  `target/dusk-mod/<id>.hmod`: `dusk-mod.toml`, `assets/`, `data/`, optional `icon.png` and, for code,
   the root Cargo project. Without `--wasm`, it does not compile code. Native code requires both `Cargo.toml`
   and `[native]`; inconsistent declarations and a manifest without capability `registries` are refused.
 - `check` (run in a project folder) and `build` also run offline reference checks on the mod's own namespaces:
@@ -46,8 +46,8 @@ cargo horizon-mod check target/horizon-mod/my_mod.hmod   # the registry's checks
   `en_us.json` names, item definitions, and registry content declared with `side = "client"` are reported as
   warnings. Own-id checks are skipped for code mods (which can declare ids in code), and file-existence checks
   are skipped when `[[jar]]` layers are declared.
-- `run` builds, then starts `horizon-client` (on `PATH`, or `--game PATH`, or `DUSK_CLIENT`) with
-  `--dev-mod target/horizon-mod/<id>.hmod`, always on. Arguments after `--` go to the game. The game reads content once
+- `run` builds, then starts `dusk-client` (on `PATH`, or `--game PATH`, or `DUSK_CLIENT`) with
+  `--dev-mod target/dusk-mod/<id>.hmod`, always on. Arguments after `--` go to the game. The game reads content once
   at start, so rebuild and run again after an edit.
 - `check <file>` runs what the registry runs: the file's size and SHA-256, its manifest and content, and a signature
   with `--key <public key> --signature <file>.minisig`. It reads `.hmod`, `.hpack`, resource pack `.zip`
@@ -118,7 +118,7 @@ tier = 3
 The optional fields fill the game's Mods screen, which lists every mod with its icon, name, version, id, license,
 authors, credits and description, as NeoForge's mod list does. A link must be `http` or `https` and at most 2048
 characters; the others are plain text. The screen has no switch: a mod runs or not by what the launcher and
-`horizon-mods.txt` say.
+`dusk-mods.txt` say.
 
 Unknown keys are refused, so a typo is an error, not a silently ignored permission. The shared manifest
 uses exactly `api = "0.2"` and `capabilities = ["registries"]`, with `side = "client"` (the default), `"both"` or `"server"`.
@@ -126,7 +126,7 @@ Code mods add `[native]` for exact build pins; their id and version come only
 from this manifest, not Cargo metadata ([Native mods](native-mods/02-the-package.md)). Both content and code mods support `[dependencies]`: use `base = "^1.2"` for a required dependency or
 `extra = { version = "^2", optional = true }` for an optional one. Missing required dependencies, incompatible installed versions and cycles refuse startup. Content layers load after their dependencies; an absent optional dependency is ignored. Both kinds may include a fixed-name `icon.png` at the top level, with no
 manifest key: a valid square PNG, at most 512 × 512 pixels and 256 KiB encoded ([Mod files](../reference/manifest.md)).
-Use `cargo horizon-mod build --wasm` to build a Rust mod as `mod.wasm`. A wasm package
+Use `cargo dusk-mod build --wasm` to build a Rust mod as `mod.wasm`. A wasm package
 requires a matching `[wasm]` declaration. Loading refuses an undeclared or missing module, a module
 over 64 MiB, invalid WebAssembly or shared-group structure, or bytes that do not match the declared SHA-512.
 
@@ -139,12 +139,12 @@ read the current packages again; the startup result is not a disk cache.
 From a content or native mod's project folder:
 
 ```sh
-cargo horizon-mod use-jar /path/to/original-mod.jar
+cargo dusk-mod use-jar /path/to/original-mod.jar
 ```
 
-The command reads NeoForge or Fabric metadata and appends a `[[jar]]` table to `horizon-mod.toml` with the original
+The command reads NeoForge or Fabric metadata and appends a `[[jar]]` table to `dusk-mod.toml` with the original
 `id`, `version` and the exact file's `sha512` (128 lowercase hexadecimal characters). It does not infer identity
-from the filename, rename the Java mod to the Horizon mod's namespace, or run Java code. An unknown jar, invalid
+from the filename, rename the Java mod to the Dusk mod's namespace, or run Java code. An unknown jar, invalid
 identity, unresolved version or file larger than the shared 512 MiB hash limit is refused without changing the manifest.
 
 The original manifest text, comments and existing list order are preserved. Listing the same hash and identity again
@@ -155,7 +155,7 @@ The list is ordered: new references are appended, not sorted.
 To layer only part of the jar, name the prefixes it takes:
 
 ```sh
-cargo horizon-mod use-jar /path/to/original-mod.jar --take assets/original_mod --take assets/minecraft/atlases
+cargo dusk-mod use-jar /path/to/original-mod.jar --take assets/original_mod --take assets/minecraft/atlases
 ```
 
 Each `--take` is checked as the manifest's `take` is, and also against the jar itself: an entry that matches no
@@ -166,7 +166,7 @@ another `take` is an error; edit its entry instead.
 A file Modrinth does not carry (a CurseForge jar) is named by the address it is downloaded from:
 
 ```sh
-cargo horizon-mod use-jar /path/to/original-mod.jar --url https://edge.forgecdn.net/files/1/2/original-mod-1.0.jar
+cargo dusk-mod use-jar /path/to/original-mod.jar --url https://edge.forgecdn.net/files/1/2/original-mod-1.0.jar
 ```
 
 The address must be `https`, with no port and no user info, and the bytes still have to hash to the `sha512`, so
@@ -174,9 +174,9 @@ where a file comes from never decides what is loaded. The launcher fetches such 
 after asking the player, from that address and no other host; a jar with no `url` is looked up on Modrinth by its
 SHA-512. The game itself never downloads.
 
-Jar bytes stay outside the mod project and `.hmod`: `cargo horizon-mod use-jar` stages the verified jar into
-`<game home>/jars/<sha512>.jar` (`$DUSK_HOME/jars` when set), and `cargo horizon-mod run` copies staged jars into
-any custom `--home` passed to the game. Its `assets/` and `data/` are passive pack layers below the Horizon mod's own
+Jar bytes stay outside the mod project and `.hmod`: `cargo dusk-mod use-jar` stages the verified jar into
+`<game home>/jars/<sha512>.jar` (`$DUSK_HOME/jars` when set), and `cargo dusk-mod run` copies staged jars into
+any custom `--home` passed to the game. Its `assets/` and `data/` are passive pack layers below the Dusk mod's own
 files; a player-local runtime cache is not part of the mod package. Do not copy a jar or its extracted files into the
 mod's source or `.hmod`.
 A jar reference supplies assets and data, not the original Java behavior: port that behavior through the mod API.
@@ -184,7 +184,7 @@ A jar reference supplies assets and data, not the original Java behavior: port t
 ### Content mods (API 0.2)
 
 A content mod has capability `registries` and carries `assets/` and `data/` in the `.hmod`. It adds blocks and items
-by declaring them in `data/<id>/horizon/block/*.json` and `data/<id>/horizon/item/*.json`, each copying a vanilla
+by declaring them in `data/<id>/dusk/block/*.json` and `data/<id>/dusk/item/*.json`, each copying a vanilla
 template ([modpacks.md](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/modpacks.md#registries-02-data-driven-blocks-items-and-mob-effects)), and creative tabs, mob
 effects, entity types and menu types (each below) in `creative_tab/`, `mob_effect/`, `entity_type/` and `menu/` beside
 them. `fluid/` gives a fluid a client look (`sprite`, an atlas sprite id, and `tint`, `0xAARRGGBB`, both optional), as
@@ -199,31 +199,31 @@ its `tint`; with neither it looks like water, and a `tint` alone colours water's
 It is collected again before each resource bake, so a resource reload can change model identifiers as well as textures. Far terrain (LOD) omits mod fluids. LAN and dedicated server players play with them when they run the same mods: a client whose mods add different
 content is refused when it joins, with the reason.
 
-Every Horizon server checks loaded mods in the configuration phase (`horizon_protocol::mod_list`, channel
-`horizon:mod_list`), including when its own list is empty. Only the ids and versions of `side = "both"` mods cross
+Every Dusk server checks loaded mods in the configuration phase (`dusk_protocol::mod_list`, channel
+`dusk:mod_list`), including when its own list is empty. Only the ids and versions of `side = "both"` mods cross
 this channel. Missing mods, extra both-side mods and version differences refuse the join, naming every id and
 version in a translated, wrapped disconnect. Client-only mods stay private and never block a join. A manifest
 with no `side` line is `client`, so a mod meant for both halves must say `side = "both"`. `side = "server"` is a mod
 only the server needs: it installs and runs like any mod (in single player and on a LAN host it runs in the integrated
 server), but it is never compared at join, so players joining need not have it. A server mod is refused by name at
-load when it carries what every joining client must know: registry declarations (`data/<id>/horizon/`, or blocks,
+load when it carries what every joining client must know: registry declarations (`data/<id>/dusk/`, or blocks,
 items, block entity types, fluids and vanilla block shapes its code declares), a listener on a client-side hook, a part that listens to one,
 or a required payload the server sends to clients. Assets, lang and data vanilla syncs itself (recipes, loot, tags)
 are allowed. Where a hook runs is still the hook's own side: the manifest says what a client must have, not where a
 hook runs. A vanilla or other
-non-Horizon client is refused when the server needs both-side mods, with their names and versions and an English
-fallback for clients without Horizon translations. The content registry identity check remains separate; the
+non-Dusk client is refused when the server needs both-side mods, with their names and versions and an English
+fallback for clients without Dusk translations. The content registry identity check remains separate; the
 mod list does not hash package bytes. Native build inventory validation is a separate server-export concern.
 
 A payload that breaks the format (an oversized list, a duplicate id, trailing bytes) is refused the same way a
 mismatch is: the join ends in a translated disconnect naming the decode error, never in play, and never as a
 silently empty list.
 
-Horizon peers identify themselves before sharing mod lists. After receiving the server's `horizon` brand, the
+Dusk peers identify themselves before sharing mod lists. After receiving the server's `dusk` brand, the
 client announces its own brand and list before answering known packs; that reply orders the compatibility
-check without an extra ping. The server sends its list only to an identified Horizon client, including when
+check without an extra ping. The server sends its list only to an identified Dusk client, including when
 either list is empty. Vanilla clients receive no mod-list payload, and clients do not disclose their mod
-identities to servers that have not identified themselves as Horizon. Nothing here repeats per tick.
+identities to servers that have not identified themselves as Dusk. Nothing here repeats per tick.
 
 A block names its template and what differs from it:
 
@@ -276,7 +276,7 @@ or name its own wall form. Both forms share the primary block's item for `Block.
 and the wall form's pick-block; give each form its own loot table as needed.
 
 With `wall_block`, `"attachment_direction": "down"` (the default for non-signs) tries
-the primary form against a floor; `"up"` tries it against a ceiling instead. Horizontal
+the primary form against a floor; `"up"` tries it against a ceiling instead. Dusktal
 directions try the wall form, in the normal placement order. Pairing does not change
 either block's support rules: choose suitable templates and, in native mods, give
 each block its own `state_for_placement` hook to set its properties. Neither hook
@@ -542,7 +542,7 @@ geometry, not arbitrary world-dependent block behavior or native callbacks.
 
 A mod gives vanilla blocks an outline or a collision of their own for one entity class, as a mod
 block's `outline_context_shapes` and `collision_context_shapes` do, in
-`data/<id>/horizon/vanilla_block_shapes/<name>.json`. Players stand on fences, walls and closed
+`data/<id>/dusk/vanilla_block_shapes/<name>.json`. Players stand on fences, walls and closed
 gates cut at one block, while mobs stay penned:
 
 ```json
@@ -655,8 +655,8 @@ Code mods register component types through the `component_types` hook before con
 A content item can set a registered type with a JSON value, such as `"sample:charge": {"charge": 42}`.
 JSON values become NBT values. Values must fit the network NBT limits and
 round-trip through saved NBT; negative zero is not supported. A key such as
-`"!sample:charge": {}` removes the template's default. Unknown types fail when Horizon builds the content root;
-`cargo horizon-mod check` cannot validate types supplied by code at runtime.
+`"!sample:charge": {}` removes the template's default. Unknown types fail when Dusk builds the content root;
+`cargo dusk-mod check` cannot validate types supplied by code at runtime.
 
 `crafting_remainder` names what the item leaves in the crafting grid when a
 recipe uses it, as a milk bucket leaves a bucket (vanilla's
@@ -698,7 +698,7 @@ pixels: its outline and collision are then built as `PipeBlock` builds its
 own, a core and an arm to each joined side.
 
 Content-only, native, and Wasm mods all declare new creative inventory tabs in
-`data/<id>/horizon/creative_tab/*.json`. A file such as `creative_tab/gems.json`
+`data/<id>/dusk/creative_tab/*.json`. A file such as `creative_tab/gems.json`
 defines `<id>:gems`. It supplies a title, the item on the tab's button, and the
 item IDs to display in order. Items the game doesn't have are left out.
 
@@ -775,7 +775,7 @@ reads the client's unfiltered Search stacks in order.
 Unknown component types in block and item declarations fail content loading unless a code mod registers them.
 Item-id-specific behaviour does not follow a template: a copy of the trident does not throw.
 
-A mod effect is declared in `data/<id>/horizon/mob_effect/<name>.json` with what vanilla's `MobEffect` takes: its
+A mod effect is declared in `data/<id>/dusk/mob_effect/<name>.json` with what vanilla's `MobEffect` takes: its
 category (`beneficial`, `harmful` or `neutral`) and its RGB colour (0 to `0xFFFFFF`), which its particles take:
 
 ```json
@@ -819,7 +819,7 @@ which returns `EffectCategory::Beneficial`, `Harmful` or `Neutral`. For an activ
 instance, use `active_effect.id.category(host)`. The read works on both sides and
 returns `None` before the effect registry is complete; it never guesses a category.
 
-A mod entity type is declared in `data/<id>/horizon/entity_type/<name>.json`. It copies a vanilla type:
+A mod entity type is declared in `data/<id>/dusk/entity_type/<name>.json`. It copies a vanilla type:
 `minecraft:snowball`, a thrown item projectile, or a living mob (below). A thrown type's `item` is one of the mod's own
 items (one type per item), and `damage` (0 by default) is what a hit deals to anything it hits, as `thrown` damage from
 the thrower (the snowball's 3 to blazes is not copied):
@@ -969,7 +969,7 @@ modifier lines read on item tooltips, as NeoForge's `IAttributeExtension` does:
 
 - `display: AttributeDisplay::Percentage` (NeoForge's `PercentageAttribute`) shows added values as percentages
   too, so `+0.05` reads `+5% Swim Speed`. `AttributeDisplay::Boolean` (`BooleanAttribute`) shows an added
-  value above zero as enabled and any other as disabled (`horizon.attribute.modifier.enabled` and
+  value above zero as enabled and any other as disabled (`dusk.attribute.modifier.enabled` and
   `.disabled`). `Ranged`, the default, is vanilla's.
 - `base_modifier: Some("mymod:base_mana")` (`getBaseId`) makes a modifier with that namespaced id read as the
   green total of the player's base value and its amount, as attack damage's base modifier does. The recipe
@@ -1045,7 +1045,7 @@ inherits the template's goals.
 
 #### Menu types
 
-A mod menu type (vanilla's `MenuType`) is declared in `data/<id>/horizon/menu/<name>.json`: its container's slot count
+A mod menu type (vanilla's `MenuType`) is declared in `data/<id>/dusk/menu/<name>.json`: its container's slot count
 (1 to 256), the data slots its menu syncs (`ContainerData`, 0 to 256, 0 by default), and the slots players only take
 from (`results`, as a furnace's result slot):
 
@@ -1069,12 +1069,12 @@ A mod block's container opens it when its
 its slots, then the player's 36. A shift-click from the inventory goes to the first slots with room, never a result
 slot, and one on the container goes to the inventory, as a chest's does. `results` fence players only: hoppers follow the
 container's faces and `inputs`, so leave result slots out of `inputs`. The data slots are the block entity's `data`
-(16-bit on the network, as vanilla's), all sent when it opens, then each change. A Horizon client shows it through the
+(16-bit on the network, as vanilla's), all sent when it opens, then each change. A Dusk client shows it through the
 mod's own screen (`screen`); without one it closes again. Clients join a server only with the same mods' menu
-types, as with its blocks, and a client that isn't Horizon's is never sent one: the block opens nothing for it. Its
+types, as with its blocks, and a client that isn't Dusk's is never sent one: the block opens nothing for it. Its
 clicks run on the server's vanilla menu engine (`menu::Kind::Mod`), shift-clicks routed as `ChestMenu`'s, and a native
-mod can decide what a slot takes in code with `menu_slot_rules` ([hook notes](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/horizon-mod-vocab/src/hooks/menu_slot_rules.rs))
-and how far away the menu stays open with `menu_still_valid` ([hook notes](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/horizon-mod-vocab/src/hooks/menu_still_valid.rs)).
+mod can decide what a slot takes in code with `menu_slot_rules` ([hook notes](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/dusk-mod-vocab/src/hooks/menu_slot_rules.rs))
+and how far away the menu stays open with `menu_still_valid` ([hook notes](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/dusk-mod-vocab/src/hooks/menu_still_valid.rs)).
 The declaration specifies per-slot rules through `results`; clicks are handled by the server.
 
 To animate a lid, listen for `mod_container_viewers` on the server. Open it when `previous` is zero
@@ -1089,7 +1089,7 @@ For a mod crafting menu, a server `recipe_sources` listener can lend the chest
 beside its machine to recipe-book placement and transfer checks:
 
 ```rust,ignore
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl mod_api::Hooks for Machine {
     fn recipe_sources(
         &self,
@@ -1128,8 +1128,8 @@ The fence: files go in the mod's own namespaces (`assets/<id>/`,
 `data/<id>/`, and those its manifest lists), plus additions to vanilla tags
 (`data/minecraft/tags/`), to the convention tags NeoForge and Fabric mods
 share (`data/c/tags/`), to the blocks villagers of each job also work at
-(`data/horizon/tags/block/villager_secondary_poi/<job>.json`), to the golem-head tag
-(`data/horizon/tags/block/golem_heads.json`), and sources added to vanilla's atlases
+(`data/dusk/tags/block/villager_secondary_poi/<job>.json`), to the golem-head tag
+(`data/dusk/tags/block/golem_heads.json`), and sources added to vanilla's atlases
 (`assets/minecraft/atlases/`), which follow vanilla's own as a reload appends them.
 Templates and `sounds` name vanilla blocks; unknown keys are refused.
 
@@ -1145,16 +1145,16 @@ namespaces = ["kaisyn", "towns_and_towers"]
 
 A listed namespace is the mod's as its id is: its `assets/` and `data/` files load, and the game reads its tags,
 recipes, names and loot. Blocks, items, creative tabs, mob effects, entity types and menu types may be declared in
-`data/<owned_namespace>/horizon/`. The same owned set governs code declarations.
+`data/<owned_namespace>/dusk/`. The same owned set governs code declarations.
 For example, a package with ID `ported_farmersdelight` and
 `namespaces = ["farmersdelight"]` can declare `farmersdelight:cooking_pot`
 and its `farmersdelight:` block entity type without changing saved-world IDs.
 The namespace collision fence applies. `minecraft`, `c` and
-`horizon` cannot be listed. Two mods that are on may not own the same namespace (one's id or listed namespace being
+`dusk` cannot be listed. Two mods that are on may not own the same namespace (one's id or listed namespace being
 the other's): the game keeps the first in load order and leaves the other's content out, with "mods A and B both use
 the namespace N; turn one of them off" in the log. Paths use vanilla's resource characters, at most 262,144 files (override with `DUSK_MAX_CONTENT_FILES`; an invalid or zero value falls back to 262,144), 16
 MiB each and 512 MiB in all. A mod whose content is refused is left out, with the reason in the log. The game reads
-this content into its block and item tables (`horizon_client::mod_content`, [modpacks.md](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/modpacks.md)). A tag entry
+this content into its block and item tables (`dusk_client::mod_content`, [modpacks.md](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/modpacks.md)). A tag entry
 naming an id nobody registers (a block a port left out, another mod's item) is dropped, so the rest of the tag
 loads; vanilla would drop the whole tag.
 
@@ -1208,19 +1208,19 @@ color an item icon, add a `paletted_permutations` source to `assets/minecraft/at
 and a `minecraft:trim_material` select case for the full material ID in the armor's item definition.
 
 A mod adds to structure sets, template pools and processor lists that are not its own (vanilla's villages, another
-mod's houses) with a set, pool or processor list file in its own namespace holding `horizon:add_to`, a key vanilla data
+mod's houses) with a set, pool or processor list file in its own namespace holding `dusk:add_to`, a key vanilla data
 never has. Its entries are appended to each set, pool or list named, after every mod's own files, by
-`horizon:priority` (lower first, 1000 when it has none), then in mod and file order; the file is no set, pool or list
+`dusk:priority` (lower first, 1000 when it has none), then in mod and file order; the file is no set, pool or list
 itself. A name nobody defines is skipped.
 
 ```json
-{ "horizon:add_to": "minecraft:villages",
+{ "dusk:add_to": "minecraft:villages",
   "structures": [ { "structure": "mymod:village_beach", "weight": 10 } ] }
 ```
 
 A pool addition holds `"elements"` as a pool does, a processor list addition `"processors"`. This is what
 Lithostitched's `add_structure_set_entries`, `add_template_pool_elements` and `add_processor_list_processors` modifiers
-do on NeoForge and Fabric, and `horizon-port-pack carry` writes the last two from those.
+do on NeoForge and Fabric, and `dusk-port-pack carry` writes the last two from those.
 
 A mod's own configured and placed features (`data/<ns>/worldgen/feature/`, `placed_feature/`) generate in
 biomes it does not own (vanilla's) through NeoForge's biome modifiers, files in `data/<ns>/neoforge/biome_modifier/`
@@ -1246,16 +1246,16 @@ world's data packs over them, so a carver or tag a pack adds is known to them. N
 carvers: noise caves are not carvers.
 
 NeoForge calls a modifier once in each of five phases (`BEFORE_EVERYTHING`, `ADD`, `REMOVE`, `MODIFY`,
-`AFTER_EVERYTHING`, in that order; its public biome modifier documentation). Horizon applies every addition, then every
+`AFTER_EVERYTHING`, in that order; its public biome modifier documentation). Dusk applies every addition, then every
 removal, then every `MODIFY` modifier, in mod order within each. NeoForge's own modifier types only add and remove;
-`MODIFY` is for the single values (climate, colours) that a mod's own modifier type changes, so Horizon's is its own
-type, `horizon:modify_biome`, which sets any of `temperature`, `downfall`, `has_precipitation`, `temperature_modifier`
+`MODIFY` is for the single values (climate, colours) that a mod's own modifier type changes, so Dusk's is its own
+type, `dusk:modify_biome`, which sets any of `temperature`, `downfall`, `has_precipitation`, `temperature_modifier`
 (`none` or `frozen`) and `effects` colours (`sky_color`, `fog_color`, `water_color`, `water_fog_color`,
 `foliage_color`, `dry_foliage_color`, `grass_color`), with vanilla's biome JSON names, on its `biomes`:
 
 ```json
 {
-  "type": "horizon:modify_biome",
+  "type": "dusk:modify_biome",
   "biomes": "#minecraft:is_forest",
   "temperature": 0.3,
   "has_precipitation": true,
@@ -1283,7 +1283,7 @@ the keys it leaves out stay:
 
 ```json
 {
-  "type": "horizon:modify_biome",
+  "type": "dusk:modify_biome",
   "biomes": "minecraft:plains",
   "attributes": {
     "minecraft:visual/ambient_particles": [{ "particle": { "type": "minecraft:ash" }, "probability": 0.25 }],
@@ -1314,9 +1314,9 @@ file and attribute. A client plays these from the biome data the server sends. I
 three ambient sound fields together make the one `ambient_sounds` value, and a value out of range refuses the mods at
 startup.
 
-**When they apply.** Modifiers are applied while the world's worldgen data is loaded, before any chunk is generated: the content build writes the modified biomes into the content root, and when a world opens, `horizon_client::vanillagen::biome_modifiers_over_packs` applies them again over the world's data packs (`shared_data_with` for the generator, `packed_biomes` for the game's biome table), so a pack that replaces a vanilla biome keeps the mods' changes and a pack's own biome a tag selects gets them. Modifiers a mod declares in code (`Registrar::declare_biome_modifier`) register before any world opens and are read at the same moment. The generator's data is loaded once per bundle and set of packs and shared by the world's dimensions, so a modifier never applies halfway through a world. The dedicated server is the same game run headless (`horizon-client --dedicated`, [server.md](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/server.md)), so it takes this path too; `horizon-server` only supervises it.
+**When they apply.** Modifiers are applied while the world's worldgen data is loaded, before any chunk is generated: the content build writes the modified biomes into the content root, and when a world opens, `dusk_client::vanillagen::biome_modifiers_over_packs` applies them again over the world's data packs (`shared_data_with` for the generator, `packed_biomes` for the game's biome table), so a pack that replaces a vanilla biome keeps the mods' changes and a pack's own biome a tag selects gets them. Modifiers a mod declares in code (`Registrar::declare_biome_modifier`) register before any world opens and are read at the same moment. The generator's data is loaded once per bundle and set of packs and shared by the world's dimensions, so a modifier never applies halfway through a world. The dedicated server is the same game run headless (`dusk-client --dedicated`, [server.md](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/server.md)), so it takes this path too; `dusk-server` only supervises it.
 
-A biome holder set can also use Horizon's own `horizon:climate` type, alone or nested in those boolean sets; it is not
+A biome holder set can also use Dusk's own `dusk:climate` type, alone or nested in those boolean sets; it is not
 a NeoForge format. It filters each biome's base `temperature` and `downfall` (the names in
 [Fabric's public biome weather API](https://maven.fabricmc.net/docs/yarn-1.21-rc1+build.1/net/minecraft/world/biome/Biome.Weather.html)),
 not its positional temperature. Each range takes `min`, `max`, or both, inclusive; an omitted bound is unbounded. At
@@ -1325,7 +1325,7 @@ load. Climate sets apply only to `biomes`, not `features`.
 
 ```json
 { "type": "neoforge:and", "values": ["#minecraft:is_overworld",
-  { "type": "horizon:climate", "temperature": { "min": 0.8 }, "downfall": { "max": 0.5 } }] }
+  { "type": "dusk:climate", "temperature": { "min": 0.8 }, "downfall": { "max": 0.5 } }] }
 ```
 
 ```json
@@ -1351,7 +1351,7 @@ declares a **biome region** instead: `Registrar::declare_biome_region(path, regi
 `points`, the same `BiomePoint`s as a mod dimension's). An area belongs to one region, and the region's own points
 choose the biome there. A malformed or repeated id, an id outside the mod's namespace, another dimension, a weight
 outside 1 to 1000, no points or an invalid point refuse the mods at startup, naming the mod. A new world records the
-declared regions in `data/horizon/biome_regions.dat`, and from then on that record decides: a changed or added region
+declared regions in `data/dusk/biome_regions.dat`, and from then on that record decides: a changed or added region
 reaches an existing world only when its owner opts in, and a world whose region's mod is missing asks before it opens
 (a dedicated server reads `[biome_regions] missing = "refuse" | "vanilla"` in `server.toml`).
 
@@ -1380,7 +1380,7 @@ A pool element may be one of Lithostitched's: `lithostitched:limited` (`delegate
 until `count` are placed. Neither goes below a piece shallower than `min_depth` (the start is at depth 0).
 
 A structure (and any of its pool elements, in place of the structure's) may hold
-`horizon:enhanced_terrain_adaptation`: MoogsStructureLib's terrain kernel, which carves or buries terrain around the
+`dusk:enhanced_terrain_adaptation`: MoogsStructureLib's terrain kernel, which carves or buries terrain around the
 pieces on top of vanilla's `terrain_adaptation`. `kernel_size` and `kernel_distance` shape the kernel; `top` and
 `bottom` (`carve`, `bury` or `none`) act above and below a piece's floor; `bottom_offset`, `padding` (`x`, `top`,
 `bottom`, `z`) and MoogsStructureLib's `band` (`bottom`, `top`, `piece_heights`) move the box it measures from. On a
@@ -1388,7 +1388,7 @@ structure, `rigid_junctions` adds rigid pieces' junctions as well and `inflate` 
 radius. `kernel_size` 0 is none.
 
 ```json
-{ "horizon:enhanced_terrain_adaptation": { "kernel_size": 24, "kernel_distance": 24,
+{ "dusk:enhanced_terrain_adaptation": { "kernel_size": 24, "kernel_distance": 24,
     "top": "carve", "bottom": "none", "rigid_junctions": true, "inflate": true } }
 ```
 

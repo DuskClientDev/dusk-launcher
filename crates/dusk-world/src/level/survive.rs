@@ -189,7 +189,7 @@ impl<L: LevelAccess + ?Sized> Signals<'_, L> {
                     self.can_survive_at(depth + 1, state, pos)
                 }
             }
-            Class::FaceAttachedHorizontalDirectional => {
+            Class::FaceAttachedDusktalDirectional => {
                 let direction = self.face_attached_connected(state).opposite();
                 self.sturdy(rel(pos, direction), direction.opposite())
             }
@@ -445,7 +445,7 @@ impl<L: LevelAccess + ?Sized> Signals<'_, L> {
             _ => self.b.facing(state).opposite(),
         }
     }
-    /// `FaceAttachedHorizontalDirectionalBlock.getConnectedDirection`.
+    /// `FaceAttachedDusktalDirectionalBlock.getConnectedDirection`.
     pub(crate) fn face_attached_connected(&self, state: BlockStateId) -> Direction {
         match self.b.table.text(state, self.b.props.face) {
             "ceiling" => Direction::Down,

@@ -1,7 +1,7 @@
 # Chunk send caches
 
 What the server keeps of outgoing chunks, what it was worth, and what changed. Measured on Blacksmith
-testboxes (16 vCPU shared VMs, no GPU) with `tools/server_bench.py --servers horizon`, base (main at
+testboxes (16 vCPU shared VMs, no GPU) with `tools/server_bench.py --servers dusk`, base (main at
 `d89cc79506`) against the branch, alternating, 2 rounds each (`tools/chunk_cache_matrix.sh`,
 `tools/chunk_cache_summary.py`). Absolute numbers differ between boxes; compare the two rows of one table.
 

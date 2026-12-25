@@ -1120,7 +1120,7 @@ mod tests {
                     game.mobs = mobs;
                 };
 
-            // Horizontal move into wall at x = 2: horizontalCollision without vertical collision.
+            // Dusktal move into wall at x = 2: horizontalCollision without vertical collision.
             step_mob(
                 game,
                 Vec3::new(1.5, 64.0, 1.5),
@@ -1304,7 +1304,7 @@ mod tests {
                 assert_eq!(player.vertical_collision_below(game), Some(true));
                 assert_eq!(player.fall_distance(game), Some(0.0));
 
-                // Horizontal-only move with packet `horizontalCollision` bit (flags = 1 | 2):
+                // Dusktal-only move with packet `horizontalCollision` bit (flags = 1 | 2):
                 // `horizontal_collision` becomes true and `vertical_collision*` stay preserved
                 // (`ServerPlayer.isLocalInstanceAuthoritative() == false`).
                 send_move(game, [3.2, 64.0 - 5.0e-8, 5.0], 3);

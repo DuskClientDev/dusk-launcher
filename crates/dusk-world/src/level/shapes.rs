@@ -473,7 +473,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
                     air
                 }
             }
-            Class::FaceAttachedHorizontalDirectional | Class::Lantern => {
+            Class::FaceAttachedDusktalDirectional | Class::Lantern => {
                 if class == Class::Lantern {
                     self.waterlogged_tick(state, pos);
                     let connected = if table.bool(state, p.hanging) {

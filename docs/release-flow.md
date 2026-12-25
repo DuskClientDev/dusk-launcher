@@ -1,10 +1,10 @@
 # Release flow
 
 How a change gets from a pull request to players: the checks a pull request passes, how it merges, and the
-automatic releases that follow. Releases are automatic and frequent so the latest Horizon is always playable.
-Since 2026-10-28 Horizon ships only the **Nightly** (Ludovic's decision; the Team proposed it): the batch train builds
+automatic releases that follow. Releases are automatic and frequent so the latest Dusk is always playable.
+Since 2026-10-28 Dusk ships only the **Nightly** (Ludovic's decision; the Team proposed it): the batch train builds
 a Nightly instead of a `vX.Y.Z` release, it is published once its smoke test passed and no `release-blocker` is open,
-and every launcher and `horizon-server update` install it ([Nightly only](#nightly-only)).
+and every launcher and `dusk-server update` install it ([Nightly only](#nightly-only)).
 
 ## Pull request checks
 
@@ -13,8 +13,8 @@ reopened; labels never start it):
 
 | Job | Runs on | What | Time |
 | --- | --- | --- | --- |
-| `verify` | Blacksmith's runners for every pull request (approved forks' included), the merge queue and main's pushes. `SELF_HOSTED_CI=all` sends this repository's own to our checks runners (label `horizon-checks`, the CI VPS's); forks' pull requests see no repository variable, so no switch moves them ([CI runners](ci-runners.md)) | One job per part, side by side: the public-tree check and the Python tests (`verify (tree and Python tests)`), rustfmt and clippy with warnings denied (`verify (format and lint)`), clippy of the server build (`verify (server build lint)`), the launcher's checks (`verify (launcher)`) and the Rust tests (`verify (Rust tests)`); `verify` waits for them and passes when each passed or had nothing to do. Each Rust part keeps its build folder between runs (a sticky disk on Blacksmith's, the runner's own on ours) | ~8 min |
-| `parity / parity` | A registered runner with the label `horizon-game`; no current repository runner advertises this label | Only for a change to a harness, an oracle, a probe or the runner (or the `run-parity` label), and a harness change only with `SELF_HOSTED_PARITY=true`: the vanilla harnesses the change can affect (`tools/parity.py --changed <base>`). Other pull requests skip it: [parity-main](#parity-on-main) checks them on main | seconds when nothing is affected; minutes per affected harness |
+| `verify` | Blacksmith's runners for every pull request (approved forks' included), the merge queue and main's pushes. `SELF_HOSTED_CI=all` sends this repository's own to our checks runners (label `dusk-checks`, the CI VPS's); forks' pull requests see no repository variable, so no switch moves them ([CI runners](ci-runners.md)) | One job per part, side by side: the public-tree check and the Python tests (`verify (tree and Python tests)`), rustfmt and clippy with warnings denied (`verify (format and lint)`), clippy of the server build (`verify (server build lint)`), the launcher's checks (`verify (launcher)`) and the Rust tests (`verify (Rust tests)`); `verify` waits for them and passes when each passed or had nothing to do. Each Rust part keeps its build folder between runs (a sticky disk on Blacksmith's, the runner's own on ours) | ~8 min |
+| `parity / parity` | A registered runner with the label `dusk-game`; no current repository runner advertises this label | Only for a change to a harness, an oracle, a probe or the runner (or the `run-parity` label), and a harness change only with `SELF_HOSTED_PARITY=true`: the vanilla harnesses the change can affect (`tools/parity.py --changed <base>`). Other pull requests skip it: [parity-main](#parity-on-main) checks them on main | seconds when nothing is affected; minutes per affected harness |
 
 Pushes to main run `verify` only; the nightly audit covers main's harnesses.
 
@@ -32,7 +32,7 @@ The job is `.github/workflows/parity.yml`, a reusable workflow: `checks` calls i
 repository, `run-parity.yml` for a fork's pull request a maintainer labels `run-parity`.
 
 A pull request every harness reaches (a crate split moves files every probe links: #2160 ran all 352 harnesses) carries
-the `full-parity` label. Its job uses the `horizon-game` route when a runner is registered. No current repository
+the `full-parity` label. Its job uses the `dusk-game` route when a runner is registered. No current repository
 runner advertises that label, so this remains advisory and waits for the route to return. Labels don't start `checks`:
 add it when opening the pull request (`gh pr create --label full-parity`), or before the next push.
 
@@ -40,11 +40,11 @@ A pull request that must leave the picture alone (HDR, shader packs) carries the
 runs `frame_identity` ([parity-workflow.md](parity-workflow.md)), which no automatic selection picks, since it fails
 any change that moves the picture on purpose. Like `full-parity`, it is read when the job starts.
 
-Horizon never downloads the game, so pull-request harnesses run only on a registered `horizon-game` runner with
+Dusk never downloads the game, so pull-request harnesses run only on a registered `dusk-game` runner with
 the maintainer's own copy. No current repository runner advertises that label, so automatic pull-request parity
 (a harness change with no label) is skipped while `SELF_HOSTED_PARITY` is unset instead of queueing for a day
 (#21695); a `run-parity` or `frame-identity` label still queues the job on purpose. Main's batch runs use the dedicated
-`horizon-parity-main` runner, and hosted parity remains the advisory route on Blacksmith.
+`dusk-parity-main` runner, and hosted parity remains the advisory route on Blacksmith.
 
 The job tests the pull request's head merged into main's current tip, which is what merging it would land: harness
 and game fixes that reached main after the branch was made apply to it too, and an old branch runs main's runner
@@ -56,15 +56,15 @@ alone, with a warning. The check is still reported on the head.
    (Homebrew and `java_home` on the Mac; on Linux what `linux-runner.sh` pinned, else nixpkgs), and sccache when
    the machine has it.
 2. `tools/ci/vanilla-data.sh` links `.local/` to the runner's copy of the vanilla data, cloned once from
-   `~/code/horizon-parity/shared-local` into `~/.actions-runners/horizon/_work/horizon/shared-local`, and
-   prepares `.local/horizon-client` with the pull request's own `horizon-prepare` once per preparer version
-   (its sources, the exporters in `mods/horizon/src/test/java` and `research-lock.json`). The game's sounds, which
+   `~/code/dusk-parity/shared-local` into `~/.actions-runners/dusk/_work/dusk/shared-local`, and
+   prepares `.local/dusk-client` with the pull request's own `dusk-prepare` once per preparer version
+   (its sources, the exporters in `mods/dusk/src/test/java` and `research-lock.json`). The game's sounds, which
    depend only on the Minecraft version, are kept once in `shared-local/sounds/<version>/` (copied from a folder
-   `horizon-prepare sounds` made from the maintainer's own game; the Mac mini has no official launcher of its own)
+   `dusk-prepare sounds` made from the maintainer's own game; the Mac mini has no official launcher of its own)
    and cloned into each preparation (not linked: vanilla's packs refuse symbolic links), for the audio harnesses.
-   `tools/prepare_output.py check` then compares what was prepared with `crates/horizon-prepare/output-versions.txt`:
+   `tools/prepare_output.py check` then compares what was prepared with `crates/dusk-prepare/output-versions.txt`:
    launchers keep a player's prepared resources across releases whose preparer declares the same `OUTPUT_VERSION`
-   (`crates/horizon-prepare/src/lib.rs`), so a change to the prepared files fails here until it bumps the number
+   (`crates/dusk-prepare/src/lib.rs`), so a change to the prepared files fails here until it bumps the number
    and appends the new digest (the error gives both lines).
 3. `tools/parity.py --changed <base sha>` picks the harnesses whose traced dependencies (their script, Python
    modules, Java oracles and every Rust source their probes compile) changed since the merge base, plus any
@@ -76,21 +76,21 @@ Failed harnesses' logs are uploaded as the `parity-logs` artifact.
 **Hosted parity.** A push to main runs the full hosted selection on Blacksmith's runners, away from the Mac mini,
 at most every 3 hours, and a maintainer can run harnesses there too:
 `gh workflow run parity-hosted.yml --ref <branch> -f harnesses="..."`, or `-f base=<commit>` for what the branch's
-changes reach. The data comes encrypted from the maintainers' private `horizon-rust/vanilla-data`. The only thing
+changes reach. The data comes encrypted from the maintainers' private `dusk-rust/vanilla-data`. The only thing
 that leaves the runner is the harness logs: the first-attempt and failure logs, holding compared values, log tails and
 names, as this job's public logs already do ([ci-runners.md](ci-runners.md#hosted-parity)). Its result is advisory;
 this job is still the check.
 
 **Platform-specific harnesses.** A harness listed under `linux_only` in `tools/parity_hosts.json` gives
-different results on macOS for a reason that is not a Horizon bug (the reason is printed). `parity.py` skips it on
+different results on macOS for a reason that is not a Dusk bug (the reason is printed). `parity.py` skips it on
 other platforms unless it is named on the command line. Today it holds only `save_roundtrip` (it needs `vscreen`):
 `options`, `chunk_generation`, `world_border_render` and `mob_ai`, which once differed on macOS through the
-platform's libm, pass on the Mac mini since `horizon_core::jmath` computes what HotSpot computes (checked
+platform's libm, pass on the Mac mini since `dusk_core::jmath` computes what HotSpot computes (checked
 2026-10-14).
 
-**Pull requests from forks** never run code on `horizon-parity-main`. A maintainer who has read the change can add the
-`run-parity` label, which queues the job on `horizon-game` when that runner route is available. The current repository
-has no runner advertising `horizon-game`, so the job remains advisory until an approved host returns.
+**Pull requests from forks** never run code on `dusk-parity-main`. A maintainer who has read the change can add the
+`run-parity` label, which queues the job on `dusk-game` when that runner route is available. The current repository
+has no runner advertising `dusk-game`, so the job remains advisory until an approved host returns.
 
 ## Merging
 
@@ -100,7 +100,7 @@ requires `verify` for everyone, and a council member's review (team `council`) f
 and ships releases). Branches don't have to be up to date with main: main's own `checks` run catches the rare
 semantic conflict.
 
-**Who merges.** The Horizon Team (GitHub team `horizon-team`: kacpherek, levzzz5154, rdbtCVS, Online5277, dezer-x,
+**Who merges.** The Dusk Team (GitHub team `dusk-team`: kacpherek, levzzz5154, rdbtCVS, Online5277, dezer-x,
 NikitaMGrimm) and Ludovic. A [merge reviewer](#merge-reviewers) merges by comment, inside the folders and until
 the day the council gave them. The orchestrator's agents prove only the risky pull requests (below), so a contributor's
 ordinary pull request doesn't wait for them.
@@ -160,7 +160,7 @@ paths, `lan_e2e`, a screenshot for anything visible) before it merges. Risky mea
 
 - it changes what is saved or loaded (`save.rs`, `entity_nbt.rs`, `block_entity_nbt.rs`, `region.rs`, `datafix/`):
   a bug there damages players' worlds;
-- the network or the server thread: `horizon-protocol`, `net.rs`, `remote*.rs`, `lan/`, `lan*.rs`,
+- the network or the server thread: `dusk-protocol`, `net.rs`, `remote*.rs`, `lan/`, `lan*.rs`,
   `integrated.rs`, `levels.rs`, `dedicated*`;
 - world generation (`worldgen/`): seeds must keep generating the same terrain;
 - the launcher's installs and updates, or the mod runtime;
@@ -228,10 +228,10 @@ which runs them on main a batch of merges at a time, on the dedicated z2-mini Li
   difference harms players (crashes, saves, multiplayer) stay off the registry: they hold the Nightly until fixed.
 
 A pull request still runs its own parity job when it changes a harness script, an oracle
-(`mods/horizon/src/test/`), a probe (`crates/*/examples/`, `game/*_fixture.rs`, `game/*_harness.rs`), the runner
+(`mods/dusk/src/test/`), a probe (`crates/*/examples/`, `game/*_fixture.rs`, `game/*_harness.rs`), the runner
 (`tools/parity*.py`, `tools/lab.py`, `tools/parity_hosts.json`, `tools/differences/`, `parity*.yml`), or carries the `run-parity` label
 (`run-parity.yml` runs it when the label is added) — a harness change with no label queues only with
-`SELF_HOSTED_PARITY=true`, since no repository runner advertises `horizon-game` now (#21695).
+`SELF_HOSTED_PARITY=true`, since no repository runner advertises `dusk-game` now (#21695).
 
 ## Game releases
 
@@ -269,7 +269,7 @@ The mod SDK of a Nightly is built inside `nightly build`, for the exact main com
    A live run can reuse an existing SDK only after its complete inventory and signed index are authenticated.
    Each leg logs its runner's cores and memory. On a dry run only (`dry_run`, which sets `DUSK_SDK_TIMINGS`), it
    also uploads `sdk-timings-<leg>` (3 days), the `cargo rustc --timings` report of its SDK build, apart from the
-   SDK's own artifact: cargo fails a build that can't write the report, so a published SDK's build never makes one. The surface export reuses the `horizon-stage` that
+   SDK's own artifact: cargo fails a build that can't write the report, so a published SDK's build never makes one. The surface export reuses the `dusk-stage` that
    staging built (`target/prebuilt/tools`).
 2. After the game build (including its smoke test), `sdk-publish.yml` gathers identical build data and surfaces,
    builds the generated API source, writes `sdk.json`, and checks every slice's commit, host, side, compiler,
@@ -312,10 +312,10 @@ These are publication machinery, not evidence that a candidate has shipped. Acti
 code-owner review, green exact-head CI and the real platform/native canaries. A Nightly predating this route may
 have no SDK; consumers must report that rather than rebuilding the game per mod.
 
-The game workflow also builds `horizon-wasm-std.wasm` once with the pinned Rust toolchain, `rust-src` and
+The game workflow also builds `dusk-wasm-std.wasm` once with the pinned Rust toolchain, `rust-src` and
 `wasm32-unknown-unknown`, without credentials or shared caches. Every client archive (including musl) and the Linux
 server archive take that same member beside the executable through xtask's required-input preflight.
-The dedicated executable is built from `horizon-game --no-default-features --bin horizon-client`.
+The dedicated executable is built from `dusk-game --no-default-features --bin dusk-client`.
 
 For `[[native.mixin]]`, delivery currently uses the existing pinned-source tool build when no matching prebuilt
 exists. Building that small tool once per pin/patch/platform does not rebuild any game crate. The former unsigned
@@ -358,13 +358,13 @@ There is no daily run: `daily.yml` and the workflows it called (`ignored-tests.y
 | `ci.yml` (`Windows ARM64 game and launcher`) | Manual dispatch with `-f arm64=true` only | The launcher's library tests and the `#[ignore]`d `rust_toolchain::tests::managed_arm64_toolchain_builds_the_game` |
 | `ci.yml` (`Windows x64 game and launcher tests`) | Manual dispatch with `-f windows=true` only, a [try run](ci-runners.md#try-runs) | On Windows x64: the launcher's tests; the game's release build, uploaded for 3 days |
 | `launcher.yml` (`build`) | See the workflow's `on:` (pushes to `main`, `launcher` and `launcher-*` within its path filter, a schedule, manual dispatch) and its `decide` job: it builds when a launcher release is due, and on every dry run (every run off main, and a dispatch with `dry_run`, the default), which publishes nothing | The launcher's tests on Linux, macOS (two builds, one for x86-64) and Windows (x64, ARM64) |
-| `game-build.yml`, from `nightly-build.yml` | Each Nightly build | On Windows x64, in release, in its own job (`polytone windows`) beside the Windows build, which `sign` and `publish` wait for as for the builds: `horizon-client-render`'s `particles::polytone::tests::` |
-| `perf-wasm.yml` | Pull requests and pushes to main that change `crates/horizon-perf/`, `crates/horizon-perf-format/`, `crates/horizon-bench/`, `xtask/`, `Cargo.lock`, `Cargo.toml` or the workflow itself; manual dispatch | On Linux: `horizon-perf`'s `wasm` test |
-| `mod-registry.yml` | Pull requests and pushes to main that change `crates/horizon-mod-package/`, `crates/horizon-mod-registry/` or the workflow itself | On Linux: `horizon-mod-registry`'s tests |
-| `telemetry-server.yml` | Pull requests and pushes to main that change `crates/horizon-telemetry/`, `crates/horizon-telemetry-server/` or the workflow itself | On Linux: `horizon-telemetry-server`'s tests |
-| `parity.yml`, from `ci.yml` (`parity`) and `run-parity.yml` | A pull request from this repository that changes a harness, an oracle, a probe or the runner (automatic only with `SELF_HOSTED_PARITY=true`), or carries the `run-parity` or `frame-identity` label; the `run-parity` label being added | On a registered self-hosted `horizon-game` runner: the harnesses the change can affect (`tools/parity.py --changed`); no current repository runner advertises this label |
-| `parity-main.yml` | Pushes to main; manual dispatch on `main` | On z2-mini's self-hosted Linux `horizon-parity-main` runner: the harnesses the push can affect |
-| `nightly.yml` (`audit`) | Manual dispatch only (no schedule since the Mac mini left in 2026-12) | On a self-hosted macOS `horizon-game` runner, which no machine provides now: every harness (`tools/parity.py --all`) |
+| `game-build.yml`, from `nightly-build.yml` | Each Nightly build | On Windows x64, in release, in its own job (`polytone windows`) beside the Windows build, which `sign` and `publish` wait for as for the builds: `dusk-client-render`'s `particles::polytone::tests::` |
+| `perf-wasm.yml` | Pull requests and pushes to main that change `crates/dusk-perf/`, `crates/dusk-perf-format/`, `crates/dusk-bench/`, `xtask/`, `Cargo.lock`, `Cargo.toml` or the workflow itself; manual dispatch | On Linux: `dusk-perf`'s `wasm` test |
+| `mod-registry.yml` | Pull requests and pushes to main that change `crates/dusk-mod-package/`, `crates/dusk-mod-registry/` or the workflow itself | On Linux: `dusk-mod-registry`'s tests |
+| `telemetry-server.yml` | Pull requests and pushes to main that change `crates/dusk-telemetry/`, `crates/dusk-telemetry-server/` or the workflow itself | On Linux: `dusk-telemetry-server`'s tests |
+| `parity.yml`, from `ci.yml` (`parity`) and `run-parity.yml` | A pull request from this repository that changes a harness, an oracle, a probe or the runner (automatic only with `SELF_HOSTED_PARITY=true`), or carries the `run-parity` or `frame-identity` label; the `run-parity` label being added | On a registered self-hosted `dusk-game` runner: the harnesses the change can affect (`tools/parity.py --changed`); no current repository runner advertises this label |
+| `parity-main.yml` | Pushes to main; manual dispatch on `main` | On z2-mini's self-hosted Linux `dusk-parity-main` runner: the harnesses the push can affect |
+| `nightly.yml` (`audit`) | Manual dispatch only (no schedule since the Mac mini left in 2026-12) | On a self-hosted macOS `dusk-game` runner, which no machine provides now: every harness (`tools/parity.py --all`) |
 
 An `#[ignore]`d test also runs when something else starts it:
 
@@ -376,15 +376,15 @@ An `#[ignore]`d test also runs when something else starts it:
   oracle's file the test panics.
 
 Run by no workflow: the other `#[ignore]`d tests (many are marked `daily`), the launcher's tests on Windows between
-the runs above (a try run with `-f windows=true` runs them on a branch), and `horizon-mod-package`'s tests on Windows
+the runs above (a try run with `-f windows=true` runs them on a branch), and `dusk-mod-package`'s tests on Windows
 with its `runtime-process` feature. Run them by hand when a change reaches them:
 
 - A crate's ignored tests: `cargo test -p <crate> -- --ignored`, naming the test to run one. In `launcher/`, a
   separate workspace, `cargo test -- --ignored`.
 - The launcher on Windows: `cargo test` in `launcher/`.
-- `horizon-mod-package` on Windows: `cargo test -p horizon-mod-package --features runtime-process`, and its ignored
+- `dusk-mod-package` on Windows: `cargo test -p dusk-mod-package --features runtime-process`, and its ignored
   tests with `-- --ignored` added.
-- Tests that read the vanilla data need resources prepared with `horizon-prepare`; without them they prove nothing.
+- Tests that read the vanilla data need resources prepared with `dusk-prepare`; without them they prove nothing.
 
 The function-replacement check above is run by hand too. It compares hashes with `sha256sum`
 (`tools/ci/fn_replace_check.sh`), so on macOS put a `sha256sum` on `PATH` first (GNU coreutils has one).
@@ -395,8 +395,8 @@ The function-replacement check above is run by hand too. It compares hashes with
 commits) since the commit the published Nightly was built on:
 
 - A pull request counts when it changed what players run: `crates/` (not `examples/`, `tests/`, `benches/`),
-  `xtask/`, `packaging/`, `Cargo.toml`, `Cargo.lock`, `research-lock.json`, or an exporter `horizon-prepare`
-  compiles (the `mods/horizon/src/test/java/dev/horizonlab/parity/*.java` files its sources name). Markdown never
+  `xtask/`, `packaging/`, `Cargo.toml`, `Cargo.lock`, `research-lock.json`, or an exporter `dusk-prepare`
+  compiles (the `mods/dusk/src/test/java/dev/dusklab/parity/*.java` files its sources name). Markdown never
   counts.
 - It goes in batches, so players get a few Nightlies a day rather than one per merge: once 5 pull requests count
   and the newest of them merged at least 5 minutes ago (a wave of merges becomes one Nightly), or once the oldest has
@@ -418,7 +418,7 @@ commits) since the commit the published Nightly was built on:
 
 ### Nightly only
 
-Ludovic decided on 2026-10-28 that Horizon ships only the Nightly. No `vX.Y.Z` game release is made any more:
+Ludovic decided on 2026-10-28 that Dusk ships only the Nightly. No `vX.Y.Z` game release is made any more:
 the last one stays GitHub's *latest*, so launchers and servers from before the switch (which don't read Nightlies)
 keep a working build until they update themselves. `.github/release-line.txt` still numbers the launcher's releases
 (`launcher@X.Y.Z`).
@@ -432,7 +432,7 @@ keep a working build until they update themselves. `.github/release-line.txt` st
   Nightly, never one of the old releases (up to `v0.2.97`) unless no Nightly is installed yet: they stay full
   releases for `releases/latest`, but Stable skips them. A newer game release, not a pre-release, with a build for the player's platform replaces
   that weekly Nightly.
-- **Servers** (#3331): `horizon-server update`, `install.sh` and `install.ps1` follow the Nightly the same way.
+- **Servers** (#3331): `dusk-server update`, `install.sh` and `install.ps1` follow the Nightly the same way.
 - **Kira** posts each Nightly in #releases; the bug template asks for the version the game shows.
 - **Everyone gets the reviewers' picks.** A Nightly is main plus the pull requests the trusted reviewers picked
   ([below](#trusted-reviewers-pick-the-nightlys-pull-requests)), so a pick reaches every player with the next
@@ -446,7 +446,7 @@ keep a working build until they update themselves. `.github/release-line.txt` st
 | `release-now` | A Nightly as soon as main's checks and parity-main pass, past the batch rule and the day's cap |
 | `skip-release` | Doesn't trigger a Nightly or a launcher release and isn't listed in the notes |
 | `run-parity` | Runs the parity job once on a fork's pull request |
-| `full-parity` | Requests every affected harness on the `horizon-game` route; no current repository runner advertises this label |
+| `full-parity` | Requests every affected harness on the `dusk-game` route; no current repository runner advertises this label |
 | `parity-regression` | Opened by the nightly audit for a harness that fails on main |
 | `release-blocker` | On an issue: no Nightly is published while it is open ([When it releases](#when-it-releases)) |
 
@@ -457,15 +457,15 @@ the notes.
 
 | Archive | Runs on | Checks |
 | --- | --- | --- |
-| `horizon-linux-x86_64.tar.gz` | Blacksmith `blacksmith-16vcpu-ubuntu-2204` (Ubuntu 22.04 image, older glibc, so it runs on any recent distribution) | the standard loader and libraries only (`tools/check_imports.py`) |
-| `horizon-linux-musl-x86_64.tar.gz` | Alpine 3.22 in Docker on the same Blacksmith `blacksmith-16vcpu-ubuntu-2204`, targeting `x86_64-unknown-linux-musl` | musl loader and libraries only (`tools/check_imports.py --musl`), CPU baseline and every program's startup checked inside Alpine |
-| `horizon-server-linux-x86_64.tar.gz` | the same Linux job, after the client archive: `horizon-server`, `horizon-prepare` and the game built with `--no-default-features` as `horizon-engine` (docs/server.md) | as above, and neither `libasound.so.2` nor `libudev.so.1` (`tools/check_imports.py --server`) |
-| `horizon-windows-x64.zip` | GitHub `windows-latest`, C runtime linked in | system DLLs only (`tools/check_imports.py`); PE machine is x64 |
-| `horizon-windows-arm64.zip` | GitHub `windows-11-vs2026-arm`, built for `aarch64-pc-windows-msvc`, C runtime linked in | system DLLs only (`tools/check_imports.py`); PE machine is ARM64 and binaries start on the native runner |
-| `horizon-macos-arm64.zip` | GitHub `macos-15` (Apple Silicon), every program signed ad hoc | system libraries only (`otool -L`); signatures verified before the checks and again in the packaged folder |
-| `horizon-macos-x64.zip` | the same GitHub `macos-15`, cross-built for `x86_64-apple-darwin` (#1161), signed ad hoc | as `horizon-macos-arm64.zip`, every program's checks run under Rosetta 2 |
+| `dusk-linux-x86_64.tar.gz` | Blacksmith `blacksmith-16vcpu-ubuntu-2204` (Ubuntu 22.04 image, older glibc, so it runs on any recent distribution) | the standard loader and libraries only (`tools/check_imports.py`) |
+| `dusk-linux-musl-x86_64.tar.gz` | Alpine 3.22 in Docker on the same Blacksmith `blacksmith-16vcpu-ubuntu-2204`, targeting `x86_64-unknown-linux-musl` | musl loader and libraries only (`tools/check_imports.py --musl`), CPU baseline and every program's startup checked inside Alpine |
+| `dusk-server-linux-x86_64.tar.gz` | the same Linux job, after the client archive: `dusk-server`, `dusk-prepare` and the game built with `--no-default-features` as `dusk-engine` (docs/server.md) | as above, and neither `libasound.so.2` nor `libudev.so.1` (`tools/check_imports.py --server`) |
+| `dusk-windows-x64.zip` | GitHub `windows-latest`, C runtime linked in | system DLLs only (`tools/check_imports.py`); PE machine is x64 |
+| `dusk-windows-arm64.zip` | GitHub `windows-11-vs2026-arm`, built for `aarch64-pc-windows-msvc`, C runtime linked in | system DLLs only (`tools/check_imports.py`); PE machine is ARM64 and binaries start on the native runner |
+| `dusk-macos-arm64.zip` | GitHub `macos-15` (Apple Silicon), every program signed ad hoc | system libraries only (`otool -L`); signatures verified before the checks and again in the packaged folder |
+| `dusk-macos-x64.zip` | the same GitHub `macos-15`, cross-built for `x86_64-apple-darwin` (#1161), signed ad hoc | as `dusk-macos-arm64.zip`, every program's checks run under Rosetta 2 |
 
-Each builds `horizon-client`, `horizon-ctl`, `horizon-prepare` and `horizon-server` in release mode, checks they
+Each builds `dusk-client`, `dusk-ctl`, `dusk-prepare` and `dusk-server` in release mode, checks they
 exist, verifies Windows PE architectures, checks the `--help` and `--version` entry points, packages the folder with
 `cargo run -p xtask -- package` and archives it. Linux legs run on Blacksmith's Ubuntu 22.04 image, the rest on
 GitHub's own runners; none saves a Cargo cache for a Nightly (the Rust cache step skips Blacksmith, which reports as
@@ -474,7 +474,7 @@ self-hosted).
 **The smoke test** (`smoke-test.json`, which `publish` checks before it publishes anything) is the `smoke` job's, after
 the builds: the Linux archive draws a new world offscreen for 1500 frames (about 12 s on a GPU; 300 frames end before
 the world has loaded) on hosted `ubuntu-24.04`, on the CPU (Xvfb and Mesa's lavapipe), with resources its own
-`horizon-prepare` makes from the vanilla data (`tools/ci/game_smoke.sh`: frames drawn, chunks generated and meshed, a
+`dusk-prepare` makes from the vanilla data (`tools/ci/game_smoke.sh`: frames drawn, chunks generated and meshed, a
 player, no error). The Mac builds no longer draw a world before they ship, as the Mac mini's did: GitHub's Macs have
 no game files of their own, and the data's secret steps run on Linux only. `exporters`, which every leg packages,
 takes the same data the same way. Both follow [hosted parity's rules](ci-runners.md#hosted-parity).
@@ -484,9 +484,9 @@ The musl archive is an optional manual download for musl-based Linux desktops; s
 standard glibc archive. The musl client and tools keep audio and controllers enabled and link musl dynamically
 (`-C target-feature=-crt-static`) to load graphics and window libraries at runtime. A failed musl build does
 not block other platforms: signing and publication omit the missing archive with a warning. The dedicated
-server archive remains glibc; the bundled musl `horizon-server` refuses automatic updates to glibc archives.
+server archive remains glibc; the bundled musl `dusk-server` refuses automatic updates to glibc archives.
 
-Musl gameplay parity is not yet validated. On x86-64, `horizon-core::jmath` uses the platform libm for several
+Musl gameplay parity is not yet validated. On x86-64, `dusk-core::jmath` uses the platform libm for several
 functions, so musl may round differently from glibc or HotSpot. Values near a simulation threshold could
 therefore change world generation or mob behaviour for the same seed. This build has no musl parity results;
 CLI startup checks do not establish gameplay parity. Before merging the platform support, record a successful
@@ -517,7 +517,7 @@ Nightly was opt-in beside it. Since 2026-10-28 the one channel is the Nightly ([
 ### Signed checksums
 
 Every game and launcher release carries `SHA256SUMS` (the archives' SHA-256, `sha256sum`'s format) and
-`SHA256SUMS.sig`: one base64 Ed25519 signature per line over `horizon release <tag>\n` followed by SHA256SUMS,
+`SHA256SUMS.sig`: one base64 Ed25519 signature per line over `dusk release <tag>\n` followed by SHA256SUMS,
 so a signed list can't be reused under another tag.
 
 - A `sign` job of its own makes them: `tools/ci/sign_release.sh` runs the runner's `sha256sum` and OpenSSL and
@@ -526,18 +526,18 @@ so a signed list can't be reused under another tag.
   runs, which sign with a throwaway key). No code from the repository runs beside the key, so no pull request
   can read it by changing what a build compiles; GitHub's key is in no file, no log and no password vault, and
   nobody needs to read it (GitLab's has one backup copy with the owner: "Two keys since December 2026" below).
-- The publish job then checks the signature the way launchers do (`horizon-release-sign verify --publishing`,
-  crates/horizon-release-sign), against the public keys built in from
-  `crates/horizon-release-sign/release-keys.txt`. While that file lists no key, releases go out with SHA256SUMS
+- The publish job then checks the signature the way launchers do (`dusk-release-sign verify --publishing`,
+  crates/dusk-release-sign), against the public keys built in from
+  `crates/dusk-release-sign/release-keys.txt`. While that file lists no key, releases go out with SHA256SUMS
   alone and a warning (today's releases keep working). Once it lists one, a missing secret or a key it doesn't
   list fails the release before anything is published, instead of publishing something launchers would refuse.
-- Making the key: `tools/ci/new_release_key.sh` pipes a new key from `horizon-release-sign keygen` straight into
+- Making the key: `tools/ci/new_release_key.sh` pipes a new key from `dusk-release-sign keygen` straight into
   `gh secret set RELEASE_SIGNING_KEY --env release` and prints only the public key, which then goes into
   release-keys.txt by pull request.
 
-**Releases from before signing.** The launcher and `horizon-server update` install only signed releases, with
+**Releases from before signing.** The launcher and `dusk-server update` install only signed releases, with
 one exception, so a player or a server can still go back to an older version: every release published before
-signing began has its archives' SHA-256 pinned in `crates/horizon-release-sign/legacy-releases.txt`, built into
+signing began has its archives' SHA-256 pinned in `crates/dusk-release-sign/legacy-releases.txt`, built into
 both. Those releases install only with exactly those files, whatever GitHub serves for them later. The file was
 written once by `tools/ci/legacy_releases.py` from the SHA-256s GitHub computed at upload; it lists no signed
 release and never changes again (`--check` says whether it is complete).
@@ -549,7 +549,7 @@ turns:
 1. `tools/ci/new_release_key.sh <the empty name>` makes the next key; add its public key to release-keys.txt,
    to the roles' `releases` keys (a roles file the root signs: upload the lists re-signed for its epoch first and
    the new `roles-<n>.json` last, then build it in as one more line of `BUILT_IN_CHAIN` in
-   `crates/horizon-release-sign/src/dist_store.rs`), to `packaging/server/releases-list-keys.txt` and to the installers' copies
+   `crates/dusk-release-sign/src/dist_store.rs`), to `packaging/server/releases-list-keys.txt` and to the installers' copies
    (`packaging/server/install.sh`, `install.ps1`) beside the old one, then upload both scripts from main to
    `dl.duskclientdev.github.io/dusk-launcher/install/`. From then on
    every release is signed with both keys (one line each).
@@ -598,14 +598,14 @@ open `release-blocker`. The reviewers' `/nightly` and the 20:17 UTC build still 
 To stop the next Nightlies while a problem is fixed, label an issue about it `release-blocker`. The way out is
 forward: revert the pull request (or `/nightly remove` a pick), label the revert `release-now`, and a fixed Nightly
 is out as soon as main's checks and parity-main pass. Meanwhile a player can pick an earlier build on the launcher's
-Versions page (the last week's `nightly-<date>`, or a `vX.Y.Z`), and `horizon-server update --version <tag>` does
+Versions page (the last week's `nightly-<date>`, or a `vX.Y.Z`), and `dusk-server update --version <tag>` does
 the same for a server.
 
-## Prebuilt SDK retention design (DuskClientDev/dusk-launcher, arismoko/horizon#3011)
+## Prebuilt SDK retention design (DuskClientDev/dusk-launcher, arismoko/dusk#3011)
 
 **Proposed for review, not enabled.** This is an availability policy, not an implementation or an instruction to
 build an SDK. Automated SDK pruning stays removed until this design is reviewed. SDK signing and authentication
-of downloads or caches belong to arismoko/horizon#3009; retaining a release does not authenticate it.
+of downloads or caches belong to arismoko/dusk#3009; retaining a release does not authenticate it.
 
 ### Current publication contract
 
@@ -617,7 +617,7 @@ published, non-draft `sdk-<40 lowercase hex SHA>` release holding every asset
 `api-source.tar.xz`, `build-data.tar.xz` and the `runtime`, `api` and `engine` slices of the four packages (Linux client, Linux server,
 Windows GNU and macOS ARM64); its `sdk.json` must match those sums and name that build and this package format. The
 Nightly carries that `sdk.json` in its own signed sums. The SDK signature's message names `sdk-<sha>`, so it never
-passes for a game release, nor a game release's for an SDK (`horizon-release-sign`: `signed_digest`, `sdk_digest`).
+passes for a game release, nor a game release's for an SDK (`dusk-release-sign`: `signed_digest`, `sdk_digest`).
 One publish step ([sdk-publish.yml](../.github/workflows/sdk-publish.yml)), called by the Nightly workflow and by the
 [SDK workflow](../.github/workflows/prebuilt-game.yml)'s hand dispatch, publishes those exact-SHA releases without
 pruning; it signs through the `release` environment on main only, and any other run signs with a throwaway key and
@@ -636,7 +636,7 @@ availability, not a promise to retain compiled SDKs forever.
 Once SDKs publish as `sdk-<sha>` releases, each asset's `kind` is listed in the release's signed `sdk.json`.
 Pruning deletes only assets whose `kind` is `runtime`, `api` or `engine`, never the release, its small files or
 its signature. An evicted build keeps `sdk.json`, `surface.json`, `build-data.tar.xz`, `api-source.tar.xz`,
-`SHA256SUMS` and `SHA256SUMS.sig`, so `cargo horizon-mod sdk diff` and the fit test keep working for it; only
+`SHA256SUMS` and `SHA256SUMS.sig`, so `cargo dusk-mod sdk diff` and the fit test keep working for it; only
 building against it needs the compiled assets back.
 
 ### Keep set and bound
@@ -749,7 +749,7 @@ No SDK compilation is needed to evaluate this design.
 ## Launcher releases
 
 `.github/workflows/launcher.yml` releases the launcher the same way. It starts on a push to main that changes
-`launcher/`, `crates/horizon-prepare/` or `crates/horizon-theme/` (what the launcher builds in), every hour at :47,
+`launcher/`, `crates/dusk-prepare/` or `crates/dusk-theme/` (what the launcher builds in), every hour at :47,
 and by hand; pushes to `launcher` and `launcher-*` branches only build. Branch builds of the launcher (any run off
 main) are unsigned and run on GitHub-hosted runners; signing stays on main. The notes and the signature check
 run on every run with a token that only reads; a separate publish job, only for main's real release, creates the
@@ -780,22 +780,22 @@ release.
   available yet, and Windows ARM64 installs the x64 build (under emulation) from a Nightly without an ARM64 one.
 - Published with `--latest=false`: the repository's latest release stays a game release. Notes list the pull
   requests under New and Fixed; Kira posts launcher releases without pinging.
-- Windows also publishes `horizon-launcher-setup.exe` (x64) and `horizon-launcher-setup-arm64.exe`, the launcher's
+- Windows also publishes `dusk-launcher-setup.exe` (x64) and `dusk-launcher-setup-arm64.exe`, the launcher's
   binary under another name: with no
   arguments it opens the per-user setup (`launcher/src/installer.rs`) instead of Home, and
-  `horizon-launcher.exe uninstall` removes it again. When `SIGNPATH_ORGANIZATION_ID` is configured on a real `main`
+  `dusk-launcher.exe uninstall` removes it again. When `SIGNPATH_ORGANIZATION_ID` is configured on a real `main`
   release, the `sign` job (`release` environment) Authenticode-signs the Windows ZIPs and setup executables via
   SignPath Foundation before `SHA256SUMS` is generated ([`packaging/windows/README.md`](../packaging/windows/README.md)).
   Both files are in the release's signed `SHA256SUMS`.
-- On a real `main` release, the `homebrew` job after `publish` updates `horizon-rust/homebrew-tap`'s
-  `Casks/horizon.rb` with the release's `version` and both macOS `.dmg` SHA-256s from the signed
+- On a real `main` release, the `homebrew` job after `publish` updates `dusk-rust/homebrew-tap`'s
+  `Casks/dusk.rb` with the release's `version` and both macOS `.dmg` SHA-256s from the signed
   `SHA256SUMS` ([packaging/macos/README.md](../packaging/macos/README.md#homebrew-cask)); it skips
   with a notice while the `HOMEBREW_TAP_TOKEN` secret of the `release` environment is unset.
 
-Making a launcher release GitHub's latest instead would break servers: builds of `horizon-server` from before signed
+Making a launcher release GitHub's latest instead would break servers: builds of `dusk-server` from before signed
 lists ask for `releases/latest` and expect the game's archives there. A server that
 can't update can't fetch the fix either. So the game release stays the latest, and it sends people to the launcher
-(#1647): its notes open with a "Want to play? Download the Horizon launcher" block (`PLAYERS` in
+(#1647): its notes open with a "Want to play? Download the Dusk launcher" block (`PLAYERS` in
 `tools/release_train.py`: raw HTML, which GitHub shows and launchers' notes skip; the site's Releases page leaves
 it out too), which `PLAYERS_FOOTER` repeats above the disclaimer at the end, and its archives carry labels ("Game files the
 launcher installs: Linux (…)") that GitHub shows in place of the file names. Everything that downloads matches
@@ -824,7 +824,7 @@ CODEOWNERS-guarded files alone, the sets and builds stay capped, `paused` stops 
 sticks, and the build runs without secrets. Each pull request is built at the head it was picked at; a push after
 the pick waits until someone picks it again (`/nightly add`).
 
-Every Nightly ships its exact source. Its notes name the commit; `horizon-source.tar.gz` on the release is that
+Every Nightly ships its exact source. Its notes name the commit; `dusk-source.tar.gz` on the release is that
 commit's `git archive`, signed with the builds in `SHA256SUMS`; and `nightly.py keep-source` tags the commit
 `nightly-source/<date>-<short>`. That tag is never pruned, unlike the `nightly-<date>` release and the
 `nightly/build-*` branch (7 days each), because native mods pin a Nightly's commit and the launcher downloads that
@@ -880,16 +880,16 @@ After approving the current head commit, put `/merge` on the first line of a com
 ```
 
 - **The line.** `<numeric GitHub ID> <login> until <YYYY-MM-DD> </folder/> ...`, folders written from the root:
-  `/crates/horizon-world/` is that folder and all below it, `/tools/test_*_parity.py` those files (`*` stays inside
+  `/crates/dusk-world/` is that folder and all below it, `/tools/test_*_parity.py` those files (`*` stays inside
   one name; no `**`). It works through that day (UTC) and then stops by itself. The day can be at most 31 days away: a later
   one grants nothing until it is that close (and fails `tests/test_merge_command.py` in the pull request that writes
   it), so staying a merge reviewer takes a new date every month. Changing the date extends it. Removing the line or
   adding a `paused` line stops new requests once the change reaches main. The council reviews every change to the
   file under `.github/`.
-- **Client scope.** CODEOWNERS currently covers zero files inside `crates/horizon-client/`. A crate-wide grant
+- **Client scope.** CODEOWNERS currently covers zero files inside `crates/dusk-client/`. A crate-wide grant
   includes the mod API, native hooks, networking, LAN, anticheat, agent control and HDR. For gameplay reviews,
-  start with `/crates/horizon-world/` and the needed client folders, such as `/crates/horizon-client/src/game/blocks/`,
-  `/crates/horizon-client/src/game/mobs/` and `/crates/horizon-client/src/game/items/`.
+  start with `/crates/dusk-world/` and the needed client folders, such as `/crates/dusk-client/src/game/blocks/`,
+  `/crates/dusk-client/src/game/mobs/` and `/crates/dusk-client/src/game/items/`.
 - **What it takes.** The pull request is open, to main, not a draft, not the reviewer's own and holds no commit of
   theirs, co-written ones included. Every path in the contributed diff and in the diff that GitHub's test merge
   applies to current main must be in the reviewer's folders and clear of CODEOWNERS. Both names of a rename count.
@@ -922,7 +922,7 @@ After approving the current head commit, put `/merge` on the first line of a com
 - **Security boundary.** GitHub loads the `merge_group` workflow from the merge-group ref in this repository.
   The verifier script comes from the group's base commit. For the rename race to bypass the workflow step itself,
   a council-approved commit on `main` would have to rename a file covered by the grant directly onto
-  `.github/workflows/ci.yml` between enqueue and group build. Horizon accepts this GitHub Actions boundary.
+  `.github/workflows/ci.yml` between enqueue and group build. Dusk accepts this GitHub Actions boundary.
   An organization-level required workflow could move that check outside the group ref.
 - **Two tokens.** The workflow's own token reads and answers. A GitHub App's token enqueues the pull request. A pull
   request queued by the workflow's own token gets no `merge_group` run, so `verify` would never start. The App
@@ -1000,7 +1000,7 @@ comment on any issue or pull request (`.github/workflows/nightly-command.yml`, `
   issues and the thanks. `build` is
   `game-build.yml`, the same builds and smoke test as a release, with the version `nightly-<date>` and
   `DUSK_NIGHTLY="<date> <short sha>"` built in, macOS signed ad hoc. `sign` signs SHA256SUMS for the channel
-  (the message says `horizon release nightly`, so a nightly's signature never passes for a release's). `publish`
+  (the message says `dusk release nightly`, so a nightly's signature never passes for a release's). `publish`
   checks the signature, the smoke test and that no `release-blocker` is open (as a release; a dry run only warns, so
   `/nightly dry-run <pr>` still tries a blocker's fix), renames the
   previous `nightly` pre-release to `nightly-<its date>`, publishes the new one as the `nightly` pre-release (never
@@ -1012,11 +1012,11 @@ comment on any issue or pull request (`.github/workflows/nightly-command.yml`, `
   `smoke` jobs alone get the vanilla data's two secrets, by hosted parity's rules, and only when the build is main's
   commit or an off-main dry run's (below). `sign` is the only job with the key, and checks out only main's `tools/ci/sign_release.sh`, which
   hashes the archives with the runner's `sha256sum` and signs with its OpenSSL: it never runs what `build` made.
-  `publish` runs main's `horizon-release-sign`, never the archives.
+  `publish` runs main's `dusk-release-sign`, never the archives.
 - **Where it builds.** `release.yml` starts `nightly-build.yml`, which calls `game-build.yml` with `trusted: false`
   and `developer_id: false`, so releases build as Nightlies do. Every job runs on GitHub's own runners, the macOS
   builds on `macos-15`, and the Rust cache has its own key and is never saved.
-- **Players.** Every launcher and `horizon-server update` install the `nightly` pre-release
+- **Players.** Every launcher and `dusk-server update` install the `nightly` pre-release
   ([Nightly only](#nightly-only)). It is never GitHub's latest: the last `vX.Y.Z` stays that, for launchers,
   servers and `install.sh` from before the switch.
 
@@ -1054,7 +1054,7 @@ the Rust cache.
 ## Nightly audit
 
 `.github/workflows/nightly.yml` runs every harness from scratch (`tools/parity.py --all`) on main, on a registered
-self-hosted `horizon-game` runner, after preparing the resources again if the preparer or its exporters changed. The
+self-hosted `dusk-game` runner, after preparing the resources again if the preparer or its exporters changed. The
 Mac mini route left in 2026-12, so it has no schedule now and runs only by hand where such a runner exists. Hosted
 parity's runs of main ([ci-runners.md](ci-runners.md#hosted-parity))
 run every harness hosted runners can run, but file no `parity-regression` issues.
@@ -1076,7 +1076,7 @@ Releases ship often, so nothing they leave behind may grow without bound.
 
 - **Artifacts:** every upload keeps 3 days (nightly parity logs 7); a release's assets live on the release itself.
 - **Mac runners:** `tools/ci/runner-gc.sh` runs every 30 minutes from launchd (`StartInterval` 1800) on the Mac mini, as a copy taken from main
-  (`~/.actions-runners/runner-gc.sh`, plist `dev.horizon.runner-gc`), never from a pull request's checkout. It skips a
+  (`~/.actions-runners/runner-gc.sh`, plist `dev.dusk.runner-gc`), never from a pull request's checkout. It skips a
   runner in a job, removes a checkout's cargo build folders past 25 GB (`MAX_TARGET_GB`, set from parity-main's
   measured 18.9 GB prebuild folder in runs 49132486978 and 49104579449 on 2026-12-13) and harness work folders
   under `.local/` untouched for 3 days (`STALE_DAYS`), and keeps the 2 newest shared preparations (`KEEP_PREPARED`)
@@ -1091,7 +1091,7 @@ Releases ship often, so nothing they leave behind may grow without bound.
   (`MAX_PACKS`) into few. Update the copies after changing the scripts (git-slim.sh goes beside runner-gc.sh):
   `ssh macmini 'cd ~/.actions-runners && for f in runner-gc.sh git-slim.sh; do curl -fsSL https://raw.githubusercontent.com/DuskClientDev/dusk-launcher/main/tools/ci/$f -o $f; done'`.
 
-Guest-stack release note (arismoko/horizon#3232): game and server executables reserve 136 MiB
+Guest-stack release note (arismoko/dusk#3232): game and server executables reserve 136 MiB
 (144 MiB on macOS) for their main stack through MSVC `/STACK` or Apple `-stack_size` linker arguments;
 Linux raises RLIMIT_STACK and re-execs before initialization. Rosetta 2 ignores `-stack_size`, so an
 Intel macOS program there runs its `main` on a stack its main thread allocates (`run_main`).

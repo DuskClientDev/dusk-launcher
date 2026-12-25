@@ -1,6 +1,6 @@
 # Preparing without Java
 
-`horizon-prepare` normally runs Mojang's exporters and data generator on a JVM to compute a
+`dusk-prepare` normally runs Mojang's exporters and data generator on a JVM to compute a
 version's tables (facts, models, collision, world generator data, command registries...). A
 phone has no JDK, and on a PC that means finding or downloading Java just to prepare. Since the
 tables are the same for every player of a version, they can be computed once and published, then
@@ -12,33 +12,33 @@ item).
 Once per version, on a machine with Java (CI):
 
 ```sh
-horizon-prepare --prepare --complete
-horizon-prepare pack-facts --resources .local/horizon-client/26.3 --out horizon-facts-26.3.zip
+dusk-prepare --prepare --complete
+dusk-prepare pack-facts --resources .local/dusk-client/26.3 --out dusk-facts-26.3.zip
 ```
 
 On each player's machine, no Java:
 
 ```sh
-horizon-prepare assemble \
-    --facts horizon-facts-26.3.zip \
+dusk-prepare assemble \
+    --facts dusk-facts-26.3.zip \
     --client-jar ~/.minecraft/versions/26.3/26.3.jar \
     --asset-index ~/.minecraft/assets/indexes/26.json \
-    --output .local/horizon-client/26.3
-horizon-prepare --check --output .local/horizon-client/26.3
+    --output .local/dusk-client/26.3
+dusk-prepare --check --output .local/dusk-client/26.3
 ```
 
 `--assets-dir` is only needed when the asset index is not in `<assets>/indexes/`: the store is
 the `assets` folder above it. The optional `sounds` step (about 380 MB) still runs separately,
-without Java: `horizon-prepare sounds`.
+without Java: `dusk-prepare sounds`.
 
-Publish the archive with its SHA-256 (`shasum -a 256 horizon-facts-26.3.zip`); a launcher
+Publish the archive with its SHA-256 (`shasum -a 256 dusk-facts-26.3.zip`); a launcher
 should check it before assembling. Assemble into a staging folder and swap it in: a failure
 keeps the old resources.
 
 ## What travels
 
 `pack-facts` sorts every file of a preparation into one of three kinds
-(`crates/horizon-prepare/src/facts.rs`):
+(`crates/dusk-prepare/src/facts.rs`):
 
 - **Tables** (packed): what the exporters, the data generator and the Rust table steps compute:
   `facts.json`, `cached-collision.nbt`, `model-states.json`, `entity-types.json`, and the rest,
@@ -49,14 +49,14 @@ keeps the old resources.
   exports), and the world generator's registry bundles and structure templates. `assemble`
   recreates them from the player's client jar and asset index.
 - **Run-time files** (neither): the manifest (carried in the index instead), the stamp, the lock,
-  `horizon-data.bin`, `horizon-sprites.cache` and logs.
+  `dusk-data.bin`, `dusk-sprites.cache` and logs.
 
 A file it does not know fails both commands, so a new preparation output must be classified
 there.
 
-The archive holds `horizon-facts.json` first, then each table at its path from the resources
+The archive holds `dusk-facts.json` first, then each table at its path from the resources
 root. The index names the Minecraft version, the `OUTPUT_VERSION` that made the tables, the
-preparation's `horizon-resources.json` and each table's SHA-256. A facts archive is only read by
+preparation's `dusk-resources.json` and each table's SHA-256. A facts archive is only read by
 a preparer with the same `OUTPUT_VERSION` and resources layout (`SCHEMA`), and only the pinned
 client jar is assembled (its SHA-256 is in the manifest).
 
@@ -69,13 +69,13 @@ copied out of them. Whether these tables may be published at all is the maintain
 ## From Rust
 
 ```rust
-let sources = horizon_prepare::facts::Sources {
-    facts: Path::new("horizon-facts-26.3.zip"),
+let sources = dusk_prepare::facts::Sources {
+    facts: Path::new("dusk-facts-26.3.zip"),
     client_jar: Path::new("26.3.jar"),
     asset_index: Path::new("assets/indexes/26.json"),
     assets_dir: None,
 };
-horizon_prepare::facts::assemble(&sources, Path::new("prepared"), &log, &progress)?;
+dusk_prepare::facts::assemble(&sources, Path::new("prepared"), &log, &progress)?;
 ```
 
 `pack_facts(resources, out, log)` writes an archive from a finished preparation.

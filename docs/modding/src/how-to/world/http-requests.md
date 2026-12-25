@@ -55,7 +55,7 @@ request goes.
 ```rust,ignore
 const STATUS: u64 = 1;
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for MyMod {
     fn player_logged_in(&self, host: &mut dyn ServerHost, _: &mut PlayerLoggedInEvent<'_>) {
         match host.http_get("https://api.example.com/status", STATUS) {

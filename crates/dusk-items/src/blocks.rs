@@ -156,7 +156,7 @@ impl StateFacts {
     pub fn has_class(&self, name: &str) -> bool {
         self.classes.iter().any(|c| &**c == name)
     }
-    /// `OffsetType.XZ`/`XYZ` with `getMaxHorizontalOffset` and
+    /// `OffsetType.XZ`/`XYZ` with `getMaxDusktalOffset` and
     /// `getMaxVerticalOffset`, as (max horizontal, max vertical): vertical 0
     /// for XZ. None without an offset function.
     pub fn max_offset(&self) -> Option<(f32, f32)> {

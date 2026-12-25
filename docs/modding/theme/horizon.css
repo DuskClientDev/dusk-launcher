@@ -4,7 +4,7 @@
 
 :root {
     --content-max-width: 900px;
-    --horizon-radius: 10px;
+    --dusk-radius: 10px;
     --mono-font: "Source Code Pro", ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
@@ -105,13 +105,13 @@ code {
 }
 
 .content pre {
-    border-radius: var(--horizon-radius);
+    border-radius: var(--dusk-radius);
 }
 
 .content pre > code {
     padding: 1em 1.1em;
     line-height: 1.5;
-    border-radius: var(--horizon-radius);
+    border-radius: var(--dusk-radius);
 }
 
 .content :not(pre) > code {
@@ -125,7 +125,7 @@ code {
     padding: 0.6em 1.1em;
     border-inline-start: 4px solid var(--links);
     border-block: none;
-    border-radius: 0 var(--horizon-radius) var(--horizon-radius) 0;
+    border-radius: 0 var(--dusk-radius) var(--dusk-radius) 0;
     background: var(--quote-bg);
 }
 
@@ -147,7 +147,7 @@ code {
     margin: 0;
     padding: 1em 1.2em;
     border: 1px solid var(--table-border-color);
-    border-radius: var(--horizon-radius);
+    border-radius: var(--dusk-radius);
     line-height: 1.5;
     transition: border-color 0.15s ease;
 }

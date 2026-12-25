@@ -26,7 +26,7 @@ This mod makes `minecraft:stone` unbreakable. It listens to `break_block` and ca
 it protects:
 
 ```rust,ignore
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Protection {
     // Runs before mods at the default priority, 0; higher runs first.
     #[listener(priority = 100)]
@@ -70,7 +70,7 @@ use mod_api::{self, Hooks};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Mod {
     // The hooks this mod needs.
 }

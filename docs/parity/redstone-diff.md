@@ -1,7 +1,7 @@
 # Redstone machines, one tick at a time
 
 `tools/redstone_diff.py` runs whole redstone machines through the real tick loop in vanilla 26.3 and in
-Horizon and compares every block (with its properties) after every tick. The component harnesses
+Dusk and compares every block (with its properties) after every tick. The component harnesses
 (`test_block_update_parity.py` and the others) call one block's code in a synthetic level; this finds what
 only shows in the order things happen across blocks: shape updates against neighbour notices, scheduled
 ticks against block events, pistons against the blocks they move.
@@ -15,7 +15,7 @@ python tools/redstone_diff.py --only soup-s1-7 --near 6 1 2 3        # narrow a 
 ## Your own build
 
 `--build FILE` runs one build instead of the built-in machines and prints the first tick and the blocks (world
-position and offset in the build) where vanilla and Horizon differ. FILE is a structure (`.nbt` as a structure
+position and offset in the build) where vanilla and Dusk differ. FILE is a structure (`.nbt` as a structure
 block saves it, or a Sponge `.schem`, read by `tools/lra_schem.py`) or a manifest in the shape the real-builds
 suite of [#4187](https://github.com/DuskClientDev/dusk-launcher/issues/4187) proposes:
 
@@ -42,7 +42,7 @@ python tools/redstone_diff.py --build some.schem --floor stone --ticks 100
   stands in the nearest open spot within reach, with a clear line to the block if there is one, then goes back to
   the camera spot. Vanilla's bench mod runs the click on the server thread (`ServerPlayerGameMode.useItemOn`,
   what the server runs for a click packet once its reach and line-of-sight checks pass; it skips those checks),
-  Horizon's is `horizon-ctl interact`. Both wait for the click before the tick is stepped; a vanilla click that
+  Dusk's is `dusk-ctl interact`. Both wait for the click before the tick is stepped; a vanilla click that
   waits over 10 s stops the run with what it waited on. A click on a button that is still pressed changes
   nothing, on both sides.
 - An input's `state` (`on` or `off`) is checked, not applied: a click toggles a lever, so the tool follows each
@@ -66,7 +66,7 @@ python tools/redstone_diff.py --build some.schem --floor stone --ticks 100
 - #4187 asks for manifests to be mapped by people who know the build, not by agents: the inputs are what makes a
   run mean something.
 
-Needs what `tools/perf_bench.py` needs: your own client jar, a built `horizon-client` and `horizon-ctl`,
+Needs what `tools/perf_bench.py` needs: your own client jar, a built `dusk-client` and `dusk-ctl`,
 prepared resources. No server and no EULA: vanilla is the client, driven by the bench mod.
 
 ## How it works
@@ -78,7 +78,7 @@ prepared resources. No server and no EULA: vanilla is the client, driven by the 
   `--only` do not change what a soup is).
 - The world is frozen (`tick freeze`) and stepped one tick at a time (`tick step 1`). Vanilla: the bench mod
   (`RedstoneDiff`, with a mixin on `ServerLevel.tick`) snapshots the box before the first stepped tick and
-  after each. Horizon: `horizon-ctl command` and the new `simulation blocks X1 Y1 Z1 X2 Y2 Z2`, which reads
+  after each. Dusk: `dusk-ctl command` and the new `simulation blocks X1 Y1 Z1 X2 Y2 Z2`, which reads
   the **server** world, not the client's replica (the replica lags the server by design, and reading it gave
   false piston differences).
 - Eight machines share a game session, 24 blocks apart. The first tick where the two differ is printed with
@@ -95,7 +95,7 @@ fix 144 soups (seeds 1-3, 40 ticks) are identical.
 - **Only blocks are compared**, each with its properties and, for a comparator, its output strength
   (`OutputSignal`: the bench mod reads `ComparatorBlockEntity.getOutputSignal`, `simulation blocks` lists
   `signals`), so a comparator left on an old strength shows even where its `powered` state agrees. Both sides record the entities near the machine in the timelines (`--keep`),
-  but nothing diffs them: vanilla's come from the server level, Horizon's from `entities`, which is this
+  but nothing diffs them: vanilla's come from the server level, Dusk's from `entities`, which is this
   window's view. Items, TNT and falling blocks need a server-side `entities` before they can be compared.
 - Random soups mostly find ordering at placement time; long-running clocks need `--ticks` of a few hundred.
 - Both games run one machine set at a time, so a run of 48 machines takes about 15 minutes.

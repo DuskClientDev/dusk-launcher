@@ -298,7 +298,7 @@ use mod_api::{
 #[derive(Default)]
 struct ContainerHelper;
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for ContainerHelper {
     fn container_mouse_input_pre(
         &self,
@@ -440,7 +440,7 @@ commands do not show this screen.
 
 Draw the entire replacement with `event.draw` in GUI pixels and return
 `Some(())` to suppress the default drawing. Return `None` without drawing to
-leave the decision to the next listener or Horizon. The first replacement
+leave the decision to the next listener or Dusk. The first replacement
 wins. This affects only the frame: mods cannot cancel, complete, or reschedule
 the save through this hook. The default widget screen ID remains `saving`.
 
@@ -580,7 +580,7 @@ fn screen_mouse_button_pressed_pre(
 - **`ClientHost::open_folder(folder)`** opens one of three allowed folders in the desktop's file
   manager (`Blaze3D.openPath`), creating the folder first if it does not exist:
   - `ClientFolder::Config`: the calling mod's own `config/<mod id>/` folder
-  - `ClientFolder::Data`: the calling mod's own `horizon-mod-data/<mod id>/` folder
+  - `ClientFolder::Data`: the calling mod's own `dusk-mod-data/<mod id>/` folder
   - `ClientFolder::Screenshots`: the player's `screenshots/` folder
   `ClientFolder` is `#[non_exhaustive]`. Returns `false` on a server, for a splitscreen guest, in
   headless mode, outside a mod call (for `Config` and `Data`), or if creating or opening the

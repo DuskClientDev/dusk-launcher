@@ -16,9 +16,9 @@ only; skipped rows say why.
 
 | Helper | What it does | Why it does not cover this |
 | --- | --- | --- |
-| `tools/perf_bench.py` | Whole-game Horizon vs vanilla 26.3 benchmark (`docs/benchmark.md`) | Measures the game, not a base-vs-branch `--example` binary; needs a display/GPU-class setup and prepared game data. |
-| `tools/server_bench.py` | Horizon server (+ vanilla/Paper/Fabric) under `horizon-bots`, MSPT/RSS per bot count | Whole-server throughput with bots on the same box; cannot isolate a chunk-load subsystem or run valgrind on a small input. |
-| `tools/bench.py` | Server load bench (Horizon/vanilla/Pumpkin) with bots | Same limitation as `server_bench.py`. |
+| `tools/perf_bench.py` | Whole-game Dusk vs vanilla 26.3 benchmark (`docs/benchmark.md`) | Measures the game, not a base-vs-branch `--example` binary; needs a display/GPU-class setup and prepared game data. |
+| `tools/server_bench.py` | Dusk server (+ vanilla/Paper/Fabric) under `dusk-bots`, MSPT/RSS per bot count | Whole-server throughput with bots on the same box; cannot isolate a chunk-load subsystem or run valgrind on a small input. |
+| `tools/bench.py` | Server load bench (Dusk/vanilla/Pumpkin) with bots | Same limitation as `server_bench.py`. |
 | `tools/graphics_bench.py`, `tools/pacing_bench.py`, `tools/far_bench.py`, `tools/entity_occlusion_bench.py`, `tools/model_library_bench.py`, `tools/antidupe_survival_bench.py`, `tools/bench_sprite_mips.py` | Rendering/entity-specific benches | Not chunk-load related; none builds base+branch of an arbitrary `--example` in separate target dirs. |
 | Headless examples (`palette_bench`, `region_write_bench`, `compression_bench`, `nbt_write_bench`, `tag_lookup_bench`, …) | The benches themselves; `--json --repeats 7` gives samples/median/MAD per `docs/benchmark.md` "Headless engine baselines" | They emit JSON but do not build a base, interleave pairs, enforce hash equality, or apply a shared verdict. That comparison layer is what `chunk_loading_bench.py` adds. |
 
@@ -34,7 +34,7 @@ headless examples (see below), not re-implementing any sibling driver.
 ```sh
 # Wall-clock: base + branch, 4 interleaved ABBA/BABA pairs (default), on a fresh testbox
 python3 tools/chunk_loading_bench.py \
-  --example-cmd "cargo run -p horizon-world --example palette_bench -- --json --repeats 7" \
+  --example-cmd "cargo run -p dusk-world --example palette_bench -- --json --repeats 7" \
   --pairs 4 --out benchmarks/chunk-loading/20261215T040000Z
 
 # Reuse an existing box (not stopped at the end): --box tbx_EXAMPLEID
@@ -42,8 +42,8 @@ python3 tools/chunk_loading_bench.py \
 # Prepared game files (only benches that need them): --resources
 
 # Instruction count on a --small input (valgrind must be passable to the bench via --small)
-python3 tools/chunk_loading_bench.py --example-cmd "cargo run -p horizon-world --example palette_bench -- --json --repeats 1" --callgrind --small
-python3 tools/chunk_loading_bench.py --example-cmd "cargo run -p horizon-world --example palette_bench -- --json --repeats 1" --cachegrind --small
+python3 tools/chunk_loading_bench.py --example-cmd "cargo run -p dusk-world --example palette_bench -- --json --repeats 1" --callgrind --small
+python3 tools/chunk_loading_bench.py --example-cmd "cargo run -p dusk-world --example palette_bench -- --json --repeats 1" --cachegrind --small
 
 # Local only (no cargo, no box):
 python3 tools/chunk_loading_bench.py --compare-only base.json branch.json
@@ -112,9 +112,9 @@ base-vs-branch interleaved for any claim (shared VM, neighbour noise).
 Builds (single `~/tgt-profile` target dir, `--release --locked`, detached):
 
 ```sh
-cargo build --release --locked -p horizon-world \
+cargo build --release --locked -p dusk-world \
   --example palette_bench --example region_write_bench --example tag_lookup_bench
-cargo build --release --locked -p horizon-protocol \
+cargo build --release --locked -p dusk-protocol \
   --example compression_bench --example nbt_write_bench
 palette_bench        --json --repeats 7            # ×2
 region_write_bench   ~/chunkbench-results/profile1/scratch   # ×2 (512 chunks)
@@ -155,8 +155,8 @@ Skipped / not measured, honestly:
 
 - **Region read**: no existing read bench was run (only `region_write_bench`
   exists among the cheap examples); a read-side bench is Phase 1 work.
-- **`chunk_load_bench`** (`horizon-client-lib` example): skipped — cold-building
-  `horizon-client` on the testbox was judged too big for this time-boxed
+- **`chunk_load_bench`** (`dusk-client-lib` example): skipped — cold-building
+  `dusk-client` on the testbox was judged too big for this time-boxed
   profile; it remains the end-to-end per-section loader number to build once
   (its `--json` shape is already understood by the helper).
 - **Legacy session second run** and plain-compression legacy: not run in this
@@ -168,8 +168,8 @@ Skipped / not measured, honestly:
 1. **Palette `compact` + `to_nbt`** — by far the largest per-section costs at
    every palette size ≥4 (µs/op vs ns/op for everything else). Candidates:
    `PalettedContainer::compact` and `::to_nbt` in
-   `crates/horizon-world/src/chunk.rs:828` and `:867` (block-state container at
-   `:634` `set`), bench in `crates/horizon-world/examples/support/palette_workload.rs:134`.
+   `crates/dusk-world/src/chunk.rs:828` and `:867` (block-state container at
+   `:634` `set`), bench in `crates/dusk-world/examples/support/palette_workload.rs:134`.
 2. **Compression session replay (legacy especially)** — 91 ns/packet legacy vs
    20 ns/packet current session replay. These numbers are **not** directly
    comparable to the plain mode (≈29 ns/packet at levels 2/6): plain mode
@@ -177,15 +177,15 @@ Skipped / not measured, honestly:
    version-specific captures normalised by clientbound inputs, so the gap
    does not isolate replay overhead — a matched workload is needed before
    assigning cost to compression vs replay. Candidates:
-   `deflate_into` in `crates/horizon-protocol/src/frame.rs:116` (production
+   `deflate_into` in `crates/dusk-protocol/src/frame.rs:116` (production
    level-2 encoder), session replay in
-   `crates/horizon-protocol/examples/compression_bench.rs:110`.
+   `crates/dusk-protocol/examples/compression_bench.rs:110`.
 3. **NBT write mix** — 347 ns/op with 8 allocs/op for 648 B/op; matters where
    `to_nbt` above already dominates, so likely secondary. Candidates:
-   `crates/horizon-core/src/nbt.rs:1015` (Writer), `:1192` `write_named`.
+   `crates/dusk-core/src/nbt.rs:1015` (Writer), `:1192` `write_named`.
 4. **Region write** — cheap as benched (1.5 µs/chunk of tiny records) but the
    bench excludes real chunk payloads; re-bench with realistic records before
-   ranking it. Candidates: `crates/horizon-world/src/region.rs:1077`
+   ranking it. Candidates: `crates/dusk-world/src/region.rs:1077`
    (`RegionWriter`), `:1197` (`finish`).
 5. **Tag lookup** — 9 ns/lookup; only relevant if a load path does many
    lookups per chunk (none shown here).

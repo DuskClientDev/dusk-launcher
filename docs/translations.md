@@ -1,12 +1,12 @@
 # Translations
 
-Horizon's own text (its menus, settings and the launcher) is translated into about 85 languages. Vanilla's text
-comes from the player's own Minecraft install and is not translated here. Most of Horizon's translations were
+Dusk's own text (its menus, settings and the launcher) is translated into about 85 languages. Vanilla's text
+comes from the player's own Minecraft install and is not translated here. Most of Dusk's translations were
 written by machine, and players reported some of them as wrong, so the project decided on 2026-11-09 that every
 machine-written string carries an **unreviewed** mark until a person who speaks the language has read it. Players see
 no difference: the mark lives in a file the game and the launcher never read.
 
-Translating and checking the game's text happens in [Crowdin](https://crowdin.com/project/horizon-client): a
+Translating and checking the game's text happens in [Crowdin](https://crowdin.com/project/dusk-client): a
 translator writes a string there, a proofreader approves it, and the nightly sync turns that approval into the
 reviewed mark. This page is the repository side of that — what the sync writes, what a mark is worth, and what is
 still hand-kept.
@@ -15,8 +15,8 @@ still hand-kept.
 
 | | Files | Keys | Read by |
 |---|---|---|---|
-| Game | `crates/horizon-client/assets/horizon/lang/<code>.json` (`fr_fr`, `de_de`...) | `horizon.options.foo` style; `en_us.json` is the reference | `crates/horizon-client-core/src/lang.rs` (`Text::tr`, `lang::get`); a missing key falls back to English |
-| A crate's own text | `crates/<name>/assets/lang/<code>.json`, the same shape | the crate's own keys, never one of the engine's | the same, once the crate registers them ([layers.md](layers.md#lang-files-horizon_platformlang)) |
+| Game | `crates/dusk-client/assets/dusk/lang/<code>.json` (`fr_fr`, `de_de`...) | `dusk.options.foo` style; `en_us.json` is the reference | `crates/dusk-client-core/src/lang.rs` (`Text::tr`, `lang::get`); a missing key falls back to English |
+| A crate's own text | `crates/<name>/assets/lang/<code>.json`, the same shape | the crate's own keys, never one of the engine's | the same, once the crate registers them ([layers.md](layers.md#lang-files-dusk_platformlang)) |
 | Launcher | `launcher/lang/<code>.json` (`fr`, `de`, `pt-br`...); `en.json` is the identity source catalog | the English sentence itself | `launcher/src/i18n.rs` (`tr("…")`, `trf("… {arg} …")`) |
 | Review record | `tools/lang_review/game/<code>.json`, `tools/lang_review/<crate name>/<code>.json`, `tools/lang_review/launcher/<code>.json` | the same keys, with the text a person checked | `tools/lang_coverage.py` only |
 
@@ -26,7 +26,7 @@ machine edit makes it unreviewed again). New strings need no extra step: added b
 
 ## Crowdin
 
-[The project](https://crowdin.com/project/horizon-client) carries the game's
+[The project](https://crowdin.com/project/dusk-client) carries the game's
 text and the launcher's. `en_us.json` and `launcher/lang/en.json` are its source files
 (the launcher's keys are the English sentences, so its source catalog maps each sentence to
 itself), and `.github/workflows/crowdin.yml` is the whole sync:
@@ -44,7 +44,7 @@ export carries the text the lang file now has, so a translator's edit that nobod
 by itself, and no one has to run `--mark-reviewed` for Crowdin's work. A withdrawn approval takes it off too: the
 record of what the sync wrote last time lives in `tools/lang_review/crowdin/<code>.json`, so the sync replaces its
 own entries and leaves every entry a person put there by hand alone. The tool's own `--mark-reviewed` stays for
-wording that arrives through [#translations](https://discord.gg/playhorizon) instead.
+wording that arrives through [#translations](https://discord.gg/playdusk) instead.
 
 What the project does not check, the import does:
 
@@ -128,7 +128,7 @@ python3 tools/lang_coverage.py --json                      # the same, for a scr
 
 ## Reviewing a language
 
-Review happens in **Crowdin**, and [#translations on Horizon's Discord](https://discord.gg/playhorizon) is where you
+Review happens in **Crowdin**, and [#translations on Dusk's Discord](https://discord.gg/playdusk) is where you
 get in and where a single wrong string is still reported.
 
 1. **Review a whole language**: ask in #translations for a Crowdin account and the proofreader role for your
@@ -143,7 +143,7 @@ get in and where a single wrong string is still reported.
    what Crowdin does not carry — `lmo` and `szl`, in the game and launcher catalogs alike:
 
    ```sh
-   python3 tools/lang_coverage.py --lang fr_fr --mark-reviewed horizon.options.foo horizon.options.bar
+   python3 tools/lang_coverage.py --lang fr_fr --mark-reviewed dusk.options.foo dusk.options.bar
    python3 tools/lang_coverage.py --lang fr --mark-reviewed --keys-file checked.txt   # one key per line
    ```
 
@@ -197,7 +197,7 @@ get in and where a single wrong string is still reported.
 On 2026-11-09 every entry of every lang file was traced to the commit that last changed it (`git blame -M`). An entry
 counts as written by a person, and went into the record, only when that commit:
 
-- was not made under an agent's identity (`Ludovic Marie`, which his agents commit as, `Horizon agent`, `Claude`,
+- was not made under an agent's identity (`Ludovic Marie`, which his agents commit as, `Dusk agent`, `Claude`,
   bots) and is not a merge,
 - has no AI co-author or AI mention in its message (Claude, Codex, GPT, Copilot, Cursor, Gemini, DeepSeek,
   opencode...),

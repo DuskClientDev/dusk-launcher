@@ -20,19 +20,19 @@
 > [#19144](https://github.com/DuskClientDev/dusk-launcher/pull/19144). Read them there
 > until the code is ported.
 
-- **[IN #19144]** `crates/horizon-core/src/density/graph/compiler.rs` — source of truth for `export_to_program`, `export_blockers`, and blocker mappings.
-- **[IN #19144]** `crates/horizon-core/src/density/graph/mod.rs` — graph-node definitions traversed by the exporter.
-- **[VERIFIED]** `crates/horizon-world/src/worldgen/router.rs` — production router construction entry point and roots.
-- **[IN #19144]** `crates/horizon-client/examples/density_program_probe.rs` — R1–R6 CPU/WGSL ladder and fixed-volume probe.
-- **[IN #19144]** `crates/horizon-client/examples/wgpu_perlin_probe.rs` — Perlin and Smeared Perlin leaf probe.
-- **[IN #19144]** `crates/horizon-client/examples/wgpu_lattice_probe.rs` — coordinate, wrap, permutation, and gradient-index probe.
-- **[IN #19144]** `crates/horizon-client/examples/wgpu_density_interp_probe.rs` — trilinear interpolation and density blend probe.
-- **[IN #19144]** `crates/horizon-client/examples/wgpu_density_graph_probe.rs` — compiled spline/blend composition probe.
-- **[IN #19144]** `crates/horizon-client/examples/wgpu_sqrt_probe.rs` — separate sqrt behavior diagnostic.
-- **[IN #19144]** `crates/horizon-client/examples/wgpu_adapter_inventory.rs` — visible WGPU adapter inventory.
-- **[IN #19144]** `crates/horizon-client/examples/radv_divergence_probe.rs` — strict versus explicit-FMA backend diagnostic.
-- **[IN #19144]** `crates/horizon-client/examples/density_program_world.rs` — deterministic fixed-volume fixture used by density-program checks.
-- **[IN #19144]** `crates/horizon-client-lib/Cargo.toml` — example registrations and current WGPU-related manifest changes; inspect before adding dependencies or targets.
+- **[IN #19144]** `crates/dusk-core/src/density/graph/compiler.rs` — source of truth for `export_to_program`, `export_blockers`, and blocker mappings.
+- **[IN #19144]** `crates/dusk-core/src/density/graph/mod.rs` — graph-node definitions traversed by the exporter.
+- **[VERIFIED]** `crates/dusk-world/src/worldgen/router.rs` — production router construction entry point and roots.
+- **[IN #19144]** `crates/dusk-client/examples/density_program_probe.rs` — R1–R6 CPU/WGSL ladder and fixed-volume probe.
+- **[IN #19144]** `crates/dusk-client/examples/wgpu_perlin_probe.rs` — Perlin and Smeared Perlin leaf probe.
+- **[IN #19144]** `crates/dusk-client/examples/wgpu_lattice_probe.rs` — coordinate, wrap, permutation, and gradient-index probe.
+- **[IN #19144]** `crates/dusk-client/examples/wgpu_density_interp_probe.rs` — trilinear interpolation and density blend probe.
+- **[IN #19144]** `crates/dusk-client/examples/wgpu_density_graph_probe.rs` — compiled spline/blend composition probe.
+- **[IN #19144]** `crates/dusk-client/examples/wgpu_sqrt_probe.rs` — separate sqrt behavior diagnostic.
+- **[IN #19144]** `crates/dusk-client/examples/wgpu_adapter_inventory.rs` — visible WGPU adapter inventory.
+- **[IN #19144]** `crates/dusk-client/examples/radv_divergence_probe.rs` — strict versus explicit-FMA backend diagnostic.
+- **[IN #19144]** `crates/dusk-client/examples/density_program_world.rs` — deterministic fixed-volume fixture used by density-program checks.
+- **[IN #19144]** `crates/dusk-client-lib/Cargo.toml` — example registrations and current WGPU-related manifest changes; inspect before adding dependencies or targets.
 
 ## Locked contract
 
@@ -63,7 +63,7 @@
 
 - **[HISTORICAL]** When first written, vanilla overworld router export was
   unmeasured because the prepared registry/settings bundle at
-  `.local/horizon-client/26.3` was absent.
+  `.local/dusk-client/26.3` was absent.
 - **[HISTORICAL]** Phase 48 later measured it on the WIP branch: 229 reachable
   `final_density` nodes, 136 supported, 93 blockers, still **0 of 8** router
   fields exported. That is a branch measurement, not a result for `main`.
@@ -86,19 +86,19 @@
    the 0/60,000 llvmpipe gate before any later rung. If the gate fails, stop
    and fix the emitter or the mirror; do not start rungs 3–7.
 2. **[OPEN] Measure the actual vanilla router export on current `main`.** Locate and load the default overworld density registry/settings using the existing loader; identify its `final_density` graph and call `export_blockers` and `export_to_program`. Touch only the smallest relevant probe/test and `docs/gpu-noise-parity-progress.md` (update `docs/density-ir-design.md` only if coverage decisions change); do not alter the four protected files. Gate: record the complete blockers and export result. If export fails, stop before production wiring and make the A2 scope decision below based on observed blockers.
-3. **[OPEN] Extend one IR node family only if task 2 proves it is required.** Choose one of `NoiseKind`, `NeedsContext`, `UnsupportedOperation`, or `BoundSampler`; state the concrete vanilla blocker, required inputs/semantics, and independent CPU expected-value test before coding. Touch `crates/horizon-core/src/density/program.rs`, its compiler/tests, the focused probe, and progress/design docs as needed. Gate: independent CPU expected values and the existing named-adapter probe contract pass; stop if semantics or vanilla inputs cannot be represented without guessing.
+3. **[OPEN] Extend one IR node family only if task 2 proves it is required.** Choose one of `NoiseKind`, `NeedsContext`, `UnsupportedOperation`, or `BoundSampler`; state the concrete vanilla blocker, required inputs/semantics, and independent CPU expected-value test before coding. Touch `crates/dusk-core/src/density/program.rs`, its compiler/tests, the focused probe, and progress/design docs as needed. Gate: independent CPU expected values and the existing named-adapter probe contract pass; stop if semantics or vanilla inputs cannot be represented without guessing.
 4. **[OPEN] Add production GPU routing only after vanilla export succeeds.** Draft the smallest feature-gated `gpu-worldgen` route and compare a deterministic vanilla overworld volume with the CPU path on the named adapters. Touch only an unprotected feature/module seam, focused probe/fixture, manifest if a feature is required, and parity docs; do not edit protected files. If integration requires a protected file, stop and record the exact seam blocker. Gate: report voxel threshold flips and numeric errors per adapter under the locked contract; do not tune tolerance to pass.
-5. **[OPEN] Run final gates after changes.** Run `cargo test -p horizon-core -p horizon-world`, `cargo build -p horizon-client`, `cargo fmt --all -- --check`, and `git diff --check`; rerun the focused parity harnesses for touched code and update the progress log with exact results. Gate: report each result and any remaining open router/adapter coverage.
+5. **[OPEN] Run final gates after changes.** Run `cargo test -p dusk-core -p dusk-world`, `cargo build -p dusk-client`, `cargo fmt --all -- --check`, and `git diff --check`; rerun the focused parity harnesses for touched code and update the progress log with exact results. Gate: report each result and any remaining open router/adapter coverage.
 
 ## Constraints
 
 - **[VERIFIED]** No `git reset`, `git checkout --`, `git stash`, or snapshot reverts.
-- **[VERIFIED]** Protected files: `crates/horizon-core/src/noise/perlin.rs`, `crates/horizon-core/src/density/interpolation.rs`, `crates/horizon-world/src/worldgen/generator.rs`, `crates/horizon-world/src/worldgen/terrain.rs`.
+- **[VERIFIED]** Protected files: `crates/dusk-core/src/noise/perlin.rs`, `crates/dusk-core/src/density/interpolation.rs`, `crates/dusk-world/src/worldgen/generator.rs`, `crates/dusk-world/src/worldgen/terrain.rs`.
 - **[VERIFIED]** Probe entry files must remain below 500 lines.
 - **[VERIFIED]** Add no new dependencies unless feature-gated.
 - **[VERIFIED]** Every parity claim names the adapter, backend, versions, and arithmetic contract.
 - **[VERIFIED]** Tag every claim **VERIFIED**, **INFERRED**, or **OPEN**; use **INFERRED** only for a clearly labeled deduction, never as an observed result.
-- **[VERIFIED]** Required final gates: `cargo test -p horizon-core -p horizon-world`; `cargo build -p horizon-client`; `cargo fmt --all -- --check`; `git diff --check`.
+- **[VERIFIED]** Required final gates: `cargo test -p dusk-core -p dusk-world`; `cargo build -p dusk-client`; `cargo fmt --all -- --check`; `git diff --check`.
 - **[VERIFIED]** Leave unrelated untracked files untouched; Phase 23 storage cleanup was explicitly skipped.
 
 ## Autonomy rules
@@ -123,9 +123,9 @@
 
 - **[VERIFIED]** Phase 48 rung 1 (`Cache` unwrap) is done and gated on the WIP
   branch: overworld `final_density` blockers fell 109 → 93 (supported 120 →
-  136); still 0 of 8 fields export. `cargo test -p horizon-core --lib` passes.
+  136); still 0 of 8 fields export. `cargo test -p dusk-core --lib` passes.
 - **[VERIFIED]** Phase 48 rung 2 IR, CPU mirror, graph mapping and the
-  IR→SPIR-V emitter (`crates/horizon-core/src/density/spirv.rs`) compile.
+  IR→SPIR-V emitter (`crates/dusk-core/src/density/spirv.rs`) compile.
 - **[VERIFIED]** (follow-up audit) The emitter's `Constant`, `Perlin` and a
   rung-2 module now assemble with `spirv-as --target-env vulkan1.3` and pass
   `spirv-val`. `OpCompositeExtract` uses literal indices, access-chain IDs are

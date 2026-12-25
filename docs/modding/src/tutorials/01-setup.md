@@ -1,45 +1,45 @@
 # Lesson 1: Set up the mod tool
 
-In this lesson you install `cargo horizon-mod`, the tool that makes, builds, checks and packs Horizon mods,
+In this lesson you install `cargo dusk-mod`, the tool that makes, builds, checks and packs Dusk mods,
 and you map out the places on your computer where mods live. Every later lesson uses both.
 
 ## 1. Install the tool
 
 ```sh
-cargo install --locked --git https://github.com/DuskClientDev/dusk-launcher cargo-horizon-mod
+cargo install --locked --git https://github.com/DuskClientDev/dusk-launcher cargo-dusk-mod
 ```
 
-If you have a Horizon checkout on your machine, you can install from its root instead:
+If you have a Dusk checkout on your machine, you can install from its root instead:
 
 ```sh
-cargo install --locked --path crates/cargo-horizon-mod
+cargo install --locked --path crates/cargo-dusk-mod
 ```
 
 Check that the command works:
 
 ```sh
-cargo horizon-mod --help
+cargo dusk-mod --help
 ```
 
 ## 2. Find your game folder
 
-Install the Horizon launcher and make an instance. Each instance has a **game folder**: the folder that holds
+Install the Dusk launcher and make an instance. Each instance has a **game folder**: the folder that holds
 `options.txt`. Open it from the launcher with **Open folder** in the instance's ⋮ menu in the sidebar.
 
 Mods live in and beside that folder:
 
 | Path | What it holds |
 | --- | --- |
-| `horizon-mods/` | Content mods and WebAssembly mods (`.hmod` files, or folders holding `horizon-mod.toml`) |
-| `horizon-native-mods/` | Native mods (`.hmod` files with Rust source), built by the launcher for that instance |
-| `horizon-mods.txt` | Which mods are on: a line `mod.<id>:true` per enabled mod |
+| `dusk-mods/` | Content mods and WebAssembly mods (`.hmod` files, or folders holding `dusk-mod.toml`) |
+| `dusk-native-mods/` | Native mods (`.hmod` files with Rust source), built by the launcher for that instance |
+| `dusk-mods.txt` | Which mods are on: a line `mod.<id>:true` per enabled mod |
 
 A fresh install has no mods folder and plays exactly like vanilla 26.3. Mods are off until you install and
 turn them on. For the full rules see [Installing and using mods](../start/installing.md).
 
 ## 3. Pick your mod kind
 
-Horizon mods come in three kinds. One package, one `.hmod` file, can hold content and code together.
+Dusk mods come in three kinds. One package, one `.hmod` file, can hold content and code together.
 
 | Kind | What it holds | Who runs it | What you need to make it |
 | --- | --- | --- | --- |
@@ -47,14 +47,14 @@ Horizon mods come in three kinds. One package, one `.hmod` file, can hold conten
 | **Native mod** | A Rust crate using the mod API, beside its content | The launcher compiles it on the player's machine against the exact game build it runs with | Rust; no launcher needed to develop |
 | **WebAssembly mod** | `mod.wasm`, built from the same Rust source | The game runs it in a sandbox with limits on time and memory | Rust and `rustup` |
 
-Native and WebAssembly mods are written against the same API, `mod_api` (the `horizon-mod-api` crate), with the
+Native and WebAssembly mods are written against the same API, `mod_api` (the `dusk-mod-api` crate), with the
 same hooks, Parts, attachments and `[dependencies]`.
 
 ## Key ideas
 
-- One tool, `cargo horizon-mod`, scaffolds, builds, checks, runs and updates every kind of mod.
+- One tool, `cargo dusk-mod`, scaffolds, builds, checks, runs and updates every kind of mod.
 - The launcher builds native mods; the game itself loads content and WebAssembly mods.
-- Mods are off by default. A line in `horizon-mods.txt`, or the launcher's Mods page, turns one on.
+- Mods are off by default. A line in `dusk-mods.txt`, or the launcher's Mods page, turns one on.
 
 ## Next
 

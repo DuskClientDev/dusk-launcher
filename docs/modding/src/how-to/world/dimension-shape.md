@@ -35,7 +35,7 @@ being in clouds. Omitting either attribute keeps that value from the base dimens
 `Hooks::register`:
 
 ```rust,ignore
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         r.register_dimension(
@@ -67,7 +67,7 @@ range: the level's fluids, mobs, beds and time follow the type the server sent, 
 whether or not the client has the mod that registered the level.
 
 `sky_color`, `fog_color` (`#rrggbb`) and `cloud_height` set the sky overhead, the fog at the
-horizon and the clouds' height; left as None they are the Overworld's. A client of a server draws a
+dusk and the clouds' height; left as None they are the Overworld's. A client of a server draws a
 level of a mod or a pack with the sky the server's type gives it, as the host does.
 
 `day_cycle` picks the timelines and the clock the dimension type names: `overworld` (the day and moon
@@ -166,7 +166,7 @@ uses this provider. It receives the level seed and that world's saved
 stem when two worlds with the same seed can have different settings.
 
 Return an absolute block column `[x, z]`. The normal search starts at the
-chunk containing that column. Horizon still picks the actual spawn position
+chunk containing that column. Dusk still picks the actual spawn position
 and checks space for the player. Returning `None` or a point outside the
 border keeps the generator's usual origin. Flat worlds keep their flat
 spawn rules. A cancelled `create_spawn_position` supplies the whole position

@@ -917,7 +917,7 @@ fn load_bitmap(
     let chunk_cols = (SHEET_CHUNK_RAW_BYTES / cell_bytes.max(1)).clamp(1, SHEET_CHUNK_MAX_CELLS);
     let mut sheet_info: Option<Arc<SheetInfo>> = None;
     for (r, row) in rows.iter().enumerate() {
-        // Horizontal cell chunks per row: large cells stay single-cell strips so
+        // Dusktal cell chunks per row: large cells stay single-cell strips so
         // cold lookups never decompress a whole row, while smaller cells batch up
         // to `SHEET_CHUNK_MAX_CELLS` (<= `SHEET_CHUNK_RAW_BYTES`) for LZ4 ratio.
         let mut row_strip: Option<(usize, Arc<SheetStrip>)> = None;

@@ -63,7 +63,7 @@ fn mob_spawn_placement_check(&self, _: &dyn mod_api::Host, event: &mut mod_api::
 ```
 
 The position check also gets `event.mob`, the mob about to spawn, as an `UnspawnedMobRef` with the same reads as
-`finalize_spawn`'s (no editor: the hook only reads). Vanilla creates the mob before this check; Horizon creates it there
+`finalize_spawn`'s (no editor: the hook only reads). Vanilla creates the mob before this check; Dusk creates it there
 only when the hook has a listener, the same way the spawn would, and the spawn then goes on with that very mob, so what
 the listener read is what joins the level. A refused check drops the mob: it never joins the level. Creating it draws
 nothing from the level's random, so a listener that answers `Default` changes no draw.
@@ -136,7 +136,7 @@ read it, change it, set it or clear it, and finalization reads what is left. Eac
 Chunk generation shares group data inside the generator, outside this hook. A group you set affects
 only this mob's finalization.
 
-See [the `finalize_spawn` contract](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/horizon-mod-vocab/src/hooks/finalize_spawn.rs) for the spawn sites that fire the hook.
+See [the `finalize_spawn` contract](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/dusk-mod-vocab/src/hooks/finalize_spawn.rs) for the spawn sites that fire the hook.
 
 ## Changing how large a spawn group grows
 
@@ -144,7 +144,7 @@ A natural spawn adds mobs of one type to a group until the group reaches the typ
 
 ```rust,ignore
 struct ZombiePacks;
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::EntityPart for ZombiePacks {
     fn spawn_cluster_size(
         &self,
@@ -175,7 +175,7 @@ fn mob_despawn(&self, _: &dyn mod_api::Host, event: &mut mod_api::MobDespawnEven
 
 The hook's scoped read host resolves the ticking mob directly and peers through the tick snapshot. An already-ticked peer exposes its post-turn state; a not-yet-ticked peer exposes its pre-turn state. A mob spawned during the pass does not resolve through this scoped view until the next pass. Removed mobs do not resolve, but a dead mob still present in the level is not removed and can still resolve. `living_change_target` uses the same view when fired inside this tick pass; outside it, that hook reads the entities available in the game host, not this snapshot.
 
-This is the accepted read-host scoped-view first step of arismoko/horizon#795, not the completed in-place ownership design. Write-host callbacks and the remaining ownership work are outside this contract.
+This is the accepted read-host scoped-view first step of arismoko/dusk#795, not the completed in-place ownership design. Write-host callbacks and the remaining ownership work are outside this contract.
 
 The wither and the ender dragon override `checkDespawn` in vanilla, so the event is not fired for them.
 
@@ -197,7 +197,7 @@ fn custom_spawner_tick(&self, host: &mut dyn mod_api::ServerHost, event: &mut mo
 }
 ```
 
-Every mod is asked about every key, so a mod ignores keys it does not own. See [the custom spawner contracts](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/horizon-mod-vocab/src/hooks/custom_spawners.rs).
+Every mod is asked about every key, so a mod ignores keys it does not own. See [the custom spawner contracts](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/dusk-mod-vocab/src/hooks/custom_spawners.rs).
 
 ## Spawning from a level
 
@@ -208,7 +208,7 @@ Inside a transaction the join waits for the root commit, so a spawn a mod then k
 
 - `SpawnBody::General` spawns a general entity type a mod declared with `Registrar::declare_general_entity`, as a Java mod's `new Entity(type, level)`, `setPos` and `Level.addFreshEntity` do: a new random UUID, the spawn's velocity and rotation (yaw and pitch 0 for `None`), and no payload bytes at the type's declared payload version. It is constructed (`entity_constructing`), joins the level (`entity_join_level`, not loaded from disk; inside a transaction, at its root commit) and ticks through its parts' `general_entity_tick` from the level's next entity pass; a `Save` type saves with its chunk. The velocity is stored, not applied: as with a Java `Entity` subclass whose `tick` never calls `move`, the entity stays where it spawned unless its own tick moves it. Its own state goes into attachments on the returned handle, in the same call or transaction: there is no separate call that hands it payload bytes. It works from `server_tick`, a command and an `EntityPart`'s own tick.
 - `SpawnBody::Living { reason }` is `spawn_mob` with that reason, and the velocity and rotation are then set on the mob.
-- `SpawnBody::Thrown { item }` is not backed by Horizon yet: it always answers `None` with nothing spawned.
+- `SpawnBody::Thrown { item }` is not backed by Dusk yet: it always answers `None` with nothing spawned.
 
 It returns the entity's handle, or `None` with nothing spawned: a kind not of the body's family (vanilla kinds and mobs are not `General`), an `owner` (no family spawned this way keeps one yet), a velocity or rotation that isn't finite, a position that isn't finite, outside `Level.isInSpawnableBounds` or in an unloaded chunk, a level not in place, a client, a `finalize_spawn` that cancelled a mob, or a mod that kept the entity out.
 
@@ -228,7 +228,7 @@ A level's natural spawning (`NaturalSpawner.spawnForChunk`) also has a policy a 
 
 - `spawn_limits(host)`, `set_spawn_limits(host, limits)` and `set_spawn_limit(host, category, limit)`: a `SpawnLimits` with each spawning category's `getMaxInstancesPerChunk`, starting from `SpawnLimits::VANILLA` (70 monsters, 10 creatures, 15 ambient, 5 axolotls, underground water and water creatures each, 20 water ambient) or a dedicated server's `[entities.spawn_limits]` in `server.toml` until a mod sets others. Calling `set_spawn_limit` updates one category while keeping the rest; calling `set_spawn_limits` replaces the whole struct (so `..SpawnLimits::VANILLA` overwrites any `server.toml` overrides). A limit caps the category twice, as vanilla's does: over the level, under `limit * spawnable chunks / 289`, and around each player near the chunk, under `limit`. A limit of 0 stops the category.
 - `spawn_flags(host)` and `set_spawn_flags(host, flags)`: a `SpawnFlags` with `monsters` and `friendlies`, both on until a mod turns one off. Off keeps that side out of the level's natural spawning; neither turns monsters on against the `spawn_monsters` rule or anything on with `spawn_mobs` off.
-- `can_spawn_entities_in_chunk(host, [x, z])`: `ServerLevel.canSpawnEntitiesInChunk`, the question natural spawning asks of a spawn position outside the chunk it started in. Horizon's spawner answers it as "the chunk is loaded and wholly inside the level's world border", and so does this call.
+- `can_spawn_entities_in_chunk(host, [x, z])`: `ServerLevel.canSpawnEntitiesInChunk`, the question natural spawning asks of a spawn position outside the chunk it started in. Dusk's spawner answers it as "the chunk is loaded and wholly inside the level's world border", and so does this call.
 
 ```rust,ignore
 fn level_load(&self, host: &mut dyn mod_api::ServerHost, event: &mut mod_api::LevelLoadEvent<'_>) {

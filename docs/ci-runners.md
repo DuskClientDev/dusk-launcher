@@ -1,6 +1,6 @@
 # CI runners
 
-GitHub runs Horizon's checks and holds its pull requests. GitLab keeps the issue and merge-request history from the days Horizon was hosted there.
+GitHub runs Dusk's checks and holds its pull requests. GitLab keeps the issue and merge-request history from the days Dusk was hosted there.
 
 GitHub gives the organisation 20 hosted jobs at a time, shared by every pull request, every push to main and the
 bots. On 2026-11-03 that pool had 283–351 jobs waiting (median wait 43–55 minutes) for jobs that work 1–18
@@ -9,26 +9,26 @@ we have to the max") every job that can runs on our own machines, and GitHub's p
 
 | Runner | Machine | Labels | Takes |
 | --- | --- | --- | --- |
-| `vps-checks-1`, `vps-checks-2` | the CI VPS (14 vCPU, 62 GB, no GPU), isolated user `gha` | `horizon-checks` | `mod-registry`, `telemetry-server`, `pack load bench`; `checks`' `verify` only with `SELF_HOSTED_CI=all` |
-| `vps-light-1`…`-8` | the CI VPS | `horizon-light` | The bots, as playhorizon's light runners below |
-| `playhorizon-light-1`…`-12` | playhorizon (partner's server, 8 vCPU) | `horizon-light`, `playhorizon-light` | The bots that run main's own scripts: `pr labels`, `overlap note`, `cancel-on-close`, `claim command`, `triage command`, `mojang republish`, `nightly build`'s `answer`, and `checks`' `parity-scope` |
-| `playhorizon-ci-1`, `playhorizon-ci-2` | playhorizon | `playhorizon-ci` | Nothing routed since 2026-11-03 (they took `checks` of this repository's own pull requests with the old `SELF_HOSTED_CI=all`) |
-| `playhorizon-horizon` | playhorizon, when registered | `horizon-game` | Pull-request parity ([release-flow.md](release-flow.md#the-parity-job)): automatic only with `SELF_HOSTED_PARITY=true`, otherwise only a `run-parity`/`frame-identity` label queues it; no current repository runner advertises this label |
-| `z2-parity-main` | z2-mini Linux, dedicated service user | `horizon-parity-main` | `parity-main` on pushes to `main` and trusted manual dispatches |
-| `ludovics-mac-mini*` | Mac mini, gone since 2026-12 | `horizon-release`, `horizon-nightly` | The nightly audit and any remaining Mac-only job wait for a Mac; the game's macOS builds run on GitHub's `macos-15` |
+| `vps-checks-1`, `vps-checks-2` | the CI VPS (14 vCPU, 62 GB, no GPU), isolated user `gha` | `dusk-checks` | `mod-registry`, `telemetry-server`, `pack load bench`; `checks`' `verify` only with `SELF_HOSTED_CI=all` |
+| `vps-light-1`…`-8` | the CI VPS | `dusk-light` | The bots, as playdusk's light runners below |
+| `playdusk-light-1`…`-12` | playdusk (partner's server, 8 vCPU) | `dusk-light`, `playdusk-light` | The bots that run main's own scripts: `pr labels`, `overlap note`, `cancel-on-close`, `claim command`, `triage command`, `mojang republish`, `nightly build`'s `answer`, and `checks`' `parity-scope` |
+| `playdusk-ci-1`, `playdusk-ci-2` | playdusk | `playdusk-ci` | Nothing routed since 2026-11-03 (they took `checks` of this repository's own pull requests with the old `SELF_HOSTED_CI=all`) |
+| `playdusk-dusk` | playdusk, when registered | `dusk-game` | Pull-request parity ([release-flow.md](release-flow.md#the-parity-job)): automatic only with `SELF_HOSTED_PARITY=true`, otherwise only a `run-parity`/`frame-identity` label queues it; no current repository runner advertises this label |
+| `z2-parity-main` | z2-mini Linux, dedicated service user | `dusk-parity-main` | `parity-main` on pushes to `main` and trusted manual dispatches |
+| `ludovics-mac-mini*` | Mac mini, gone since 2026-12 | `dusk-release`, `dusk-nightly` | The nightly audit and any remaining Mac-only job wait for a Mac; the game's macOS builds run on GitHub's `macos-15` |
 
 The parity service has a private, read-only copy of the imported Minecraft data. Its systemd unit hides all user homes,
 has no access to SSH, Bitwarden or agent-vault files, denies private and tailnet network ranges, and runs a root-owned
 job-start hook. The hook accepts only this repository's `main` ref and trusted push, schedule or manual-dispatch events,
 so a workflow edited on a fork cannot use the data runner. It never publishes the data or a workspace artifact
-containing it. ludodesktop (the maintainer's desktop) runs no Horizon CI since 2026-11-17 (his decision): its
-runners were removed. playhorizon's runners are installed by `tools/ci/checks-runners.sh`. Every persistent checkout
-(playhorizon's and the z2 service's) is kept small by [`tools/ci/git-slim.sh`](../tools/ci/git-slim.sh) before a job or
+containing it. ludodesktop (the maintainer's desktop) runs no Dusk CI since 2026-11-17 (his decision): its
+runners were removed. playdusk's runners are installed by `tools/ci/checks-runners.sh`. Every persistent checkout
+(playdusk's and the z2 service's) is kept small by [`tools/ci/git-slim.sh`](../tools/ci/git-slim.sh) before a job or
 while the runner is idle.
 
 Blacksmith's runners (outside GitHub's 20-job pool) took over from GitHub's on 2026-11-17 for jobs that hold no
 secret and neither publish nor release: `checks`' `verify` ([below](#verify-on-blacksmith)), `perf-wasm`,
-`cargo-horizon-mod`'s `plan`, `needs-info`, `stale pull requests`, and the bots whenever `SELF_HOSTED_CI=off` sends them away from ours.
+`cargo-dusk-mod`'s `plan`, `needs-info`, `stale pull requests`, and the bots whenever `SELF_HOSTED_CI=off` sends them away from ours.
 One exception holds secrets there: [hosted parity](#hosted-parity), started by hand, whose fetch step reads the
 maintainers' vanilla data.
 
@@ -37,7 +37,7 @@ maintainers' vanilla data.
 - **Every job that holds a secret, or whose token can push, tag, publish or start workflows** (`contents: write`,
   `actions: write`): `release`'s and `launcher`'s `decide` (they choose the commit a release builds and start the
   build), `nightly build`'s `pick`, `sign` and `publish`, `launcher`'s `sign` and `publish`, `nightly command` (it
-  writes the set of pull requests the Nightly holds), `native hook stamp` (it pushes a branch). playhorizon is a
+  writes the set of pull requests the Nightly holds), `native hook stamp` (it pushes a branch). playdusk is a
   partner's server that the partner can reach, and a checks runner keeps what a fork's job left behind: neither may
   decide or sign what players download. `tests/test_ci_runners.py` pins it.
   Not on GitHub's own runners, as the one exception: [hosted parity](#hosted-parity)'s fetch step, on Blacksmith's,
@@ -55,8 +55,8 @@ maintainers' vanilla data.
   executes the Blacksmith-built Linux archive against the private resources, so Blacksmith is trusted for the
   archive's contents, not only for producing the release bytes.
 
-- **Native Clippy**: `checks` lints `horizon-client --no-default-features`, `horizon-threads`, `horizon-perf-format`,
-  `horizon-perf-share` and `horizon-server` on `windows-latest` and Blacksmith's `blacksmith-6vcpu-macos-15`, with all
+- **Native Clippy**: `checks` lints `dusk-client --no-default-features`, `dusk-threads`, `dusk-perf-format`,
+  `dusk-perf-share` and `dusk-server` on `windows-latest` and Blacksmith's `blacksmith-6vcpu-macos-15`, with all
   targets and warnings denied.
   These two jobs start only after Linux `verify-lint` passes, skip documentation-only pull requests and run no tests or
   release builds. Their result feeds the required `verify` aggregate: a failure or cancellation blocks it, while a
@@ -80,10 +80,10 @@ per part, side by side, each on a size that fits it:
 | `verify (launcher)` (`verify-launcher`), when `verify-scope` (`rust_changes.py --launcher`) says the change reaches it | 8 vCPU | no |
 | `verify (Rust tests)` (`verify-test`), when `verify-scope` finds a Rust change | 16 vCPU: a cold build folder compiles the workspace | yes |
 | `verify (mod API)` (`verify-mod-api`), when `verify-scope` says the change can reach the mod API: the comparison and the surface report run on pull requests only; elsewhere it builds the generator to warm its disk | 4 vCPU: the generator and the comparison use one core; only its compiles use more (8 vCPU ran at ~13%) | yes |
-| `verify (Windows Wasm cache)` (`verify-windows-wasm-cache`), also runs chunk-store tests; on pull requests changing `crates/horizon-mod-wasm/`, `crates/horizon-chunk-store/`, workspace Cargo configuration, the Rust toolchain pin, the workflow, or the selector | GitHub's `windows-latest`, x64 MSVC | no |
+| `verify (Windows Wasm cache)` (`verify-windows-wasm-cache`), also runs chunk-store tests; on pull requests changing `crates/dusk-mod-wasm/`, `crates/dusk-chunk-store/`, workspace Cargo configuration, the Rust toolchain pin, the workflow, or the selector | GitHub's `windows-latest`, x64 MSVC | no |
 
 Only `verify` is required, and it waits for all the parts. `SELF_HOSTED_CI=all` sends the Linux parts to our checks
-runners. The Windows part runs the `horizon-mod-wasm` `module_cache` tests and the `horizon-chunk-store` tests on a
+runners. The Windows part runs the `dusk-mod-wasm` `module_cache` tests and the `dusk-chunk-store` tests on a
 fresh GitHub runner without a build cache. The chunk-store step runs its non-ignored tests, the `power_cut_windows` checker
 tests included, with `CARGO_PROFILE_TEST_OPT_LEVEL=2` so the crash and fault campaigns fit the job's budget. `verify`
 accepts a skipped part when `verify-scope` answers exactly `false`
@@ -125,7 +125,7 @@ git push origin HEAD:try/<name>                               # any branch here 
 gh workflow run checks --ref try/<name>                       # Linux: verify's parts
 gh workflow run checks --ref try/<name> -f windows=true       # and the game for Windows x64, the launcher's tests there
 gh run list --workflow checks --branch try/<name> --limit 1   # its id; then gh run watch <id>
-gh run download <id> -n horizon-windows-x64                   # the Windows game, for 3 days
+gh run download <id> -n dusk-windows-x64                   # the Windows game, for 3 days
 git push origin --delete try/<name>                           # when done
 ```
 
@@ -135,9 +135,9 @@ git push origin --delete try/<name>                           # when done
   on 2026-11-19, the tree check of the whole history the slowest part. The Windows job took 48: 28 for the game, 4 for
   the folder, 15 for the launcher's tests.
 - **Windows x64** (`-f windows=true`, `windows-x64`, on `windows-latest` as the release build): the game built as
-  `game-build.yml` builds it, uploaded as the artifact `horizon-windows-x64` (kept 3 days): `horizon-client.exe`,
-  `horizon-ctl.exe`, `horizon-prepare.exe`, `horizon-server.exe`, `horizon-wasm-std.wasm` and DXC. No exporters (they
-  are compiled from Minecraft's jars on the Mac mini), so point it at resources an installed Horizon already prepared
+  `game-build.yml` builds it, uploaded as the artifact `dusk-windows-x64` (kept 3 days): `dusk-client.exe`,
+  `dusk-ctl.exe`, `dusk-prepare.exe`, `dusk-server.exe`, `dusk-wasm-std.wasm` and DXC. No exporters (they
+  are compiled from Minecraft's jars on the Mac mini), so point it at resources an installed Dusk already prepared
   (`--resources`). Then the Wasm cache and launcher tests run. It builds from scratch, with no Rust cache read or
   saved. The repository is public: anyone signed in to GitHub can download the artifact for its 3 days, so a try run
   is no private channel.
@@ -165,10 +165,10 @@ last built, and nothing it builds reaches that disk or the next session (`commit
 the job's end; a session with sudo could ask otherwise, as a [try run](#try-runs) of unreviewed code already could). The settings match verify-test's (runner
 size, checkout path, toolchain, rustflags, no incremental compilation), so `cargo test --locked --workspace --lib --bins
 --tests` rebuilds only the workspace crates the session's tree changed and those above them (plus
-`horizon-mod-host`, which embeds the commit). The CLI copies changed files with their laptop dates, so a `cargo` wrapper
+`dusk-mod-host`, which embeds the commit). The CLI copies changed files with their laptop dates, so a `cargo` wrapper
 in `~/.local/bin` first dates files that differ from `HEAD` and predate the session now: an edit made before main's
 last build would otherwise look already built. A `-p` selection resolves
-other features for shared dependencies and rebuilds those once (`-p horizon-client-lib --lib`: ~170 crates, 2.5 min on
+other features for shared dependencies and rebuilds those once (`-p dusk-client-lib --lib`: ~170 crates, 2.5 min on
 2026-12-10). After the checkout the job refreshes Git's index, because the CLI's sync (`git reset --hard`) would
 otherwise rewrite, and so date now, every file whose restored date the index did not know.
 
@@ -216,7 +216,7 @@ gh workflow run parity-hosted.yml --ref <branch> -f base=<commit>               
 gh workflow run parity-hosted.yml --ref <branch> -f full=true                           # everything, as main's pushes
 ```
 
-- **The game's data.** Horizon's code never downloads the game. The data comes from `horizon-rust/vanilla-data`, a
+- **The game's data.** Dusk's code never downloads the game. The data comes from `dusk-rust/vanilla-data`, a
   private repository of the maintainers' own Minecraft files.
   - It holds them encrypted (AES-256, zstd) in datasets made with `lab.py prepare`. The current dataset,
     `26.4.1-linux-x64`, contains jars and libraries without sources, sounds or other languages.
@@ -249,7 +249,7 @@ gh workflow run parity-hosted.yml --ref <branch> -f full=true                   
     output, not a variable: the oracle shim keys every variable the harnesses see, so a variable that differs
     between main's saving run and a reading run would make every reading run miss.
   - The dataset's encrypted chunks, as they are. The fetch script takes them only when they are plain files that
-    match the MANIFEST it reads from `horizon-rust/vanilla-data` each run, and downloads the dataset otherwise.
+    match the MANIFEST it reads from `dusk-rust/vanilla-data` each run, and downloads the dataset otherwise.
   - Sealed by `tools/ci/sealed-cache.sh`: the build folders (`.local/parity-target`, `target/`, one entry per probe
     group, keyed by the toolchain and the UTC week), the prepared resources, and the oracle results with the
     parity state. Sealing is tar, zstd, the dataset's own encryption (AES-256-CBC, PBKDF2), then HMAC-SHA256 with
@@ -284,7 +284,7 @@ gh workflow run parity-hosted.yml --ref <branch> -f full=true                   
     planned. The lists will come from a hosted full run on main.
   - `base` matters only when the head conflicts with main: otherwise the head is tested merged into main's tip and
     compared with it, as in `parity.yml`.
-  - Each shard runs on a `run` runner with Xvfb and Mesa's software Vulkan (lavapipe), as playhorizon has. The oracle
+  - Each shard runs on a `run` runner with Xvfb and Mesa's software Vulkan (lavapipe), as playdusk has. The oracle
     cache is created before the harnesses start, since shims that create it at once can fail.
   - Each shard uploads `results-<shard>.json`: whether each harness passed and whether it was retried, from the
     records its own run finished (the restored state holds main's earlier ones). A harness without one, a shard
@@ -323,7 +323,7 @@ GitHub's own `ubuntu-24.04`, not Blacksmith's, and take the data by the rules ab
   request's head). Anything else, or no secrets, fails the plan, and nothing is built. The secrets reach the build only
   from `nightly-build.yml`, by name; the one step that holds them is hosted parity's fetch step, line for line, and
   the runner has only the JDK's pinned action before it and the checkout right after it.
-- **No cache, no Cargo.** Neither job restores or saves a cache entry. `horizon-prepare` is built by `preparer`, with
+- **No cache, no Cargo.** Neither job restores or saves a cache entry. `dusk-prepare` is built by `preparer`, with
   no secret and no data; `smoke` runs the Linux archive's own. The built commit's preparer, game and Python tools
   run beside the data, as in hosted parity.
 - **What leaves the runner.** `exporters` uploads only our classes and their manifest (anything else fails the job);
@@ -347,7 +347,7 @@ shrunk). It takes the data by the rules above and adds none:
   that honours it. A hand start may write to its branch's cache scope, so an entry restored before the step with a
   secret could be one the same run's build job wrote. Each fuzz job therefore downloads the dataset and prepares
   the resources itself; the sealed entries stay hosted parity's.
-- **No Cargo beside the data.** The game and the preparer (`horizon-prepare`) are built once, in a job with no
+- **No Cargo beside the data.** The game and the preparer (`dusk-prepare`) are built once, in a job with no
   secret, no data and no cache. The fuzz jobs run those two programs (`DUSK_PREPARE_BINARY` tells
   `tools/ci/vanilla-data.sh` to use the built preparer), so no build script of the tested commit runs on a runner
   that holds the data. The tested commit's game, preparer and Python tools do run there, as in hosted parity.
@@ -364,7 +364,7 @@ shrunk). It takes the data by the rules above and adds none:
 The repository variable `SELF_HOSTED_CI` decides, from the next job queued (queued jobs keep the runner they asked
 for):
 
-| `SELF_HOSTED_CI` | Bots (`horizon-light`) | `checks`, `mod-registry`, `telemetry-server`, `pack load bench` (`horizon-checks`) |
+| `SELF_HOSTED_CI` | Bots (`dusk-light`) | `checks`, `mod-registry`, `telemetry-server`, `pack load bench` (`dusk-checks`) |
 | --- | --- | --- |
 | unset (default) | ours | `verify`: Blacksmith's; the rest ours, forks' pull requests excepted |
 | `all` | ours | ours, every pull request, `verify` included |
@@ -377,14 +377,14 @@ gh variable delete SELF_HOSTED_CI --repo DuskClientDev/dusk-launcher            
 ```
 
 It is `light` since 2026-11-17, when the desktop's runners were removed. Set `light` when the CI VPS is down, `off`
-when playhorizon is down or moves: the bots would wait for it. Back to the default when they return.
+when playdusk is down or moves: the bots would wait for it. Back to the default when they return.
 
 Pull-request parity uses a separate switch, `SELF_HOSTED_PARITY`, because its runner is a different pool:
 `checks`' automatic `parity` job (a pull request that changes a harness, an oracle, a probe or the runner) runs only
 with `SELF_HOSTED_PARITY=true`. Unset — the default, and the state while no repository runner advertises
-`horizon-game` — that job is skipped instead of waiting a day for a runner nobody registered (#21695). A
+`dusk-game` — that job is skipped instead of waiting a day for a runner nobody registered (#21695). A
 `run-parity` or `frame-identity` label still queues it on purpose, `parity-main` and hosted parity still check
-main, and hand-started nightly/JFR runs still queue where such a runner exists. Register a `horizon-game` runner
+main, and hand-started nightly/JFR runs still queue where such a runner exists. Register a `dusk-game` runner
 and set the variable to restore automatic pull-request parity:
 
 ```sh
@@ -429,22 +429,22 @@ the rest of the system read-only), inside `gha.slice` (memory ≤ 56 GB). The be
 build folders (`/var/lib/gha/checks-<n>/target`, emptied past 40 GB), one shared cargo home and Python 3.13. The eight
 light runners have no Rust. No parity runner: without a GPU the game would render on the CPU.
 
-## On playhorizon
+## On playdusk
 
 Installed by `tools/ci/checks-runners.sh` (run it there; it reads the registration token on stdin, so the token never
 touches the disk or the screen):
 
 ```sh
 gh api -X POST repos/DuskClientDev/dusk-launcher/actions/runners/registration-token --jq .token |
-  ssh ludovic@playhorizon 'bash ~/horizon-install/checks-runners.sh install'
-ssh ludovic@playhorizon 'bash ~/horizon-install/checks-runners.sh status'
+  ssh ludovic@playdusk 'bash ~/dusk-install/checks-runners.sh install'
+ssh ludovic@playdusk 'bash ~/dusk-install/checks-runners.sh status'
 ```
 
-- Each runner is a systemd user service (`horizon-runner-ci-<n>`, `horizon-runner-light-<n>`) in
-  `~/.actions-runners/horizon-{ci,light}-<n>`, with its own work folder and `HOME`. `LIGHT_RUNNERS` (default 12) and
+- Each runner is a systemd user service (`dusk-runner-ci-<n>`, `dusk-runner-light-<n>`) in
+  `~/.actions-runners/dusk-{ci,light}-<n>`, with its own work folder and `HOME`. `LIGHT_RUNNERS` (default 12) and
   `CI_RUNNERS` (default 2) say how many.
-- All of them run nice and pinned to CPUs 4–7, inside `horizon-ci.slice` (the CPU quota and memory cap of all CI on
-  the machine, `linux-runner.sh`). The checks runners have their own `horizon-ci-checks.slice` (memory ≤ 16 GB).
+- All of them run nice and pinned to CPUs 4–7, inside `dusk-ci.slice` (the CPU quota and memory cap of all CI on
+  the machine, `linux-runner.sh`). The checks runners have their own `dusk-ci-checks.slice` (memory ≤ 16 GB).
   CPUs 0–3 stay for `tools/remote.sh` runs, benchmarks and the servers.
 - `job-started.sh`, before every job: refuses a fork's pull request unless `DUSK_RUNNER_POOL=checks`; empties a cargo build folder over 40 GB
   (`MAX_TARGET_GB`); collects a checkout's `.git` over 1.5 GB with `git-slim.sh` (`git gc --prune=now`, installed beside

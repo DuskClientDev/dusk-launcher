@@ -1,9 +1,9 @@
 # Publishing your mod
 
-Horizon's registry lists mods, modpacks, resource packs and shader packs made for Horizon. Players find them at
+Dusk's registry lists mods, modpacks, resource packs and shader packs made for Dusk. Players find them at
 [duskclientdev.github.io/dusk-launcher/mods](https://duskclientdev.github.io/dusk-launcher/mods) and in the launcher. Each file is checked before installation.
 
-1. Run `cargo horizon-mod check target/horizon-mod/<id>.hmod` on your package and put its source in a public repository under a suitable licence.
+1. Run `cargo dusk-mod check target/dusk-mod/<id>.hmod` on your package and put its source in a public repository under a suitable licence.
 2. Attach the file to a GitHub release of that repository and open a pull request on [DuskClientDev/dusk-launcher-mods](https://github.com/DuskClientDev/dusk-launcher-mods) that adds your page and version record, as its README's [Publishing without the form](https://github.com/DuskClientDev/dusk-launcher-mods#publishing-without-the-form) describes. A maintainer reviews it and stages the file. The form at [duskclientdev.github.io/dusk-launcher/mods/submit](https://duskclientdev.github.io/dusk-launcher/mods/submit) can't take `.hmod` files made with this SDK yet.
 3. Publish each new version the same way, with a new `[[versions]]` record. Published versions are pinned and never replaced: submit a new version instead.
 

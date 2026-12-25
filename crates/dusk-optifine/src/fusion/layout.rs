@@ -19,7 +19,7 @@ pub enum Layout {
     /// 4 tiles in a column: alone, a column's top, middle and bottom.
     Vertical,
     /// 4 tiles in a row: alone, a row's left end, middle and right end.
-    Horizontal,
+    Dusktal,
     /// 5 tiles, a whole one per face.
     Compact,
     /// Edge pieces drawn over the face toward the neighbours that join it.
@@ -151,7 +151,7 @@ impl Layout {
             "simple" => Self::Simple,
             "full" => Self::Full,
             "vertical" => Self::Vertical,
-            "horizontal" => Self::Horizontal,
+            "horizontal" => Self::Dusktal,
             "compact" => Self::Compact,
             "overlay" => Self::Overlay,
             _ => return None,
@@ -165,7 +165,7 @@ impl Layout {
             Self::Simple => (4, 4),
             Self::Full => (8, 6),
             Self::Vertical => (1, 4),
-            Self::Horizontal => (4, 1),
+            Self::Dusktal => (4, 1),
             Self::Overlay => (6, 3),
         }
     }
@@ -189,7 +189,7 @@ impl Layout {
             // Alone, then the end that joins `b` (a column's top, a row's left end), the
             // middle, the other end.
             Self::Vertical => Tiles::One(straight(U, D)),
-            Self::Horizontal => Tiles::One(straight(L, R)),
+            Self::Dusktal => Tiles::One(straight(L, R)),
             // An end, the centre, a vertical and a horizontal section and a cross: joined
             // both ways, the centre only with every corner too.
             Self::Compact => Tiles::One(match (joined(L | R), joined(U | D)) {
@@ -273,7 +273,7 @@ mod tests {
         for layout in [
             Layout::Simple,
             Layout::Vertical,
-            Layout::Horizontal,
+            Layout::Dusktal,
             Layout::Compact,
         ] {
             let (w, h) = layout.grid();
@@ -324,9 +324,9 @@ mod tests {
         assert_eq!(one(Layout::Vertical, D), 1);
         assert_eq!(one(Layout::Vertical, L | R), 0);
         // A row: the left end joins right.
-        assert_eq!(one(Layout::Horizontal, R), 1);
-        assert_eq!(one(Layout::Horizontal, L | R | U), 2);
-        assert_eq!(one(Layout::Horizontal, L), 3);
+        assert_eq!(one(Layout::Dusktal, R), 1);
+        assert_eq!(one(Layout::Dusktal, L | R | U), 2);
+        assert_eq!(one(Layout::Dusktal, L), 3);
     }
 
     #[test]

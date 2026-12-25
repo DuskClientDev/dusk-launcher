@@ -90,7 +90,7 @@ Use `replay_opened` to know when your requested recording is ready.
 Markers are shared platform data and still use ReplayMod's `markers.json`. Mod data is separate: the host
 uses the calling package's id, so two mods can save data in the same replay without replacing one another's
 entries. Data travels with the `.mcpr`; it isn't private to the player who saved it. The ZIP entry is
-`horizon/mod-data/<package id>.bin`. Only `replay_studio` falls back to the old `camera.json`, and only
+`dusk/mod-data/<package id>.bin`. Only `replay_studio` falls back to the old `camera.json`, and only
 when its new entry is absent. Updating or removing that entry also removes `camera.json` so outdated
 data cannot reappear. The built-in editor reads and saves to the same entry; an update from `replay_studio`
 is refused while the editor has unsaved camera changes.

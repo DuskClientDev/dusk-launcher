@@ -6,20 +6,20 @@ what stops them now, and what still needs Ludovic.
 
 ## Official download sources
 
-Download Horizon only from [duskclientdev.github.io/dusk-launcher](https://duskclientdev.github.io/dusk-launcher/download) or this repository's
+Download Dusk only from [duskclientdev.github.io/dusk-launcher](https://duskclientdev.github.io/dusk-launcher/download) or this repository's
 [Releases](https://github.com/DuskClientDev/dusk-launcher/releases). The official Discord server is
-[discord.gg/playhorizon](https://discord.gg/playhorizon), and the install scripts are served from
-`dl.duskclientdev.github.io/dusk-launcher/install/`, a subdomain of duskclientdev.github.io/dusk-launcher. Anything else that calls itself Horizon is not
-Horizon. That includes other domains, installers from file hosts, and repositories that claim to be official. Do
+[discord.gg/playdusk](https://discord.gg/playdusk), and the install scripts are served from
+`dl.duskclientdev.github.io/dusk-launcher/install/`, a subdomain of duskclientdev.github.io/dusk-launcher. Anything else that calls itself Dusk is not
+Dusk. That includes other domains, installers from file hosts, and repositories that claim to be official. Do
 not run an installer from a source that is not listed here.
 
-In November 2026, a credential-stealer campaign impersonated Horizon through the look-alike domain
-`horizonlauncher.net` and a fake GitHub repository that presented itself as the Horizon launcher. It used a
+In November 2026, a credential-stealer campaign impersonated Dusk through the look-alike domain
+`dusklauncher.net` and a fake GitHub repository that presented itself as the Dusk launcher. It used a
 PowerShell dropper and a Rust stealer named "oxcollector" that harvested Discord tokens, browser credentials and
-crypto wallets. `horizonlauncher.net` is not a Horizon domain, whatever it serves today, and a new look-alike can
-use a new name. Treat a familiar looking name or logo as no proof that a download is Horizon.
+crypto wallets. `dusklauncher.net` is not a Dusk domain, whatever it serves today, and a new look-alike can
+use a new name. Treat a familiar looking name or logo as no proof that a download is Dusk.
 
-The launcher and `horizon-server update` check the updates they download against signed checksums (see "Signed
+The launcher and `dusk-server update` check the updates they download against signed checksums (see "Signed
 updates" below). `install.sh` and `install.ps1` check the signed releases list before installing (see "What this
 doesn't solve" below).
 
@@ -55,8 +55,8 @@ and some are waiting for Ludovic:
 | Fork pull requests need approval | **Live**: every outside contributor's workflows wait for a maintainer's approval. |
 | Private vulnerability reporting | **Live** (see the end of this page). |
 | Signed checksums on releases | **Live** for new releases (#1011): the `release` environment holds the key, and its public half is in `release-keys.txt` (#1023). Releases from before then are unsigned. |
-| Signed prebuilt native-mod builds | **Being built** (#11859): horizon-mods' `native-builds` environment (deployable from `main` only) holds `NATIVE_BUILD_SIGNING_KEY`, a key of its own, never the release key, because the registry compiles other people's code there. Its public half is in `native-build-keys.txt`. Each signature covers the build's request key (target, base commit, each mod's file SHA-256), its target and the archive's SHA-256 (`horizon_release_sign::native_build`), so it can't pass for another set's file or for a release. `tools/ci/sign_native_build.sh` signs with OpenSSL. |
-| Launchers and servers checking signatures | **Live** (#1014): a release the launcher (for the game and for itself) or `horizon-server update` downloads is installed only when its signed checksums match, or, for a release from before signing, when its SHA-256 matches the one pinned in `legacy-releases.txt` ("Signed updates", below). `horizon-server update --archive FILE --version NAME` installs a local archive, such as the owner's own build, without checking a release signature or pinned checksum. |
+| Signed prebuilt native-mod builds | **Being built** (#11859): dusk-mods' `native-builds` environment (deployable from `main` only) holds `NATIVE_BUILD_SIGNING_KEY`, a key of its own, never the release key, because the registry compiles other people's code there. Its public half is in `native-build-keys.txt`. Each signature covers the build's request key (target, base commit, each mod's file SHA-256), its target and the archive's SHA-256 (`dusk_release_sign::native_build`), so it can't pass for another set's file or for a release. `tools/ci/sign_native_build.sh` signs with OpenSSL. |
+| Launchers and servers checking signatures | **Live** (#1014): a release the launcher (for the game and for itself) or `dusk-server update` downloads is installed only when its signed checksums match, or, for a release from before signing, when its SHA-256 matches the one pinned in `legacy-releases.txt` ("Signed updates", below). `dusk-server update --archive FILE --version NAME` installs a local archive, such as the owner's own build, without checking a release signature or pinned checksum. |
 | Smoke test and release-blocker before publishing | **Live**: since 2026-10-23 every release is the latest at once (one channel, Ludovic's decision), so it is published only after its smoke test passed and while no `release-blocker` is open. The 6-hour beta of the old Alpha, then stable flow (#1012) is gone. |
 | Reports marked suspicious | **Partly**: the scan of Discord for agents does it. Kira's issues do it once its pull request merges. |
 | Code owners' review of the pipeline | **Not yet**: `.github/CODEOWNERS` and its protection (#1015) wait for the App, below. Until then pipeline changes merge like any other once `verify` passes. |
@@ -76,13 +76,13 @@ and some are waiting for Ludovic:
   install by themselves, so the release run publishes it only after its smoke test passed (the game started and
   drew a world on the Mac mini) and only while no issue labelled `release-blocker` is open; otherwise nothing is
   published.
-- **Signed updates.** Each release carries a list of its files' checksums, signed with Horizon's release key. The
-  launcher (for the game and for itself) and `horizon-server update` check that signature against the public key
+- **Signed updates.** Each release carries a list of its files' checksums, signed with Dusk's release key. The
+  launcher (for the game and for itself) and `dusk-server update` check that signature against the public key
   built into them, then check the download against the list. Anything unsigned, signed with another key, signed
   for another version, or changed in any way is refused with a message saying why. Releases from before signing
   stay installable, for going back to an older version, but only with the exact files they had when signing
   began: their checksums are built into the launcher and the server too. This covers what they download from
-  GitHub's releases: `horizon-server update --archive FILE --version NAME` installs a local archive, such as the
+  GitHub's releases: `dusk-server update --archive FILE --version NAME` installs a local archive, such as the
   owner's own build, without checking a release signature or pinned checksum. The first private key is a
   secret of GitHub's `release` environment, which only real releases from main can use. The second, made on
   2026-12-06 while GitHub hid the organisation, is held by the owner until GitLab CI has the same protected signing
@@ -92,40 +92,40 @@ and some are waiting for Ludovic:
 - **Native build queue.** Before dispatching a new build, the public registry requires GitLab to confirm that
   the exact requested game commit is `DuskClientDev/dusk-launcher`'s `main` tip or one of its ancestors. Older releases
   on `main` can still build. This admission check is separate from the signature check on downloaded artifacts.
-- **A test SDK key, developer builds only.** `cargo horizon-mod` checks an SDK the releases list offers against the
+- **A test SDK key, developer builds only.** `cargo dusk-mod` checks an SDK the releases list offers against the
   list's pins, and any other against the current roles' release keys (its `SHA256SUMS.sig`). A cached SDK is
   checked so again before it authorizes a further download, and `nightly` is read only from the signed list. The
   function-replacement check (`tools/ci/fn_replace_check.sh`), run by hand as `docs/release-flow.md` describes since
   the daily run is gone, can check an unpublished SDK signed with a throwaway key made for the dry run that built
   it; the debug launcher it uses takes that public key in `DUSK_SDK_TRUSTED_KEY` (one base64 Ed25519 key, `ephemeral.pub` from
-  `EPHEMERAL=yes tools/ci/sign_release.sh`). `horizon_release_sign::sdk_keys_for` adds it for SDK checks only (the
-  launcher's SDK index and `cargo horizon-mod`'s fetch) and only in a build with `debug_assertions`: a release build
+  `EPHEMERAL=yes tools/ci/sign_release.sh`). `dusk_release_sign::sdk_keys_for` adds it for SDK checks only (the
+  launcher's SDK index and `cargo dusk-mod`'s fetch) and only in a build with `debug_assertions`: a release build
   does not compile the lookup, so no environment adds trust to a shipped launcher, and game and launcher releases
   are never checked with it. A test in both profiles proves the release profile ignores the variable. No release
   key enters that check.
 - **Nightly signatures.** A Nightly carries two signatures over the same `SHA256SUMS`. `SHA256SUMS.sig` is signed
-  for the channel (`horizon release nightly`), for launchers and servers from before this change, which read only
-  that one. `SHA256SUMS.v2.sig` is signed for the Nightly's own version (`horizon release nightly-<date>-<commit>`),
-  which its release title names (`Nightly <date> · <commit>`). Current launchers, `horizon-server update` and
+  for the channel (`dusk release nightly`), for launchers and servers from before this change, which read only
+  that one. `SHA256SUMS.v2.sig` is signed for the Nightly's own version (`dusk release nightly-<date>-<commit>`),
+  which its release title names (`Nightly <date> · <commit>`). Current launchers, `dusk-server update` and
   `install.sh` parse that title strictly, refuse a Nightly whose title doesn't parse, and install it only with a v2
   signature for exactly that version. That way an older Nightly can't be served as tonight's: its signature names its own date. Installing
   an older Nightly on purpose still works as a rollback, with a warning, and never happens as an automatic update.
   **The changeover:** Nightlies published before this change have no `SHA256SUMS.v2.sig`, so they can't be installed
   or picked with `--version` any more; they leave GitHub with the 7-day rotation. Until a v2 Nightly exists, a
   launcher has nothing to update to, so the first Nightly is built right after this merges. A server can still go back
-  to a build it already has with `horizon-server rollback`, which checks nothing it hasn't already checked.
+  to a build it already has with `dusk-server rollback`, which checks nothing it hasn't already checked.
   **When the old signature can go:** once every launcher and server still updating reads v2. That is, when the
-  telemetry live count shows no launcher (and the server update log no `horizon-server`) older than the first build
+  telemetry live count shows no launcher (and the server update log no `dusk-server`) older than the first build
   with this change, or at the latest 60 days after it shipped. Then drop `SHA256SUMS.sig` from nightly-build.yml's
-  publish step and the `--tag nightly` check before it, and remove `NIGHTLY` from horizon-release-sign. Releases (not
+  publish step and the `--tag nightly` check before it, and remove `NIGHTLY` from dusk-release-sign. Releases (not
   Nightlies) keep their single `SHA256SUMS.sig`, which is already signed for their tag.
 - **The release machinery needs the council.** The workflows, the release and signing tools, the update-checking code
   and the installers are listed in `.github/CODEOWNERS`. Once main's protection requires code owners' reviews, a
-  change to any of them waits for a review from the `horizon-rust/council` team (council poll P35). Everything else still merges as soon as its checks pass.
+  change to any of them waits for a review from the `dusk-rust/council` team (council poll P35). Everything else still merges as soon as its checks pass.
 - **Workflows run actions by commit, not by tag.** Every outside action is pinned to a full commit SHA, so a moved
   or hijacked tag can't change what runs on the runners that sign releases; Dependabot proposes the updates once a
   month in one pull request (`tests/test_ci_pinned_actions.py`).
-- **Agents get their own, smaller identity** (prepared, switched on by Ludovic). The `horizon-agent` GitHub App
+- **Agents get their own, smaller identity** (prepared, switched on by Ludovic). The `dusk-agent` GitHub App
   can read and write code, pull requests and issues, and read the checks. It cannot change settings, workflows,
   secrets or members, and its tokens last an hour. Once agents use it, their pull requests are the app's, and
   Ludovic approves the rare pipeline change with one tap.
@@ -146,13 +146,13 @@ and any host only serves the bytes. This section says what is enforced today and
   (URL templates) to fetch from. `registry.json` pins the mod registry's index. Each list is signed by its role's
   key and carries the roles epoch and a sequence number that only rises.
 - **Envelopes.** Every file is one envelope: the payload and its Ed25519 signatures, each over
-  `horizon dist v2 <kind>` and the payload, so no signature passes for another kind of file.
+  `dusk dist v2 <kind>` and the payload, so no signature passes for another kind of file.
 - **Records.** A client keeps the last accepted list per kind as a record of `(epoch, seq, digest)` and its bytes.
   A list is accepted only if it is above the record, or equal to it with identical bytes. Dates never decide
   acceptance.
 
-**Enforced today: the mod registry's index only.** `horizon-release-sign` has the verifier
-(`horizon_release_sign::dist`), a client's record store (`dist_store`), the root's public key (`root-keys.txt`, 1 of
+**Enforced today: the mod registry's index only.** `dusk-release-sign` has the verifier
+(`dusk_release_sign::dist`), a client's record store (`dist_store`), the root's public key (`root-keys.txt`, 1 of
 1), the published `roles-1.json` that every client builds in and starts from, and the tools to make, sign and check lists (`make-list`, `sign-list`, `verify-list`), with tests.
 - The launcher reads the registry index only as `registry.json` pins it: no verified list, no index.
 - The game reads the index the launcher verified, by the copy of its pin in `mod-browser/v2/record.json`, and checks
@@ -195,7 +195,7 @@ pull requests switch each client over.
 | Root key | roles files only | the owner, with one backup copy kept apart. Its public half is in `root-keys.txt` |
 | Release key | game, SDK and tool `SHA256SUMS`, and the releases list | the owner, until GitLab CI's protected `release` environment takes it; the owner then keeps a backup |
 | Launcher key | launcher updates' `SHA256SUMS` | the owner, until a protected CI environment used only by the launcher pipeline takes it |
-| Registry key | the registry list | the owner, until a horizon-mods CI sign job separate from every job that builds submitted mods takes it |
+| Registry key | the registry list | the owner, until a dusk-mods CI sign job separate from every job that builds submitted mods takes it |
 | Mirror key | the mirror.1–4 launchers and their catalog | the owner; nothing in the signed lists accepts it |
 | October release key | releases published from GitHub | GitHub's `release` environment; treated as lost, and listed for no role |
 
@@ -216,7 +216,7 @@ pull requests switch each client over.
 For version-pinned records of what a source review actually covered, see
 [Records of scoped source reviews](security-reviews.md). Hashes identify bytes; they do not certify safe code.
 
-- **Code that merges is code that ships.** Signing proves a build came from Horizon's pipeline, not that the code
+- **Code that merges is code that ships.** Signing proves a build came from Dusk's pipeline, not that the code
   is good. Against a bad change, the safety nets are the checks and harnesses, review, the release smoke test and
   the release-blocker label. Since the single channel there is no 6-hour beta: a change reaches every player
   within minutes of merging.
@@ -229,7 +229,7 @@ For version-pinned records of what a source review actually covered, see
   not a deliberate attack. The protection is review: only agents and maintainers push to this repository, and a
   maintainer reads a fork's change before labelling it.
 - **The first install** with `install.sh` or `install.ps1` (and the panels' install, which runs `install.sh`)
-  installs only what Horizon's signed releases list pins. The scripts are a second bootstrap path: fetched over TLS on
+  installs only what Dusk's signed releases list pins. The scripts are a second bootstrap path: fetched over TLS on
   each use from `dl.duskclientdev.github.io/dusk-launcher/install/` (the panels fall back to GitHub main when the file isn't there), where
   maintainers upload them from reviewed main. They come from the same host as the list, so their key pin guards
   against a tampered list or archive, not against someone who can write to that host. They pin the release keys directly rather than walking the roles, and check the
@@ -239,10 +239,10 @@ For version-pinned records of what a source review actually covered, see
   check that the signed list is a format 2 releases list, but keep no record, so they have no rollback floor: a
   host can serve a fresh install an older list still signed by a pinned key, and with it an older Nightly. The
   server's own `update` then moves forward from its stored records.
-- **`--archive FILE --version NAME`** (both `install.sh` and `horizon-server update`) is outside this contract: it
+- **`--archive FILE --version NAME`** (both `install.sh` and `dusk-server update`) is outside this contract: it
   installs an archive you already have, unverified, and says so.
-- **`horizon-server update`** refreshes the roles and the releases list into `<install>/.horizon/dist/` (on Unix
-  made private to the server's account, as `cargo horizon-mod` does its records folder; one another account could
+- **`dusk-server update`** refreshes the roles and the releases list into `<install>/.dusk/dist/` (on Unix
+  made private to the server's account, as `cargo dusk-mod` does its records folder; one another account could
   write, or a link in place of its state folder, is refused) and installs the newest listed build, from the list's bases, checked against its pinned SHA-256. A tag the list
   doesn't offer installs only by name: its `SHA256SUMS` must be signed for exactly that tag (a dated Nightly's
   `SHA256SUMS.v2.sig`) by the current roles' release keys, and its archive is capped at 4 GiB. Run one update

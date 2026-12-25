@@ -18,7 +18,7 @@ use mod_api::{
 struct MyMod;
 struct Gauge;
 
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl BlockPart for Gauge {
     fn has_analog_output(&self, _: &dyn LevelHost, event: &mut HasAnalogOutputEvent) {
         event.output = true;
@@ -28,7 +28,7 @@ impl BlockPart for Gauge {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let stone = r.block_key("minecraft:stone");
@@ -39,7 +39,7 @@ impl Hooks for MyMod {
 
 Read it in three parts:
 
-- `#[mod_api::horizon_part]` on `impl BlockPart for Gauge` subscribes the Part to exactly the methods you
+- `#[mod_api::dusk_part]` on `impl BlockPart for Gauge` subscribes the Part to exactly the methods you
   implement. `Gauge` is the Part type; the game makes a value per attached object.
 - `Hooks::register` runs once while the game starts. `r.block_key("minecraft:stone")` asks for the block's key
   ([Lesson 8](08-keys.md)), and `r.block_part(stone, Gauge)` attaches the Part to it. Attach to your own blocks

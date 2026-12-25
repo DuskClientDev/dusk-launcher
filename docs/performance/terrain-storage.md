@@ -44,14 +44,14 @@ simulation distance 10, 3,700 of 4,225 columns a player holds are out of simulat
 
 ## What shipped
 
-**Light, every section: `NibbleRows`** (`horizon-client-render/src/chunk/light_rows.rs`). The kind
+**Light, every section: `NibbleRows`** (`dusk-client-render/src/chunk/light_rows.rs`). The kind
 of light that varies in a section is kept as distinct rows plus an index (0, 1, 2, 4 or 8 bits), or
 as the 256 rows themselves where they are mostly distinct, never more than a `DataLayer`. The form
 is canonical, so equal light is stored equal and comparing two sections' light is comparing their
 storage. Every reader is the same as before (`Light::get`, `copy_run`, `extend_layer` for the wire
 and saves). No tier, no cache, no synchronisation.
 
-**Block words, a warm tier** (`horizon-core/src/paletted/warm.rs`, `horizon-client-render/src/
+**Block words, a warm tier** (`dusk-core/src/paletted/warm.rs`, `dusk-client-render/src/
 terrain_tiers.rs`). On a dedicated server, a column no chunk within one of which is `FULL` or
 better on the simulation track, for 10 seconds, has its sections' block words packed with LZ4
 (only where that saves an eighth or more). The container reads the same through every method:
@@ -72,7 +72,7 @@ at most every 5 seconds, and a look at the packed ones for any back within reach
 
 ## Results
 
-`tools/server_bench.py --servers horizon`, 10 bots, main and this change back to back on one
+`tools/server_bench.py --servers dusk`, 10 bots, main and this change back to back on one
 Blacksmith Testbox (16 vCPU, no GPU; compare the two sides, not the absolute numbers). Columns is the
 game's own census of block, light and biome storage when the window ended; RSS is the whole
 process, averaged over the window.

@@ -1,8 +1,8 @@
 # Content API
 
-Where another launcher puts content in a Horizon game folder, how it turns content on and off, and what it checks
+Where another launcher puts content in a Dusk game folder, how it turns content on and off, and what it checks
 first. It is the install side of the [Launch API](launch.md). The registry's file it installs from is
-[mod-index.md](mod-index.md). `horizon-launcher` is the reference implementation. Proposed in
+[mod-index.md](mod-index.md). `dusk-launcher` is the reference implementation. Proposed in
 DuskClientDev/dusk-launcher#10562.
 
 ## Overview
@@ -10,19 +10,19 @@ DuskClientDev/dusk-launcher#10562.
 | | |
 | --- | --- |
 | Level | experimental ([stability.md](stability.md)), with the Launch API |
-| Covers | the folders and files of each kind under `--game-dir`, turning content on and off, when a change applies, what to check before installing, what a build loads (`content` in `horizon-client --launch-api`) |
-| Not yet | an API for a running game (install while it plays); native mods for a launcher that doesn't build Horizon |
+| Covers | the folders and files of each kind under `--game-dir`, turning content on and off, when a change applies, what to check before installing, what a build loads (`content` in `dusk-client --launch-api`) |
+| Not yet | an API for a running game (install while it plays); native mods for a launcher that doesn't build Dusk |
 
 ## What a build loads
 
-Ask before offering anything: `horizon-client --launch-api` has `content` ([launch-reference.md](launch-reference.md)).
+Ask before offering anything: `dusk-client --launch-api` has `content` ([launch-reference.md](launch-reference.md)).
 Offer a version only when this build loads it:
 
 | Kind | Loads when | From `content` |
 | --- | --- | --- |
 | Content mod (`.hmod`) | its manifest `api` is listed | `mod.api` |
 | Native mod (`.hmod`) | the game is rebuilt with it for this exact build | `native_mod.exact_build`, `native_mod.rebuild` |
-| Horizon shader pack (`.hshader`) | its manifest's `schema` and `api` are listed | `shader.schema`, `shader.api` |
+| Dusk shader pack (`.hshader`) | its manifest's `schema` and `api` are listed | `shader.schema`, `shader.api` |
 | Resource pack | always; outside `format` it is marked too old or too new, as vanilla marks it | `resourcepack.format` |
 | Data pack | the same | `datapack.format` |
 | Modpack (`.hpack`) | its `format` is this one | `modpack.format` |
@@ -35,27 +35,27 @@ starts and writes them when the player changes a setting.
 
 | Kind | File | Folder | On and off |
 | --- | --- | --- | --- |
-| Content mod | `<id>.hmod`, or a folder with `horizon-mod.toml` | `horizon-mods/` | `horizon-mods.txt`: a `mod.<id>:true` line turns it on. A mod without one is off |
-| Native mod | `<id>.hmod` with `[native]` in `horizon-mod.toml` | `horizon-mods/` | runs only in a game built with it: `mod.<id>:true` chooses it for the next build, `mod.<id>:false` turns a built one off |
-| Shader pack | a `.hshader` or a folder with `horizon-shaders.toml`; a `shaders/`-format `.zip` or folder | `shaderpacks/` | `horizon-graphics.txt`: `pickedShaderPack:<file or folder name>`, empty for none. A pack's options are in `shaderpacks/<name>.txt` |
+| Content mod | `<id>.hmod`, or a folder with `dusk-mod.toml` | `dusk-mods/` | `dusk-mods.txt`: a `mod.<id>:true` line turns it on. A mod without one is off |
+| Native mod | `<id>.hmod` with `[native]` in `dusk-mod.toml` | `dusk-mods/` | runs only in a game built with it: `mod.<id>:true` chooses it for the next build, `mod.<id>:false` turns a built one off |
+| Shader pack | a `.hshader` or a folder with `dusk-shaders.toml`; a `shaders/`-format `.zip` or folder | `shaderpacks/` | `dusk-graphics.txt`: `pickedShaderPack:<file or folder name>`, empty for none. A pack's options are in `shaderpacks/<name>.txt` |
 | Resource pack | a `.zip` or a folder with `pack.mcmeta` | `resourcepacks/` | `options.txt`: `resourcePacks:["vanilla","file/<name>"]`, lowest priority first, as vanilla's |
-| Data pack | a `.zip` or a folder with `pack.mcmeta` and `data/` | `saves/<world>/datapacks/` | level.dat's `Data.DataPacks` (`Enabled`, `Disabled`), as vanilla keeps it, each `file/<name>` (or `vanilla`). A pack in neither list is on. A `saves/<world>/datapacks.json` from an older Horizon stands for it until the world is next saved |
+| Data pack | a `.zip` or a folder with `pack.mcmeta` and `data/` | `saves/<world>/datapacks/` | level.dat's `Data.DataPacks` (`Enabled`, `Disabled`), as vanilla keeps it, each `file/<name>` (or `vanilla`). A pack in neither list is on. A `saves/<world>/datapacks.json` from an older Dusk stands for it until the world is next saved |
 
 - **When a change applies.** Every change above applies at the next start. While the game plays, its own
   screens switch packs, shader packs and assets-only content mods live; a content mod that adds blocks, items,
   entity types or world generation loads only at start ([mods.md](../mods.md)).
 - **Loot tables** from enabled data packs are available to `/loot` by namespaced ID. Command completions
   use the server's current tables, including after `/reload` or a data pack selection change.
-- **Native mods** need Horizon rebuilt with them (horizon-mixins, [native-mods.md](../native-mods.md)). A launcher
-  that doesn't build Horizon doesn't offer them.
-- **A modpack** isn't copied into the game folder. A launcher reads its `horizon-modpack.toml`, installs each mod
+- **Native mods** need Dusk rebuilt with them (dusk-mixins, [native-mods.md](../native-mods.md)). A launcher
+  that doesn't build Dusk doesn't offer them.
+- **A modpack** isn't copied into the game folder. A launcher reads its `dusk-modpack.toml`, installs each mod
   it lists from the index with the checks below, writes `mod.<id>:true` for those with `on` (the default), and
   copies `overrides/` into the game folder. `overrides/` may hold only what [registry-index.md](../modding/src/reference/registry-index.md#hpack)
   lists, within its size limits.
 
 ## Before installing a file
 
-The checks `horizon_mod_package::index::check_file` makes, which [registry-index.md](../modding/src/reference/registry-index.md#before-a-file-is-installed)
+The checks `dusk_mod_package::index::check_file` makes, which [registry-index.md](../modding/src/reference/registry-index.md#before-a-file-is-installed)
 specifies. A launcher that installs from the index makes the same ones:
 
 1. **Where it comes from.** An `https://` address of the index's shape: a registry release
@@ -76,4 +76,4 @@ as [stability.md](stability.md) says.
 
 ## Changelog
 
-- 0.1.0 (with Launch API 0.1.0): this page, and `content` in `horizon-client --launch-api`.
+- 0.1.0 (with Launch API 0.1.0): this page, and `content` in `dusk-client --launch-api`.

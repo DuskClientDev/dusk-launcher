@@ -200,7 +200,7 @@ mod that casts its own rays and breaks blocks over several ticks needs.
 `host.block_states().explosion_resistance(state)` is the value the block of
 `state` declares (`Block.getExplosionResistance`): stone 6, obsidian 1200,
 bedrock 3,600,000, water 100, a content block's `explosion_resistance`. It is a
-Horizon addition, readable on both sides: vanilla only reads it at a position.
+Dusk addition, readable on both sides: vanilla only reads it at a position.
 Parts and fluids don't change it. `None` for an unknown state.
 
 `level.explosion_resistance(host, pos, source, center, radius, fire,
@@ -245,7 +245,7 @@ cell, unless every part on the block that answers `explosion_resistance`
 declares its answer pure:
 
 ```rust
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl BlockPart for Reinforced {
     fn explosion_resistance(&self, _: &dyn LevelHost, _: &mut ExplosionResistanceEvent<'_>) -> Option<f32> {
         Some(5000.0)
@@ -271,7 +271,7 @@ them, without casting its rays, hurting or pushing entities, or sending a
 packet or a sound. A mod that casts its own rays (with
 `explosion_resistances`) breaks what they found with it, spread over several
 ticks if it likes, and does the entity damage, the push and the effects with
-the entity calls and `explode`. It is a Horizon addition: vanilla has no single
+the entity calls and `explode`. It is a Dusk addition: vanilla has no single
 call that does this.
 
 Each call is one explosion to the hooks. `explosion_start` hears it first and

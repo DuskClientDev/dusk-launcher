@@ -1,4 +1,4 @@
-//! Horizontal generation write-zone predicate from the pinned chunk step.
+//! Dusktal generation write-zone predicate from the pinned chunk step.
 use dusk_core::position::{BlockPos, ChunkPos};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

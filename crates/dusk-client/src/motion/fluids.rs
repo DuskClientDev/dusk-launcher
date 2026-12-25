@@ -1513,7 +1513,7 @@ mod fluid_clip_tests {
             shapes: &cache,
         };
 
-        // Horizontal ray above top_y in a loaded column returns a miss, not an error.
+        // Dusktal ray above top_y in a loaded column returns a miss, not an error.
         let high_y = f64::from(top) + 10.5;
         let miss = clip_world_with_fluids(
             &mut rays,

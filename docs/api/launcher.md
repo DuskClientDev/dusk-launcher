@@ -1,6 +1,6 @@
 # Launcher API
 
-What a player's agent, a script or a pack maker can do with `horizon-launcher`: install and run versions, manage
+What a player's agent, a script or a pack maker can do with `dusk-launcher`: install and run versions, manage
 accounts, settings, mods, modpacks and hosted servers, from a terminal or over. The launcher itself:
 [launcher/README.md](../../launcher/README.md).
 
@@ -18,10 +18,10 @@ the server is off.
 
 ## Guide
 
-1. `horizon-launcher versions`, `horizon-launcher install latest`, `horizon-launcher play`.
-2. Modpacks: `horizon-launcher modpack import <file>`, then `modpack port` and `modpack play`
+1. `dusk-launcher versions`, `dusk-launcher install latest`, `dusk-launcher play`.
+2. Modpacks: `dusk-launcher modpack import <file>`, then `modpack port` and `modpack play`
    ([modpacks.md](../modpacks.md)).
-3. For an agent: `horizon-launcher agent-config` prints how to connect a client to `horizon-launcher mcp`.
+3. For an agent: `dusk-launcher agent-config` prints how to connect a client to `dusk-launcher mcp`.
 
 ## Reference
 
@@ -31,9 +31,9 @@ and its tool.
 ## Examples
 
 ```sh
-horizon-launcher versions --installed --json
-horizon-launcher mods search minimap --kind mod --json
-horizon-launcher servers create --name "Weekend" --player Alex --json
+dusk-launcher versions --installed --json
+dusk-launcher mods search minimap --kind mod --json
+dusk-launcher servers create --name "Weekend" --player Alex --json
 ```
 
 ## Stability
@@ -43,10 +43,10 @@ output shapes are not yet described in the reference.
 
 ## Not there yet
 
-- **A Horizon modpack manifest.** A pack made for Horizon (not a port of a Java pack) needs its own file: the pack's
-  id, name and version; the Horizon API lines and the release line it needs; its `.hmod` mods (id, version, SHA-256,
+- **A Dusk modpack manifest.** A pack made for Dusk (not a port of a Java pack) needs its own file: the pack's
+  id, name and version; the Dusk API lines and the release line it needs; its `.hmod` mods (id, version, SHA-256,
   where to download it, client, server or both); resource packs; default settings; and whether it has a server side.
-  One manifest serves the launcher, `horizon-server` (a server installs the server side of the same pack) and the mod
+  One manifest serves the launcher, `dusk-server` (a server installs the server side of the same pack) and the mod
   browser. Designed from what a pack maker does, versioned per [stability.md](stability.md), with a schema test.
 - **JSON output schemas** for every command, in the generated reference, so tools declare their output.
 - **A version** in `serverInfo` and `--json` output, as for agent control.

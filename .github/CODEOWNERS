@@ -4,22 +4,22 @@
 # says where from; the Cargo.toml files pick the crates that do it), and this file. Everything else merges as soon as
 # `verify` passes. Also listed: the code that fetches and verifies SDKs, the launcher's self-update installer, the
 # download-URL resolution and the build configuration (`.cargo/`, `xtask/`, which packs the release archives).
-/.github/                                @horizon-rust/council
-/tools/ci/                               @horizon-rust/council
-# Test-inventory rows (plain text lists of #[ignore]d Rust tests, not CI scripts) only need Horizon Team review.
+/.github/                                @DuskClientDev/council
+/tools/ci/                               @DuskClientDev/council
+# Test-inventory rows (plain text lists of #[ignore]d Rust tests, not CI scripts) only need Dusk Team review.
 /tools/ci/ignored-tests/                 @DuskClientDev/dusk-launcher-team
-/tools/release_train.py                  @horizon-rust/council
-/crates/horizon-release-sign/            @horizon-rust/council
-/crates/horizon-server/src/update.rs     @horizon-rust/council
-/crates/horizon-server/Cargo.toml        @horizon-rust/council
-/launcher/src/dist.rs                    @horizon-rust/council
-/launcher/src/backend.rs                 @horizon-rust/council
-/launcher/links.json                     @horizon-rust/council
-/launcher/src/backend/release_selection.rs @horizon-rust/council
-/launcher/src/update_handoff.rs          @horizon-rust/council
-/launcher/src/native_mods/sdk_cache.rs   @horizon-rust/council
-/crates/cargo-horizon-mod/src/sdk_fetch.rs @horizon-rust/council
-/xtask/                                  @horizon-rust/council
-/.cargo/                                 @horizon-rust/council
-/launcher/Cargo.toml                     @horizon-rust/council
-/packaging/                              @horizon-rust/council
+/tools/release_train.py                  @DuskClientDev/council
+/crates/dusk-release-sign/            @DuskClientDev/council
+/crates/dusk-server/src/update.rs     @DuskClientDev/council
+/crates/dusk-server/Cargo.toml        @DuskClientDev/council
+/launcher/src/dist.rs                    @DuskClientDev/council
+/launcher/src/backend.rs                 @DuskClientDev/council
+/launcher/links.json                     @DuskClientDev/council
+/launcher/src/backend/release_selection.rs @DuskClientDev/council
+/launcher/src/update_handoff.rs          @DuskClientDev/council
+/launcher/src/native_mods/sdk_cache.rs   @DuskClientDev/council
+/crates/cargo-dusk-mod/src/sdk_fetch.rs @DuskClientDev/council
+/xtask/                                  @DuskClientDev/council
+/.cargo/                                 @DuskClientDev/council
+/launcher/Cargo.toml                     @DuskClientDev/council
+/packaging/                              @DuskClientDev/council

@@ -12,7 +12,7 @@ pub struct StudioFreecam {
     pub active: bool,
     /// 3D world position [x, y, z].
     pub position: glam::DVec3,
-    /// Horizontal look angle in degrees (-180..180).
+    /// Dusktal look angle in degrees (-180..180).
     pub yaw: f32,
     /// Vertical look angle in degrees (-90..90).
     pub pitch: f32,

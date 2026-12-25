@@ -1,6 +1,6 @@
 # The dedicated server's anticheat
 
-Horizon's dedicated server checks what players send beyond what vanilla checks. It is **on** by default,
+Dusk's dedicated server checks what players send beyond what vanilla checks. It is **on** by default,
 every check with it, and **never auto-kicks or auto-bans** players — permanent punishments are always issued
 manually by moderators.
 
@@ -45,14 +45,14 @@ max_lag_ms = 1000.0
 | `prediction` | `log_only` | `5.0`, `15.0`, `2.0`, `2` |
 | `blatant` | `log_only` | `20.0`, `20.0`, `1.0`, `2` |
 
-It lives in the server for now, in its own crate (`horizon-anticheat`) plus one file of the hub
+It lives in the server for now, in its own crate (`dusk-anticheat`) plus one file of the hub
 (`lan/anticheat.rs`), because the native mod API ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)) has no hooks yet for a
 player's moves (the position, the on-ground claim, cancelling a move) or for packet timing. It moves into a
 native mod once those hooks exist.
 
-horizon-server checks the section before every start: with a wrong one, `horizon-server start` and `run` don't
+dusk-server checks the section before every start: with a wrong one, `dusk-server start` and `run` don't
 start and print the error, which names the key. The game reads it from `server.toml` when it starts
-(`horizon-client --dedicated` run by hand reads the same file from its folder, if there is one); a wrong section
+(`dusk-client --dedicated` run by hand reads the same file from its folder, if there is one); a wrong section
 there turns the anticheat off, with an error in the log.
 
 Standing on an entity vanilla collides with is support, not floating, with or without this option: an
@@ -153,7 +153,7 @@ fails when no window was read, one was refused, or one plays differently now;
 `ANTICHEAT_WINDOWS_STRICT=0` only reports them, to compare a build that changed the replay.
 
 ```sh
-ANTICHEAT_WINDOWS=/path/to/anticheat-windows cargo test -p horizon-client-lib --no-default-features --lib \
+ANTICHEAT_WINDOWS=/path/to/anticheat-windows cargo test -p dusk-client-lib --no-default-features --lib \
   lan::prediction::tests::windows -- --nocapture
 ```
 
@@ -168,10 +168,10 @@ fall) and says how many the replay catches. A build reads only its own window fo
 
 ## Writing a check
 
-- The rules are in `crates/horizon-anticheat` (no game state: unit-test them there); the hub runs them
-  where it handles the packet (`crates/horizon-client/src/lan/`) and calls `Hub::flag`, which carries out
+- The rules are in `crates/dusk-anticheat` (no game state: unit-test them there); the hub runs them
+  where it handles the packet (`crates/dusk-client/src/lan/`) and calls `Hub::flag`, which carries out
   setback, alert and kick (`lan/anticheat.rs`).
-- A check is one entry in the `checks!` table of `horizon-anticheat/src/lib.rs`: its name in
+- A check is one entry in the `checks!` table of `dusk-anticheat/src/lib.rs`: its name in
   `server.toml`, its default thresholds and its own settings.
 - Predict what vanilla allows (effects, ice, elytra, riptide, vehicles, knockback, levitation, slime,
   bubble columns, latency). A false positive is worse than a missed cheat: when unsure, don't flag.
@@ -182,13 +182,13 @@ fall) and says how many the replay catches. A build reads only its own window fo
 - Original code only (CONTRIBUTING.md): written from vanilla 26.3 and public descriptions of what cheats
   do. Never read, copy or paraphrase another anticheat's source (Grim, NoCheatPlus, Vulcan, Matrix,
   Spartan, Paper's anti-xray...), its decompiled jars or docs quoting its code.
-- Test it both ways in `tools/anticheat_e2e.py`: a horizon-bots cheat is caught, legit bots are never
+- Test it both ways in `tools/anticheat_e2e.py`: a dusk-bots cheat is caught, legit bots are never
   flagged, and nothing happens with the anticheat off.
 
 ```sh
-cargo build --profile fast -p horizon-game --bin horizon-client
-cargo build --profile fast -p horizon-bots
+cargo build --profile fast -p dusk-game --bin dusk-client
+cargo build --profile fast -p dusk-bots
 python3 tools/anticheat_e2e.py --bin-dir target/fast
-python3 tools/server_bench.py --servers horizon --bots 60 --behaviour walk --anticheat   # its cost
-python3 tools/server_bench.py --servers horizon --bots 60 --behaviour walk --ground --anticheat   # survival, on the ground
+python3 tools/server_bench.py --servers dusk --bots 60 --behaviour walk --anticheat   # its cost
+python3 tools/server_bench.py --servers dusk --bots 60 --behaviour walk --ground --anticheat   # survival, on the ground
 ```

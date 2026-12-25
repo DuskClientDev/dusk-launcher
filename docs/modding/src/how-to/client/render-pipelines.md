@@ -33,7 +33,7 @@ The game puts this before your file:
 The function reads and returns linear light: 1.0 is paper white, and more is brighter where the frame can hold it. The
 alpha you return is coverage. The game supplies the vertex stage, the bindings and the conversion
 to the frame, so a file that declares a binding or an entry point is refused. Names that start with
-`horizon_` belong to the game.
+`dusk_` belong to the game.
 
 ## 2. Register the pipeline
 
@@ -204,7 +204,7 @@ what changes. Every write of a frame lands before its first draw, in the order w
 | Offset and length of a write | multiples of 4 |
 
 A buffer's name starts with a letter and has only letters, digits and `_`; `frame` and names
-starting with `horizon_`, `pipeline_` or `Pipeline` are the game's. A registration past these
+starting with `dusk_`, `pipeline_` or `Pipeline` are the game's. A registration past these
 limits is logged with its mod and dropped. A write is refused whole: `PipelineDrawError::BufferRange`
 for no buffer at that place, a range past its end or an offset or length that isn't a multiple of
 4, and `PipelineDrawError::CapacityExceeded` past what the view may write into it.
@@ -301,7 +301,7 @@ what changes. Every write of a frame lands before its first draw, in the order w
 | Offset and length of a write | multiples of 4 |
 
 A buffer's name starts with a letter and has only letters, digits and `_`; `frame` and names
-starting with `horizon_`, `pipeline_` or `Pipeline` are the game's. A registration past these
+starting with `dusk_`, `pipeline_` or `Pipeline` are the game's. A registration past these
 limits is logged with its mod and dropped. A write is refused whole: `PipelineDrawError::BufferRange`
 for no buffer at that place, a range past its end or an offset or length that isn't a multiple of
 4, and `PipelineDrawError::CapacityExceeded` past what the view may write into it.
@@ -369,7 +369,7 @@ event.pipelines.push(
 `example:block/charge` is `assets/example/textures/block/charge.png` as the `minecraft:blocks`
 atlas holds it, `minecraft:item/diamond` an item sprite. An animated sprite animates. A pipeline
 always samples a rectangle of the atlas, never a texture of its own. A texture file of your mod's
-own, packed into the runtime atlas's slot pool (arismoko/horizon#4438) and drawn the same way, follows once that
+own, packed into the runtime atlas's slot pool (arismoko/dusk#4438) and drawn the same way, follows once that
 pool exists.
 
 The shader then has one more function:

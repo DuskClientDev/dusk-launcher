@@ -1,7 +1,7 @@
 # Parallel mob tick: reach and acceptance requirements
 
 Design: [#14457](https://github.com/DuskClientDev/dusk-launcher/issues/14457).
-Implementation: `crates/horizon-client/src/game/creatures/mob_islands.rs`.
+Implementation: `crates/dusk-client/src/game/creatures/mob_islands.rs`.
 The parallel mob loop (`mob_group.rs`, `mob_islands.rs`, `prep.rs`) is currently compiled only with the nondefault
 `upstream-parallel-mobs` feature (`game/mobs/creatures/mod.rs`), so `parallel_tick` does not run mob islands in the
 default build; the other parallel phases follow the setting.
@@ -46,7 +46,7 @@ turn added before the move:
 
 - `moveRelative(amount, input)` adds `input * amount` with the input normalized when longer than
   1, so it adds at most `|amount|`. Its `amount` is, by travel mode: on the ground
-  `getFrictionInfluencedSpeed`, which is `speed` (Horizon's `friction_speed`: `speed` for a
+  `getFrictionInfluencedSpeed`, which is `speed` (Dusk's `friction_speed`: `speed` for a
   friction of 0.6 or less, `speed * 0.216 / friction³ < speed` above); in the air the flying speed,
   `0.02` or a tenth of `speed` for a ridden mount; in water `0.02 + (speed - 0.02) * efficiency`,
   at most `max(0.02, speed)`; flying mobs the type's air speed or `speed` (allay, nautilus,
@@ -54,7 +54,7 @@ turn added before the move:
   `push = max(speed, air speed, 0.1)`. A turn makes at most two: travel's, and one of a jump (a
   rabbit's hop, a mob's push forward in water) or a swimmer's climb (`0.1 * speed`).
 - A jump sets the vertical velocity to the jump power: the jump strength times the block's jump
-  factor (at most 1), plus 0.1 per Jump Boost level. A sprinting jump adds 0.2 horizontally, a
+  factor (at most 1), plus 0.1 per Jump Boost level. A sprinting jump adds 0.2 dusktally, a
   ridden horse's jump 0.4 forward, a ridden camel's dash `22.2222 * movement speed` along its look
   and 0.6 up (`Camel.executeRidersJump`).
 - `speed` is at most `max(|speed now|, modifier * max(walk, fly))`: the move control's value from
@@ -93,7 +93,7 @@ the ordered draws allow as a turn that draws less.
 ## Owner teleports
 
 `TamableAnimal.tryToTeleportToOwner` (`FollowOwnerGoal`, `TamableAnimalPanicGoal`) puts a pet on
-a block within 3 of its owner's on each horizontal axis and 1 vertically, feet at the block's
+a block within 3 of its owner's on each dusktal axis and 1 vertically, feet at the block's
 bottom centre. The owner is a player, and players are read-only during the mob loop, so the plan
 knows where each stands: the host's player and the guests a mob can see. For each player the pet's
 owner can be (`tame::owned_by`), the destination box (the pet's body over those blocks), grown by
@@ -172,14 +172,14 @@ turns' new RNGs (`in_seed_order`) and the lookups by id.
 
 ## Why a tick ran serially
 
-A capture (`horizon-ctl profile`, `/profiler`) counts every tick of the loop under `mob_islands.ticks`, labelled
+A capture (`dusk-ctl profile`, `/profiler`) counts every tick of the loop under `mob_islands.ticks`, labelled
 `verdict`: `grouped`, or the rule that kept the tick serial: `one_lane`, `mods_hook_turns`, `few_mobs`
 (under 256 mobs in the loop), `repeating_seeds`, `mod_effect`, `few_ticking`, `over_budget`, `one_island` (one island holds more than
 three quarters of the ticking mobs) and `one_group`, or one of four that say a reach has no finite bound, which keeps every mob of the level
 serial: `unbounded_state` (a mob's position or velocity is not finite), `unbounded_locomotion`,
 `unbounded_meal` and `unbounded_lists`. The server log names the first such mob, once a minute. The gauges `mob_islands.ticking`, `.islands` and
 `.largest_island` hold what the last plan that got that far found. Read them with
-`horizon-perf query series` on the capture.
+`dusk-perf query series` on the capture.
 
 ## Native mods and the profiler
 
@@ -234,7 +234,7 @@ parallel safety for dynamically loaded mods; integration remains behind the gate
 Acceptance command (not validation of the default build, which keeps the loop serial):
 
 ```sh
-cargo test -p horizon-client --lib game::creatures::mob_islands:: -- --include-ignored --test-threads=1
+cargo test -p dusk-client --lib game::creatures::mob_islands:: -- --include-ignored --test-threads=1
 ```
 
 Set `DUSK_TEST_RESOURCES` to prepared resources and isolate game homes as `CLAUDE.md`

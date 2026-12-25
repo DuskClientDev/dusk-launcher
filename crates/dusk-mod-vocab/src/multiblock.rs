@@ -85,7 +85,7 @@ impl Legend {
     }
 }
 
-/// Horizontal orientation and mirroring of a [`Pattern`] about its origin `[0, 0, 0]`.
+/// Dusktal orientation and mirroring of a [`Pattern`] about its origin `[0, 0, 0]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, dusk_mod_api_macros::Wire)]
 #[non_exhaustive]
 pub struct PatternPlacement {

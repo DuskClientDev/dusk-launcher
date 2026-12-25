@@ -10,7 +10,7 @@ shared VMs where wall time drifts 20–40 %.
 ## Bench binary contract
 
 An example used with this helper must (house pattern:
-`crates/horizon-world/examples/palette_bench.rs`):
+`crates/dusk-world/examples/palette_bench.rs`):
 
 - accept `--json`, `--repeats N`, and ideally `--small` (a reduced fixture
   sized to run under valgrind);
@@ -29,9 +29,9 @@ An example used with this helper must (house pattern:
 ## Running base vs branch
 
 ```sh
-python3 tools/launcher_perf.py --example palette_bench --package horizon-world \
+python3 tools/launcher_perf.py --example palette_bench --package dusk-world \
     --pairs 4 -- --repeats 3
-python3 tools/launcher_perf.py --example my_bench --package horizon-launcher \
+python3 tools/launcher_perf.py --example my_bench --package dusk-launcher \
     --pairs 4 --callgrind -- --small --repeats 3
 ```
 
@@ -118,7 +118,7 @@ Ranking of launcher targets for future benches, honestly:
 1. **Download-pipeline workload** (ignored test bench in
    `launcher/src/downloads/tests.rs`) — closest real launcher hot path;
    port to an `--example` bench sized for callgrind.
-2. **`horizon-launcher benchmark`** (`launcher/src/perf.rs`) — whole-session
+2. **`dusk-launcher benchmark`** (`launcher/src/perf.rs`) — whole-session
    timing, needs a display; desktop smoke check only, not a testbox bench.
 3. **Sibling Phase-0/1 `--example` benches** — none exist in `launcher/`
    yet; they land to the contract above.
@@ -128,7 +128,7 @@ Gaps, as of this helper landing:
 
 - `launcher/` has no `examples/` yet: no deterministic launcher bench exists.
   Sibling Phase-0/1 work adds them to the contract above.
-- `launcher/src/perf.rs` (`horizon-launcher benchmark`) is a GUI/display
+- `launcher/src/perf.rs` (`dusk-launcher benchmark`) is a GUI/display
   benchmark: it needs a window and measures the whole session (start to first
   frame, release-list fetch, UI/scroll frame times, RSS and idle CPU). Useful
   as a smoke check on a desktop; not usable on a headless testbox and noisy
@@ -139,5 +139,5 @@ Gaps, as of this helper landing:
   (2000 artifacts × 1 KiB through a local test server): a candidate to port
   to an `--example` bench, but as a `#[test]` it needs a ~40 min release test
   build and is not callgrind-sized.
-- `horizon-launcher --help`/`--version` startup timing is **not**
+- `dusk-launcher --help`/`--version` startup timing is **not**
   representative of any launcher hot path and is not used for ranking.

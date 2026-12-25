@@ -1,10 +1,10 @@
-# Horizon's server against vanilla, Paper, Fabric + Lithium and Pumpkin
+# Dusk's server against vanilla, Paper, Fabric + Lithium and Pumpkin
 
 Five servers under the same bots, world seed and settings, measured on 2026-12-07:
 
 | Server | Version | Language |
 |---|---|---|
-| **Horizon** | main `03ce1483e9`, release build | Rust |
+| **Dusk** | main `03ce1483e9`, release build | Rust |
 | **Vanilla** | 26.3, the official server jar | Java 25 |
 | **Paper** | 26.3 build 273, Paper's own defaults | Java 25 |
 | **Fabric + Lithium** | vanilla 26.3 on Fabric loader 0.20.1 with Lithium `mc26.3-0.26.5-fabric` | Java 25 |
@@ -14,22 +14,22 @@ Every run: [benchmarks/server-five-way-2026-12-07.json](../../benchmarks/server-
 
 ## Summary
 
-- **Tick time.** Up to 50 bots Pumpkin ticks fastest. Horizon is within 11–18 % of it and takes 34–44 % less
-  time than vanilla. Paper is level with Horizon (slightly faster at 10 and 25 bots, slower at 50).
-  At 100 bots only Horizon and Pumpkin keep 20 TPS (46.7 and 44.2 ms). Paper, Fabric + Lithium and vanilla
+- **Tick time.** Up to 50 bots Pumpkin ticks fastest. Dusk is within 11–18 % of it and takes 34–44 % less
+  time than vanilla. Paper is level with Dusk (slightly faster at 10 and 25 bots, slower at 50).
+  At 100 bots only Dusk and Pumpkin keep 20 TPS (46.7 and 44.2 ms). Paper, Fabric + Lithium and vanilla
   drop to 13–15 TPS, and vanilla and Fabric fall behind on terrain as well.
-- **Slow ticks.** From 50 bots up, Horizon's 99th-percentile tick is the shortest of the five (36.7 ms at 50,
-  61.2 ms at 100). At 50 bots the Java servers' worst 5-second P99 is 1.4–3 times Horizon's.
-- **CPU.** Horizon uses the least CPU of the five at every load: 1.8 cores at 100 bots, against 2.4 for Pumpkin
+- **Slow ticks.** From 50 bots up, Dusk's 99th-percentile tick is the shortest of the five (36.7 ms at 50,
+  61.2 ms at 100). At 50 bots the Java servers' worst 5-second P99 is 1.4–3 times Dusk's.
+- **CPU.** Dusk uses the least CPU of the five at every load: 1.8 cores at 100 bots, against 2.4 for Pumpkin
   and 3.4–3.8 for the Java servers.
-- **Memory.** Pumpkin uses the least up to 50 bots and Horizon the least at 100 (1.25 GB). Both use roughly a
-  quarter of what the Java servers do (3.7–4.8 GB with a 4 GB heap). Idle, Pumpkin needs 80 MB and Horizon 353 MB.
-- **Start.** Pumpkin 0.1 s, Horizon 1.6 s, vanilla 6.1 s, Fabric + Lithium 7.3 s, Paper 7.7 s.
-- **Chunk throughput.** With 25 bots flying outwards as fast as terrain arrives, Horizon generated 329 new
+- **Memory.** Pumpkin uses the least up to 50 bots and Dusk the least at 100 (1.25 GB). Both use roughly a
+  quarter of what the Java servers do (3.7–4.8 GB with a 4 GB heap). Idle, Pumpkin needs 80 MB and Dusk 353 MB.
+- **Start.** Pumpkin 0.1 s, Dusk 1.6 s, vanilla 6.1 s, Fabric + Lithium 7.3 s, Paper 7.7 s.
+- **Chunk throughput.** With 25 bots flying outwards as fast as terrain arrives, Dusk generated 329 new
   chunks a second. That is 1.9 times Pumpkin, 4.2 times vanilla, 5 times Fabric + Lithium and 14 times Paper.
   It is the only server that let its tick go over budget for it (17.7 TPS); the others held 20 TPS and made
   the bots wait.
-- **Joining.** Every bot is in within 170 ms on Horizon. Pumpkin's median join is the fastest (24 ms). The
+- **Joining.** Every bot is in within 170 ms on Dusk. Pumpkin's median join is the fastest (24 ms). The
   Java servers' slowest join is 1.8–3 s.
 
 ## Setup
@@ -38,10 +38,10 @@ Every run: [benchmarks/server-five-way-2026-12-07.json](../../benchmarks/server-
   to 4 cores (8 threads: CPUs 0–3 and 6–9). The bots ran on the same machine, on the other 2 cores (CPUs 4,
   5, 10, 11), so they didn't take the servers' CPU. The desktop was otherwise idle but not shut down.
 - **World:** a fresh world per run with seed 12345, view and simulation distance 10, creative, offline mode,
-  difficulty easy, the same `server.properties` for all five. Horizon ran with its anticheat off; the Java
+  difficulty easy, the same `server.properties` for all five. Dusk ran with its anticheat off; the Java
   servers had a fixed 4 GB heap (`-Xms4g -Xmx4g`). Pumpkin got the same settings in its own `pumpkin.toml`,
   with its Bedrock and LAN listeners, query, plugins and telemetry off.
-- **Bots:** `horizon-bots`, one joining every 0.5 s, then 60 s of warm-up and a 120 s measured window.
+- **Bots:** `dusk-bots`, one joining every 0.5 s, then 60 s of warm-up and a 120 s measured window.
 - **Two passes:**
   - **A, equal work:** `mixed` bots (60 % walk, 20 % explore, 20 % idle) at 0, 10, 25, 50 and 100 bots. The
     explore bots fly at 4 blocks a second, about walking speed, so every server has the same terrain to
@@ -70,7 +70,7 @@ What is measured:
 
 | Server | Start s (mean, range) | RSS MB | CPU % | MSPT avg |
 |---|---:|---:|---:|---:|
-| Horizon | 1.56 (1.3–3.5) | 353 | 0.0 | 0.10 |
+| Dusk | 1.56 (1.3–3.5) | 353 | 0.0 | 0.10 |
 | Pumpkin | 0.13 (0.1–0.3) | 80 | 0.8 | 0.07 |
 | Paper | 7.73 (6.9–12.8) | 2,529 | 1.2 | 0.03 |
 | Fabric + Lithium | 7.25 (6.7–10.2) | 2,020 | 0.0 | 0.00 |
@@ -82,7 +82,7 @@ The start time is the mean over all 12 starts of each server, from both passes.
 
 | Server | MSPT avg | P50 | P95 | P99 | worst P99 | TPS | CPU % | RSS MB | RSS max MB | chunks/s sent | new chunks/s | join P50 ms | join max ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Horizon | 9.9 | 9.4 | 13.1 | 17.6 | 20.8 | 20.0 | **40** | 800 | 854 | 70 | 9.8 | 77 | **116** |
+| Dusk | 9.9 | 9.4 | 13.1 | 17.6 | 20.8 | 20.0 | **40** | 800 | 854 | 70 | 9.8 | 77 | **116** |
 | Pumpkin | **8.6** | **8.3** | 12.0 | **14.7** | **19.2** | 20.0 | 50 | **577** | **653** | 76 | 14.9 | **24** | 224 |
 | Paper | 8.8 | 8.5 | **11.7** | 18.7 | 39.3 | 20.0 | 48 | 4,181 | 4,183 | 69 | 10.0 | 87 | 1,850 |
 | Fabric + Lithium | 11.6 | 11.2 | 14.7 | 25.5 | 41.0 | 20.0 | 86 | 3,783 | 3,824 | 69 | 10.1 | 158 | 1,876 |
@@ -92,7 +92,7 @@ The start time is the mean over all 12 starts of each server, from both passes.
 
 | Server | MSPT avg | P50 | P95 | P99 | worst P99 | TPS | CPU % | RSS MB | RSS max MB | chunks/s sent | new chunks/s | join P50 ms | join max ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Horizon | 17.4 | 16.7 | 23.0 | 26.5 | 34.3 | 20.0 | **79** | 941 | 1,033 | 181 | 31.9 | 78 | **102** |
+| Dusk | 17.4 | 16.7 | 23.0 | 26.5 | 34.3 | 20.0 | **79** | 941 | 1,033 | 181 | 31.9 | 78 | **102** |
 | Pumpkin | **14.8** | **14.3** | 21.1 | **24.9** | **30.0** | 20.0 | 88 | **761** | **910** | 189 | 37.9 | **24** | 214 |
 | Paper | 16.8 | 16.3 | **20.9** | 29.5 | 48.5 | 20.0 | 103 | 4,276 | 4,445 | 179 | 31.5 | 102 | 1,866 |
 | Fabric + Lithium | 22.3 | 21.2 | 30.9 | 48.1 | 96.5 | 20.0 | 193 | 4,288 | 4,715 | 180 | 31.8 | 150 | 1,982 |
@@ -102,7 +102,7 @@ The start time is the mean over all 12 starts of each server, from both passes.
 
 | Server | MSPT avg | P50 | P95 | P99 | worst P99 | TPS | CPU % | RSS MB | RSS max MB | chunks/s sent | new chunks/s | join P50 ms | join max ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Horizon | 26.7 | 25.9 | 32.9 | **36.7** | **47.7** | 20.0 | **119** | 1,074 | **1,196** | 358 | 60.7 | 93 | **140** |
+| Dusk | 26.7 | 25.9 | 32.9 | **36.7** | **47.7** | 20.0 | **119** | 1,074 | **1,196** | 358 | 60.7 | 93 | **140** |
 | Pumpkin | **24.0** | **23.0** | **32.8** | 38.0 | 48.5 | 20.0 | 141 | **1,028** | 1,236 | 379 | 73.6 | **24** | 234 |
 | Paper | 28.0 | 27.4 | 33.1 | 50.1 | 68.3 | 20.0 | 180 | 4,495 | 4,801 | 356 | 60.7 | 89 | 1,873 |
 | Fabric + Lithium | 40.3 | 39.3 | 48.9 | 69.0 | 140.9 | 20.0 | 337 | 4,513 | 5,026 | 357 | 60.4 | 125 | 1,955 |
@@ -112,7 +112,7 @@ The start time is the mean over all 12 starts of each server, from both passes.
 
 | Server | MSPT avg | P50 | P95 | P99 | worst P99 | TPS | CPU % | RSS MB | RSS max MB | chunks/s sent | new chunks/s | join P50 ms | join max ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Horizon | 46.7 | 46.0 | **54.7** | **61.2** | **86.0** | **20.0** | **182** | **1,252** | **1,416** | 720 | 119.7 | 82 | **168** |
+| Dusk | 46.7 | 46.0 | **54.7** | **61.2** | **86.0** | **20.0** | **182** | **1,252** | **1,416** | 720 | 119.7 | 82 | **168** |
 | Pumpkin | **44.2** | **42.6** | 57.8 | 66.6 | 97.5 | **20.0** | 242 | 1,397 | 1,773 | 761 | 149.0 | **24** | 228 |
 | Paper | 73.9 | 71.1 | 100.7 | 131.5 | 182.2 | 14.6 | 351 | 4,757 | 5,042 | 703 | 119.4 | 148 | 3,008 |
 | Fabric + Lithium | 70.4 | 70.1 | 79.1 | 96.8 | 142.4 | 14.2 | 380 | 4,284 | 4,555 | 639 | 58.6 | 148 | 2,470 |
@@ -128,13 +128,13 @@ MSPT avg, round 1 / round 2:
 
 | Server | 10 | 25 | 50 | 100 |
 |---|---:|---:|---:|---:|
-| Horizon | 10.0 / 9.8 | 16.4 / 18.3 | 25.6 / 27.7 | 44.3 / 49.2 |
+| Dusk | 10.0 / 9.8 | 16.4 / 18.3 | 25.6 / 27.7 | 44.3 / 49.2 |
 | Pumpkin | 7.6 / 9.5 | 13.2 / 16.4 | 22.4 / 25.6 | 43.4 / 45.0 |
 | Paper | 8.7 / 8.9 | 16.0 / 17.5 | 27.3 / 28.6 | 54.2 / 93.5 |
 | Fabric + Lithium | 11.0 / 12.3 | 21.6 / 22.9 | 39.7 / 40.9 | 69.4 / 71.5 |
 | Vanilla | 14.9 / 15.1 | 28.1 / 28.9 | 46.6 / 48.8 | 73.0 / 76.2 |
 
-Round 2 was slower in all but one cell (it ran later in the day, in two parts). The gaps between Horizon,
+Round 2 was slower in all but one cell (it ran later in the day, in two parts). The gaps between Dusk,
 Pumpkin and Paper up to 50 bots are about as large as the gap between rounds, so read them as close. Paper
 at 100 bots varied most: 54 ms in round 1, 94 ms in round 2.
 
@@ -144,7 +144,7 @@ at 100 bots varied most: 54 ms in round 1, 94 ms in round 2.
 
 | Server | new chunks/s | per round | MSPT avg | P99 | worst P99 | TPS | CPU % | RSS MB | bots waited (ticks/s) |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| Horizon | **329** | 326 / 331 | 56.4 | 76.9 | 111.6 | 17.7 | 423 | **1,432** | 82 |
+| Dusk | **329** | 326 / 331 | 56.4 | 76.9 | 111.6 | 17.7 | 423 | **1,432** | 82 |
 | Pumpkin | 172 | 99 / 245 | **16.2** | **35.1** | **76.5** | 20.0 | 400 | 1,573 | **63** |
 | Paper | 24 | 24 / 24 | 20.3 | 77.5 | 579.7 | 20.0 | **289** | 5,076 | 129 |
 | Fabric + Lithium | 66 | 67 / 65 | 19.4 | 138.8 | 1,067.2 | 20.0 | 314 | 5,032 | 146 |
@@ -153,7 +153,7 @@ at 100 bots varied most: 54 ms in round 1, 94 ms in round 2.
 **Bots waited** is the ticks a second that a bot stood still because the chunk under it hadn't arrived (out
 of 500: 25 bots × 20 ticks).
 
-- **Horizon** generated the most terrain by far, and spent tick time on it: its tick went over the 50 ms
+- **Dusk** generated the most terrain by far, and spent tick time on it: its tick went over the 50 ms
   budget (17.7 TPS).
 - **Pumpkin** came second and kept a short tick, but varied between rounds (99 and 245 new chunks a second).
 - **The Java servers** kept 20 TPS by generating less. Vanilla and Fabric + Lithium managed 65–83 chunks a
@@ -166,7 +166,7 @@ of 500: 25 bots × 20 ticks).
 - **Pumpkin does slightly more chunk work in pass A.** At the same view distance and bot speed its bots got
   20–50 % more new chunks a second than on the other four, which match each other within 5 % up to 50 bots. Its tick
   times include that extra work.
-- **The servers don't simulate the same game.** Horizon, vanilla and Fabric + Lithium run vanilla's rules.
+- **The servers don't simulate the same game.** Dusk, vanilla and Fabric + Lithium run vanilla's rules.
   Paper changes some vanilla behaviour for speed (its defaults are used here). Pumpkin doesn't check
   movement: it pulled back none of the bots' moves, where the other four pulled back 15–65 a second. How
   much of vanilla's mob simulation Pumpkin runs isn't measured here.
@@ -176,9 +176,9 @@ of 500: 25 bots × 20 ticks).
 - **One machine, two rounds.** These numbers are for this 4-core slice of a desktop CPU; with more cores,
   or another CPU, the order can change.
 - **Not measured:** online mode and encryption (the bots are offline players), redstone and farms, players
-  spread far apart (`--spread`), and Horizon's optional features (anticheat, DAB).
+  spread far apart (`--spread`), and Dusk's optional features (anticheat, DAB).
 
-## Where Horizon loses
+## Where Dusk loses
 
 1. **Tick time against Pumpkin at every bot count:** 6–18 % slower (9.9 against 8.6 ms at 10 bots, 46.7
    against 44.2 at 100), though Pumpkin generated more terrain. Against Paper at 10 and 25 bots: 12 % and
@@ -186,8 +186,8 @@ of 500: 25 bots × 20 ticks).
 2. **Idle memory:** 353 MB against Pumpkin's 80 MB, before anyone joins. Up to 50 bots Pumpkin stays lower
    (577 against 800 MB at 10).
 3. **Start:** 1.6 s against Pumpkin's 0.1 s, though 4–5 times faster than the Java servers.
-4. **Median join:** 77–93 ms against Pumpkin's 24 ms. Horizon's slowest join is the shortest of the five.
-5. **Tick under fast exploration:** in pass B Horizon is the only server that went over 50 ms a tick (17.7
+4. **Median join:** 77–93 ms against Pumpkin's 24 ms. Dusk's slowest join is the shortest of the five.
+5. **Tick under fast exploration:** in pass B Dusk is the only server that went over 50 ms a tick (17.7
    TPS). It generated 1.9 times Pumpkin's terrain, but the others protect their tick by making players wait
    for chunks instead.
 
@@ -197,16 +197,16 @@ On Linux with the vanilla data prepared (`python3 tools/lab.py prepare`, [parity
 and Java 25:
 
 ```sh
-# Horizon: the server, the engine beside it, and the bots
-cargo build --release -p horizon-game --bin horizon-client
-cargo build --release -p horizon-server -p horizon-bots
-# Pumpkin: your own build, run as a black box (GPL-3.0: don't read or copy its source into Horizon)
+# Dusk: the server, the engine beside it, and the bots
+cargo build --release -p dusk-game --bin dusk-client
+cargo build --release -p dusk-server -p dusk-bots
+# Pumpkin: your own build, run as a black box (GPL-3.0: don't read or copy its source into Dusk)
 git clone https://github.com/Pumpkin-MC/Pumpkin && (cd Pumpkin && git checkout 3a28fa8db && cargo build --release)
 
 # Servers on CPUs 0-3 and 6-9, bots on 4, 5, 10 and 11 (adjust to your CPU's core layout: lscpu -e)
-COMMON="--servers horizon,vanilla,paper,fabric,pumpkin --pumpkin Pumpkin/target/release/pumpkin
+COMMON="--servers dusk,vanilla,paper,fabric,pumpkin --pumpkin Pumpkin/target/release/pumpkin
   --join-every 0.5 --warmup 60 --seconds 120 --repeat 2
-  --bots-via 'taskset -c 4,5,10,11' --bots-bin $PWD/target/release/horizon-bots"
+  --bots-via 'taskset -c 4,5,10,11' --bots-bin $PWD/target/release/dusk-bots"
 # Pass A: equal work
 eval taskset -c 0-3,6-9 python3 tools/server_bench.py $COMMON --bots 0,10,25,50,100 --behaviour mixed \
   --explore-speed 4 --out mixed.json
@@ -227,7 +227,7 @@ simulation distance and world for both sides. A fresh copy of a prepared world (
 steady tick cost from terrain generation.
 
 ```sh
-python3 tools/server_bench.py --servers horizon --regions alternate --repeat 2 \
+python3 tools/server_bench.py --servers dusk --regions alternate --repeat 2 \
     --bots 10,50,100 --behaviour stand --grid 1024 --wait-ready --seed 42 \
     --warmup 30 --seconds 120 --region-profile --out separated.json
 ```
@@ -264,7 +264,7 @@ guarantee equal simulation work. Check tick counts, deadlines and world load bef
   CPU excludes time waiting on the executing thread. Elapsed time includes preemption and waits.
   A gap does not identify a specific lock. The CPU field is absent without a thread clock.
   `server_ms_per_tick` is elapsed time on the server thread. Its streaming substeps overlap `stream`.
-- `--region-profile` sets `DUSK_REGION_PROFILE=1` for Horizon. It separates inbox work, stray entity
+- `--region-profile` sets `DUSK_REGION_PROFILE=1` for Dusk. It separates inbox work, stray entity
   handoff, saving, topology and reporting from setup and finish. `worker_detail` counts loaded chunks visited
   during topology fingerprinting and attempts to rebuild the partition. Start lag includes prior overruns
   and time parked for the server. A tick misses its deadline when start lag plus execution exceeds the

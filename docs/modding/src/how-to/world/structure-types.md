@@ -74,7 +74,7 @@ Use `PieceContext` to work within the chunk:
 | `entity` | Queue saved entity NBT, including its `id`, `Pos` and other fields. |
 | `block_entity` | Place block entity NBT at a position. |
 
-Entities remain in the generating chunk until it joins the world. Keep the `"horizon:finalize"`
+Entities remain in the generating chunk until it joins the world. Keep the `"dusk:finalize"`
 byte carried by structure-template entities to request `Mob.finalizeSpawn` with the `STRUCTURE`
 reason when the game loads the entity.
 
@@ -116,7 +116,7 @@ opts in by mapping each **structure set** id to a selector id in its `generator`
     "type": "minecraft:noise",
     "settings": "minecraft:overworld",
     "biome_source": {"type": "minecraft:fixed", "biome": "minecraft:plains"},
-    "horizon:structure_candidates": {"minecraft:villages": "mymod:painted"}
+    "dusk:structure_candidates": {"minecraft:villages": "mymod:painted"}
   }
 }
 ```

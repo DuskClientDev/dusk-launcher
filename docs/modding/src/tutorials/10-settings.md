@@ -4,7 +4,7 @@ A mod keeps its options in one of two ways, and the two suit different players:
 
 | | Config files | Settings |
 | --- | --- | --- |
-| Lives in | The game's `config/` folder (on a server, `serverconfig/` per world) | `horizon-mods/.horizon-mod-data/<mod id>/`, one file per key |
+| Lives in | The game's `config/` folder (on a server, `serverconfig/` per world) | `dusk-mods/.dusk-mod-data/<mod id>/`, one file per key |
 | Edited by | The player, in a text editor | The player, on the mod's page in **Options > Mods** |
 | You declare it with | `Hooks::register_configs` | `Registrar::register_setting` |
 | You read it in | `config_loading` and `config_reloading` | `Host::setting` and the typed `setting_*` reads |
@@ -48,8 +48,8 @@ available, world handles and transactions are not.
 
 Keep map tiles, waypoints, seeds and exports out of settings and config files:
 
-- `Host::data_files()` is rooted at `<game directory>/horizon-mod-data/<mod id>/`, on both sides.
-- `ServerHost::world_data_files()` is rooted at `<world>/horizon-mod-data/<mod id>/`; its contents are copied,
+- `Host::data_files()` is rooted at `<game directory>/dusk-mod-data/<mod id>/`, on both sides.
+- `ServerHost::world_data_files()` is rooted at `<world>/dusk-mod-data/<mod id>/`; its contents are copied,
   deleted and backed up with the save.
 
 Both use the same checked, quota-bound `ConfigFiles` service. The full rules are in

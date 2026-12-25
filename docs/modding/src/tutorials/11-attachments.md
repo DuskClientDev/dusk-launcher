@@ -29,7 +29,7 @@ static COUNTER: AttachmentType<i32> = AttachmentType {
     sync: false,
 };
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Mod {
     fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
         let _ = count(host);
@@ -58,8 +58,8 @@ Read it field by field:
 `set` stores a new one. `has` and `get_existing` read without inserting. Holders are `Holder::Level`,
 `Holder::Chunk([x, z])`, `Holder::BlockEntity([x, y, z])`, `Holder::Entity(id)` and `Holder::Player(uuid)`.
 
-Saved values live under `horizon:attachments` in the holder's NBT; level attachments use the dimension's
-`data/horizon/attachments.dat` file, not `level.dat`.
+Saved values live under `dusk:attachments` in the holder's NBT; level attachments use the dimension's
+`data/dusk/attachments.dat` file, not `level.dat`.
 
 ## Find holders with a query
 

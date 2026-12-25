@@ -18,10 +18,10 @@ pub enum Method {
     Ctm,
     /// 5 tiles, cut into quarters, and `ctm.N` replacements.
     CtmCompact,
-    Horizontal,
+    Dusktal,
     Vertical,
-    HorizontalVertical,
-    VerticalHorizontal,
+    DusktalVertical,
+    VerticalDusktal,
     Top,
     Random,
     Repeat,
@@ -33,10 +33,10 @@ pub enum Method {
     OverlayRepeat,
     OverlayFixed,
     /// Continuity's overlay forms of the 4-tile methods.
-    OverlayHorizontal,
+    OverlayDusktal,
     OverlayVertical,
-    OverlayHorizontalVertical,
-    OverlayVerticalHorizontal,
+    OverlayDusktalVertical,
+    OverlayVerticalDusktal,
 }
 
 impl Method {
@@ -46,10 +46,10 @@ impl Method {
             // MCPatcher's names for the same methods.
             "ctm" | "glass" => Ctm,
             "ctm_compact" => CtmCompact,
-            "horizontal" | "bookshelf" => Horizontal,
+            "horizontal" | "bookshelf" => Dusktal,
             "vertical" => Vertical,
-            "horizontal+vertical" | "h+v" => HorizontalVertical,
-            "vertical+horizontal" | "v+h" => VerticalHorizontal,
+            "horizontal+vertical" | "h+v" => DusktalVertical,
+            "vertical+horizontal" | "v+h" => VerticalDusktal,
             "top" | "sandstone" => Top,
             "random" => Random,
             "repeat" | "pattern" => Repeat,
@@ -59,10 +59,10 @@ impl Method {
             "overlay_random" => OverlayRandom,
             "overlay_repeat" => OverlayRepeat,
             "overlay_fixed" => OverlayFixed,
-            "overlay_horizontal" => OverlayHorizontal,
+            "overlay_horizontal" => OverlayDusktal,
             "overlay_vertical" => OverlayVertical,
-            "overlay_horizontal+vertical" | "overlay_h+v" => OverlayHorizontalVertical,
-            "overlay_vertical+horizontal" | "overlay_v+h" => OverlayVerticalHorizontal,
+            "overlay_horizontal+vertical" | "overlay_h+v" => OverlayDusktalVertical,
+            "overlay_vertical+horizontal" | "overlay_v+h" => OverlayVerticalDusktal,
             _ => return None,
         })
     }
@@ -80,11 +80,11 @@ impl Method {
         match self {
             Ctm | OverlayCtm => n(47),
             CtmCompact => (5, None),
-            Horizontal | Vertical | OverlayHorizontal | OverlayVertical => n(4),
-            HorizontalVertical
-            | VerticalHorizontal
-            | OverlayHorizontalVertical
-            | OverlayVerticalHorizontal => n(7),
+            Dusktal | Vertical | OverlayDusktal | OverlayVertical => n(4),
+            DusktalVertical
+            | VerticalDusktal
+            | OverlayDusktalVertical
+            | OverlayVerticalDusktal => n(7),
             Top | Fixed | OverlayFixed => n(1),
             Random | OverlayRandom => (1, None),
             // `checked_mul`'s `None` (a pattern no pack can fill) asks for 0 tiles: refused.
@@ -333,10 +333,10 @@ impl Rule {
             Some("texture") => Orient::Texture,
             // OptiFine's own behaviour.
             _ => match method {
-                Method::Horizontal
+                Method::Dusktal
                 | Method::Vertical
-                | Method::HorizontalVertical
-                | Method::VerticalHorizontal => Orient::StateAxis,
+                | Method::DusktalVertical
+                | Method::VerticalDusktal => Orient::StateAxis,
                 _ => Orient::None,
             },
         };

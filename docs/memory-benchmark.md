@@ -1,6 +1,6 @@
 # Memory benchmarks: inventory, ranking, and the ABBA helper
 
-How Horizon's memory is measured today, where the gaps are, and how to get a
+How Dusk's memory is measured today, where the gaps are, and how to get a
 base-vs-branch memory comparison that survives machine noise. For frame-time
 methodology see [benchmark.md](benchmark.md); for in-game heap accounting
 see [memory.md](memory.md). This page is the *bench* side: deterministic,
@@ -17,7 +17,7 @@ headless, `--example` binaries run on a Blacksmith testbox.
 
 ```sh
 # canonical evidence run (>= 4 pairs; identical bench output hash required)
-python3 tools/memory_swarm_bench.py --crate horizon-world \
+python3 tools/memory_swarm_bench.py --crate dusk-world \
     --example palette_bench --bench-args '--json --repeats 2' \
     --pairs 4 --out ~/work/memory-swarm/palette1
 
@@ -34,7 +34,7 @@ python3 tools/memory_swarm_bench.py --copy-back-only --out ~/work/memory-swarm/p
 python3 tools/memory_compare.py ~/work/memory-swarm/palette1/results
 
 # instruction counts (small bench-args! valgrind is 20-50x slower)
-python3 tools/memory_swarm_bench.py --crate horizon-world --example palette_bench \
+python3 tools/memory_swarm_bench.py --crate dusk-world --example palette_bench \
     --bench-args '--json --repeats 1' --callgrind [--massif] \
     --out ~/work/memory-swarm/palette-cg
 ```
@@ -76,18 +76,18 @@ requested bytes, `RSS` = resident set (peak sampled or `ru_maxrss`),
 
 | Bench | Crate / path | Time | Allocs | RSS | Hash | Notes |
 |---|---|---|---|---|---|---|
-| `attribute_memory` | `horizon-world` example | – | held-live set | **yes (external `/proc` VmRSS/VmHWM)** | `health_sum` in JSON | Holds 20k entity attribute maps live, blocks on stdin; driven by `tools/measure_attribute_memory.py` (5 fresh processes, median RSS/peak, source+catalog sha256 pinned). Best existing retained-bytes probe for entities. |
-| `resource_memory` | `horizon-client` example | per-step | **yes, live + step-peak requested heap (counting allocator over System)** | **yes, per step (`ps`/`footprint`)** | – | Each resource loader in game start order; needs prepared resources root. The richest single memory bench. |
-| `model_library_bench` | `horizon-client` example + `tools/model_library_bench.py` | **yes** | **yes, `retained_bytes`/`block_retained_bytes` (only `DUSK_BENCH_COUNT_ALLOCATIONS=1`)** | yes (`wait4` `ru_maxrss` in the .py, 10 alternating samples after 2 warmups) | `--parity` mode | Full block/assets + item startup. The .py already does interleaving — the pattern `memory_swarm_bench.py` generalises. |
-| `alloc_count_bench` | `horizon-threads` example | **yes (ns/pair)** | counts the *cost* of counting, not payload bytes | – | – | 10M 64B alloc+free, 1/8 threads, mimalloc vs `CountingAllocator` vs heap sampler. Measures instrumentation overhead. |
-| `palette_bench` | `horizon-world` example | **yes (ns/op, median/MAD, `--json --repeats N`)** | – (no allocator accounting) | external only (via swarm helper `ru_maxrss`) | asserts expected NBT internally | Tiny, synthetic, no resources needed — the default smoke-test target for the swarm helper. |
-| `chunkgen_bench` | `horizon-world` example | **yes** (`--json`, per phase) | – | external only | snapshot/verify modes | Needs client resources. Generation throughput, not memory. |
-| `chunk_load_bench` | `horizon-client-lib` example | **yes** (gen + mesh, per column/section) | – (vertex bytes computed, not allocated) | external only | mesh checksum printed | Needs resources; checksum makes A/B identity checkable. |
-| `chunk_encoding_bench` | `horizon-client-lib` example | **yes** (cpu/wall µs per phase) | **output `bytes` per phase** (encoded size) | external only | `hash` per phase JSON | Needs resources. Encoded-size regressions are memory-on-wire. |
-| `compression_bench` | `horizon-protocol` example | **yes** (`--json --repeats`) | output `bytes` | external only | `--digest` hashes emitted streams | Capture replay; no network. |
-| `nbt_write_bench` | `horizon-protocol` example | **yes** | **yes, `allocs_per_op` + `bytes_per_op`** (counting allocator, separate pass) | external only | – | One JSON sample per process; packet-body writes only. |
-| `deco_order_bench` | `horizon-world` example | few calls per run, by design | – | – | – | Explicitly shaped for callgrind (Ir per call). |
-| `tools/bench.py` | server load (bots) | TPS/MSPT | – | **mean/max MB, 1 Hz `ps` tree** | – | Whole-server; horizon/vanilla/pumpkin. |
+| `attribute_memory` | `dusk-world` example | – | held-live set | **yes (external `/proc` VmRSS/VmHWM)** | `health_sum` in JSON | Holds 20k entity attribute maps live, blocks on stdin; driven by `tools/measure_attribute_memory.py` (5 fresh processes, median RSS/peak, source+catalog sha256 pinned). Best existing retained-bytes probe for entities. |
+| `resource_memory` | `dusk-client` example | per-step | **yes, live + step-peak requested heap (counting allocator over System)** | **yes, per step (`ps`/`footprint`)** | – | Each resource loader in game start order; needs prepared resources root. The richest single memory bench. |
+| `model_library_bench` | `dusk-client` example + `tools/model_library_bench.py` | **yes** | **yes, `retained_bytes`/`block_retained_bytes` (only `DUSK_BENCH_COUNT_ALLOCATIONS=1`)** | yes (`wait4` `ru_maxrss` in the .py, 10 alternating samples after 2 warmups) | `--parity` mode | Full block/assets + item startup. The .py already does interleaving — the pattern `memory_swarm_bench.py` generalises. |
+| `alloc_count_bench` | `dusk-threads` example | **yes (ns/pair)** | counts the *cost* of counting, not payload bytes | – | – | 10M 64B alloc+free, 1/8 threads, mimalloc vs `CountingAllocator` vs heap sampler. Measures instrumentation overhead. |
+| `palette_bench` | `dusk-world` example | **yes (ns/op, median/MAD, `--json --repeats N`)** | – (no allocator accounting) | external only (via swarm helper `ru_maxrss`) | asserts expected NBT internally | Tiny, synthetic, no resources needed — the default smoke-test target for the swarm helper. |
+| `chunkgen_bench` | `dusk-world` example | **yes** (`--json`, per phase) | – | external only | snapshot/verify modes | Needs client resources. Generation throughput, not memory. |
+| `chunk_load_bench` | `dusk-client-lib` example | **yes** (gen + mesh, per column/section) | – (vertex bytes computed, not allocated) | external only | mesh checksum printed | Needs resources; checksum makes A/B identity checkable. |
+| `chunk_encoding_bench` | `dusk-client-lib` example | **yes** (cpu/wall µs per phase) | **output `bytes` per phase** (encoded size) | external only | `hash` per phase JSON | Needs resources. Encoded-size regressions are memory-on-wire. |
+| `compression_bench` | `dusk-protocol` example | **yes** (`--json --repeats`) | output `bytes` | external only | `--digest` hashes emitted streams | Capture replay; no network. |
+| `nbt_write_bench` | `dusk-protocol` example | **yes** | **yes, `allocs_per_op` + `bytes_per_op`** (counting allocator, separate pass) | external only | – | One JSON sample per process; packet-body writes only. |
+| `deco_order_bench` | `dusk-world` example | few calls per run, by design | – | – | – | Explicitly shaped for callgrind (Ir per call). |
+| `tools/bench.py` | server load (bots) | TPS/MSPT | – | **mean/max MB, 1 Hz `ps` tree** | – | Whole-server; dusk/vanilla/pumpkin. |
 | `tools/server_bench.py` | server vs vanilla 26.3 | MSPT p50/p95/p99 | engine `memory` report + anon/peak RSS | **yes, peak + steady + post-linger give-back** | chunks/s fairness check | The server-level memory story; `--linger` measures what is *returned*. |
 | `tools/perf_bench.py` (+ `docs/benchmark.md`) | client vs vanilla | frame times, start/world-open | GPU allocator total | **peak + steady (4 Hz external sample)** | same world/path/settings | The published player-facing numbers; GPU/shared-machine caveats in benchmark.md. |
 | `tools/far_bench.py`, `antidupe_survival_bench.py`, `entity_occlusion_bench.py`, `bench_sprite_mips.py`, `graphics_bench.py`, `pacing_bench.py` | misc drivers | yes | – | RSS retained in reports (antidupe) | – | Interleaved where noted (`far_bench`); none is a deterministic `--example` A/B. |
@@ -157,7 +157,7 @@ swarm runs.
 
 ## Validation run
 
-2026-12-15, testbox `tbx_01m9vw2nqqe0vdpwwk4qjvh3ak`, `horizon-world` /
+2026-12-15, testbox `tbx_01m9vw2nqqe0vdpwwk4qjvh3ak`, `dusk-world` /
 `palette_bench --json --repeats 2`, `--pairs 4 --callgrind` (base =
 merge-base `e80f0f25a61b` with `origin/main`). This PR changes no bench
 code, so base and branch are the same source: the correct verdict is

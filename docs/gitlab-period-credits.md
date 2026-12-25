@@ -1,6 +1,6 @@
 # Credits for the GitLab period
 
-From 2026-11-30 to 2026-12-10 Horizon was developed on GitLab. The 797 commits merged to
+From 2026-11-30 to 2026-12-10 Dusk was developed on GitLab. The 797 commits merged to
 `main` in that time (after `8c402229c9`, up to `6e51d0376a`) keep the author emails GitLab gave
 them. 665 of them use GitLab noreply addresses, GitLab import placeholders or an email no GitHub
 account has verified, so GitHub does not show who wrote them. `main` is not rewritten,

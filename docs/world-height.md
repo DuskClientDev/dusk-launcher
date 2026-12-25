@@ -54,19 +54,19 @@ of a vanilla server does.
 ## Checks
 
 - Unit tests: a 131-section chunk stores, lights, relights, saves, loads, encodes and random-ticks its whole
-  height; `crates/horizon-client/tests/tall_column.rs` streams, lights and meshes a 131-section level to its top and remeshes after an
+  height; `crates/dusk-client/tests/tall_column.rs` streams, lights and meshes a 131-section level to its top and remeshes after an
   edit at y 1800.
 - `DUSK_PARITY_DATAPACKS=tools/fixtures/tall_datapacks python3 tools/test_datapack_worldgen_parity.py`
-  generates the fixture's 2096-high Overworld (`horizon_tall_test`, Horizon's own MIT pack, terrain from about
+  generates the fixture's 2096-high Overworld (`dusk_tall_test`, Dusk's own MIT pack, terrain from about
   y 475 to 1900) with the vanilla oracle, which takes each level's range from its dimension type, and with
-  Horizon, and compares every block, biome and block entity.
+  Dusk, and compares every block, biome and block entity.
 - Vanilla worlds are unchanged at every step: `chunkgen_bench --snapshot`, `test_light_parity.py` and the save
   and LAN tests give the same results as before.
 
 ## What is left
 
 - **Nether and End at their own height.** They keep the vanilla column (`-64..320`). Holding exactly their 16
-  sections would save memory and match vanilla's `LevelChunk`, but Horizon's light only spreads inside a
+  sections would save memory and match vanilla's `LevelChunk`, but Dusk's light only spreads inside a
   chunk's column while vanilla's spreads one section past the level, so it needs that border in the flood fill
   and the relighter first, checked with `test_light_parity.py`.
 - The vanilla constants `MIN_Y`, `HEIGHT` and `SECTIONS` remain as the default column and in tests.

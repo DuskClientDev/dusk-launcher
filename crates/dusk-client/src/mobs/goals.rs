@@ -744,7 +744,7 @@ impl Mob {
     ) -> Option<[f64; 3]> {
         self.land_random_pos_away_between(w, 0.0, f64::from(h), v, away)
     }
-    /// `LandRandomPos.getPosAway(mob, minHorizontalDist, maxHorizontalDist, verticalDist, avoidPos)`.
+    /// `LandRandomPos.getPosAway(mob, minDusktalDist, maxDusktalDist, verticalDist, avoidPos)`.
     pub fn land_random_pos_away_between(
         &mut self,
         w: &MobWorld,

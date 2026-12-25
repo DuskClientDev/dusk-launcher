@@ -1,19 +1,19 @@
 # Cosmetics
 
-Small items Horizon players wear: a hat, something on the back, a shirt, a pet on the shoulder, a
-style for their name tag. They are drawn by Horizon clients only and change nothing in the game.
+Small items Dusk players wear: a hat, something on the back, a shirt, a pet on the shoulder, a
+style for their name tag. They are drawn by Dusk clients only and change nothing in the game.
 **On by default** (Ludovic, 2026-11-04: on when the shop opens), your own shown. Other players'
 show by default only if your account owns a cosmetic: a player who owns none sees no cosmetics
-(CONTRIBUTING.md: Horizon-only features that change the look are off by default). The settings
+(CONTRIBUTING.md: Dusk-only features that change the look are off by default). The settings
 below change both. The game sends the UUIDs of the players it draws or lists to the cosmetics
-service unless both *Horizon logos* and *Other players' cosmetics* are off (*Hidden*): the logos
-setting looks them up to learn who plays Horizon ([Horizon players' mark](#horizon-players-mark)),
-and *Shown* or *Name tags* looks them up for what they wear. *Horizon logos* is on by default, so by
+service unless both *Dusk logos* and *Other players' cosmetics* are off (*Hidden*): the logos
+setting looks them up to learn who plays Dusk ([Dusk players' mark](#dusk-players-mark)),
+and *Shown* or *Name tags* looks them up for what they wear. *Dusk logos* is on by default, so by
 default the game asks, whether or not your account owns a cosmetic.
 
 ## Rules
 
-- **Only Horizon clients see them.** Other Horizon players learn what someone wears from Horizon's
+- **Only Dusk clients see them.** Other Dusk players learn what someone wears from Dusk's
   cosmetics service, keyed by the Minecraft UUID. The game protocol doesn't change: servers, vanilla
   clients and anticheats receive nothing.
 - **No gameplay effect of any kind**, no capes or anything that looks or acts like one, no random
@@ -21,7 +21,7 @@ default the game asks, whether or not your account owns a cosmetic.
 - **A setting hides them**: other players' cosmetics, and your own.
 - **Zero cost when none is in view**, and a vertex budget per item.
 
-## The item format (`crates/horizon-cosmetics`)
+## The item format (`crates/dusk-cosmetics`)
 
 One JSON file per item. Coordinates are model pixels (1/16 block) in the player model's space:
 y points down, as in vanilla's `ModelPart`s and Blockbench's "Modded Entity" models.
@@ -62,7 +62,7 @@ y points down, as in vanilla's `ModelPart`s and Blockbench's "Modded Entity" mod
   moves it `amplitude` pixels (at most 4), `spin` turns it all the way round once per period.
 
 A **name tag style** (`"slot": "name_tag"`) has no model: its texture is a square badge of at most
-16×16 drawn after the player's name (before it sits Horizon's own mark, for Horizon players), and
+16×16 drawn after the player's name (before it sits Dusk's own mark, for Dusk players), and
 `"tag": {"line": "#rrggbb"}` the colour of a line under it. `parts` stays empty and there are no animations; no other slot has a `tag`.
 
 ```json
@@ -128,7 +128,7 @@ Their limits, on top of the vertices, texture and parts above:
 | Aura reach | 14 pixels sideways from the feet's middle; 6 pixels up at the feet, 30 around the body; 1 below | it frames the player without hiding anyone near them |
 | Aura opacity | 0.6 at the feet, 0.35 around the body | a player inside one is as easy to see and hit |
 
-## Emotes (`horizon_cosmetics::Emote`)
+## Emotes (`dusk_cosmetics::Emote`)
 
 An emote is an item of the `emote` slot: a short animation of the player model, owned like any
 item, never worn in a slot. Its `emote` block keyframes the bones; its `parts`, if any, are props
@@ -179,7 +179,7 @@ props; `Playing` is an emote someone plays (its start, its cancel) and gives its
 ### Playing an emote (`game/cosmetics/emotes.rs`, `game/cosmetics/emote_wheel.rs`)
 
 - **The wheel**: *Emote Wheel* (`key.emote`, **B** by default: no vanilla key uses it; Controls
-  rebinds it, kept as `emoteKey` in `horizon-extras.txt` so `options.txt` stays vanilla's, and so
+  rebinds it, kept as `emoteKey` in `dusk-extras.txt` so `options.txt` stays vanilla's, and so
   does the controller's page, with no button by default: the stick's cursor picks a slice). Up to 8 emotes around the middle of the screen, the game running behind. Hold
   the key, point at one and let go; or tap the key and click one, or press its number (1–8).
   Escape or the key again closes it. The wheel lists the emotes the account owns: when it opens,
@@ -194,23 +194,23 @@ props; `Playing` is an emote someone plays (its start, its cancel) and gives its
   ends it goes back to first person, unless you changed the view meanwhile. From a third person
   view it stays as it is.
 - **Visual only**: it changes nothing of the game; the game server receives nothing and sees a
-  player standing still. `horizon-ctl emote [ID|stop]` plays one as the wheel does.
+  player standing still. `dusk-ctl emote [ID|stop]` plays one as the wheel does.
 
-### Others' emotes (`horizon_cosmetics::Feed`)
+### Others' emotes (`dusk_cosmetics::Feed`)
 
 Vanilla servers stay untouched: emotes travel through the cosmetics service only.
 
-- **Mine**: while one plays, the game says so, signed in as for *Show me as Horizon*
+- **Mine**: while one plays, the game says so, signed in as for *Show me as Dusk*
   (`POST /v1/emote {"emote": id}`, `{"emote": null}` when it stops early), with a service
   session kept for the hour it lives (`account::Kept`: one Mojang `join` an hour, not one per
   emote). A loop is said again every 30 s (the service keeps one a minute). Only while *Show me
-  as Horizon* is on: playing an emote tells anyone who asks that you play Horizon, so with it off
+  as Dusk* is on: playing an emote tells anyone who asks that you play Dusk, so with it off
   nothing is sent. An offline account sends nothing. The service takes at most 6 at once, then
   one every 2 s per account, owned emotes only.
-- **Theirs**: each tick the game names the Horizon players in view (the `horizon` list of the
+- **Theirs**: each tick the game names the Dusk players in view (the `dusk` list of the
   `/v1/worn` answers, at most 64) to a thread of its own, which asks
   `POST /v1/emotes {"players": [...]}` at most once a second, only while someone is named
-  (nobody in view who plays Horizon: no request). The answer gives each player's emote, its
+  (nobody in view who plays Dusk: no request). The answer gives each player's emote, its
   file's hash and how long ago it started (`{"playing": {uuid: {"id", "hash", "ms"}}}`), and the
   game plays it on that player's model from that point; the item file comes once
   (`/v1/items`). A player who moves ends theirs on this screen at once. A failure waits 15 s,
@@ -225,16 +225,16 @@ Vanilla servers stay untouched: emotes travel through the cosmetics service only
   0.41 µs per emoting player and frame, about 1 µs for one that turns its root (Victory Hop,
   Harvest Jig); 30 players emoting at once stay under 35 µs a frame.
 
-## What other players wear (`horizon_cosmetics::Cosmetics`)
+## What other players wear (`dusk_cosmetics::Cosmetics`)
 
-The game asks Horizon's cosmetics service (HTTPS, JSON) what the players in view wear, and draws
+The game asks Dusk's cosmetics service (HTTPS, JSON) what the players in view wear, and draws
 from its answers. The frame never waits on the network: it reads a cache, and a thread of its own
 does the asking.
 
 - **One request for the players in view**: `POST /v1/worn` with up to 64 UUIDs
   (`{"players": ["<uuid hex>", …]}`) answers `{"ttl": seconds, "players": {"<uuid hex>": [{"id",
-  "hash"}, …]}, "horizon": ["<uuid hex>", …]}`; a player who wears nothing is left out of
-  `players`, and `horizon` lists the batch's Horizon players (below). Only the UUIDs of players the
+  "hash"}, …]}, "dusk": ["<uuid hex>", …]}`; a player who wears nothing is left out of
+  `players`, and `dusk` lists the batch's Dusk players (below). Only the UUIDs of players the
   game draws or lists are sent, nothing else about them or the server.
 - **Cached for the service's TTL** (kept within 1 minute to 1 hour). Past it the last answer stays
   drawn while the player is asked for again. The 4096 players seen most recently are remembered.
@@ -246,26 +246,26 @@ does the asking.
   ids and hashes, written only when an answer changes them). They are read only when the service doesn't
   answer, so a game started while it is down still shows what players last wore, until it answers.
 
-## Horizon players' mark
+## Dusk players' mark
 
-Like Lunar Client's: Horizon players see Horizon's mark (two white bars over a violet line,
-`horizon_cosmetics::mark`) before the names of other Horizon players, above their heads (both
+Like Lunar Client's: Dusk players see Dusk's mark (two white bars over a violet line,
+`dusk_cosmetics::mark`) before the names of other Dusk players, above their heads (both
 views, and your own with *Own name tag*) and in the player list, after the head. Nothing changes on
-the wire to Minecraft servers: which players use Horizon comes from the cosmetics service, in the
+the wire to Minecraft servers: which players use Dusk comes from the cosmetics service, in the
 same cached `/v1/worn` answers as what they wear (no request of its own, nothing per frame).
 
-- **Who is reported**: a player whose game said "I play Horizon" lately. While *Show me as
-  Horizon* is on, the game signs in with the v2 challenge (Mojang's `join`, as for *My cosmetics*) and sends
+- **Who is reported**: a player whose game said "I play Dusk" lately. While *Show me as
+  Dusk* is on, the game signs in with the v2 challenge (Mojang's `join`, as for *My cosmetics*) and sends
   `POST /v1/presence {"listed": true}` at start, then every hour (`account::PRESENCE_EVERY`); the
   service reports them for 3 hours after the last time (`COSMETICS_PRESENCE_WINDOW`). Off, the game
   sends `{"listed": false}` and the service forgets them at once: it never reports them again until
   they turn it back on. An offline account sends nothing and is never reported.
 - **Anyone can ask**: `/v1/worn` takes no sign-in (as for what players wear), so anyone, a server
-  included, can learn whether a UUID played Horizon in the last 3 hours while that player shows
-  themselves. *Show me as Horizon*'s tooltip says so.
-- **Settings** (Extras › Cosmetics, both on by default): *Horizon logos* ("Show the Horizon logo
-  next to Horizon players"; off: the game draws no mark, and asks for nothing more than cosmetics
-  need) and *Show me as Horizon* ("Show me as a Horizon player").
+  included, can learn whether a UUID played Dusk in the last 3 hours while that player shows
+  themselves. *Show me as Dusk*'s tooltip says so.
+- **Settings** (Extras › Cosmetics, both on by default): *Dusk logos* ("Show the Dusk logo
+  next to Dusk players"; off: the game draws no mark, and asks for nothing more than cosmetics
+  need) and *Show me as Dusk* ("Show me as a Dusk player").
 - **The player list** keeps a 9-pixel column for the mark once anyone listed has it, so names stay
   aligned.
 - **Cost**: in a name tag, the mark is five filled rectangles beside the text, looked up under the
@@ -273,17 +273,17 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
 
 ## In the game
 
-- **The flag**: `horizon_cosmetics::ON_BY_DEFAULT` is `true`. `DUSK_COSMETICS=0` turns
+- **The flag**: `dusk_cosmetics::ON_BY_DEFAULT` is `true`. `DUSK_COSMETICS=0` turns
   everything off for one run (no thread, no request, no setting, no drawing), `=1` on;
   `DUSK_COSMETICS_API=<url>` points the game and launcher's Wardrobe at another service, and
   `DUSK_COSMETICS_LOCAL=<folder>` reads items from a folder instead: every player and every
   mannequin wears its first item of each slot, and every mannequin plays the folder's first
   emote over and over (the art and the bench, without the network).
 - **Settings** (Extras, under "Cosmetics", shown only with the flag on), the same three as the
-  launcher's Wardrobe (`horizon_cosmetics::prefs`, lines of `horizon-extras.txt`):
-  - *My cosmetics: Shown / Hidden* is the account's (`PUT /v1/visible`): hidden, every Horizon
+  launcher's Wardrobe (`dusk_cosmetics::prefs`, lines of `dusk-extras.txt`):
+  - *My cosmetics: Shown / Hidden* is the account's (`PUT /v1/visible`): hidden, every Dusk
     player sees you without them, you included. The game signs in for that one call the way the
-    launcher does (`horizon_cosmetics::account`, Mojang's `join` with the player's session) and
+    launcher does (`dusk_cosmetics::account`, Mojang's `join` with the player's session) and
     notes what the service confirmed in `cosmetics-visible.txt`; offline it tries again after 15 s,
     doubling to 10 minutes, until the service takes it. An unchanged switch sends nothing.
   - *Other players' cosmetics: Shown → Name tags only → Hidden*. Hidden, the game asks for nothing
@@ -291,15 +291,15 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
     player presses it there is no `cosmeticsOthers` line, and it follows ownership
     (`prefs::Others::effective`): *Shown* if the signed-in account owns a cosmetic, else *Hidden*.
     The button shows that value; pressing it writes the line, which then wins. Hidden, nothing of
-    theirs is drawn, yet with *Horizon logos* on the game still asks the same `/v1/worn` batch who
-    plays Horizon.
-  - **Ownership** (`horizon_cosmetics::account::owns`): once a run, in a world, the game signs in
+    theirs is drawn, yet with *Dusk logos* on the game still asks the same `/v1/worn` batch who
+    plays Dusk.
+  - **Ownership** (`dusk_cosmetics::account::owns`): once a run, in a world, the game signs in
     as for *My cosmetics* and reads `GET /v1/me`; an account whose `owned` list has anything owns
     one. The answer is kept per account in `cosmetics-owned.txt` (beside `cosmetics-visible.txt`;
     the launcher's Wardrobe writes it too) and used at the next start until the service answers.
     Not known yet, failed (retried after 15 s, doubling to 10 minutes) or offline: not owning. An
     answer that says owns shows others' at once, without a restart. Only one of the sign-ins (this,
-    *My cosmetics*, *Show me as Horizon*) runs at a time (Mojang keeps one joined server id per
+    *My cosmetics*, *Show me as Dusk*) runs at a time (Mojang keeps one joined server id per
     account). `DUSK_COSMETICS_LOCAL` counts as owning.
   - *Hide other players' trails and auras*, off by default (`cosmeticsHideFx`): their trails
     and auras stay hidden, their other cosmetics (companions included) still show.
@@ -307,7 +307,7 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
     window's own server names the player by their offline profile, which the service doesn't
     know, so in single player (open to LAN too) the game draws and asks nothing for the player's
     own model. On, it asks by the signed-in account's UUID: their cosmetics, their name tag style
-    (with *Own name tag*) and Horizon's mark show in their own worlds. Offline accounts: nothing.
+    (with *Own name tag*) and Dusk's mark show in their own worlds. Offline accounts: nothing.
   - **Offline-mode servers** (#12820): such a server names the player by `nameUUIDFromBytes` of
     their name (a version 3 UUID), which the service doesn't know, so the game asks for the
     player's own model by the signed-in account's UUID, as on an online server; *My cosmetics*
@@ -315,8 +315,8 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
     any name, so other players are still asked by the UUID the server gives them.
 - **Name tag styles** (`game/names.rs`): the badge, 8 text pixels square, after the name and a
   one-pixel line in the style's colour under the name's background, in the name tag's own pass
-  (the badge is in the atlas like the other items' textures). Horizon's mark goes before the name.
-- **Over tall items** (`names::cosmetic_lift`, Horizon only): a player wearing an item whose
+  (the badge is in the atlas like the other items' textures). Dusk's mark goes before the name.
+- **Over tall items** (`names::cosmetic_lift`, Dusk only): a player wearing an item whose
   highest point (`Item::top`: pixels above the model's neck with the bones at rest, animations
   included, found when the item is read) passes the tag's lowest pixel (2.05 blocks up, standing)
   has the whole tag, mark and badge included, lifted to one text pixel over it. Everyone else's
@@ -352,7 +352,7 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
   - Trails and auras of every player go in one see-through span after the players (shader packs
     see it as `minecraft:player`, translucent). Others' are hidden by *Hide other players' trails
     and auras*, and with every other cosmetic by *Name tags only* and *Hidden*.
-- **Cost of companions, trails and auras**: the work of `horizon-cosmetics` per frame
+- **Cost of companions, trails and auras**: the work of `dusk-cosmetics` per frame
   (`examples/fx_bench.rs`, items at the format's limits: a 504-vertex companion and aura and the
   densest trail; release build on an i7-7500U) is 3.6 µs for 1 wearer in view, 58 µs for 16 and
   189 µs for 64 (trails stop growing at the 512-particle budget). The game spends more: posing,
@@ -364,7 +364,7 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
   does no cosmetics work beyond that. The bench scene `stress_avatars` (300 mannequins, 20×15)
   measures the cost with `DUSK_COSMETICS=1 DUSK_COSMETICS_LOCAL=…` against the same run off.
 
-## The live view (`horizon_cosmetics::preview`, `horizon_cosmetics::viewer`)
+## The live view (`dusk_cosmetics::preview`, `dusk_cosmetics::viewer`)
 
 The launcher shows items on the player's own skin without the game: `preview::render` draws the
 player model (vanilla's `PlayerModel` boxes on a 64×64 skin, wide or slim arms, the outer layers
@@ -409,7 +409,7 @@ in the browser; no card is ever typed into the launcher.
   be claimed on the website only between the window's start and end; after that it is retired for
   good and never offered again. Players who claimed it keep it, and it shows in the Wardrobe.
 - **Launcher themes** are never claimed or sold: they are free for everyone in Settings ›
-  Appearance (*Launcher theme*: Horizon or First Light, `horizon_launcher::themes::THEMES`). A
+  Appearance (*Launcher theme*: Dusk or First Light, `dusk_launcher::themes::THEMES`). A
   catalogue entry with `"slot": "theme"` is ignored.
 - **Offline**: the last catalogue and answer, and the changes not sent yet, are kept per account
   in the launcher's data folder (`wardrobe/<uuid>.json`; never a session or token), item files
@@ -421,7 +421,7 @@ in the browser; no card is ever typed into the launcher.
 
 A top-bar page between Servers and Versions, for the selected Microsoft account (signed out, it asks
 you to sign in). It shows only when the service has a founder set to show (or with
-`DUSK_COSMETICS=1`, for development), whatever cosmetics in the game do (`horizon_launcher::shop`): the launcher asks `GET /v1/shop` at start and every
+`DUSK_COSMETICS=1`, for development), whatever cosmetics in the game do (`dusk_launcher::shop`): the launcher asks `GET /v1/shop` at start and every
 half hour, with no session and nothing about the player. The page shows when the set can be claimed
 now (`open`), when the public window has dates, or when the selected account's own answer, kept from
 its last visit, does (a claim, or a preview the service grants that account). With no window set, the
@@ -429,8 +429,8 @@ page stays hidden.
 
 - **A row per slot** (head, back, shirt, shoulder pet, name tag) with what it wears,
   "Nothing equipped" or "None owned yet"; **your player** in the middle, in 3D on your own skin,
-  wearing it, with your name tag over the head as others see it (Horizon's mark unless the game's
-  *Show me as Horizon* is off, your style's badge after the name): drag to turn, scroll to zoom,
+  wearing it, with your name tag over the head as others see it (Dusk's mark unless the game's
+  *Show me as Dusk* is off, your style's badge after the name): drag to turn, scroll to zoom,
   *Reset view* (the live view above, `launcher/src/wardrobe_page/viewer.rs`); **what you own for
   the chosen slot**, "Nothing" first. Hovering a card tries its item on the player (or, for
   "Nothing", takes the slot's item off) until the pointer leaves; equipping shows at once.
@@ -442,7 +442,7 @@ page stays hidden.
   only the launcher can prove the account with Mojang. **Your purchases** lists the account's orders (date, item, price, state, order number).
 - **Three switches**: *Show my cosmetics* (the account's, on the service: off, everyone sees you
   without them), *Hide other players' cosmetics* and *Hide other players' trails and auras* (off by
-  default). The last two are lines of the game's `horizon-extras.txt` (`horizon_cosmetics::prefs`:
+  default). The last two are lines of the game's `dusk-extras.txt` (`dusk_cosmetics::prefs`:
   `cosmeticsOthers` = `shown`, `name_tags` or `hidden`, `cosmeticsHideFx`), the same ones the
   game's settings change. With no `cosmeticsOthers` line, *Hide other players' cosmetics* shows
   what the game does: on unless the account owns something. Each answer of the service also
@@ -477,7 +477,7 @@ for it. No countdowns, scarcity, buyer counts, "limited" wording or loot boxes.
   aura from above, a trail's particles grown), a shirt on a plain figure, an emote on the player at
   its fullest move, a look on the player, the pack as its looks side by side. Name tags show as the
   game draws them. Without a skin the launcher can read (signed out, offline, an unreadable one),
-  the player is Horizon's stand-in, the website shop's own original art (`stand_in` in
+  the player is Dusk's stand-in, the website shop's own original art (`stand_in` in
   `wardrobe_page.rs`, `standInSkin` on the site), never Mojang's Steve or Alex.
 - **A tile opens it big**: the account's own player in 3D wearing it over what it wears
   (`shop::try_on`; drag to turn, scroll to zoom; an emote plays, again each time it ends), its name,

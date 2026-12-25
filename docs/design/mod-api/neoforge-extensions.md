@@ -1,11 +1,11 @@
-# NeoForge extension methods and Horizon
+# NeoForge extension methods and Dusk
 
-This page compares the public methods of NeoForge 26.3's object-extension interfaces with what a Horizon mod can
+This page compares the public methods of NeoForge 26.3's object-extension interfaces with what a Dusk mod can
 answer today. It is the reference the Parts lane starts from: before proposing a new block or item hook, check
 whether content data, a handle or an existing Part already answers the same question.
 
 Read from NeoForge `26.3.0.101` (`neoforge-26.3.0.101-universal.jar`, `net.neoforged.neoforge.common.extensions`)
-with `javap -p`, and from Horizon at commit `061a06c7b`. Method lists and parameter names are factual citations; no
+with `javap -p`, and from Dusk at commit `061a06c7b`. Method lists and parameter names are factual citations; no
 NeoForge source or Javadoc is copied. Counts exclude each interface's private `self()` accessor.
 
 ## How to read the verdicts
@@ -15,14 +15,14 @@ NeoForge source or Javadoc is copied. Counts exclude each interface's private `s
 | **Covered** | A mod can answer the same question for its own object, at the same moment, through content data, a handle or a Part method. |
 | **Partial** | The game lets a mod answer something close, but one of these differs: the object (a global hook instead of a per-block/item method), the moment, the arguments, or the answer (a factor or notice where NeoForge returns a decision). |
 | **Missing** | Neither data, a handle nor a hook exposes the question. |
-| **n/a** | The method has no Horizon equivalent because the architecture removes its reason to exist. |
+| **n/a** | The method has no Dusk equivalent because the architecture removes its reason to exist. |
 
 A **Part method** is a generated method on `BlockPart`, `ItemPart`, `BlockEntityPart`, `MenuPart` or `EntityPart`,
-declared with `scope` in `crates/horizon-mod-vocab/src/hooks/<area>.rs`. A Part method runs only for the objects a
+declared with `scope` in `crates/dusk-mod-vocab/src/hooks/<area>.rs`. A Part method runs only for the objects a
 mod attached its part to. An **unscoped hook** in the same files is global: every mod hears it and filters by the
-arguments itself. **Data** means a content declaration in `crates/horizon-mod-package/src/content.rs`, read into
-the game through `crates/horizon-items/src/blocks.rs`. **Handle** means a value or reference type in
-`crates/horizon-mod-vocab/src/` (`ItemStack`, `ItemResource`, `AttachmentStore`).
+arguments itself. **Data** means a content declaration in `crates/dusk-mod-package/src/content.rs`, read into
+the game through `crates/dusk-items/src/blocks.rs`. **Handle** means a value or reference type in
+`crates/dusk-mod-vocab/src/` (`ItemStack`, `ItemResource`, `AttachmentStore`).
 
 `EntityPart` exists today with goal and behavior registration, `spawn_cluster_size`, and `is_shearable` / `on_sheared` (`docs/modding/src/concepts/parts/entity-parts-and-mob-goals.md`).
 It does not answer `IEntityExtension` methods; those are covered only where a global hook or a handle does.
@@ -34,8 +34,8 @@ there is no snapshot to update.
 
 Of the 60 block methods, 57 exist a second time with the state as receiver, so the state-extension counts are
 the block counts minus three; see [`IBlockStateExtension`](#iblockstateextension). The block follow-up is
-[arismoko/horizon#1038](https://github.com/arismoko/horizon/issues/1038) and the item follow-up is
-[arismoko/horizon#1039](https://github.com/arismoko/horizon/issues/1039). Their groups were written from the earlier audit and
+[arismoko/dusk#1038](https://github.com/arismoko/dusk/issues/1038) and the item follow-up is
+[arismoko/dusk#1039](https://github.com/arismoko/dusk/issues/1039). Their groups were written from the earlier audit and
 do not name every Missing row yet. Both predate hooks that have since landed, so some of their rows are narrower
 or already answered; the last section lists what changed.
 
@@ -46,13 +46,13 @@ counts each declared public method, so the entity total is 33 rather than 30.
 
 Data fields are static values from a block's content declaration, inherited from its template when unset. They
 answer the method for a mod block but cannot vary by level, position or entity. The engine's own copy of the
-same facts is `StateFacts` in `crates/horizon-items/src/blocks.rs`.
+same facts is `StateFacts` in `crates/dusk-items/src/blocks.rs`.
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `getFriction(state, level, pos, entity)` | Covered | `BlockPart::friction` (`hooks/friction.rs`) | Asked where an entity on the block reads its friction, with the entity's id and type and the position, from the block's own value; an answer that is not finite or is outside `0..=2` is dropped. Players, mobs, armor stands, items, experience orbs, boats and leads. The part answers from its inputs, without the level. |
 | `hasDynamicLightEmission(state)` | Covered | `BlockProperties.dynamic_light` → `StateFacts.dynamic_light` | Content data, per block, not per state: it sits on the block's row, so every state of a declared block is asked and a block with mixed states pays for all of them. An undeclared block is never asked, where NeoForge's declaration only gates a chunk's first lighting. |
-| `getLightEmission(state, level, pos)` | Covered | `BlockPart::light_emission` (`hooks/light_emission.rs`), for a block declaring `dynamic_light` | Asked with the position as a chunk comes in, as an edit sets the block and at `LevelRef::check_light` (`LevelLightEngine.checkBlock`), where vanilla's engine reads emission again, only on the thread that owns the level. A client also asks again for the sections a server's light update changed, at most once per cell per update, a Horizon addition. Not asked for the block's own rendered light, ambient occlusion or the spawn rule, which take the state's light, nor from a light worker. The answer is clamped to 15 at the engine, where NeoForge clamps only its light manager's stored value. Without `dynamic_light`, `BlockProperties.light` is static. |
+| `getLightEmission(state, level, pos)` | Covered | `BlockPart::light_emission` (`hooks/light_emission.rs`), for a block declaring `dynamic_light` | Asked with the position as a chunk comes in, as an edit sets the block and at `LevelRef::check_light` (`LevelLightEngine.checkBlock`), where vanilla's engine reads emission again, only on the thread that owns the level. A client also asks again for the sections a server's light update changed, at most once per cell per update, a Dusk addition. Not asked for the block's own rendered light, ambient occlusion or the spawn rule, which take the state's light, nor from a light worker. The answer is clamped to 15 at the engine, where NeoForge clamps only its light manager's stored value. Without `dynamic_light`, `BlockProperties.light` is static. |
 | `ignitedByLava(state, level, pos, direction)` | Covered | `BlockPart::ignited_by_lava` (`hooks/ignited_by_lava.rs`) | Asked from the face toward the air lava would light, where `LavaFluid.isFlammable` reads it; with no answer the template's `IGNITED_BY_LAVA` state flag (`StateFacts`) decides. No content field sets it. |
 | `isLadder(state, level, pos, entity)` | Covered | `BlockPart::is_ladder` (`hooks/is_ladder.rs`) | Asked of the block a living entity stands in, with the entity id, after the `#climbable` tag: the part's answer replaces the tag's, either way. Players and mobs; armor stands never ask. |
 | `makesOpenTrapdoorAboveClimbable(state, level, pos, stateAbove)` | Covered | `BlockPart::makes_open_trapdoor_above_climbable` (`hooks/makes_open_trapdoor_above_climbable.rs`) | Asked of the block under an open trapdoor a living entity stands in, with its position and the trapdoor's state, once the trapdoor itself is not a ladder; starts with vanilla's answer, a ladder facing the trapdoor's way. Players and mobs; armor stands never ask. |
@@ -65,17 +65,17 @@ same facts is `StateFacts` in `crates/horizon-items/src/blocks.rs`.
 | `getCloneItemStack(level, pos, state, includeData, player)` | Covered | `BlockPart::clone_item_stack` (`hooks/clone_item_stack.rs`) | `include_data` and the player are passed; leaving the stack unset keeps the game's item. |
 | `addLandingEffects(state, level, pos, stateBelow, entity, count)` | Missing | — | `fall_on` edits fall damage, not the landing particle/sound burst. |
 | `addRunningEffects(state, level, pos, entity)` | Missing | — | No hook for the running dust burst. |
-| `playFallSound(state, level, pos, entity)` | Partial | `BlockPart::sound_type` (`hooks/sound_type.rs`, `cause` `Fall`) | Picks the event, volume and pitch of the one fall sound the game plays; the part can't play or suppress its own. Asked for mobs; a player's block fall sound is not played yet ([arismoko/horizon#3178](https://github.com/arismoko/horizon/issues/3178)). |
+| `playFallSound(state, level, pos, entity)` | Partial | `BlockPart::sound_type` (`hooks/sound_type.rs`, `cause` `Fall`) | Picks the event, volume and pitch of the one fall sound the game plays; the part can't play or suppress its own. Asked for mobs; a player's block fall sound is not played yet ([arismoko/dusk#3178](https://github.com/arismoko/dusk/issues/3178)). |
 | `playStepSound(state, level, pos, entity, volume, pitch)` | Partial | `BlockPart::sound_type` (`hooks/sound_type.rs`, `cause` `Step`) | Picks the event, volume and pitch of the one step sound the game plays; the part can't play or suppress its own. |
 | `canSustainPlant(state, level, pos, direction, plantState)` | Covered | `BlockPart::can_sustain_plant` (`hooks/can_sustain_plant.rs`) | The soil's answer for the plant above it (allow, deny or none), asked before the plant's `may_place_on`, which still answers for your plant. The direction is always up. |
 | `onTreeGrow(state, level, posConsumer, random, pos, feature)` | Covered | `BlockPart::on_tree_grow` (`hooks/on_tree_grow.rs`) | Asked of the soil under each trunk column a trunk placer starts, in worldgen and when a sapling grows, with the tree's random: answer a state, none, or leave it to the tree's provider. The first worldgen Part method: no `Host`, a `WorldgenHost`. `feature` is left out: an inline tree feature has no key. |
 | `isFertile(state, level, pos)` | Covered | `BlockPart::is_fertile` (`hooks/is_fertile.rs`) | The soil's `fertile` (starting at `moisture > 0`) for each `#grows_crops` block under a crop, stem or pitcher crop in `CropBlock.getGrowthSpeed`; a block outside the tag is never asked. |
-| `getExpDrop(state, level, pos, blockEntity, breaker, tool)` | Partial | `break_block.exp_to_drop` (`hooks/base.rs`) | Replaces the XP sample for a player break; global, not per-block, and the block entity/tool/breaker are not arguments. [arismoko/horizon#1038](https://github.com/arismoko/horizon/issues/1038). |
+| `getExpDrop(state, level, pos, blockEntity, breaker, tool)` | Partial | `break_block.exp_to_drop` (`hooks/base.rs`) | Replaces the XP sample for a player break; global, not per-block, and the block entity/tool/breaker are not arguments. [arismoko/dusk#1038](https://github.com/arismoko/dusk/issues/1038). |
 | `rotate(state, level, pos, rotation)` | Covered | `BlockPart::rotate` (`hooks/rotate.rs`), a worldgen Part method | Asked as a structure template places each block, through `StateTransforms::rotate_at` (template placement in worldgen, `/place template` and the structure block, the legacy pieces' `placeBlock` and template filters, jigsaw blocks, and the host's template snapshots), with the already mirrored state, the position and the rotation. `rotated` starts at the table's answer (vanilla's, or the template's for a mod block); a state of another block or an unknown state is refused. The worldgen `context` has no `Host`; `state_with_property` is on it. The mirroring before it is vanilla's `BlockBehaviour.mirror`, which `BlockPart::mirror` answers. |
 | `getEnchantPowerBonus(state, level, pos)` | Covered | `BlockPart::enchant_power_bonus` (`hooks/enchant_power_bonus.rs`, contract v2, both sides) | Offers query each bookshelf offset with a clear transmitter; the sum is truncated and a negative one counts as 0. Client enchant particles use the same power source: any nonzero answer is a provider, subject to the same transmitter check. Particle answers are cached once per state at world entry, parts reload and received-server-tag publication, after tags, rebound parts and tag-update listeners are published. This also rebuilds vanilla provider/transmitter answers without mods. Both hook positions are at the origin, so particle answers must be state-only; a mod answer change needs that rebuild. No dispatch occurs per frame. The provider tag supplies the vanilla default only. |
-| `onNeighborChange(state, level, pos, fromPos)` | Missing | — | `neighbor_changed` is `Block.neighborChanged`, a different callback. [arismoko/horizon#1038](https://github.com/arismoko/horizon/issues/1038). |
+| `onNeighborChange(state, level, pos, fromPos)` | Missing | — | `neighbor_changed` is `Block.neighborChanged`, a different callback. [arismoko/dusk#1038](https://github.com/arismoko/dusk/issues/1038). |
 | `shouldCheckWeakPower(state, level, pos, direction)` | Covered | `BlockPart::should_check_weak_power` (`hooks/should_check_weak_power.rs`) | The argument direction is the input side, as NeoForge's. |
-| `getWeakChanges(state, level, pos)` | Missing | — | No weak-change observer query. [arismoko/horizon#1038](https://github.com/arismoko/horizon/issues/1038). |
+| `getWeakChanges(state, level, pos)` | Missing | — | No weak-change observer query. [arismoko/dusk#1038](https://github.com/arismoko/dusk/issues/1038). |
 | `getSoundType(state, level, pos, entity)` | Covered | `BlockPart::sound_type_v2` (`hooks/sound_type_v2.rs`) | Asked with the position, the entity (nullable: the stepping, landing, placing or digging one, none for a break or a dispenser's placement) and the sound about to play, on NeoForge's paths only: the step and combination step, a horse's step (at the block below a snow layer), a mob's fall, a block item's placement, the break event and a sniffer's digging. Not for the mining hit sound (its own client hook, `BlockPart::play_hit_sound`, below) or sculk growth; an answer with a volume or pitch that is not finite and at least 0, or an event that is not a `namespace:path` id, is dropped. The original `sound_type` runs first with its loop context. `sound_type_v2` reads a `LevelSide` from the side playing the sound; `host.block_states().sound(state)` still reads the static type. |
 | `getBeaconColorMultiplier(state, level, pos, beaconPos)` | Covered | `BlockPart::beacon_color_multiplier` (`hooks/beacon_color_multiplier.rs`) | Asked on both sides as a beacon builds its beam, with the beacon's position, starting from the stained glass or beacon colour; the beam keeps the answer's RGB and ignores alpha. |
 | `getStateAtViewpoint(state, level, pos, viewpoint)` | Covered | `BlockPart::state_at_viewpoint` (`hooks/state_at_viewpoint.rs`) | Asked on the client for each block `Camera.getFluidInCamera` reads (the eye, the block above it, the near plane's centre and corners); the fluid and powder snow tests read the answer, so the fog, the fluid field of view and water vision follow it. |
@@ -89,7 +89,7 @@ same facts is `StateFacts` in `crates/horizon-items/src/blocks.rs`.
 | `getFlammability(state, level, pos, direction)` | Covered | `BlockPart::fire_odds` (`hooks/fire_odds.rs`) | Burn/destruction odds (the second element of `fire_odds`'s `(ignite, burn)` tuple) replace vanilla's table, with the block's position and the face toward the fire. |
 | `onCaughtFire(state, level, pos, direction, igniter, stack)` | Partial | `BlockPart::on_caught_fire` (`hooks/on_caught_fire.rs`) | A notice after the burn roll and spread/burn/ignite cancel gates, before replacing the block, with its old state and face toward the fire. Writes at that position are overwritten; TNT primes afterward. Fire has no igniter and an empty stack. Lava, lightning, spread into air, flint and steel, TNT use, burning projectiles, redstone and dispensers do not fire this spread-only hook. |
 | `isFireSource(state, level, pos, direction)` | Covered | `BlockPart::is_fire_source` (`hooks/is_fire_source.rs`) | Asked of the block under a fire on each fire tick, before the dimension's `infiniburn` tag: yes makes the fire endless, no refuses a tagged block. The direction is always up. |
-| `canEntityDestroy(state, level, pos, entity)` | Partial | `BlockPart::can_entity_destroy` (`hooks/can_entity_destroy.rs`) | Asked where vanilla asks its per-block rule: the wither's block break, a dangerous wither skull's resistance cap (the entity is the skull, readable during the blast), the dragon's `checkWalls` (where `#dragon_immune` still holds after a yes), a zombie's door breaking and the turtle-egg `RemoveBlockGoal`'s target choice; after the griefing gate and before `living_destroy_block` (none at the egg goal's target choice). Ravager: griefing event only. The zombie door still asks `living_destroy_block` at the break, not at goal start with the other two (arismoko/horizon#3883). |
+| `canEntityDestroy(state, level, pos, entity)` | Partial | `BlockPart::can_entity_destroy` (`hooks/can_entity_destroy.rs`) | Asked where vanilla asks its per-block rule: the wither's block break, a dangerous wither skull's resistance cap (the entity is the skull, readable during the blast), the dragon's `checkWalls` (where `#dragon_immune` still holds after a yes), a zombie's door breaking and the turtle-egg `RemoveBlockGoal`'s target choice; after the griefing gate and before `living_destroy_block` (none at the egg goal's target choice). Ravager: griefing event only. The zombie door still asks `living_destroy_block` at the break, not at goal start with the other two (arismoko/dusk#3883). |
 | `canDropFromExplosion(state, level, pos, explosion)` | Covered | `BlockPart::can_drop_from_explosion` (`hooks/can_drop_from_explosion.rs`) | Asked where `onExplosionHit` asks `Block.dropFromExplosion`; the answer gates the loot and `spawnAfterBreak`, and a TNT still primes. |
 | `onBlockExploded(state, level, pos, explosion)` | Covered | `BlockPart::on_block_exploded` (`hooks/on_block_exploded.rs`) | A server notice per destroyed block after its loot and before the engine sets air, with a writable host, the live block entity and the `ExplosionStart`; the engine sets air even if the part wrote a block. |
 | `collisionExtendsVertically(state, level, pos, entity)` | Missing | — | Collision shapes are data; no per-entity extension query. |
@@ -108,7 +108,7 @@ same facts is `StateFacts` in `crates/horizon-items/src/blocks.rs`.
 | `shouldHideAdjacentFluidFace(state, direction, fluid)` | Partial | `BlockPart::should_hide_adjacent_fluid_face` (`hooks/should_hide_adjacent_fluid_face.rs`) | Client side, resolved per (state, fluid) on the client thread at join and on `refresh_render_visibility`, and read by the fluid mesher from a table, with one bit per direction. The fluid is asked as its source at amount 8 or its flowing form at amount 7, not the cell's own amount. `hidden` starts false and vanilla's same-fluid and occlusion tests apply first. |
 | `getBounceRestitution(level, pos, state, entity)` | Covered | `BlockPart::bounce_restitution` (`hooks/bounce_restitution.rs`) | Asked for the player and the mobs on both sides, with the entity's level as a read-only `LevelSide` host, the entity, its type and the block's position. The answer must be pure because replayed ticks ask again: the same host and event inputs must give the same factor. Dropped items keep their own slime rule. `BlockPart::bounce_on` still edits the movement after the bounce. |
 | `getRelocability(level, pos, state)` | Missing | — | No relocation query (pistons, structure blocks). |
-| `canBeConnectedTo(state, direction, neighborBlock)` | Covered | `BlockPart::can_be_connected_to` (`hooks/can_be_connected_to.rs`) | The block being connected to answers, with its position, the connector's state, its rule (`ConnectionKind`), the direction toward it and its face's sturdiness, after the connector's vanilla rule (fences, walls, bars and panes ask). The connector's own `BlockPart::connects_to` (`hooks/connects_to.rs`) is asked after and has the last word; that order is Horizon's. |
+| `canBeConnectedTo(state, direction, neighborBlock)` | Covered | `BlockPart::can_be_connected_to` (`hooks/can_be_connected_to.rs`) | The block being connected to answers, with its position, the connector's state, its rule (`ConnectionKind`), the direction toward it and its face's sturdiness, after the connector's vanilla rule (fences, walls, bars and panes ask). The connector's own `BlockPart::connects_to` (`hooks/connects_to.rs`) is asked after and has the last word; that order is Dusk's. |
 | `getModelData(state, level, pos)` | Missing | — | No `ModelData`; block-entity drawing takes a `block_entity_submit` part with its own model path. |
 
 ## `IBlockStateExtension`
@@ -129,19 +129,19 @@ do not change any verdict.
 
 ## `IItemExtension`
 
-Item data is a 26.3 component patch over a vanilla template (`crates/horizon-mod-package/src/content.rs`),
+Item data is a 26.3 component patch over a vanilla template (`crates/dusk-mod-package/src/content.rs`),
 which is the same place NeoForge's item components live. Reads are on `host` (`host/items.rs`) or on the owned
 `ItemStack` / `ItemResource` values.
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
-| `MutableDataComponentHolder`: `set`, `remove`, `update`, `applyComponents`, `copyFrom` | Covered | `ItemStack::set`, `remove`, `get`, `apply_components`, `copy_component_from`; `ItemPlace::edit` | `update` is `get` then `set`. Patch merges retain unrelated overrides and normalize damage atomically; copying preserves the source's own value/removal or clears the target override when the source inherits. Server-side `edit` writes the whole slot without changing its item/count or splitting one off, and a transaction abort restores it. [arismoko/horizon#3339](https://github.com/arismoko/horizon/issues/3339). |
+| `MutableDataComponentHolder`: `set`, `remove`, `update`, `applyComponents`, `copyFrom` | Covered | `ItemStack::set`, `remove`, `get`, `apply_components`, `copy_component_from`; `ItemPlace::edit` | `update` is `get` then `set`. Patch merges retain unrelated overrides and normalize damage atomically; copying preserves the source's own value/removal or clears the target override when the source inherits. Server-side `edit` writes the whole slot without changing its item/count or splitting one off, and a transaction abort restores it. [arismoko/dusk#3339](https://github.com/arismoko/dusk/issues/3339). |
 | `getDefaultAttributeModifiers(stack)` | Partial | `item_attribute_modifier` (`hooks/item_attribute_modifier.rs`) | Global `ItemAttributeModifierEvent` edits the stack's modifiers; the stack filters it, but it is not a Part method. |
 | `onDroppedByPlayer(stack, player)` | Covered | `ItemPart::on_dropped_by_player` (`hooks/on_dropped_by_player.rs`) | Runs on the server where `ServerPlayer.drop(boolean)` starts, for the drop key, with the whole selected stack and whether all of it goes; a cancel keeps the stack in the slot (no item entity, no statistic, no `item_toss`) and sends a server's player the slot back. A menu's throw is not asked, as in NeoForge; the global `item_toss` still hears every toss the part allows. |
 | `getHighlightTip(stack, name)` | Covered | `ItemPart::highlight_tip` (`hooks/highlight_tip.rs`) | The selected stack's name above the hotbar, starting from vanilla's styled hover name; asked once each client tick while the name shows. A tip that changes every tick doesn't restart the display timer. |
 | `onItemUseFirst(stack, context)` | Covered | `ItemPart::on_item_use_first` (`hooks/on_item_use_first.rs`) | Runs after `use_item_on_block` let it through, before the block's own use. |
-| `isPiglinCurrency(stack)` | Covered | `ItemPart::is_piglin_currency` (`hooks/is_piglin_currency.rs`) | Starts from vanilla's answer, which is the item `minecraft:gold_ingot` (`PiglinAi.BARTERING_ITEM`; 26.3 has no currency tag), and is asked where vanilla asks: a piglin wanting a stack on the ground, an adult taking one from the hand (and the client's prediction of that click), and the end of the admiring, where currency is bartered or lost to a hit. A ground stack is admired only when it is also `#piglin_loved`. Both sides. [arismoko/horizon#3226](https://github.com/arismoko/horizon/issues/3226). |
-| `makesPiglinsNeutral(stack, entity)` | Covered | `ItemPart::makes_piglins_neutral` (`hooks/makes_piglins_neutral.rs`) | Starts from `#minecraft:piglin_safe_armor` (which content mods can already add to) for each stack in a player's armour slots, with the wearer, and may make a piece count or refuse a tagged one. Server-side. [arismoko/horizon#3226](https://github.com/arismoko/horizon/issues/3226). |
+| `isPiglinCurrency(stack)` | Covered | `ItemPart::is_piglin_currency` (`hooks/is_piglin_currency.rs`) | Starts from vanilla's answer, which is the item `minecraft:gold_ingot` (`PiglinAi.BARTERING_ITEM`; 26.3 has no currency tag), and is asked where vanilla asks: a piglin wanting a stack on the ground, an adult taking one from the hand (and the client's prediction of that click), and the end of the admiring, where currency is bartered or lost to a hit. A ground stack is admired only when it is also `#piglin_loved`. Both sides. [arismoko/dusk#3226](https://github.com/arismoko/dusk/issues/3226). |
+| `makesPiglinsNeutral(stack, entity)` | Covered | `ItemPart::makes_piglins_neutral` (`hooks/makes_piglins_neutral.rs`) | Starts from `#minecraft:piglin_safe_armor` (which content mods can already add to) for each stack in a player's armour slots, with the wearer, and may make a piece count or refuse a tagged one. Server-side. [arismoko/dusk#3226](https://github.com/arismoko/dusk/issues/3226). |
 | `isCombineRepairable(stack)` | Covered | `ItemPart::is_combine_repairable` (`hooks/is_combine_repairable.rs`) | Asked for both stacks in `RepairItemRecipe.canCombine`, starting from vanilla's (the stack has durability); a `true` for a stack with no maximum damage is refused. The anvil's same-item combine keeps vanilla's test. Both sides, loop context, no `Host`. Which material repairs an item stays the `minecraft:repairable` component (`ItemResource::repairable`). |
 | `getXpRepairRatio(stack)` | Covered | `ItemPart::xp_repair_ratio` (`hooks/xp_repair_ratio.rs`) | Asked in Mending's repair (`ExperienceOrb.repairPlayerItems`) for the picked item, with the ratio arriving as its `minecraft:repair_with_xp` repair per point. Server-side, read-only `Host`. |
 | `onStopUsing(stack, entity, timeLeft)` | Covered | `ItemPart::on_stop_using` (`hooks/on_stop_using.rs`) | Fires once per stop on both sides after the use state is cleared (and after `release_using`, `living_entity_use_item_finish`, and the finish vibration), carrying `stack`, `entity` (`None` for a player), `hand`, and `time_left` (`0` on natural finish). Covers early release, hotbar slot change, item replacement, hand swap, natural finish, and mob release. |
@@ -150,7 +150,7 @@ which is the same place NeoForge's item components live. Reads are on `host` (`h
 | `getEntityLifespan(stack, level)` | Partial | `item_expire` (`hooks/base.rs`) | Adds extra ticks to a dropped item's life; no absolute lifespan and not per-item. |
 | `hasCustomEntity(stack)` | Missing | — | No custom dropped-entity selection. |
 | `createEntity(level, entity, stack)` | Missing | — | Same. |
-| `onEntityItemUpdate(stack, itemEntity)` | Missing | — | No per-item dropped-entity tick. [arismoko/horizon#1039](https://github.com/arismoko/horizon/issues/1039). |
+| `onEntityItemUpdate(stack, itemEntity)` | Missing | — | No per-item dropped-entity tick. [arismoko/dusk#1039](https://github.com/arismoko/dusk/issues/1039). |
 | `doesSneakBypassUse(stack, level, pos, player)` | Missing | — | No sneak-bypass query. |
 | `canEquip(stack, slot, entity)` | Covered | `ItemPart::can_equip` (`hooks/can_equip.rs`) | Starts as the stack's own `equippable` component's answer (slot and `allowed_entities`); the part sets it either way, with a read-only `Host` and the entity as a `LivingRef`. Asked for the player's armour slots (both menus), a dispenser's equip and a mob's pickup. The wasm generator supports a retained stack per guest instance and token-based borrowed asks; missing prepared exports refuse at load/registration. One dispense, menu input scope, or one mob’s pickup attempt shares its preparation across candidates. Scoped source revisions and identity generations invalidate stale asks and apply preconditions; no-listener paths convert nothing and add no entity lookup. Target type, position, living health/status and physical equipment reads reuse prepared values; other Host reads can allocate. |
 | `getEquipmentSlot(stack)` | Covered | `ItemResource::equippable_slot`, `host.item_equippable_slot` | Read from the effective `equippable` component. |
@@ -171,7 +171,7 @@ which is the same place NeoForge's item components live. Reads are on `host` (`h
 | `canContinueUsing(stack, otherStack)` | Missing | — | No continue-use query. |
 | `getCreatorModId(registries, stack)` | Covered | `ItemPart::creator_mod_id` (`hooks/creator_mod_id.rs`), read by `ItemResource::creator_mod_id` | Both sides, from the stack alone. The answer arrives as the item id's namespace; a part sets another mod or none. An item without a part costs one table lookup. |
 | `onAnimalArmorTick(stack, level, mob)` | Missing | — | No per-item animal-armour tick. |
-| `damageItem(stack, amount, entity, onBreak)` | Covered | `ItemPart::damage_item` (`hooks/damage_item.rs`) | Runs on the server for the parts of the worn item, after Unbreaking, on every wear path (a player's tools, armour and shield, a dispenser's tool, a mob's armour). The part gets the stack, the wearing or using entity (`None` for a dispenser's tool) and the amount about to be lost, and changes it (0 or less leaves the item whole), cancels the wear, or sets `break_now` to break the item whatever durability is left, the Horizon form of calling `onBroken`. |
+| `damageItem(stack, amount, entity, onBreak)` | Covered | `ItemPart::damage_item` (`hooks/damage_item.rs`) | Runs on the server for the parts of the worn item, after Unbreaking, on every wear path (a player's tools, armour and shield, a dispenser's tool, a mob's armour). The part gets the stack, the wearing or using entity (`None` for a dispenser's tool) and the amount about to be lost, and changes it (0 or less leaves the item whole), cancels the wear, or sets `break_now` to break the item whatever durability is left, the Dusk form of calling `onBroken`. |
 | `onDestroyed(itemEntity, source)` | Missing | — | `item_despawn` is lifetime removal, not damage destruction. |
 | `isGazeDisguise(stack, player, target)` | Missing | — | No gaze-disguise query. |
 | `canWalkOnPowderedSnow(stack, entity)` | Missing | — | Powder-snow walking is engine-owned. |
@@ -191,7 +191,7 @@ which is the same place NeoForge's item components live. Reads are on `host` (`h
 `EntityPart` carries no `IEntityExtension` method (its methods are goals, spawn group size and shearing), so
 entity coverage is data, handles and global hooks. On the server a mod can act on entities through `EntityRef` and `AttachmentStore`.
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `captureDrops()` | Missing | — | `living_drops` edits a dying mob's drops; it does not capture an arbitrary entity's drops. |
 | `captureDrops(collection)` | Missing | — | Same. |
@@ -207,13 +207,13 @@ entity coverage is data, handles and global hooks. On the server a mod can act o
 | `revive()` | Missing | — | No entity revive API. |
 | `isMultipartEntity()` | Missing | — | The dragon's parts are internal to the engine. |
 | `getParts()` | Missing | — | Same; `EntityRef` names dragon parts in some reads but does not expose the array. |
-| `getFluidTypeHeight(type)` | Partial | `host.entity_fluid_heights` | Each fluid the entity touched with its height, from its last fluid update. Both sides: predicted for the local player, the last client fluid update for tracked entities. Mod fluids still need the entity update to track them (arismoko/horizon#3341). |
+| `getFluidTypeHeight(type)` | Partial | `host.entity_fluid_heights` | Each fluid the entity touched with its height, from its last fluid update. Both sides: predicted for the local player, the last client fluid update for tracked entities. Mod fluids still need the entity update to track them (arismoko/dusk#3341). |
 | `getMaxHeightFluidType()` | Partial | `host.entity_fluid_heights` | The first entry: the list is highest first. Both sides. |
 | `isInFluidType(state)` | Partial | `host.entity_fluid_heights` | Whether the state's fluid is in the list. Entities track water and lava; mod fluids join once the entity update tracks them. Both sides. |
 | `isInFluidType(type)` | Partial | `host.entity_fluid_heights` | Same. |
 | `isInFluidType(predicate)` | Partial | `host.entity_fluid_heights` | The mod applies its predicate to the list. Both sides. |
 | `isInFluidType()` | Partial | `host.entity_fluid_heights` | A non-empty list. Both sides. |
-| `getFirstEyeInFluidType()` | Partial | `host.entity_eye_fluid` | Water or lava at the eyes from the last fluid update; mobs now track lava there too. Both sides: predicted for the local player, the last client fluid update for tracked entities. Mod fluids still need the entity update to track them (arismoko/horizon#3341). |
+| `getFirstEyeInFluidType()` | Partial | `host.entity_eye_fluid` | Water or lava at the eyes from the last fluid update; mobs now track lava there too. Both sides: predicted for the local player, the last client fluid update for tracked entities. Mod fluids still need the entity update to track them (arismoko/dusk#3341). |
 | `isEyeInFluidType(type)` | Partial | `host.entity_eye_fluid` | Compare its answer. Both sides. |
 | `canStartSwimming()` | Missing | — | Swimming start is engine-owned. |
 | `getFluidMotionScale(type)` | Missing | — | No per-entity fluid scale. |
@@ -229,7 +229,7 @@ entity coverage is data, handles and global hooks. On the server a mod can act o
 
 ## `ILivingEntityExtension`
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `canSwimInFluidType(type)` | Partial | `FluidTypeProperties.can_swim` | Per-fluid data, not per living entity. |
 | `jumpInFluid(type)` | Missing | — | Fluid jump behaviour is engine-owned. |
@@ -240,18 +240,18 @@ entity coverage is data, handles and global hooks. On the server a mod can act o
 
 ## Player reach and flight
 
-| Method | Verdict | Horizon route |
+| Method | Verdict | Dusk route |
 | --- | --- | --- |
-| server reach (`Player.canInteractWithEntity`, `isWithinAttackRange`) | **Covered** | `player_within_entity_reach(player, entity, EntityReach)`, both sides (local player only on a client, using its predicted eyes and synced range/main hand against the displayed target box): eyes to the closest point of the entity's box (0 inside it, no ray, no fallback). `Interact` strict below (range + 3)², `Container` strict below (range + 4)², `Attack` inclusive within [min − margin − 3, max + margin + 3] from the main hand's `attack_range`, else 0 to the range. None across levels or for an entity whose box Horizon doesn't keep. |
-| `mayFly()` | **Covered** | `player_may_fly(player)`, both sides: the `mayfly` ability. Horizon has no creative-flight attribute yet, so nothing is OR'd in. |
+| server reach (`Player.canInteractWithEntity`, `isWithinAttackRange`) | **Covered** | `player_within_entity_reach(player, entity, EntityReach)`, both sides (local player only on a client, using its predicted eyes and synced range/main hand against the displayed target box): eyes to the closest point of the entity's box (0 inside it, no ray, no fallback). `Interact` strict below (range + 3)², `Container` strict below (range + 4)², `Attack` inclusive within [min − margin − 3, max + margin + 3] from the main hand's `attack_range`, else 0 to the range. None across levels or for an entity whose box Dusk doesn't keep. |
+| `mayFly()` | **Covered** | `player_may_fly(player)`, both sides: the `mayfly` ability. Dusk has no creative-flight attribute yet, so nothing is OR'd in. |
 
 ## `IBlockEntityExtension`
 
 Block entity parts are attached with `r.block_entity_part`; `BlockEntityPart` extends `BlockPart` and carries the
-block-entity hooks (`crates/horizon-mod-vocab/src/hooks/` with `scope = "block_entity"`). Saved data and attachments
+block-entity hooks (`crates/dusk-mod-vocab/src/hooks/` with `scope = "block_entity"`). Saved data and attachments
 are reachable through `BlockEntityRef`.
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `onDataPacket(connection, input)` | Partial | `BlockEntityPart::block_entity_update_tag` (`hooks/base.rs`) | The server half (`getUpdateTag`) is settable; the client's merge of the received tag is engine-side. |
 | `handleUpdateTag(input)` | Partial | `BlockEntityPart::block_entity_update_tag` (`hooks/base.rs`) | Same: the data is covered, the client callback is not. |
@@ -260,18 +260,18 @@ are reachable through `BlockEntityRef`.
 | `onLoad()` | Partial | `BlockEntityPart::block_entity` (`hooks/base.rs`) | Initial saved data is set at creation, before the saved NBT is applied; no after-load notice. |
 | `requestModelDataUpdate()` | Missing | — | No model-data invalidation API. |
 | `getModelData()` | Missing | — | No `ModelData`; drawing uses `block_entity_submit` and the model path. |
-| `invalidateCapabilities()` | Covered | `LevelRef::invalidate_capabilities` (`crates/horizon-mod-vocab/src/host/levels.rs`) | `level.invalidate_capabilities(host, pos)` with the block entity's position, as NeoForge's calls `Level.invalidateCapabilities(worldPosition)`: it moves the capability generation there on; every `BlockCapabilityCache` there compares it and looks up again at its next `get`. At the root commit inside a transaction; nothing when it aborts. |
+| `invalidateCapabilities()` | Covered | `LevelRef::invalidate_capabilities` (`crates/dusk-mod-vocab/src/host/levels.rs`) | `level.invalidate_capabilities(host, pos)` with the block entity's position, as NeoForge's calls `Level.invalidateCapabilities(worldPosition)`: it moves the capability generation there on; every `BlockCapabilityCache` there compares it and looks up again at its next `get`. At the root commit inside a transaction; nothing when it aborts. |
 | `applyStructureRotation(mirror, rotation)` | Missing | — | Structure rotation is engine-owned; no callback. |
 
 ## `IFluidExtension`
 
-Fluid type facts are one record, `FluidTypeProperties` (`crates/horizon-mod-vocab/src/block/fluid_states.rs`), read with
+Fluid type facts are one record, `FluidTypeProperties` (`crates/dusk-mod-vocab/src/block/fluid_states.rs`), read with
 `host.fluid_states().type_properties(key)`. They are static per fluid, not per position or block, and they are
 derived today: the record describes water's and lava's families and gives every other fluid inert values
-(`crates/horizon-client/src/game/modding/native_block_states.rs`). A mod's own fluid declares a sprite and tint,
+(`crates/dusk-client/src/game/modding/native_block_states.rs`). A mod's own fluid declares a sprite and tint,
 not its type properties, so "partial" below means the vanilla answer is readable but a mod fluid cannot set it.
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `getExplosionResistance(state, level, pos, explosion)` | Missing | — | No fluid explosion resistance. |
 | `getFluidType()` | Partial | `host.fluid_states().type_properties` | Reads water's and lava's type record; a mod's own fluid cannot declare one and reads as inert. |
@@ -285,7 +285,7 @@ not its type properties, so "partial" below means the vanilla answer is readable
 
 ## `BlockItemExtension`
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `onBlockPlacedBy(context, level, pos, state, placer, stack)` | Covered | `ItemPart::on_block_placed_by` (`hooks/on_block_placed_by.rs`, hook version 1) | Server notice with a `ServerHost`, the pre-shrink stack, optional player, primary position, final state and placement face/click. Fires once after stack block-entity data and `Block.setPlacedBy` companions exist, before level events and consumption, on player and dispenser block-item placement; a dispenser has no placer. Refused, failed and `entity_place`-canceled placements never notify. An item with no subscribed Part costs one lookup and no stack conversion. |
 
@@ -294,31 +294,31 @@ places a custom block item, a two-part red bed and a dispenser's shulker box, an
 and refusal without consuming the stack:
 
 ```sh
-cargo test -p horizon-client --lib game::native_hooks::on_block_placed_by_tests::block_items_notify_after_setup_and_before_consumption -- --exact --ignored
+cargo test -p dusk-client --lib game::native_hooks::on_block_placed_by_tests::block_items_notify_after_setup_and_before_consumption -- --exact --ignored
 ```
 
 ## `IMenuTypeExtension`
 
-Menu types are content data (`MenuType` in `crates/horizon-mod-package/src/content.rs`, files under
-`data/<id>/horizon/menu/`), and the game's own menu engine opens them (`menu::Kind::Mod`). A `MenuPart` can answer
+Menu types are content data (`MenuType` in `crates/dusk-mod-package/src/content.rs`, files under
+`data/<id>/dusk/menu/`), and the game's own menu engine opens them (`menu::Kind::Mod`). A `MenuPart` can answer
 slot rules and whether a player's block menu stays open (`menu_still_valid`, vanilla's `stillValid`), not
 construct a menu.
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `create(IContainerFactory)` (static) | Partial | content `MenuType` declaration | Declares slot count, data slots and take-only slots, but cannot supply a factory that builds the client menu from server-sent data. |
 | `create(windowId, inventory, buffer)` | Partial | menu engine + `MenuPart::menu_slot_rules` | The engine builds the menu from the declaration; a mod cannot run code at construction. |
 
 ## `IDispensibleContainerItemExtension`
 
-| Method | Verdict | Horizon | Notes |
+| Method | Verdict | Dusk | Notes |
 | --- | --- | --- | --- |
 | `emptyContents(entity, level, pos, hitResult, container)` | Covered | `ItemPart::empty_contents` (`hooks/empty_contents.rs`) | Asked on the server for a player's pour once `bucket_empty` let it go on, and for a dispenser before its own placement (`player` and `hit` are `None`). `None` keeps vanilla's emptying; `Some(true)` means the part placed the contents and the stack becomes an empty bucket; `Some(false)` fails. An item with the part reaches the dispenser's bucket behaviour even when it is no mod-fluid bucket, and a server's client does not predict its pour. |
 
 ## What the follow-up issues cover
 
-[arismoko/horizon#1038](https://github.com/arismoko/horizon/issues/1038) (blocks) and
-[arismoko/horizon#1039](https://github.com/arismoko/horizon/issues/1039) (items) were written from the earlier audit. Some of
+[arismoko/dusk#1038](https://github.com/arismoko/dusk/issues/1038) (blocks) and
+[arismoko/dusk#1039](https://github.com/arismoko/dusk/issues/1039) (items) were written from the earlier audit. Some of
 their rows have landed or become partial since and should be narrowed when they are filed:
 
 - **Changed on the block side:** `shouldCheckWeakPower` and `should_redstone_wire_connect_to` (the issue says
@@ -347,7 +347,7 @@ fixtures together (including the ice-denial regression):
 
 ```sh
 for suite in block_part_tool_tests player_destroy_tests; do
-    cargo test -p horizon-client --lib "$suite" -- --ignored
+    cargo test -p dusk-client --lib "$suite" -- --ignored
 done
 ```
 
@@ -355,7 +355,7 @@ These checks require prepared resources; they are not ordinary resource-free uni
 
 ## IClientBlockExtensions: mining hit sound
 
-| Method | Verdict | Horizon route |
+| Method | Verdict | Dusk route |
 | --- | --- | --- |
 | `IClientBlockExtensions.playHitSound` | **Covered** | Client `BlockPart::play_hit_sound`, with state, position, face and `ClientHost`. Returning `Flow::Cancel` handles the hit and suppresses the default sound. Both local mining ticks and `ClientLevel.addBreakingBlockEffects` use the same sound helper. Sculk growth is outside this hook. |
 | `IClientBlockExtensions.playBreakSound` | **Covered** | Client `BlockPart::play_break_sound`, with state, position and `ClientHost`. Returning `Flow::Cancel` handles the break sound (playing its own via `ClientHost` or staying silent) and suppresses the default break sound. Both level event 2001 and client-predicted breaks go through `Game::play_break_sound` on the client window (never for air or on the server thread); destroy particles are unaffected. |
@@ -363,9 +363,9 @@ These checks require prepared resources; they are not ordinary resource-free uni
 ## Client chunk events
 
 This section is not an extension interface. It records where NeoForge's client-side `ChunkEvent` posts land in
-Horizon, as arismoko/horizon#3425 asks.
+Dusk, as arismoko/dusk#3425 asks.
 
-| NeoForge | Verdict | Horizon route |
+| NeoForge | Verdict | Dusk route |
 | --- | --- | --- |
 | `ChunkEvent.Load` on the client (`isNewChunk` always false) | **Covered** | `client_chunk_load(dimension, chunk)`, once per adopted chunk packet after the column and its block entities are in the client level; a re-sent column is told again. |
 | `ChunkEvent.Unload` on the client | **Covered, wider** | `client_chunk_unload(dimension, chunk)`, before the column's data is freed, on every route a column leaves by: the forget packet (NeoForge's only route), the view centre moving, the view radius shrinking and the client level going. |
@@ -375,7 +375,7 @@ integrated world's own chunks are told only through the server hooks.
 
 ## IShearable: shearing entities
 
-| Method | Verdict | Horizon route |
+| Method | Verdict | Dusk route |
 | --- | --- | --- |
 | `IShearable.isShearable(player, item, level, pos)` | **Covered** | `EntityPart::is_shearable(host, entity, player, shears)`, server-side, asked by a player's shears and a dispenser's before `player_shear_entity` / `block_shear_entity`; the first part to answer wins, `None` leaves it to the species. A `false` from a part ends a player's click with nothing done. |
 | `IShearable.onSheared(player, item, level, pos)` | **Covered** | `EntityPart::on_sheared(host, entity, player, shears)`, called on the part that said yes once the cancel hook passed; it returns the drops. |
@@ -386,13 +386,13 @@ shearing when no part answers. Entity parts are native-only, so wasm mods do not
 
 ## IFallableExtension: falling tick
 
-| Method | Verdict | Horizon route |
+| Method | Verdict | Dusk route |
 | --- | --- | --- |
-| `IFallableExtension.fallingTick(level, currentPosition, entity)` | **Partial** | Server `BlockPart::falling_tick` (`hooks/falling_tick.rs`) on the falling block's state, with its block position and entity handle and a `&mut dyn ServerHost`, for each tick that ends with it still in the air; not the landing, drop or removal tick. It is delivered after the ordered pass that ticked the falling block, so a write lands on the stored entity. NeoForge also calls it on the client; Horizon calls it only on the server. |
+| `IFallableExtension.fallingTick(level, currentPosition, entity)` | **Partial** | Server `BlockPart::falling_tick` (`hooks/falling_tick.rs`) on the falling block's state, with its block position and entity handle and a `&mut dyn ServerHost`, for each tick that ends with it still in the air; not the landing, drop or removal tick. It is delivered after the ordered pass that ticked the falling block, so a write lands on the stored entity. NeoForge also calls it on the client; Dusk calls it only on the server. |
 
 ## IBaseRailBlockExtension: rail track
 
-| Method | Verdict | Horizon route |
+| Method | Verdict | Dusk route |
 | --- | --- | --- |
 | `getRailDirection(state, level, pos, cart)` | **Covered** | `BlockPart::rail_direction` (`hooks/rail_direction.rs`), on both sides with a `LevelSide`, starting from the `shape` property: the cart's movement asks with the cart wherever it reads the track under it, and `RailState` and a minecart item's placement ask with none. |
 | `canMakeSlopes(state, level, pos)` | **Covered** | Server `BlockPart::rail_can_make_slopes` (`hooks/rail_can_make_slopes.rs`), asked as `RailState` would make the rail climb. |
@@ -405,29 +405,29 @@ A minecart now treats any block in `#minecraft:rails` built on `BaseRailBlock` a
 
 | Surface | Status | Contract |
 |---|---|---|
-| `container_loot_filled` | Implemented; Horizon addition | Server-side rolled list before shuffle and placement; blocks, chest minecarts and chest boats; each double-chest half separately. Only a player open that starts the fill names an opener. Oversized counts are trimmed and excess stacks discarded. |
-| Global loot modifier data files (arismoko/horizon#1270) | Separate work | This hook exposes container results and does not load NeoForge modifier data files. |
+| `container_loot_filled` | Implemented; Dusk addition | Server-side rolled list before shuffle and placement; blocks, chest minecarts and chest boats; each double-chest half separately. Only a player open that starts the fill names an opener. Oversized counts are trimmed and excess stacks discarded. |
+| Global loot modifier data files (arismoko/dusk#1270) | Separate work | This hook exposes container results and does not load NeoForge modifier data files. |
 
 ## Standalone model baking
 
-These are model-registration counterparts, not object-extension methods (arismoko/horizon#3430).
+These are model-registration counterparts, not object-extension methods (arismoko/dusk#3430).
 
-| NeoForge | Verdict | Horizon route |
+| NeoForge | Verdict | Dusk route |
 | --- | --- | --- |
 | `ModelEvent.RegisterStandalone.register` | **Covered for quad results** | Client `standalone_models` contract version 2 retains plain file ids in `models` and adds `forms: Vec<StandaloneModelForm>` on the same hook, with `RegistrationContext` on native and wasm. |
 | `SimpleUnbakedStandaloneModel` with a `ModelState` | **Covered for quad results** | `Rotated { id, model, turns, uvlock }` uses the blockstate baker's centered negative XYZ quarter-turns and inverse face UV transform; no draw-pose substitution. |
 | `UnbakedStandaloneModel.resolveDependencies` and quad composition | **Covered for declared file dependencies** | `Combined { id, parts }` loads all sources and their transitive dependencies, concatenates their quads and publishes one `ModelRef`. A missing dependency drops the entire form and logs its registering mod. |
-| Mod-defined baked result type `T` | **Out of scope** | Horizon's standalone result is baked quads, not arbitrary mod-owned objects. |
+| Mod-defined baked result type `T` | **Out of scope** | Dusk's standalone result is baked quads, not arbitrary mod-owned objects. |
 
 The namespace rule, `RenderAssets::model` resolution and `model_baking_completed` publication
 are unchanged. Forms rebake on every resource load; failed reloads leave old handles valid.
 See [the model drawing guide](../../modding/src/how-to/client/model-drawing.md#bake-time-standalone-forms).
 
-CPU proof selectors in `horizon-client-render` are
+CPU proof selectors in `dusk-client-render` are
 `models::catalog::standalone_tests::standalone_rotated_arrow_has_literal_geometry_and_world_locked_uvs`,
 `models::catalog::standalone_tests::standalone_combined_keeps_both_cubes_and_rebakes_changed_dependencies`
 and `models::catalog::standalone_tests::standalone_missing_dependency_drops_entire_form_and_logs_registering_mod`.
-The resource-backed `horizon-client` test
+The resource-backed `dusk-client` test
 `game::model_baking_completed_tests::standalone_forms_resolve_as_one_model_and_republish_after_resource_reload`
 exercises real Game publication, model-registry lookup, distinct full-block/slab geometry,
 missing-form refusal and stale/replacement handles. It requires `DUSK_TEST_RESOURCES`
@@ -435,4 +435,4 @@ and `--ignored`. These are CPU/model-registry proofs, not GPU rendering or scree
 
 ## Changes
 
-- `enchant_power_bonus` contract v2 widens server to both sides: client enchant particles now consume the shared power answer through a per-game cache, rebuilt after parts reload or complete server-tag publication, including tag-update listeners (arismoko/horizon#3749).
+- `enchant_power_bonus` contract v2 widens server to both sides: client enchant particles now consume the shared power answer through a per-game cache, rebuilt after parts reload or complete server-tag publication, including tag-update listeners (arismoko/dusk#3749).

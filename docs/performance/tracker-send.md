@@ -11,7 +11,7 @@ without measuring: `DUSK_SEND_BENCH=1` is also required.
 ## Prepare without running
 
 ```sh
-cargo test --locked --profile fast -p horizon-client-lib --lib \
+cargo test --locked --profile fast -p dusk-client-lib --lib \
   --features tracker-send-bench --no-run
 ```
 
@@ -24,7 +24,7 @@ for both paths; `DUSK_SERIAL_TICK=all` must be unset.
 
 ```sh
 DUSK_WORKER_THREADS=4 DUSK_SEND_BENCH=1 \
-  cargo test --locked --profile fast -p horizon-client-lib --lib \
+  cargo test --locked --profile fast -p dusk-client-lib --lib \
   --features tracker-send-bench \
   lan::entity::send_bench::tracker_send_benchmark \
   -- --ignored --exact --nocapture --test-threads=1
@@ -36,7 +36,7 @@ Every measured tick checks packet bytes, packet order and tracking events for
 equality outside the timed region. `SEND_BENCH` lines contain raw JSON samples
 in nanoseconds; keep all rounds, including slow ones.
 
-The opt-in feature selects the executable's `horizon_threads::GameAllocator`
+The opt-in feature selects the executable's `dusk_threads::GameAllocator`
 for this test binary. It has no effect on normal library builds, and ordinary
 tests keep their existing allocator unless the feature is explicitly enabled.
 

@@ -446,7 +446,7 @@ pub fn smokey_with_source<'s>(
     false
 }
 
-/// `HorizontalDirectionalBlock.FACING` as an x/z step.
+/// `DusktalDirectionalBlock.FACING` as an x/z step.
 pub fn facing_step(facing: Option<&str>) -> [i32; 2] {
     match facing {
         Some("south") => [0, 1],

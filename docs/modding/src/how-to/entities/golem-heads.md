@@ -1,8 +1,8 @@
 # Golem heads
 
 Add blocks that can serve as a snow, iron, or copper golem's carved head with
-the block tag `horizon:golem_heads`. For example,
-`data/horizon/tags/block/golem_heads.json`:
+the block tag `dusk:golem_heads`. For example,
+`data/dusk/tags/block/golem_heads.json`:
 
 ```json
 {"values": ["mymod:carved_melon"]}
@@ -10,7 +10,7 @@ the block tag `horizon:golem_heads`. For example,
 
 Entries add to vanilla's carved pumpkin and jack o'lantern heads. Vanilla
 `minecraft:carved_pumpkin` and `minecraft:jack_o_lantern` continue to build
-golems even when `horizon:golem_heads` is absent or empty.
+golems even when `dusk:golem_heads` is absent or empty.
 
 Tags use normal world-open and `/reload` tag resolution. Placing a tagged block
 on a snow, iron, or copper golem base triggers golem construction even when the

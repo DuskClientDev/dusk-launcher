@@ -2,7 +2,7 @@
 
 A dedicated server can give the items it tracks an identity and follow each one, so a copy shows up as a second
 item with the same identity. It is off by default and only on a dedicated server (`[antidupe]` in `server.toml`); LAN
-worlds and single player have none. The code is `crates/horizon-antidupe`.
+worlds and single player have none. The code is `crates/dusk-antidupe`.
 
 ```toml
 [antidupe]
@@ -10,7 +10,7 @@ enabled = true
 mode = "alert"
 ```
 
-The start says `Horizon antidupe: on (mode=alert, track=unstackable), observing item provenance`. When the section turns it on
+The start says `Dusk antidupe: on (mode=alert, track=unstackable), observing item provenance`. When the section turns it on
 but it can't run (the file doesn't parse, a setting is out of range, the ledger can't open), the server doesn't
 start and says why. Players install nothing and see nothing unless they are operators.
 
@@ -83,7 +83,7 @@ The web panel may change `alerts` while the server runs; `log` stays a file sett
 
 ## Files
 
-The ledger lives in the world, in `world/horizon-antidupe/`, so a world backup carries it:
+The ledger lives in the world, in `world/dusk-antidupe/`, so a world backup carries it:
 
 | File | Holds |
 |---|---|
@@ -106,4 +106,4 @@ The snapshot format changed with DuskClientDev/dusk-launcher#22143 (format 2: on
 instead of one per place, about a tenth of the size). A newer engine reads both formats and writes format 2 from
 its first checkpoint. An engine from before that change can't read format 2 and doesn't start while
 `[antidupe]` is on. To go back to such an engine, either set `enabled = false`, or put back the world's
-`horizon-antidupe/` folder from a backup taken before the update (the ledger then misses what happened since).
+`dusk-antidupe/` folder from a backup taken before the update (the ledger then misses what happened since).

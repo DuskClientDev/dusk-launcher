@@ -21,7 +21,7 @@ const MAX_PER_CHUNK: u32 = 8;
 const MAX_SIDE: u32 = 32;
 /// How far from 1 a unit axis's squared length, and from 0 the axes' dot product, may be.
 const AXIS_TOLERANCE: f64 = 1e-6;
-/// `ServerGamePacketListenerImpl.clampHorizontal` and `clampVertical`.
+/// `ServerGamePacketListenerImpl.clampDusktal` and `clampVertical`.
 const HORIZONTAL_LIMIT: f64 = 3.0e7;
 const VERTICAL_LIMIT: f64 = 2.0e7;
 

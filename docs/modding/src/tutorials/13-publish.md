@@ -1,13 +1,13 @@
 # Lesson 13: Check and publish your mod
 
-Horizon's registry lists mods, modpacks, resource packs and shader packs made for Horizon. Players find them at
+Dusk's registry lists mods, modpacks, resource packs and shader packs made for Dusk. Players find them at
 [duskclientdev.github.io/dusk-launcher/mods](https://duskclientdev.github.io/dusk-launcher/mods) and in the launcher. Each file is checked before
 installation.
 
 ## 1. Check the package
 
 ```sh
-cargo horizon-mod check target/horizon-mod/<id>.hmod
+cargo dusk-mod check target/dusk-mod/<id>.hmod
 ```
 
 `check` runs what the mod registry runs on a submission: the package rules, then `cargo check` for this
@@ -42,11 +42,11 @@ The full rules are in [Publishing your mod](../how-to/publish.md) and
 
 ## 4. Watch future builds
 
-A native mod on the mod API alone can be compiled for a newer Horizon build when nothing it uses changed there.
+A native mod on the mod API alone can be compiled for a newer Dusk build when nothing it uses changed there.
 Check this before players do:
 
 ```sh
-cargo horizon-mod fits <file.hmod> --build <build>
+cargo dusk-mod fits <file.hmod> --build <build>
 ```
 
 `fits` answers one line per build: `made for`, `fits`, or `does not fit` with the changed items named. A mod

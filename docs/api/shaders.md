@@ -1,20 +1,20 @@
 # Shader API
 
-Horizon has its own shader packs: WGSL written against stages of Horizon's renderer, checked before it runs. This
-page is the **Horizon shader API**. A separate clean-room loader reads the existing `shaders/` pack format (its own
+Dusk has its own shader packs: WGSL written against stages of Dusk's renderer, checked before it runs. This
+page is the **Dusk shader API**. A separate clean-room loader reads the existing `shaders/` pack format (its own
 spec, not part of this API); both sit on the same renderer hooks. The earlier implementation was removed on
 2026-10-24; this API was written from scratch after it.
 
 ## Overview: what a shader author will be able to do
 
-Write WGSL against documented stages of Horizon's renderer, with typed inputs, options the player can change, a
+Write WGSL against documented stages of Dusk's renderer, with typed inputs, options the player can change, a
 reload as soon as a file is saved and an overlay that shows what each pass costs and draws. The renderer keeps
 everything that makes it fast (culling, batching, LOD, the mesher); a pack changes how surfaces and light look, not
 how the world is fed to the GPU.
 
 ## The design
 
-- **A pack** is a folder or a zip with `horizon-shaders.toml` (id, name, version, the `api` line, the stages it
+- **A pack** is a folder or a zip with `dusk-shaders.toml` (id, name, version, the `api` line, the stages it
   uses, its options) and WGSL files. No preprocessor and no other shading language: WGSL is what wgpu validates and
   compiles for Vulkan, Metal and DirectX 12.
 - **Stages, not pipelines.** A stage is a function with a fixed signature that the renderer calls inside its own pass,
@@ -37,9 +37,9 @@ how the world is fed to the GPU.
 
 ## The pack format (schema 1)
 
-A pack is a folder, or the same files zipped as a `.hshader`, with `horizon-shaders.toml` at its root
-(crate `horizon-shader-api`; the sample with every key is
-`crates/horizon-shader-api/tests/samples/schema-1/`):
+A pack is a folder, or the same files zipped as a `.hshader`, with `dusk-shaders.toml` at its root
+(crate `dusk-shader-api`; the sample with every key is
+`crates/dusk-shader-api/tests/samples/schema-1/`):
 
 ```toml
 schema = 1                 # the manifest's format; a reader refuses schemas newer than it knows
@@ -77,7 +77,7 @@ files = ["pbr.wgsl"]       # optional, on any stage: WGSL put after `shared`, be
 file = "vertex.wgsl"
 
 [frame]                    # optional
-fog = "pack"               # optional: the pack fogs what its stages draw itself (Horizon does under "engine", the default)
+fog = "pack"               # optional: the pack fogs what its stages draw itself (Dusk does under "engine", the default)
 
 [weather]                  # the colour of rain and snow streaks
 file = "weather.wgsl"
@@ -179,8 +179,8 @@ value). The pack holds only the manifest, the `.wgsl` files it names (each used,
 `README.md`, `LICENSE` (`.md`, `.txt`) and `icon.png`, under plain paths, 8 MiB in all. A `.hshader` is built
 the same way every time (files in path order, fixed dates), so a pack's SHA-256 depends only on its files.
 
-Native selections are saved as `horizon:<id>`; option values live in
-`shaderpacks/.horizon-options/<id>.txt`. Updates and file renames keep both. Existing filename
+Native selections are saved as `dusk:<id>`; option values live in
+`shaderpacks/.dusk-options/<id>.txt`. Updates and file renames keep both. Existing filename
 selections and sidecars are imported without deleting the originals; after an update has removed
 the old file, migration recognizes the launcher's `<id>-<version>.hshader` names. An arbitrary
 removed filename cannot be mapped back to an ID. If several installed packs share an ID, the first
@@ -192,8 +192,8 @@ names an exact filesystem path; `shaders/` packs still use filenames.
 ## Shader API 0.2
 
 0.2 is the line this build serves, the line for linear light and HDR
-([hdr-linear-light.md](../design/hdr-linear-light.md)): `horizon-shader check` and `pack` take it, the game draws it
-and the registry lists it. A pack for another line is refused (`needs shader API 0.1; this Horizon serves 0.2`).
+([hdr-linear-light.md](../design/hdr-linear-light.md)): `dusk-shader check` and `pack` take it, the game draws it
+and the registry lists it. A pack for another line is refused (`needs shader API 0.1; this Dusk serves 0.2`).
 The launcher goes by the game it installed, not by its own build: it asks that game for its lines
 (`--launch-api`, `content.shader.api`) and offers and installs a registry pack made for one of them.
 A pack draws the world
@@ -202,30 +202,30 @@ rebuilding the renderer and remeshing the world when needed. A refused or missin
 uses the no-pack frame; a running pack whose new version fails in a stage keeps its frame, and its last good version
 keeps drawing. What a pack works with:
 
-- **Linear light.** Every colour a stage reads or returns is linear light, 1.0 at paper white and more brighter. Horizon
+- **Linear light.** Every colour a stage reads or returns is linear light, 1.0 at paper white and more brighter. Dusk
   decodes vanilla's values with a 2.2 power and encodes the results the frame stores. Depth, normals, light levels,
   `emission`, the LabPBR maps and `[[textures]]` stay data. `[[lights]]` and `[[particle_lights]]` colours are still
-  written in vanilla's gamma, and Horizon decodes them. Alpha is coverage only, and a post pass's alpha is ignored
+  written in vanilla's gamma, and Dusk decodes them. Alpha is coverage only, and a post pass's alpha is ignored
   unless the pass has an `output`, whose target keeps it.
 - **The display in `Frame`:** `hdr`, `headroom`, `paper_white`, `peak` and `black_level`, after `shadow_center_texel`.
   With HDR on, where the device keeps the HUD on a layer of its own, they are the display's, and the pack's picture is
   shown in HDR, with the HUD laid over it as without a pack. Otherwise they are SDR's (`hdr` 0, `headroom` 1,
   `paper_white` and `peak` 80, `black_level` 0), and the picture ends on an 8-bit frame before the camera overlays
-  and the HUD. Horizon lifts the shadows onto `black_level` after `[tonemap]`.
+  and the HUD. Dusk lifts the shadows onto `black_level` after `[tonemap]`.
 - **`[tonemap]`**, `fn tonemap(input: TonemapInput) -> vec3<f32>`: the post chain's picture in, the picture for the
-  display out, from 0 to `frame.headroom`, once per pixel of the window. Without it a pack gets Horizon's curve, the
+  display out, from 0 to `frame.headroom`, once per pixel of the window. Without it a pack gets Dusk's curve, the
   one HDR uses without a pack; one or the other runs, never both.
 - **`[frame] blend`**: `"gamma"` (the default) or `"linear"`, what the frame stores and so how see-through draws
-  blend. Under `"linear"` the frame holds linear light: the stages' results are stored as they are and Horizon's own
+  blend. Under `"linear"` the frame holds linear light: the stages' results are stored as they are and Dusk's own
   draws are decoded, so glass, water and smoke blend as light does and solid surfaces look as under `"gamma"`. A stage
   sees the same values either way. Where the device can't draw a float frame the pack draws on an 8-bit one, in
   gamma. Resource packs' `core/sky`, `core/stars` and `core/rendertype_lines` shaders write gamma, so under
-  `"linear"` Horizon's own sky, stars and block outline draw in their place.
+  `"linear"` Dusk's own sky, stars and block outline draw in their place.
 - **`[entity]`**, `fn entity(input: EntityInput) -> Surface`: the lit colour of what is no block terrain (entities,
   block entities, dropped and framed items, particles; `input.kind` says which), from its texture, tint, vanilla's
   shade and hurt flash, its light and a normal, with the material stage's shadow maps and coloured lights. It returns
   the material stage's `Surface`, so a pack lights both with one function. The game draws every
-  `kind` through it (0 to 4), the hand under `blend = "gamma"`; the reference lists what stays Horizon's.
+  `kind` through it (0 to 4), the hand under `blend = "gamma"`; the reference lists what stays Dusk's.
 - **`[frame] primaries`**: `"bt709"` (the default) or `"bt2020"`, the primaries of every colour a stage reads or
   returns. BT.2020 holds colours outside sRGB, which HDR displays show. It needs `blend = "linear"`. `Frame` says
   which in `primaries`, with that space's luminance weights in `luminance`, after `black_level`. `"bt2020"` passes
@@ -234,17 +234,17 @@ keeps drawing. What a pack works with:
   each pixel's surface moved since last frame, for temporal passes. The check takes it, but **the game doesn't draw
   it yet** and refuses a pack that has it.
 - **`[material] coverage`**: `"engine"` (the default) or `"pack"`, whose alpha decides which points of terrain are
-  drawn. Under `"engine"` solid and cutout terrain keep Horizon's alpha test on the texture's alpha and ignore the
+  drawn. Under `"engine"` solid and cutout terrain keep Dusk's alpha test on the texture's alpha and ignore the
   returned alpha, translucent terrain is cut on the texture's alpha too and takes the returned alpha as its opacity,
   and the check refuses a `discard` reachable from `material`. Under `"pack"` the returned alpha drives the alpha
   test and the stage may `discard`.
-- **`[entity] coverage`**: the same for the entity stage. Under `"engine"` (the default) an entity keeps Horizon's
+- **`[entity] coverage`**: the same for the entity stage. Under `"engine"` (the default) an entity keeps Dusk's
   coverage: the texture's alpha times the layer's opacity is cut below 0.1 and blends, the returned alpha is ignored,
   and the check refuses a `discard` reachable from `entity`. Under `"pack"` the returned alpha is cut and blends, and
-  the stage may `discard`. Dissolve masks and culling are Horizon's under either.
+  the stage may `discard`. Dissolve masks and culling are Dusk's under either.
 - **`[frame] jitter`**: `false` (the default), `true`, or an option's id (on while it isn't 0). While the pack's
-  `[[post]]` chain draws the frame, Horizon moves the world's projection every frame by TAA's Halton offset and says
-  it in `frame.jitter` and `frame.previous_jitter`, for a temporal pass of the pack's own; Horizon adds no resolve,
+  `[[post]]` chain draws the frame, Dusk moves the world's projection every frame by TAA's Halton offset and says
+  it in `frame.jitter` and `frame.previous_jitter`, for a temporal pass of the pack's own; Dusk adds no resolve,
   history or upscaling for it. Under a pack the renderer resolves it changes nothing
   ([reference](shaders-reference-0.2.md#frame-jitter)).
 - **`option = "<option>"`**: on `[[post]]`, `[[before_world]]` and `[[resource]]` entries, the entry runs only while
@@ -254,9 +254,9 @@ keeps drawing. What a pack works with:
   allocation. Passes that read, write or use a gated resource as their output must use the same option. Changing
   the option rebuilds the pack.
 - **`[frame] fog`**: `"engine"` (the default) or `"pack"`, which fogs what its stages draw itself. Under `"pack"`
-  Horizon skips its fog on what `material` and `entity` return, and every stage gets `vanilla_fog(position)`,
+  Dusk skips its fog on what `material` and `entity` return, and every stage gets `vanilla_fog(position)`,
   vanilla's fog at a point, with the frame's two fog distances it reads (`fog_environment`, `fog_render`), so a pack
-  can start from vanilla's fog and change it. What Horizon draws itself (items, particles, clouds, the hand) keeps
+  can start from vanilla's fog and change it. What Dusk draws itself (items, particles, clouds, the hand) keeps
   vanilla's fog.
 
 ```toml
@@ -289,9 +289,9 @@ step = true                # optional, default false: `trace_step`, a ray query 
 API 0.1, the gamma line before it, is retired. To move a pack over, set `api = "0.2"` and treat every colour as
 linear light: decode a constant written for display values with a 2.2 power, compute luminance with
 `frame.luminance`, and stop returning `input.color.a` from post passes (their alpha is ignored, but for one with an `output`). The example pack,
-`crates/horizon-shader-api/packs/golden_hour`, was moved this way. `packs/traced_shadows` and
+`crates/dusk-shader-api/packs/golden_hour`, was moved this way. `packs/traced_shadows` and
 `packs/traced_water` are the smallest packs that trace rays, from a post pass and from the material stage
-([the guide](../shaders.md#ray-tracing)); `packs/traced_lights` lights a post pass with the block light sources. `packs/horizon_hdr` is Horizon's own HDR look as a pack, from the look file
+([the guide](../shaders.md#ray-tracing)); `packs/traced_lights` lights a post pass with the block light sources. `packs/dusk_hdr` is Dusk's own HDR look as a pack, from the look file
 the renderer's own shaders start with: it reads the light-source fields, `frame.full_lightmap` and `lit_tint`
 (changelog, 2026-11-19), and its README lists what a pack can't draw of the look yet.
 
@@ -307,7 +307,7 @@ load again when the pack starts and terrain take a third again its memory.
 
 ## Testing a pack frame by frame
 
-`horizon-ctl screenshot-sequence FRAMES STEP_MS PATH`, under `DUSK_STILL`, starts the running pack over and draws
+`dusk-ctl screenshot-sequence FRAMES STEP_MS PATH`, under `DUSK_STILL`, starts the running pack over and draws
 its first FRAMES frames on a set clock: frame n has `frame_index` n, `time` (n - 1) × STEP_MS / 1000 and `delta_time`
 STEP_MS / 1000 (0 on frame 1; STEP_MS may be a decimal, `16.666667` for 60 fps), and the eased values start as in
 a pack just loaded. The last frame is written as a PNG, the same bytes every run on the same build, GPU
@@ -318,9 +318,9 @@ it: [the guide](../shaders.md#testing-a-pack-frame-by-frame).
 
 - [shaders-reference-0.2.md](shaders-reference-0.2.md): every stage's signature, input and output structs, resources
   and helpers, the frame's fields with their units, option types and limits, generated from
-  `crates/horizon-shader-api`.
-- [The guide](../shaders.md): making a pack with `horizon-shader new`, `check` and `pack`; the templates and the
-  example pack (`crates/horizon-shader-api/packs/golden_hour`).
+  `crates/dusk-shader-api`.
+- [The guide](../shaders.md): making a pack with `dusk-shader new`, `check` and `pack`; the templates and the
+  example pack (`crates/dusk-shader-api/packs/golden_hour`).
 
 ## Stability
 
@@ -368,11 +368,11 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   `is_sprinting`, `is_swimming`, `is_gliding`, `is_spectator`, `is_invisible`, `is_riding`, `is_on_ground`,
   `right_handed` and `first_person`. Only a pack whose files name one of them gets the group.
 - 2026-12-14: API 0.2 (addition, experimental): `frame.dynamic_lights` holds the 16 nearest light-giving items
-  held or dropped and burning entities while Horizon's dynamic lights are on: xyz camera-relative position, w the
+  held or dropped and burning entities while Dusk's dynamic lights are on: xyz camera-relative position, w the
   light's level 1..15, nearest first. `frame.dynamic_light_count` is how many entries are set (0..16, and 0
   while dynamic lights are off). A pack that names either field gets both.
 - 2026-12-14: API 0.2 (addition, experimental): `frame.boss_battle` (`u32`) reports which boss bar shows:
-  0 none, 1 the ender dragon, 2 the Wither, 3 a raid, 4 another, mapped from Horizon's boss bar classification
+  0 none, 1 the ender dragon, 2 the Wither, 3 a raid, 4 another, mapped from Dusk's boss bar classification
   (`BossOverlay::boss_battle`). Only a pack whose files name `boss_battle` has the field (#21391).
 - 2026-12-13: API 0.2 (addition, experimental): `frame.selected_block.xyz` is the selected block's corner
   relative to the camera, in world axes. `w` is 1 when a block is selected. `frame.selected_block_material` is
@@ -382,7 +382,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   zero when there are no bolts. Packs that name the field can use it to light surfaces facing the bolt.
 - 2026-12-11: API 0.2 (addition, experimental): `frame.end_flash` is the End sky flash's strength (0 to 1).
   `frame.end_flash_direction` is a unit world-space vector toward the flash, for lighting surfaces that face it.
-  Both are zero while no flash is visible. A pack that names either field gets both. Horizon's existing sky and
+  Both are zero while no flash is visible. A pack that names either field gets both. Dusk's existing sky and
   lightmap effects still apply.
 - 2026-12-11: API 0.2 (change, experimental): with the Shadow Cache option on, a pack with `[shadow]` and neither
   `[vertex]` nor `[displacement]` keeps its terrain's shadow map between frames while the light, the scene and the
@@ -422,16 +422,16 @@ An overlay showing what each pass draws (F3 already shows what each costs).
 - 2026-12-09: API 0.2 (change, experimental): a pack's `[entity]` stage now lights the first-person hand and what it
   holds (`kind` 3), each held item with its `[[entity_materials]] items` id and the arm with 0. The hand is still
   drawn over the finished frame, after the post stages, with the stage's colour-only pipeline; `scene_depth` and the
-  post stages don't see it. Under `[frame] blend = "linear"`, HDR output or frame generation Horizon lights it itself.
+  post stages don't see it. Under `[frame] blend = "linear"`, HDR output or frame generation Dusk lights it itself.
   A pack without `[entity]` is drawn as before.
 - 2026-12-09: API 0.2 (change, experimental): a pack's `[entity]` stage now lights particles (`kind` 4), opaque and
   translucent. Translucent ones set `input.translucent`, and under `[entity] surface = true` they write the colour
   alone. Particles stay out of the ray scene's entity layer. Additive glows (a resource pack's glowing particles, the
-  dragon's death rays) stay Horizon's. A pack without `[entity]` is drawn as before.
+  dragon's death rays) stay Dusk's. A pack without `[entity]` is drawn as before.
 - 2026-12-09: API 0.2 (addition, experimental): `[[textures]] depth = N` (2 to 256) makes the entry a
   `texture_3d<f32>` of N slices, its PNG holding them stacked top to bottom, slice 0 first, so its height is N slices
   of equal height. Its width and slice height are each at most 256 and its texels at most 16 MiB of RGBA8;
-  `horizon-shader check` refuses one that is not. The sampler wraps or clamps all three coordinates. Without `depth`
+  `dusk-shader check` refuses one that is not. The sampler wraps or clamps all three coordinates. Without `depth`
   an entry is a `texture_2d<f32>` as before.
 - 2026-12-09: API 0.2 (change, experimental): a pack may declare 16 `[[resource]]` entries (was 8), and they now sit
   at group 3 from binding 96 (was 64), two bindings each up to 127: 16 from 64 would have run into the ray scene's
@@ -443,12 +443,12 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   `[entity] surface = true` the translucent items write the colour alone. Items stay out of the ray scene's entity
   layer. A pack without `[entity]` is drawn as before.
 - 2026-12-07: API 0.2 (fix, experimental): `frame.dimension` is where the camera is, as documented: 2 in a
-  dimension a data pack or a mod adds, and 1 in the End with Horizon's sky off. Before, it followed which sky and
-  lighting Horizon drew: 1 under an End sky, -1 under the Nether's lighting and 0 otherwise, so a mod's
-  dimension read as whichever it drew and the End with Horizon's sky off as the Overworld (#21385).
+  dimension a data pack or a mod adds, and 1 in the End with Dusk's sky off. Before, it followed which sky and
+  lighting Dusk drew: 1 under an End sky, -1 under the Nether's lighting and 0 otherwise, so a mod's
+  dimension read as whichever it drew and the End with Dusk's sky off as the Overworld (#21385).
 - 2026-12-07: API 0.2 (fix, experimental): a resource pack's LabPBR maps past the device's layers per array (2048)
   now reach `block_normal_map`, `block_specular_map`, `hit_normal_map` and `[displacement]`. The engine stacks the
-  arrays into one texture per map for Horizon packs the first time one needs them. Before, every layer past the
+  arrays into one texture per map for Dusk packs the first time one needs them. Before, every layer past the
   first array read the defaults, which hit packs with connected-texture variants (#21385).
 - 2026-11-24: API 0.2 (addition, experimental): `[frame] jitter` (off by default), `true` or an option's id: under
   the pack's own `[[post]]` chain the world moves by TAA's sub-pixel offset every frame, read in `frame.jitter` and
@@ -463,7 +463,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   gives the entity stage `set_surface`, the material stage's, and the entities it lights write the surface target the
   post stage's `surface_at` and `scene_surface` read: where an entity shows, `present` is true and holds its normal
   (the triangle's where `entity` leaves it unset), smoothness and `data`, so traced light, denoisers and probes can
-  treat entities like solid terrain. Translucent entities store their frontmost point; quads Horizon draws itself
+  treat entities like solid terrain. Translucent entities store their frontmost point; quads Dusk draws itself
   (beacon beams, End portals) and mods' prepared models store none. A pack without the key is drawn and checked as
   before, its prelude has no new name, and the surface target stays 1x1 unless its material calls `set_surface`.
 - 2026-11-22: API 0.2 (change, preview; first build: Nightly `TBD`; an older 0.2 build refuses a pack past 12
@@ -508,14 +508,14 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   `blend = "linear"` on the float frame) gets the player's FXAA, at the world's size, before its `[tonemap]` (#16126
   step 6). TAA and upscaling stay off under every pack, and a pack with a post chain is unchanged. With FXAA off
   nothing changes.
-- 2026-11-19: API 0.2 (addition, preview): `MaterialInput.lit_tint`, vanilla's lit vertex colour as Horizon's terrain
+- 2026-11-19: API 0.2 (addition, preview): `MaterialInput.lit_tint`, vanilla's lit vertex colour as Dusk's terrain
   draws it: `shaded_tint` times the lightmap (coloured lights added under it) at each corner, then smoothed over the
   face, so `albedo * lit_tint` is vanilla's lit colour where multiplying the two smoothed apart is not (6.6 steps of
   255 off at an occluded corner beside a torch). Decoded as `shaded_tint` is, declared after the light-source fields
   and before `shaded_tint` only for a pack whose files name it. It takes one varying, the terrain's last on the weakest
   GPUs, and no look storage; a pack that doesn't name it sees the same prelude and entry points as before, and its
-  picture is unchanged. `packs/horizon_hdr` draws its blocks with it.
-- 2026-11-19: API 0.2 (additions, preview): what Horizon's own HDR look reads of light sources, for a pack that
+  picture is unchanged. `packs/dusk_hdr` draws its blocks with it.
+- 2026-11-19: API 0.2 (additions, preview): what Dusk's own HDR look reads of light sources, for a pack that
   draws it. `MaterialInput.light_source_tier` (0 none, 1 low to 4 very bright), `light_source_whole` (the whole sprite
   shines) and `light_source_threshold` (the brightness a texel of the sprite must reach to shine), and
   `EntityInput.light_source_tier`, declared after their other fields (before `shaded_tint`) only for a pack whose
@@ -557,7 +557,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   pack](#shader-api-02-experimental) says what to read instead. A pack that reads none of these is built and draws as
   before.
 - 2026-11-16: API 0.2 (additions, experimental): `[sky] moon = false` leaves out Minecraft's moon, as `sun = false`
-  its sun, for a sky that draws its own; and `frame.moon_phase`, the phase of the moon Horizon draws (0 full to 7
+  its sun, for a sky that draws its own; and `frame.moon_phase`, the phase of the moon Dusk draws (0 full to 7
   waxing gibbous), declared only for a pack whose files name `moon_phase`, at the end of `Frame`. A pack that sets
   neither is built from the same WGSL and drawn as before.
 - 2026-11-16: API 0.2 (additions, experimental): `[entity] reads` and `[sky] reads` (#16011 item 4): the entity and
@@ -573,10 +573,10 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   `writes` on `[material]`, `reads` on the other stages, and `displacement` or a `[vertex]` file reaching a kept
   resource, as both also draw the shadow map. The kept resources' frame (the versions' swap and the clears) now starts
   before the world draws in every pack that keeps them. A material without `reads` composes as before, a test holds.
-- 2026-11-15: API 0.2 (addition, experimental): `[frame] fog = "pack"` turns Horizon's fog off on what the material
+- 2026-11-15: API 0.2 (addition, experimental): `[frame] fog = "pack"` turns Dusk's fog off on what the material
   and entity stages return, and gives every stage `fn vanilla_fog(position: vec3<f32>) -> f32` and the frame's
   `fog_environment` and `fog_render`, the two distances vanilla's fog takes the larger of, which `fog_start` and
-  `fog_end` merge. The enchantment glint Horizon adds after `entity` fades by `vanilla_fog`. A pack without the key
+  `fog_end` merge. The enchantment glint Dusk adds after `entity` fades by `vanilla_fog`. A pack without the key
   is drawn and checked as before, and `[material] fog = false` stays as it was; a manifest sets one of the two.
 - 2026-11-15: API 0.2 (experimental): `frame.light_direction` is the sun by day and the moon by night also for a pack
   without a `[shadow]` stage, where it now equals the frame's `sun_direction` or `moon_direction`; it read straight up
@@ -584,7 +584,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   with `[shadow]` see the same value as before. A fix of a value; no WGSL name changes.
 - 2026-11-14: API 0.2 (**breaking**, experimental): the entity stage keeps the engine's coverage unless the pack
   declares it, with `[entity] coverage`, `"engine"` (the default) or `"pack"`. Under `"engine"` the texture's alpha
-  times the layer's opacity is cut and blends, not the returned alpha, and `horizon-shader check` refuses a `discard`
+  times the layer's opacity is cut and blends, not the returned alpha, and `dusk-shader check` refuses a `discard`
   that `entity` can reach. An entity stage that cuts or fades entities itself sets `coverage = "pack"`, which keeps
   the old behaviour.
 - 2026-11-14: API 0.2 (additions, experimental): under `[ray_tracing]` the entity stage gets `RayHit`, the trace
@@ -595,10 +595,10 @@ An overlay showing what each pass draws (F3 already shows what each costs).
 - 2026-11-14: API 0.2 (experimental): `RAY_ENTITY` also holds the block entities at rest that the block entity cache
   keeps (on in every graphics preset: closed chests, shulker boxes, bells, decorated pots, banners), in view or not,
   so they cast traced shadows and show in reflections as the mobs do. A hit on one is an entity hit like any other.
-- **2026-11-13: API 0.1 removed (breaking, #15886).** Use shader API 0.2 instead. The game, `horizon-shader` and
-  the registry refuse a 0.1 pack with `needs shader API 0.1; this Horizon serves 0.2`; the game draws without it.
+- **2026-11-13: API 0.1 removed (breaking, #15886).** Use shader API 0.2 instead. The game, `dusk-shader` and
+  the registry refuse a 0.1 pack with `needs shader API 0.1; this Dusk serves 0.2`; the game draws without it.
   [Moving a pack to 0.2](#shader-api-02-experimental) is described above; Golden Hour 2.0.0 is the moved example. The
-  0.1 reference is gone, and the templates of `horizon-shader new` are 0.2 packs. API 0.2 is unchanged.
+  0.1 reference is gone, and the templates of `dusk-shader new` are 0.2 packs. API 0.2 is unchanged.
 - 2026-11-15: API 0.2 (additions, experimental): compute `[[post]]` and `[[before_world]]` files trace under
   `[ray_tracing]`. One that calls a trace function gets `RayHit`, `trace`, `trace_any`, `trace_layers`,
   `trace_any_layers`, `RAY_SOLID`, `RAY_TRANSLUCENT`, `hit_normal_map`, `hit_specular_map` and `block_pbr_maps`, as
@@ -621,7 +621,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
 - 2026-11-14: API 0.2 (additions, experimental): `[motion]`: the post stage of a pack that sets it gets the motion
   guide, `scene_motion` (binding 14), `fn motion_at(texel: vec2<i32>) -> MotionData` and the `MOTION_CAMERA`,
   `MOTION_OBJECT`, `MOTION_NEW` and `MOTION_NO_HISTORY` kinds: how each pixel's surface moved since last frame, for
-  temporal passes. `horizon-shader check` takes it; the game refuses a pack with `[motion]` until it draws the guide.
+  temporal passes. `dusk-shader check` takes it; the game refuses a pack with `[motion]` until it draws the guide.
   A pack without the key is built from the same WGSL as before, a test holds; API 0.1 is unchanged.
 - 2026-11-14: API 0.2 (experimental): `RAY_ENTITY` also holds the entities within the scene's reach that the camera
   doesn't draw (behind or beside it, or hidden behind terrain), so they cast traced shadows and show in reflections,
@@ -635,34 +635,34 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   built from the same WGSL as before, a test holds.
 - 2026-11-13: API 0.2 (change, experimental): the game draws entities and block entities through the `[entity]`
   stage (`EntityInput.kind` 0 and 1) instead of refusing a pack that has it, with the stage's shadow maps and coloured
-  lights, under either `[frame] blend`. Dropped and framed items, particles and the first-person hand keep Horizon's
+  lights, under either `[frame] blend`. Dropped and framed items, particles and the first-person hand keep Dusk's
   lighting; the reference lists them, and says where `shade` is still 1 with vanilla's shade in `tint`. The stage's
   list of names is held from now on, like the other stages'. No name or field was added. A pack without `[entity]` is
   unchanged.
 - 2026-11-13: API 0.2 (additions, experimental, not run yet): `[[before_world]]` (#16011 item 4): compute passes
   once a frame before the world draws, with the keys of a compute `[[post]]` entry, at most 4. Their prelude has the
   frame, the samplers and the shadow maps. Their invocations count toward the 2^26 a frame with the compute
-  `[[post]]` entries'. The game refuses a pack with one until a later Horizon runs it.
+  `[[post]]` entries'. The game refuses a pack with one until a later Dusk runs it.
 - 2026-11-13: API 0.2 (additions, experimental, not run yet): compute passes (#16011 item 4). `[[post]]`
   entries with `compute = true` are dispatches in the chain, with `dispatch` (`[x, y, z]` cells or `"pixels"`),
   `workgroup`, `reads` and `writes`, at most 8; an ordinary pass lists the kept resources it `reads`. A compute file
-  defines `fn compute(input: ComputeInput)`, and Horizon adds the `@compute` entry with the pass's workgroup size,
+  defines `fn compute(input: ComputeInput)`, and Dusk adds the `@compute` entry with the pass's workgroup size,
   every invocation running and `in_bounds` false past the dispatch. Each pass's prelude declares only the resources it
-  lists, at group 3 from binding 64. `horizon-shader check` builds compute files as it builds post passes, refuses a
+  lists, at group 3 from binding 64. `dusk-shader check` builds compute files as it builds post passes, refuses a
   file that uses a resource its pass doesn't list, and refuses sampling or gathering an `r32float` or `rgba32float`
   texture (`textureLoad` only). Compute work is capped at 2^25 invocations a dispatch and 2^26 a frame over every
   compute pass, counted as whole workgroups, a `"pixels"` dispatch as 3840×2160. Compute files don't get `trace` yet, and `[material]` can't read kept resources yet:
-  both come in later steps. The game refuses a pack with a compute pass until a later Horizon runs it. Packs without
+  both come in later steps. The game refuses a pack with a compute pass until a later Dusk runs it. Packs without
   them are built from the same WGSL as before, a test holds.
 - 2026-11-13: API 0.2 (additions, experimental, not run yet): kept resources (#16011 item 4). `[[resource]]`
   declares a buffer (`buffer` bytes of an `element`: `u32`, `atomic<u32>`, `f32`, `vec4<u32>` or `vec4<f32>`) or a
   texture (`format`: `rgba16float`, `r32float`, `rgba32float` or `rgba32uint`, the last read as `texture_2d<u32>` and
   written by compute passes only, never an `output`; a fixed `size` or a `scale` of the render size) a
   pack keeps between frames, `keep = "view"` or `"world"`, the latter fixed in size and with `[kept] reach`. A
-  `[[post]] output` may name a kept texture; an option may say what it `resets`. `horizon-shader check` takes them,
+  `[[post]] output` may name a kept texture; an option may say what it `resets`. `dusk-shader check` takes them,
   with their names, counts and memory checked (at most 8 resources, 32 MiB of buffers, 1 MiB of fixed textures, and
   R-relative textures two each of the 4 post targets); the game refuses a pack that declares one until a later
-  Horizon runs them. Compute passes and the WGSL that reads the resources come next.
+  Dusk runs them. Compute passes and the WGSL that reads the resources come next.
 - 2026-11-13: API 0.2 (additions, experimental): under `[ray_tracing]` the scene holds translucent terrain (water,
   stained glass, ice) in a second layer. Where `trace` is, the prelude gets
   `fn trace_layers(origin, direction, max_distance, layers) -> RayHit`, `fn trace_any_layers(...) -> bool` and the
@@ -675,7 +675,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
 - 2026-11-13: API 0.2 (**breaking**, experimental): the material stage keeps the engine's coverage unless the pack
   declares it, with `[material] coverage`, `"engine"` (the default) or `"pack"`. Under `"engine"` solid and cutout
   terrain's alpha test reads the texture's alpha, not the returned one, translucent terrain is cut on the texture's
-  alpha and blends by the returned alpha, and `horizon-shader check` refuses a `discard` that `material` can reach,
+  alpha and blends by the returned alpha, and `dusk-shader check` refuses a `discard` that `material` can reach,
   through its helpers too. A 0.2 material that cuts its own holes sets `coverage = "pack"`, which keeps the old
   behaviour. API 0.1 is unchanged, and refuses the key.
 - 2026-11-13: API 0.2 (fix, experimental): `MaterialInput.tangent.xyz` now points where `uv.x` grows, as the
@@ -684,29 +684,29 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   API 0.1 keeps the old direction: its WGSL is frozen.
 - 2026-11-13: API 0.2 (additions, experimental): under `[ray_tracing]` `RayHit` gains `emission`, `fluid`,
   `translucent` (false for every hit: the scene holds no translucent terrain yet) and `tangent`, as `MaterialInput` has
-  them, and `horizon_sprite`, Horizon's own. Where `trace` is, the prelude gets `hit_normal_map(hit)` and
+  them, and `dusk_sprite`, Dusk's own. Where `trace` is, the prelude gets `hit_normal_map(hit)` and
   `hit_specular_map(hit)`, the resource packs' LabPBR maps at a hit, and a traced post stage gets `block_pbr_maps()`;
   the check refuses a pack's own function or post `output` by those names there, as `trace`'s. Packs without
   `[ray_tracing]` are built from the same WGSL as before, a test holds.
 - 2026-11-13: API 0.2 (additions, experimental): under `[ray_tracing]` the material stage gets `RayHit`, `trace` and
   `trace_any` too, the post stage's own, where its files name either function; a material stage that names neither is
   built from the same WGSL as before, a test holds. `[ray_tracing]` needs a `[[post]]` pass or a `[material]` stage.
-  `horizon-shader check` builds such a material stage both ways and refuses a pack whose `displacement` or `vertex`
+  `dusk-shader check` builds such a material stage both ways and refuses a pack whose `displacement` or `vertex`
   (both run in vertex shaders) reaches `trace` or `trace_any`.
 - 2026-11-12: API 0.2 (additions, experimental): `[ray_tracing]`: the post stage of a pack that sets it gets
   `fn trace(origin, direction, max_distance) -> RayHit` and `fn trace_any(...) -> bool`, which read the terrain around
   the camera where the game traces rays (`DUSK_RAY_TRACING=1` on a GPU with ray queries) and miss where it doesn't,
-  and its `Frame` gets `has_ray_tracing` and `ray_distance`, in what was a gap before `luminance`. `horizon-shader
+  and its `Frame` gets `has_ray_tracing` and `ray_distance`, in what was a gap before `luminance`. `dusk-shader
   check` builds such a post stage both ways and refuses a pack that names a ray query itself. `[[tags]]` and
   `[[materials]]` need no `[material]` stage in such a pack: `RayHit.tags` and `RayHit.material` read them. A pack
   without the key is built from the same WGSL as before, a test holds; API 0.1 is unchanged.
 - 2026-11-10: API 0.2 (additions, experimental): the `[entity]` stage, `fn entity(input: EntityInput) -> Surface`,
   for entities, block entities, items and particles, with the material stage's shadow maps and coloured lights. The
-  reference gives vanilla's own as the stage's function. `horizon-shader check` takes it; the game refuses a pack
+  reference gives vanilla's own as the stage's function. `dusk-shader check` takes it; the game refuses a pack
   that has it until it draws the stage. `[shadow]`, `[[lights]]` and `[[particle_lights]]` take `[entity]` as the
   stage that reads them. A pack without `[entity]` is unchanged, and so is API 0.1.
 - 2026-11-10: API 0.2 (additions, experimental): `[frame] primaries`, `"bt709"` (the default) or `"bt2020"`, and
-  `Frame.primaries` and `luminance` after `black_level`. `horizon-shader check` takes `"bt2020"` with
+  `Frame.primaries` and `luminance` after `black_level`. `dusk-shader check` takes `"bt2020"` with
   `blend = "linear"` only, and the game refuses it for now. The reference's "Room to grow" gains the rule for new
   names: a later release adds a name to a stage's prelude only under a manifest key the pack sets or in a new stage,
   and a test holds each prelude to its list of names. API 0.1 is unchanged: the uploaded `Frame` buffer grows by 16
@@ -719,22 +719,22 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   as under `"gamma"`. API 0.1 is unchanged.
 - 2026-11-08: API 0.2 (change, experimental): with `DUSK_HDR_FRAME=float` and HDR on, where the device keeps the
   HUD on a layer of its own, a 0.2 pack is shown in HDR: `Frame`'s display fields are the display's, its `[tonemap]`
-  or else Horizon's no-pack curve maps the light once, the HUD is laid over it as without a pack, and F2 writes the
+  or else Dusk's no-pack curve maps the light once, the HUD is laid over it as without a pack, and F2 writes the
   same SDR screenshot and `-hdr.png` as without one. With HDR off or no HUD layer the fields stay SDR's and the
-  picture ends on an 8-bit frame before the camera overlays and the HUD. The reference says Horizon lifts the shadows
+  picture ends on an 8-bit frame before the camera overlays and the HUD. The reference says Dusk lifts the shadows
   onto `black_level` after `[tonemap]`. API 0.1 is unchanged.
-- 2026-11-08: API 0.2 (change, experimental): `horizon-shader check` refuses a 0.2 pack that constructs `Frame`, a
+- 2026-11-08: API 0.2 (change, experimental): `dusk-shader check` refuses a 0.2 pack that constructs `Frame`, a
   stage input (`PostInput(...)`) or `SurfaceData`, which may gain fields; reading and passing them along are
   unchanged, and `Surface` is still constructed. The reference says `[tonemap]` runs once per pixel per output. API
   0.1 is unchanged.
 - 2026-11-08: API 0.2 (fix, experimental): the world a post pass reads holds coverage in its alpha, as the
-  reference says, instead of Horizon's light-source marks. API 0.1 is unchanged.
+  reference says, instead of Dusk's light-source marks. API 0.1 is unchanged.
 - 2026-11-07: API 0.2 (change, experimental): with `DUSK_HDR_FRAME=float`, a 0.2 pack picked or dropped gets its
   frame at once instead of at the next start. API 0.1 is unchanged.
 - 2026-11-05: API 0.2 (change, experimental): the game draws 0.2 packs with `DUSK_HDR_FRAME=float` set, on a
   float frame where the device can; `[frame] blend = "linear"` is still refused. API 0.1 is unchanged.
 - 2026-11-05: API 0.2 (new line, experimental): linear light, `Frame`'s display fields, `[tonemap]` and
-  `[frame] blend`, with its own reference. `horizon-shader` checks and packs it; the game and the registry refuse it
+  `[frame] blend`, with its own reference. `dusk-shader` checks and packs it; the game and the registry refuse it
   for now. API 0.1 is unchanged: the uploaded `Frame` buffer grows by 32 bytes after the fields 0.1 declares.
 - 2026-11-04: API 0.1 (change, experimental): the post stage's `scene_surface` is `texture_2d<u32>`, the bits of
   the stored floats (RGBA32F is not renderable on OpenGL). Read it through `surface_at`, or
@@ -796,10 +796,10 @@ An overlay showing what each pass draws (F3 already shows what each costs).
 - 2026-10-26: the material stage in the game: terrain's surfaces through the pack's `material`.
 - 2026-10-26: the sky stage in the game: the pack's `sky` gets vanilla's colour along each ray.
 - 2026-10-26: the post stage in the game (`DUSK_SHADER_PACK`, hot reload with the last good pack kept).
-- 2026-10-25: `horizon-shader` (`new`, `check`, `pack`), three templates, the example pack and the guide.
+- 2026-10-25: `dusk-shader` (`new`, `check`, `pack`), three templates, the example pack and the guide.
 - 2026-10-25: the check (naga validation, signatures, options, budgets, SPIR-V/Metal/HLSL translation).
 - 2026-10-25: the stages of API 0.1 (sky, material, post), their inputs and the generated reference.
-- 2026-10-25: the pack format, schema 1: `horizon-shaders.toml` and the `.hshader` package.
+- 2026-10-25: the pack format, schema 1: `dusk-shaders.toml` and the `.hshader` package.
 - 2026-10-24: the earlier shader pack code was removed; this API is designed from scratch.
 - 2026-11-01: API 0.1 (additions): a stage's `files`.
 - 2026-11-01: API 0.1 (additions): `[material] fog`.
@@ -820,9 +820,9 @@ the request out stops the effect.
 
 Put the chain at `assets/<namespace>/post_effect/<path>.json` in your package and use
 an ID in a namespace the package owns. Each translated pass can read four floats
-private to that chain with `layout(std140) uniform HorizonModEffect { vec4 Cue; };`.
+private to that chain with `layout(std140) uniform DuskModEffect { vec4 Cue; };`.
 The hook supplies this reserved block each frame, even if the pass JSON declares
-values under `uniforms.HorizonModEffect`.
+values under `uniforms.DuskModEffect`.
 Sample the scene from `minecraft:main`, draw to an intermediate target, then blit back
 to main. This keeps every effect's output available to the next one.
 

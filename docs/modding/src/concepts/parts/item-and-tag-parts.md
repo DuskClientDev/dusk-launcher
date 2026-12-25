@@ -195,7 +195,7 @@ lookup.
   still wins over both everywhere. Only parts attached to the stack's item are asked, with a read-only `Host`.
 
 ```rust,ignore
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl ItemPart for DataModel {
     fn item_name(&self, _: &dyn mod_api::Host, event: &mut mod_api::ItemNameEvent<'_>) {
         if event.stack.count() > 1 {

@@ -1,10 +1,10 @@
 # Design: baked models and ModelData
 
-Provisional answer to [arismoko/horizon#861](https://github.com/arismoko/horizon/issues/861):
+Provisional answer to [arismoko/dusk#861](https://github.com/arismoko/dusk/issues/861):
 the engine owns immutable modified baked results for each resource generation;
 mods own bounded edit descriptions, never mutable renderer models. Evaluate
 ModelData on the client world-owning thread before freezing geometry selection.
-Workers read concrete results from [section meshing](section-meshing.md)'s arismoko/horizon#1508
+Workers read concrete results from [section meshing](section-meshing.md)'s arismoko/dusk#1508
 plan. This extends that plan's input boundary; its scheduling, halo, publication,
 geometry limits and rendering rules remain authoritative for that proposal.
 
@@ -18,7 +18,7 @@ by that hook. See [Drawing resolved models](../../modding/src/how-to/client/mode
 ## Evidence and limits
 
 Vanilla 26.3 was inspected only through `tools/rea_vanilla.py` from
-`/workspace/horizon`: `method net.minecraft.client.renderer.chunk.SectionCompiler
+`/workspace/dusk`: `method net.minecraft.client.renderer.chunk.SectionCompiler
 compile`, its `callers` query, and `method
 net.minecraft.client.renderer.item.ItemModelResolver updateForTopItem`.
 SectionCompiler reads a render region, selects block models by state, passes a
@@ -27,7 +27,7 @@ sorts translucent output. Its verified caller is CompileTask.doTask. Item
 resolution clears output and appends layers for nonempty stacks with display
 context, level, owner and seed. These observations do not establish a vanilla
 ModelData API or a vanilla mod callback. The owner-thread preparation boundary
-below is Horizon policy.
+below is Dusk policy.
 
 The public [NeoForge model guide](https://docs.neoforged.net/docs/resources/client/models/modelsystem/)
 was reachable on 2026-11-09 but labelled 26.1. It describes client baking-result
@@ -54,7 +54,7 @@ Keep standalone registration unchanged.
 API-owned proposed representations: `BakedModelKeyWire` (resource generation,
 resolved slot and block/item kind), `BakedModelEditWire`, `BakedModelRecipeWire`,
 `ModelDataSchemaWire`, `ModelDataValueWire`, `ModelEvaluationInputWire`, and
-`ModelEvaluationResultWire`. Reuse arismoko/horizon#1508's prepared model/material/quad Wire
+`ModelEvaluationResultWire`. Reuse arismoko/dusk#1508's prepared model/material/quad Wire
 values rather than introduce another geometry format. Recipes select bounded
 prepared variants or validated replacement geometry, with explicit particle,
 lighting, culling and item transform metadata. Wire is a mod boundary, not network
@@ -73,7 +73,7 @@ unknown-id no-ops retain their behavior.
 Build generation B from B's original baked inputs, never from modified A. Publish
 block and item tables atomically. Shared immutable engine references lease A until
 old jobs and item draw snapshots release it; A cannot publish into B. Mods receive
-scoped keys, not ownership of engine allocations. Teardown follows arismoko/horizon#1508's job
+scoped keys, not ownership of engine allocations. Teardown follows arismoko/dusk#1508's job
 lease/drain ordering before unloading native code or wasm stores.
 
 ## ModelData evaluation boundary and routes
@@ -81,7 +81,7 @@ lease/drain ordering before unloading native code or wasm stores.
 Registered providers receive a read-only captured evaluation input plus
 `ClientHost` at owner-thread preparation. Their result is a typed property value
 set, not a callback stored in the model. World writes are forbidden during this
-preparation moment. Block inputs use arismoko/horizon#1508's radius-one snapshot and explicit
+preparation moment. Block inputs use arismoko/dusk#1508's radius-one snapshot and explicit
 Missing cells; model selection freezes deterministic seeds, data revision,
 resource generation and prepared geometry keys into state recipes/sparse overrides.
 The mesher receives those through the existing proposed SectionMeshPlanWire.
@@ -93,7 +93,7 @@ Cache by model key, typed input revisions and seed. Block/state, neighbour,
 block-entity data, light/biome dependencies and provider invalidations dirty the
 applicable plans; never poll arbitrary mod state per frame. Reload invalidates all
 old data keys. Providers explicitly request invalidation on changed source data.
-Missing data uses declared defaults. Stale data refuses publication using arismoko/horizon#1508's
+Missing data uses declared defaults. Stale data refuses publication using arismoko/dusk#1508's
 tokens. Items evaluate during owner-thread item preparation using captured stack
 components, display context, optional level/owner and seed; freeze output before
 drawing. A block item does not inherit world-position ModelData implicitly.
@@ -103,11 +103,11 @@ these are seams, not already implemented callbacks):
 
 | Route | Owner | Proposed integration |
 | --- | --- | --- |
-| Block library construction | `crates/horizon-client-render/src/model_library.rs:64`, `:82` | Produce candidate block view before modified cache publication |
-| Item library construction | `crates/horizon-client-render/src/model_library.rs:120` | Produce item view in same generation |
-| Standalone additions and block preparation | `crates/horizon-client-render/src/models.rs:37`, `:142` | Preserve additions; edit baked results after preparation |
-| Terrain model consumption | `crates/horizon-client-render/src/mesher.rs:1840` | Read frozen model parts; no provider calls |
-| Item bounds and draw submission | `crates/horizon-client/src/item_render.rs:229`, `:267`, `:299` | Consume prepared item geometry including skinned submission |
+| Block library construction | `crates/dusk-client-render/src/model_library.rs:64`, `:82` | Produce candidate block view before modified cache publication |
+| Item library construction | `crates/dusk-client-render/src/model_library.rs:120` | Produce item view in same generation |
+| Standalone additions and block preparation | `crates/dusk-client-render/src/models.rs:37`, `:142` | Preserve additions; edit baked results after preparation |
+| Terrain model consumption | `crates/dusk-client-render/src/mesher.rs:1840` | Read frozen model parts; no provider calls |
+| Item bounds and draw submission | `crates/dusk-client/src/item_render.rs:229`, `:267`, `:299` | Consume prepared item geometry including skinned submission |
 
 Initial mesh, remesh, halo changes, unload, reload, cancellation and stale upload
 all use section meshing's route and token table, not a second invalidation system.
@@ -120,7 +120,7 @@ not acquire a terrain callback. Dedicated servers neither bake nor evaluate.
 
 Proposed ceilings: 64 properties per schema, 256 elements per vector, 16 KiB
 encoded and decoded ModelData per evaluation, 256 variants per recipe. Checked
-length arithmetic precedes allocation; count captured values against arismoko/horizon#1508's
+length arithmetic precedes allocation; count captured values against arismoko/dusk#1508's
 32 MiB section and 128 MiB in-flight budgets. Geometry obeys that page's quad,
 coordinate, UV, colour and material bounds. Reject NaN/infinity, invalid tags,
 stale keys, duplicate properties and values outside declared scalar ranges before
@@ -164,7 +164,7 @@ Future implementation tests, not results of this docs change:
    types, registration refusals and native/wasm codecs together.
 3. Baking and owner-thread evaluation (file none): implement one transactional
    moment, reload leases and provider invalidation with focused fixtures.
-4. Frozen-plan and item integration (file none): wire arismoko/horizon#1508 and item preparation,
+4. Frozen-plan and item integration (file none): wire arismoko/dusk#1508 and item preparation,
    then run the matrix and measure empty-path cost before enabling registration.
 
 ## Open questions

@@ -1,28 +1,28 @@
-# Horizon APIs
+# Dusk APIs
 
-Horizon has eight surfaces that other programs and people build on. Each one has an **API** (the contract: what you
-may call, read or write, and what Horizon promises about it) and an **SDK** (the tools that help you use it). This
+Dusk has eight surfaces that other programs and people build on. Each one has an **API** (the contract: what you
+may call, read or write, and what Dusk promises about it) and an **SDK** (the tools that help you use it). This
 section has one page per surface, plus the rules every surface follows:
 [stability and versioning](stability.md).
 
 | Surface | For | API today | Stability | Reference |
 | --- | --- | --- | --- | --- |
-| [Mods](../mods.md) | mod authors | content mods: manifest `api` 0.2; native mods: a horizon-mixins bundle ([native-mods.md](../native-mods.md)) | preview (content), experimental (native) | [mods.md](../mods.md) |
+| [Mods](../mods.md) | mod authors | content mods: manifest `api` 0.2; native mods: a dusk-mixins bundle ([native-mods.md](../native-mods.md)) | preview (content), experimental (native) | [mods.md](../mods.md) |
 | [Shaders](shaders.md) | shader authors | API 0.2 (sky, vertex, material, weather, post and tonemap stages in linear light, coloured block light, options, hot reload) | preview (final) | [shaders-reference-0.2.md](shaders-reference-0.2.md) |
-| [Agent control](agent-control.md) | agents, scripts, tests | `horizon-ctl`, its server, the game's control socket | preview | [horizon-ctl-commands.md](../horizon-ctl-commands.md) (generated) |
-| [Servers](server.md) | hosts, panels, bots | `horizon-server` commands, `server.toml`, control API `/api/v1` | stable | [server-reference.md](server-reference.md) (generated) |
-| [Launcher](launcher.md) | players' agents, pack makers | `horizon-launcher` commands and its server | preview | [launcher-commands.md](../launcher-commands.md) (generated) |
-| [Launch](launch.md) | other launchers | `horizon-client`'s launch options, the session JSON, exit codes; `horizon-prepare`'s output, `--check` and `--progress json` | experimental | [launch-reference.md](launch-reference.md) (generated) |
+| [Agent control](agent-control.md) | agents, scripts, tests | `dusk-ctl`, its server, the game's control socket | preview | [dusk-ctl-commands.md](../dusk-ctl-commands.md) (generated) |
+| [Servers](server.md) | hosts, panels, bots | `dusk-server` commands, `server.toml`, control API `/api/v1` | stable | [server-reference.md](server-reference.md) (generated) |
+| [Launcher](launcher.md) | players' agents, pack makers | `dusk-launcher` commands and its server | preview | [launcher-commands.md](../launcher-commands.md) (generated) |
+| [Launch](launch.md) | other launchers | `dusk-client`'s launch options, the session JSON, exit codes; `dusk-prepare`'s output, `--check` and `--progress json` | experimental | [launch-reference.md](launch-reference.md) (generated) |
 | [Content](content.md) | other launchers, pack tools | content folders under `--game-dir`, on/off files, pre-install verification and `content` in `--launch-api` | experimental | on that page |
-| [Data formats](data-formats.md) | tools that read Horizon's files | benchmark reports, settings files, signed checksums | stable or preview, per format | on that page |
+| [Data formats](data-formats.md) | tools that read Dusk's files | benchmark reports, settings files, signed checksums | stable or preview, per format | on that page |
 
 ## How these APIs are designed
 
 - **From the people who use them.** Each API starts from what a mod author, a pack author, a server host or an agent
-  needs to do, written down as tasks ("a host backs up the world from a script"), and from how Horizon is built:
+  needs to do, written down as tasks ("a host backs up the world from a script"), and from how Dusk is built:
   Rust, wgpu and a server thread that runs every world. A function exists because a task
   needs it.
-- **Our own design.** Horizon's APIs are not modelled on any other project's. Contributors may know other mod
+- **Our own design.** Dusk's APIs are not modelled on any other project's. Contributors may know other mod
   loaders, renderers and server platforms exist, but their source and API references are never read, copied or
   paraphrased here, and our names, shapes and docs are not taken from theirs. Vanilla Minecraft 26.3 is the reference for game
   concepts: ids, commands, `server.properties`, data packs and resource packs.
@@ -40,10 +40,10 @@ A reference page is written by code from the source it describes, and a test fai
 
 | Page | Generated from | Update it with |
 | --- | --- | --- |
-| [server-reference.md](server-reference.md) | `horizon-server`'s help, `config::TEMPLATE`, `api::ROUTES` | `DUSK_WRITE_DOCS=1 cargo test -p horizon-server reference` |
-| [horizon-ctl-commands.md](../horizon-ctl-commands.md) | the command table in `crates/horizon-ctl/src/commands.rs` | `horizon-ctl help --markdown > docs/horizon-ctl-commands.md` |
+| [server-reference.md](server-reference.md) | `dusk-server`'s help, `config::TEMPLATE`, `api::ROUTES` | `DUSK_WRITE_DOCS=1 cargo test -p dusk-server reference` |
+| [dusk-ctl-commands.md](../dusk-ctl-commands.md) | the command table in `crates/dusk-ctl/src/commands.rs` | `dusk-ctl help --markdown > docs/dusk-ctl-commands.md` |
 | [launcher-commands.md](../launcher-commands.md) | `launcher/src/cli.rs` | `DUSK_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference` |
-| [launch-reference.md](launch-reference.md) | `crates/horizon-client/src/game/runtime/launch_api.rs` | `DUSK_WRITE_DOCS=1 cargo test -p horizon-client --lib launch_api` |
+| [launch-reference.md](launch-reference.md) | `crates/dusk-client/src/game/runtime/launch_api.rs` | `DUSK_WRITE_DOCS=1 cargo test -p dusk-client --lib launch_api` |
 
 So a pull request that changes an API also changes its reference, and the reviewer sees the API's diff in the
 reference's diff. The guides (overview, how-to, examples) are written by hand.

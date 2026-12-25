@@ -209,7 +209,7 @@ draw.fluid_box(&tank.stack, [0.125, 0.0625, 0.125, 0.875, level, 0.875], options
 ```
 
 - The stack can be `minecraft:water`, `minecraft:lava`, or any fluid with a declared look
-  (`data/<mod>/horizon/fluid/<name>.json`). Data components on the stack are ignored.
+  (`data/<mod>/dusk/fluid/<name>.json`). Data components on the stack are ignored.
   `minecraft:empty` and unresolved fluids return `FluidBoxError::UnsupportedFluid`.
 - Each face tiles the fluid's animated still sprite once per block, cut at whole-block lines; a
   look with no sprite draws its tint flat. Each tile keeps its place in the sprite. The box is not
@@ -245,7 +245,7 @@ if let Some(look) = host.fluid_look(&tank.stack) {
 appearance, and stack components do not affect the answer. Cache the result per frame and
 invalidate when `host.block_sprites_version()` changes.
 
-For a mod fluid the answer is its declared look alone (`data/<mod>/horizon/fluid/<name>.json`
+For a mod fluid the answer is its declared look alone (`data/<mod>/dusk/fluid/<name>.json`
 sprite and tint, light 0): a registered fluid model does not override the sprite here as it does
 in the world and item fluid rendering, and a look naming no sprite — or one the atlas lacks —
 answers `missingno` at the look's tint. A fluid with no declared look answers `None`.
@@ -298,8 +298,8 @@ Each mob and player in view gets the render hook pair once a frame, NeoForge's
 
 The order today: the model and the layers are drawn before the post hooks; the entity's name tag, leash, flames
 and shadow are drawn in the frame's later passes, after them. The reference draws the leash and the name tag
-before the post (and queues the flames and the shadow after it): tracked in arismoko/horizon#3915. A type with a registered
-renderer has the same order, the renderer in the model's place, so it changes with arismoko/horizon#3915 too.
+before the post (and queues the flames and the shadow after it): tracked in arismoko/dusk#3915. A type with a registered
+renderer has the same order, the renderer in the model's place, so it changes with arismoko/dusk#3915 too.
 
 `draw` starts at the entity's feet, turned with its body (+z the way it faces, +x its left, +y up,
 in blocks), and keeps what each hook draws. Setting `canceled` in a pre hook skips everything else
@@ -452,7 +452,7 @@ fn render_worn_equipment(&self, _: &dyn ClientHost, event: &mut RenderWornEquipm
 - `tint(slot, rgb)` multiplies the colour the slot draws in by `0xRRGGBB`, channel by channel; the
   high byte is ignored. It reaches the piece, its dyed and emissive layers and its trim, not its
   glint. A second tint, from the same mod or the next, multiplies the first.
-- Only what Horizon draws for a slot changes: a mob's armour has no trim drawn and a body armour no
+- Only what Dusk draws for a slot changes: a mob's armour has no trim drawn and a body armour no
   glint, so hiding those does nothing. The body, its other layers, the cape and the mods' layers
   stay; hide model parts with `render_living_pre`.
 - It holds for this frame and this entity only. The screens' previews of the player (the

@@ -4,7 +4,7 @@ A mod keeps its options in one of two ways:
 
 | | Config files | Settings |
 | --- | --- | --- |
-| Lives in | The game's `config/` folder (on a server, `serverconfig/` per world) | `horizon-mods/.horizon-mod-data/<mod id>/`, one file per key |
+| Lives in | The game's `config/` folder (on a server, `serverconfig/` per world) | `dusk-mods/.dusk-mod-data/<mod id>/`, one file per key |
 | Edited by | The player, in a text editor | The player, on the mod's page in **Options > Mods** |
 | You declare it with | `Hooks::register_configs` | `Registrar::register_setting` |
 | You read it in | `config_loading` and `config_reloading` | `Host::setting` and the typed `setting_*` reads |
@@ -40,9 +40,9 @@ is running; you cannot reach another mod's files.
 
 Keep map tiles, waypoints, seeds and exports out of settings and config files:
 
-- `Host::data_files()` is available on both sides, rooted at `<game directory>/horizon-mod-data/<mod id>/`.
+- `Host::data_files()` is available on both sides, rooted at `<game directory>/dusk-mod-data/<mod id>/`.
   A client-only mod can key its own subfolders by server or save and dimension.
-- `ServerHost::world_data_files()` is server-only, rooted at `<world>/horizon-mod-data/<mod id>/`.
+- `ServerHost::world_data_files()` is server-only, rooted at `<world>/dusk-mod-data/<mod id>/`.
   Its contents are copied, deleted and backed up with the save. Without a current world it refuses calls with
   `ConfigFileError::NoWorld`; a client has no world-folder service.
 
@@ -53,7 +53,7 @@ and wasm. Bulk paths are relative to your implicit mod root: `tiles/overworld/0.
 `read`, `write` and `stat` operate on checked `/`-separated paths; traversal (`..`), backslashes and symbolic links
 in mod-chosen paths are refused. An operator may link the game's configured `config/` directory itself;
 the service opens that directory once and applies the same checks and quotas inside it.
-Writes replace the whole file atomically, never exposing partial contents. Horizon's own per-file
+Writes replace the whole file atomically, never exposing partial contents. Dusk's own per-file
 limits are `DATA_FILE_MAX` (64 MiB) for both bulk areas and `CONFIG_FILE_MAX` (4 MiB) for config files.
 Oversized files and unavailable operations return typed errors, rather than partially writing.
 
@@ -85,7 +85,7 @@ writes return `ConfigFileError::TooLarge`, leave the old file intact, and create
 Files already on disk count toward the next write, even those saved in an earlier game
 session. They are not deleted: `read`, `stat`, and `list` keep their existing behavior, including
 the individual file limit for `read`. If the scope is already too full, shrink a file enough
-to fit or move unneeded files out of the scope while the game is stopped. Horizon refuses a
+to fit or move unneeded files out of the scope while the game is stopped. Dusk refuses a
 write rather than guessing if it cannot check usage. For example, it returns `ConfigFileError::Io`
 if the shared `config/` directory has more than 65,536 immediate entries or the write would add
 an entry beyond that limit.

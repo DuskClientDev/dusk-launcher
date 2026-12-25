@@ -123,10 +123,10 @@ around it (transient menu data slots from `ContainerData` are runtime-only and a
   `ModContainer`) and strips it from the mod's compound; non-empty slots are re-encoded as `Items`
   on save and read, and omitted when all slots are empty. An `Items` field that does not match that
   item-list format stays in the mod's compound untouched.
-- `horizon:attachments`: engine-owned attachment storage (including codec-backed
+- `dusk:attachments`: engine-owned attachment storage (including codec-backed
   `BlockEntityPartState`). A valid compound is loaded into the block entity's live attachment map
-  on chunk load, and the live attachment map replaces or clears `horizon:attachments` on chunk save.
-- `horizon:stack_limit`: per-container stack limit override kept in side metadata when set via
+  on chunk load, and the live attachment map replaces or clears `dusk:attachments` on chunk save.
+- `dusk:stack_limit`: per-container stack limit override kept in side metadata when set via
   `container_set_stack_limit` and written on chunk save.
 - `CustomName`: plain-text custom name stored in side metadata on load and updated via
   `block_entity_set_name`, `/data`, `merge_data`, or `replace_data`.
@@ -141,8 +141,8 @@ around it (transient menu data slots from `ContainerData` are runtime-only and a
 Three current gaps apply to reads and clears when a loaded payload already contained one of the
 side-stored fields:
 
-- `horizon:attachments` is left in the mod's compound at load and live reads do not overlay the live
-  attachment map, so `BlockEntityRef::data` and `/data get block` show the `horizon:attachments`
+- `dusk:attachments` is left in the mod's compound at load and live reads do not overlay the live
+  attachment map, so `BlockEntityRef::data` and `/data get block` show the `dusk:attachments`
   compound as last loaded rather than live attachment values (chunk saves still write the live
   attachments).
 - `CustomName` is left in the mod's compound at load while `block_entity_set_name` updates only the

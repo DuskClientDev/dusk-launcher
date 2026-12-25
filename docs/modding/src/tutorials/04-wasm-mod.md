@@ -10,13 +10,13 @@ pinned Rust toolchain with `rust-src`.
 ## 1. Start from the native project
 
 ```sh
-cargo horizon-mod new greeter --template wasm
+cargo dusk-mod new greeter --template wasm
 cd greeter
 ```
 
 The wasm template is the native project without the `[native]` table: a mod carries native code or WebAssembly,
 never both, and the build writes its own `[wasm]` table. The SDK build the mod is made for is pinned in
-`Cargo.toml` instead, under `[package.metadata.horizon] sdk` ([the pin](../reference/sdk/03-in-a-project.md#the-pin)).
+`Cargo.toml` instead, under `[package.metadata.dusk] sdk` ([the pin](../reference/sdk/03-in-a-project.md#the-pin)).
 
 Keep the code in `src/lib.rs` as it is:
 
@@ -26,7 +26,7 @@ use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Mod {
     /// A player joined the server: greet them.
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
@@ -41,11 +41,11 @@ impl Hooks for Mod {
 ## 2. Build it
 
 ```sh
-cargo horizon-mod build --wasm
+cargo dusk-mod build --wasm
 ```
 
-The tool compiles the crate with the pinned toolchain, writes `mod.wasm` beside `horizon-mod.toml`, records it in
-a `[wasm]` table, and packs `target/horizon-mod/greeter.hmod`:
+The tool compiles the crate with the pinned toolchain, writes `mod.wasm` beside `dusk-mod.toml`, records it in
+a `[wasm]` table, and packs `target/dusk-mod/greeter.hmod`:
 
 ```toml
 [wasm]
@@ -57,8 +57,8 @@ Never write `[wasm]` by hand; rebuild instead.
 
 ## 3. Play it
 
-Copy `greeter.hmod` into the game folder's `horizon-mods/` (in the launcher: **Open folder** in the instance's ⋮
-menu), and turn it on with a line `mod.greeter:true` in `horizon-mods.txt` beside `options.txt`. The game loads
+Copy `greeter.hmod` into the game folder's `dusk-mods/` (in the launcher: **Open folder** in the instance's ⋮
+menu), and turn it on with a line `mod.greeter:true` in `dusk-mods.txt` beside `options.txt`. The game loads
 it at start-up; join a world and the greeting appears. If the game refuses the mod — a wrong layout, a missing
 dependency, a limit — the Mods screen shows why in red.
 
@@ -80,7 +80,7 @@ dependency, a limit — the Mods screen shows why in red.
 - One Rust source, two targets: native mods carry `[native]` and source; wasm mods carry `mod.wasm` and a
   `[wasm]` table written by the build.
 - The game runs `mod.wasm` in a sandbox; the player needs no compiler.
-- Wasm mods install like content mods, in `horizon-mods/`.
+- Wasm mods install like content mods, in `dusk-mods/`.
 
 ## Next
 

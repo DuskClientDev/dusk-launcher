@@ -3555,7 +3555,7 @@ mod lid_push_tests {
                 );
             };
 
-            // Horizontal piston push into stone wall at x = 6.
+            // Dusktal piston push into stone wall at x = 6.
             game.world.game_time = 10;
             push_mob(
                 game,
@@ -3649,7 +3649,7 @@ mod lid_push_tests {
             assert!(g.vertical_collision_below);
             assert!(g.on_ground);
 
-            // Horizontal piston push into wall sets horizontal_collision and preserves vertical_collision*.
+            // Dusktal piston push into wall sets horizontal_collision and preserves vertical_collision*.
             game.world.game_time = 14;
             place_guest(game, [5.5, 200.0, 4.5], true);
             let steps = game.push_step_heights();

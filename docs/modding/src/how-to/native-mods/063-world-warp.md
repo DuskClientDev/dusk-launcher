@@ -8,7 +8,7 @@ function before the projection. A world on the inside of a ring, for example, dr
 up overhead. Only the picture bends. Collision, picking and simulation stay flat, and so does the world's own
 data.
 
-The mod supplies the bend as a `horizon_client::gfx::world_warp::WarpShape`:
+The mod supplies the bend as a `dusk_client::gfx::world_warp::WarpShape`:
 
 | Method | What it is |
 |---|---|
@@ -19,14 +19,14 @@ The mod supplies the bend as a `horizon_client::gfx::world_warp::WarpShape`:
 
 Two `[[native.mixin]]` rows wire the shape in:
 
-- `horizon_client::game::Game<'_>::world_warp_shape` returns `Some(&YOUR_SHAPE)`. The game asks once at start,
+- `dusk_client::game::Game<'_>::world_warp_shape` returns `Some(&YOUR_SHAPE)`. The game asks once at start,
   before the first renderer, and builds every world shader with the shape's WGSL.
-- `horizon_client::game::Game<'_>::frame_world_warp(camera)` returns the frame's four parameters, or `None` for a
+- `dusk_client::game::Game<'_>::frame_world_warp(camera)` returns the frame's four parameters, or `None` for a
   flat frame. The game asks every frame. The parameters reach each of the shape's functions on the GPU and the CPU.
 
 The shader may define helper functions and constants. A binding, a global variable, an entry point, a
-pipeline-overridable constant (`override`) or a name starting `horizon_` is refused, and the world is then drawn
-flat; the log names the reason. Every name the shader declares is renamed `horizon_shape_<name>` when the renderer
+pipeline-overridable constant (`override`) or a name starting `dusk_` is refused, and the world is then drawn
+flat; the log names the reason. Every name the shader declares is renamed `dusk_shape_<name>` when the renderer
 splices it in, so a shader pack's names never meet the shape's.
 
 What bends: terrain, fluids, entities, clouds, rain, snow, lightning, particles, block outlines, the world border,

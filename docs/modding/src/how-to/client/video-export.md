@@ -27,7 +27,7 @@ the renderer's texture limit (at most 8192), a frame rate from 1 through 240 FPS
 and a frame limit up to 216,000. A zero limit runs until stopped or the replay
 ends. Set `request.hud = true` to keep the player's HUD setting. For video instead
 of PNGs, set `request.format = ExportFormat::Encoder` and configure an encoder
-with the seekable `fd:` output protocol in the player's `horizon-export.txt`.
+with the seekable `fd:` output protocol in the player's `dusk-export.txt`.
 
 The call reserves the directory and returns the request ID. The renderer starts
 the capture between callbacks if the same world is ready. Read the zero-based

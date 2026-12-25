@@ -3836,7 +3836,7 @@ in VertexData {{ {member} }} vIn;
                    layout(local_size_x = 64) in;\n\
                    layout(rgba16f) writeonly uniform image2D colorimg4;\n\
                    void main() { vec4 v = vec4(gl_LocalInvocationID.x);\n\
-                   v = subgroupQuadSwapHorizontal(v) + subgroupQuadSwapVertical(v) \
+                   v = subgroupQuadSwapDusktal(v) + subgroupQuadSwapVertical(v) \
                    + subgroupQuadSwapDiagonal(v);\n\
                    imageStore(colorimg4, ivec2(gl_GlobalInvocationID.xy), v); }\n";
         let pack = Pack::from_zip_bytes("P.zip", zip(&[("shaders/deferred_a.csh", csh)])).unwrap();

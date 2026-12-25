@@ -220,9 +220,9 @@ fn loading_overlay_style(&self, event: &mut LoadingOverlayStyleEvent<'_>) {
 }
 ```
 
-Colors are straight-alpha ARGB. In Horizon builds the logo is Horizon's mark: two
+Colors are straight-alpha ARGB. In Dusk builds the logo is Dusk's mark: two
 stems, their reflection, and a line across the screen, drawn as solid fills in
-fixed places. Builds without `horizon-extras` draw no logo on a black background.
+fixed places. Builds without `dusk-extras` draw no logo on a black background.
 `ChannelDeltas` subtracts RGB first, then adds RGB; each pass is scaled by the
 logo's own color and alpha and by the supplied alpha. `Tint` uses ordinary alpha
 blending, `Hidden` omits the logo, and `Original` leaves it unchanged.

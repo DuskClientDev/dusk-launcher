@@ -1,15 +1,15 @@
 # Design: resource-backed special item renderers
 
-Provisional answer to [arismoko/horizon#876](https://github.com/arismoko/horizon/issues/876):
+Provisional answer to [arismoko/dusk#876](https://github.com/arismoko/dusk/issues/876):
 what resource-backed baked geometry and typed stack-derived state may a special
 renderer submit? Geometry belongs in resources; callbacks select and pose baked
 parts only where ordinary item-model properties cannot express the behavior.
 
 ## Settled on the build
 
-The owner's answer to the [build plan](https://github.com/arismoko/horizon/issues/876#issuecomment-6864610602)
+The owner's answer to the [build plan](https://github.com/arismoko/dusk/issues/876#issuecomment-6864610602)
 settles these points against the reference. Where a later section of this page
-says otherwise, this section wins; "ours" marks what Horizon adds.
+says otherwise, this section wins; "ours" marks what Dusk adds.
 
 - **Registration.** `register_special_model_renderer` (singular, after the
   reference's event) is asked once per process at start, before the first
@@ -39,7 +39,7 @@ says otherwise, this section wins; "ours" marks what Horizon adds.
   naming the id, and the item draws the missing model; a decode or bake failure
   loses only that item. The callback gets a `ClientHost` (every hook gets a host).
 - **Out of scope.** The block side is a separate reference registration that runs
-  on every reload, not part of arismoko/horizon#876.
+  on every reload, not part of arismoko/dusk#876.
 - **Matrix rows 5 and 7** each need their own test; a test that the callback never
   runs inside a lifted pass shows row 6 only.
 - **When it runs.** Preparation (the renderer's callback) and draws run on the
@@ -51,7 +51,7 @@ says otherwise, this section wins; "ours" marks what Horizon adds.
   a reload, and they are released once, when the last state holding them drops.
 - **Colour.** A part's tint is packed vanilla-space ARGB, as an item model's
   `tints` are, decoded once by the frame. A value above 1 has no input until a
-  typed HDR tint exists (the limit `WorldQuad::color` has); it is not part of arismoko/horizon#876.
+  typed HDR tint exists (the limit `WorldQuad::color` has); it is not part of arismoko/dusk#876.
 
 ## Reference and boundary
 
@@ -59,9 +59,9 @@ Vanilla 26.3 `SpecialModelRenderers.bootstrap` registers type identifiers and
 unbaked codecs. `SpecialModelWrapper.update` extracts an argument from the stack,
 creates a layer, records extents, transform and foil, and installs the special
 renderer plus argument. Verified using `tools/rea_vanilla.py method` for both
-methods from `/workspace/horizon`. The `callers` query for the wrapper's `update`
+methods from `/workspace/dusk`. The `callers` query for the wrapper's `update`
 returned zero direct references; interface dispatch means that is not a complete
-context census. Horizon routes are listed below instead.
+context census. Dusk routes are listed below instead.
 
 The named NeoForge counterpart is `RegisterSpecialModelRendererEvent`. Its
 [26.3 public Javadoc](https://aldak.netlify.app/javadoc/26.3.x/net/neoforged/neoforge/client/event/RegisterSpecialModelRendererEvent.html)
@@ -69,11 +69,11 @@ was inaccessible during this investigation. Public [client-item documentation](h
 describes stack state preparation and submission, but currently labels itself
 26.1. Exact 26.3 registration timing, cancellation, codec shape and capability
 limits remain **unverified**. Require public 26.3 documentation before adopting
-those details; the contract below is proposed Horizon policy, not asserted parity.
+those details; the contract below is proposed Dusk policy, not asserted parity.
 No foreign renderer source was read.
 
 `level-extracted-state.md` is absent from `arismoko/main` at this worktree's base
-`ff35cdee95`. [PR arismoko/horizon#2357](https://github.com/arismoko/horizon/pull/2357) is an
+`ff35cdee95`. [PR arismoko/dusk#2357](https://github.com/arismoko/dusk/pull/2357) is an
 adjacent proposal only; this design neither copies it nor requires its contents.
 
 ## Proposed registration, bake and preparation
@@ -150,16 +150,16 @@ integration owners, not claims that the proposed callback already exists.
 
 | Route | File:line | Required behavior |
 | --- | --- | --- |
-| Decode / foreign workaround | `horizon-assets/src/item_model/special.rs:82`, `:90`, `:103` | Resolve registered types; report unknown special types |
-| Resource parts and baked extents | `horizon-client/src/item_render/special.rs:51`, `:307`; `horizon-client/src/item_render.rs:748`, `:841` | Bake resource recipe and conservative bounds |
-| Shared stack preparation, hands | `horizon-client/src/game/interface/item_draw.rs:376`, `:398` | Freeze declared inputs and prepare once per resolution |
-| Inventory, cursor and other GUI icons | `horizon-client/src/game/interface/inventory_slots.rs:6`; `horizon-client/src/game/interface/item_draw.rs:455`; `horizon-client/src/item_render/gui.rs:180` | Same prepared parts, GUI clipping and lighting |
-| Dropped/ground items | `horizon-client/src/game/interface/item_draw.rs:705`, `:789`, `:793` | Copy poses reuse state on GPU and CPU paths |
-| Frames and armor-stand equipment | `horizon-client/src/game/entities/frames.rs:749`; `horizon-client/src/game/entities/armor_stands.rs:1786`, `:1847` | Fixed/head/hand contexts use same preparation |
-| Other world item consumers | `horizon-client/src/game/blocks/campfire.rs:172`; `blocks/vault.rs:250`, `blocks/shelf.rs:230`, `blocks/brush.rs:347` under the same `game/` directory | Preserve context and engine lighting |
-| Entity/effect and mod-submitted items | `horizon-client/src/game/items/potions.rs:2219`, `items/totem.rs:224`, `items/item_particles.rs:18`; `horizon-client/src/game/modding/native_block_entity_draw.rs:1237` | Share resolver, no recursive callback escape |
-| CPU special submission / GPU submission | `horizon-client/src/item_render.rs:267`, `:299`; `horizon-client/src/item_render/special.rs:466`; `horizon-client/src/game/interface/item_draw.rs:556` | Consume identical frozen draw list |
-| Reload and GPU resource ownership | `horizon-client/src/game.rs:14259`; `horizon-client-render/src/gfx/prepared_model.rs:256` | Rebuild affected item states and retain leased resources |
+| Decode / foreign workaround | `dusk-assets/src/item_model/special.rs:82`, `:90`, `:103` | Resolve registered types; report unknown special types |
+| Resource parts and baked extents | `dusk-client/src/item_render/special.rs:51`, `:307`; `dusk-client/src/item_render.rs:748`, `:841` | Bake resource recipe and conservative bounds |
+| Shared stack preparation, hands | `dusk-client/src/game/interface/item_draw.rs:376`, `:398` | Freeze declared inputs and prepare once per resolution |
+| Inventory, cursor and other GUI icons | `dusk-client/src/game/interface/inventory_slots.rs:6`; `dusk-client/src/game/interface/item_draw.rs:455`; `dusk-client/src/item_render/gui.rs:180` | Same prepared parts, GUI clipping and lighting |
+| Dropped/ground items | `dusk-client/src/game/interface/item_draw.rs:705`, `:789`, `:793` | Copy poses reuse state on GPU and CPU paths |
+| Frames and armor-stand equipment | `dusk-client/src/game/entities/frames.rs:749`; `dusk-client/src/game/entities/armor_stands.rs:1786`, `:1847` | Fixed/head/hand contexts use same preparation |
+| Other world item consumers | `dusk-client/src/game/blocks/campfire.rs:172`; `blocks/vault.rs:250`, `blocks/shelf.rs:230`, `blocks/brush.rs:347` under the same `game/` directory | Preserve context and engine lighting |
+| Entity/effect and mod-submitted items | `dusk-client/src/game/items/potions.rs:2219`, `items/totem.rs:224`, `items/item_particles.rs:18`; `dusk-client/src/game/modding/native_block_entity_draw.rs:1237` | Share resolver, no recursive callback escape |
+| CPU special submission / GPU submission | `dusk-client/src/item_render.rs:267`, `:299`; `dusk-client/src/item_render/special.rs:466`; `dusk-client/src/game/interface/item_draw.rs:556` | Consume identical frozen draw list |
+| Reload and GPU resource ownership | `dusk-client/src/game.rs:14259`; `dusk-client-render/src/gfx/prepared_model.rs:256` | Rebuild affected item states and retain leased resources |
 
 Native and wasm need generated catalog registration, dispatch and callback exports
 in the eventual implementation; neither adapter exists for this feature today.

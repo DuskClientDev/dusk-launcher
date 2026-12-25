@@ -1,6 +1,6 @@
-# Horizon's mark and icons
+# Dusk's mark and icons
 
-**The mark.** An H whose crossbar is the horizon: the line runs edge to edge in Horizon's violet,
+**The mark.** An H whose crossbar is the dusk: the line runs edge to edge in Dusk's violet,
 the stems above it in full strength and their reflection below at a third. It is drawn on whole
 units of a 16-unit grid, so it is sharp at 16 px and holds at 1024 px. `docs/design-system.md`
 places it in the design system; `candidates/` keeps the two alternatives that were shown with it.
@@ -21,11 +21,11 @@ places it in the design system; `candidates/` keeps the two alternatives that we
 
 | Output | Used by |
 |--------|---------|
-| `packaging/icons/hicolor/<size>/apps/horizon.png` (16–512) and `scalable/apps/horizon.svg` | Linux: copy the tree into `~/.local/share/icons/hicolor` (or `/usr/share/icons/hicolor`) |
-| `packaging/linux/horizon-launcher.desktop`, `horizon.desktop` (hand-written) | Linux: the launcher installs both and the hicolor icons itself, under `$XDG_DATA_HOME` (`~/.local/share`), with its own path in `Exec` (`launcher/src/desktop.rs`; `horizon-launcher desktop-entry --remove` takes them out). Wayland matches the windows' app ids `horizon-launcher` and `horizon` |
-| `packaging/icons/horizon.ico` | Windows: embedded in `horizon-client.exe`, its tools and `horizon-launcher.exe` as icon resource 1 (`build.rs` of each, Windows builds only) |
-| `packaging/icons/horizon.icns` | macOS: `Horizon.app/Contents/Resources/horizon.icns`, packaged with the .dmg by `packaging/macos/package.sh` |
-| `crates/horizon-theme/icons/horizon-64.png` | the game window's icon at run time (X11 and Windows title bars, `window::icon`) |
+| `packaging/icons/hicolor/<size>/apps/dusk.png` (16–512) and `scalable/apps/dusk.svg` | Linux: copy the tree into `~/.local/share/icons/hicolor` (or `/usr/share/icons/hicolor`) |
+| `packaging/linux/dusk-launcher.desktop`, `dusk.desktop` (hand-written) | Linux: the launcher installs both and the hicolor icons itself, under `$XDG_DATA_HOME` (`~/.local/share`), with its own path in `Exec` (`launcher/src/desktop.rs`; `dusk-launcher desktop-entry --remove` takes them out). Wayland matches the windows' app ids `dusk-launcher` and `dusk` |
+| `packaging/icons/dusk.ico` | Windows: embedded in `dusk-client.exe`, its tools and `dusk-launcher.exe` as icon resource 1 (`build.rs` of each, Windows builds only) |
+| `packaging/icons/dusk.icns` | macOS: `Dusk.app/Contents/Resources/dusk.icns`, packaged with the .dmg by `packaging/macos/package.sh` |
+| `crates/dusk-theme/icons/dusk-64.png` | the game window's icon at run time (X11 and Windows title bars, `window::icon`) |
 | `web/favicon.svg`, `web/favicon-32.png`, `web/apple-touch-icon.png` | the website (its `npm run assets` copies them into its `public/`) |
 | `icon-1024.png`, `icon-macos-1024.png` | previews, store listings |
 | `social/github-avatar-500.png` | GitHub: the organisation or account avatar |
@@ -40,8 +40,8 @@ NODE_PATH="$d/node_modules" node -e 'const {chromium}=require("playwright");(asy
 ## The README title
 
 `docs/media/readme/title-dark.png` and `title-light.png` (764x176, shown 320 px wide) are the app icon
-(`docs/media/icon-256.png`, at 176 px) beside the word "Horizon" in Geist Medium at 150 px
-(`crates/horizon-theme/fonts/Geist-Medium.ttf`), on a transparent background: `#f0f6fc` text for GitHub's
+(`docs/media/icon-256.png`, at 176 px) beside the word "Dusk" in Geist Medium at 150 px
+(`crates/dusk-theme/fonts/Geist-Medium.ttf`), on a transparent background: `#f0f6fc` text for GitHub's
 dark theme, `#1f2328` for its light one. The README picks one with `<picture>`.
 
 `docs/media/banner.webp` (1600x600) headed the README before; it is a screenshot of the website's earlier
@@ -50,7 +50,7 @@ hero and is kept as it was.
 ## The README screenshot
 
 `docs/media/readme/hero-lookout.webp` (1600x900) is a frame of a real three-player session: a host with its
-world open to LAN and two guests, all started with `horizon-ctl launch --offscreen` at 1920x1080 on a 125 %
+world open to LAN and two guests, all started with `dusk-ctl launch --offscreen` at 1920x1080 on a 125 %
 display and reduced to 1600x900. The world's seed is `4815162342`; the far terrain distance is 384 chunks and
 the render distance 32. The lookout at `311 125 603` in the Overworld was built for the picture; the camera
 sneaks at `312.1 125 603.2` and faces yaw 66, pitch 15. Players are in survival with the HUD on, as a
@@ -64,7 +64,7 @@ fill the README's width.
 
 | Where | What |
 |-------|------|
-| `crates/horizon-client-render/src/title_edition.rs` and `crates/horizon-client-render/src/title_edition/rust_edition.obj` | "RUST EDITION" under the classic title screen's logo: Horizon's own clean-room 3D glyph mesh (MIT/LGPL-3.0, material names in the `.obj` shaded from the sampled palette). The banner is rendered at load time from the player's own `textures/gui/title/edition.png` (its shades sampled), so no Mojang pixels are in the repository; a resource pack's banner is left as drawn |
+| `crates/dusk-client-render/src/title_edition.rs` and `crates/dusk-client-render/src/title_edition/rust_edition.obj` | "RUST EDITION" under the classic title screen's logo: Dusk's own clean-room 3D glyph mesh (MIT/LGPL-3.0, material names in the `.obj` shaded from the sampled palette). The banner is rendered at load time from the player's own `textures/gui/title/edition.png` (its shades sampled), so no Mojang pixels are in the repository; a resource pack's banner is left as drawn |
 
 ## Uploading (the accounts are Ludovic's)
 

@@ -1,21 +1,21 @@
 # Build times
 
-`tools/build_times.py` measures how long Horizon takes to build, the same way on any checkout, so that two
+`tools/build_times.py` measures how long Dusk takes to build, the same way on any checkout, so that two
 machines or two commits can be compared. It exists for [#3916](https://github.com/DuskClientDev/dusk-launcher/issues/3916)
 (a leaner codebase that builds faster): the crate split needs a number before and a number after.
 It only measures. It does not change the build.
 
 ## What it measures
 
-Every build is the one a developer runs, `cargo build --locked -p horizon-game --profile <profile> --timings`
-(the game and `horizon-ctl`), in a target folder of its own.
+Every build is the one a developer runs, `cargo build --locked -p dusk-game --profile <profile> --timings`
+(the game and `dusk-ctl`), in a target folder of its own.
 
 - **Cold:** a build from an empty target folder, for the `dev` and `fast` profiles. Its timings page gives the
   time of each crate and the critical path: the chain of units, each one waiting for the one before it, that
   ended last. Shortening any other unit does not shorten the build.
 - **Nothing changed:** the same build again. This is the least any build costs.
-- **Incremental:** a one-line change in one file of `horizon-world`, `horizon-client-render`,
-  `horizon-client` (`game.rs`, the game binary) and `horizon-items` (a small crate low in the tree), then
+- **Incremental:** a one-line change in one file of `dusk-world`, `dusk-client-render`,
+  `dusk-client` (`game.rs`, the game binary) and `dusk-items` (a small crate low in the tree), then
   the build. The report lists the crates cargo recompiled and the slowest of them.
 
 ## Run it
@@ -23,7 +23,7 @@ Every build is the one a developer runs, `cargo build --locked -p horizon-game -
 ```sh
 python3 tools/build_times.py run                       # everything: 20 to 40 minutes
 python3 tools/build_times.py run --profiles dev        # one profile
-python3 tools/build_times.py run --only incremental --crates horizon-items --profiles dev   # a quick check
+python3 tools/build_times.py run --only incremental --crates dusk-items --profiles dev   # a quick check
 python3 tools/build_times.py run --only cold --profiles dev
 ```
 
@@ -42,7 +42,7 @@ Before you run it:
   came from. `CARGO_TARGET_DIR` is not used: the tool builds in `.local/build-times/target-<profile>` and
   leaves yours alone. It only ever empties a folder it made itself, and never `target/`.
 - `--repeats 3` runs each incremental measurement three times and reports the median.
-- `--file horizon-items=crates/horizon-items/src/enchant.rs` edits another file. Any crate of the workspace
+- `--file dusk-items=crates/dusk-items/src/enchant.rs` edits another file. Any crate of the workspace
   can go in `--crates`; one that is not in the game's dependencies is reported as not recompiled.
 
 ## The edit
@@ -99,35 +99,35 @@ and of 2 (Windows) or 1 (Linux) for `fast`.
 |---|---|---|---|---|
 | Cold | 106.6 | 99.9 | 235.6 | 184.7 |
 | Nothing changed | 0.4 | 0.2 | 0.4 | 0.2 |
-| Edit in `horizon-world` (`level/mod.rs`) | 21.4 | 22.0 | 29.5 | 60.5 |
-| Edit in `horizon-client-render` (`gfx.rs`) | 15.8 | 12.2 | 78.3 | 51.6 |
-| Edit in `horizon-client` (`game.rs`) | 14.4 | 10.6 | 92.3 | 60.6 |
-| Edit in `horizon-items` (`items.rs`) | 23.1 | 19.0 | 127.5 | 83.8 |
+| Edit in `dusk-world` (`level/mod.rs`) | 21.4 | 22.0 | 29.5 | 60.5 |
+| Edit in `dusk-client-render` (`gfx.rs`) | 15.8 | 12.2 | 78.3 | 51.6 |
+| Edit in `dusk-client` (`game.rs`) | 14.4 | 10.6 | 92.3 | 60.6 |
+| Edit in `dusk-items` (`items.rs`) | 23.1 | 19.0 | 127.5 | 83.8 |
 | Crates recompiled by those four edits | 9, 2, 1, 3 | the same | the same | the same |
 
-Crates recompiled: an edit in `horizon-world` recompiles `horizon-world` and the eight crates above it
-(`horizon-items`, `horizon-protocol`, `horizon-command`, `horizon-client-core`, `horizon-client-input`,
-`horizon-server-files`, `horizon-client-render` and `horizon-client`); one in `horizon-items` recompiles it,
-`horizon-client-render` and `horizon-client`; one in `horizon-client-render` recompiles it and `horizon-client`;
-one in `game.rs` only `horizon-client`.
+Crates recompiled: an edit in `dusk-world` recompiles `dusk-world` and the eight crates above it
+(`dusk-items`, `dusk-protocol`, `dusk-command`, `dusk-client-core`, `dusk-client-input`,
+`dusk-server-files`, `dusk-client-render` and `dusk-client`); one in `dusk-items` recompiles it,
+`dusk-client-render` and `dusk-client`; one in `dusk-client-render` recompiles it and `dusk-client`;
+one in `game.rs` only `dusk-client`.
 
 What the cold build's timings page shows (`dev`, Windows):
 
 - 361 units. The critical path starts with `proc-macro2`, `quote` and `syn`, goes through the `windows` crates
-  (`windows` itself 20 s), `wgpu-hal` (7 s), `wgpu-core` (7 s) and `horizon-client-render` (14 s), and ends with
-  `horizon-client` the library (21 s, from second 50 to 72) and then `horizon-client` the binary (35 s, from 72
-  to 107). Beside the library only `horizon-client-render` runs, for its last 4 s; beside the binary nothing runs
-  but `horizon-ctl` for 3 s. A third of the build is one rustc on one crate.
-- The crates that cost most compiler time added up: `horizon-client` 60 s, `windows` 35 s, `horizon-world` 27 s,
-  `naga` 17 s, `windows-sys` 15 s, `ash` 15 s, `horizon-client-render` 14 s.
-- In `fast`, `horizon-client` costs 160 s added up, `horizon-world` 67 s, `windows` 57 s, `naga` 54 s,
-  `horizon-client-render` 34 s. The critical path is nearly the same chain, longer: `windows` 33 s, `wgpu-hal` 31 s,
-  `wgpu-core` 27 s, `horizon-client-render` 34 s, the library 43 s, the binary 114 s.
+  (`windows` itself 20 s), `wgpu-hal` (7 s), `wgpu-core` (7 s) and `dusk-client-render` (14 s), and ends with
+  `dusk-client` the library (21 s, from second 50 to 72) and then `dusk-client` the binary (35 s, from 72
+  to 107). Beside the library only `dusk-client-render` runs, for its last 4 s; beside the binary nothing runs
+  but `dusk-ctl` for 3 s. A third of the build is one rustc on one crate.
+- The crates that cost most compiler time added up: `dusk-client` 60 s, `windows` 35 s, `dusk-world` 27 s,
+  `naga` 17 s, `windows-sys` 15 s, `ash` 15 s, `dusk-client-render` 14 s.
+- In `fast`, `dusk-client` costs 160 s added up, `dusk-world` 67 s, `windows` 57 s, `naga` 54 s,
+  `dusk-client-render` 34 s. The critical path is nearly the same chain, longer: `windows` 33 s, `wgpu-hal` 31 s,
+  `wgpu-core` 27 s, `dusk-client-render` 34 s, the library 43 s, the binary 114 s.
 
 Which edit is used changes the incremental numbers (`dev`, Windows, 2 runs each, 3 for `middle`; in `items.rs`
 `middle` is the `top` edit, see above):
 
-| Edit | `horizon-world` | `horizon-client-render` | `horizon-client` | `horizon-items` |
+| Edit | `dusk-world` | `dusk-client-render` | `dusk-client` | `dusk-items` |
 |---|---|---|---|---|
 | `touch` (no change to the bytes) | 19.2 | 14.6 | 8.7 | 14.9 |
 | `append` (comment on the last line) | 19.2 | 14.9 | 9.0 | 15.1 |

@@ -1,13 +1,13 @@
 # Mutes and temporary bans
 
-Horizon has no mutes and no `/tempban`: vanilla has neither, and on a dedicated server they come from the
-`punishments` server mod in [horizon-mods](https://github.com/DuskClientDev/dusk-launcher-mods), a native mod built
+Dusk has no mutes and no `/tempban`: vanilla has neither, and on a dedicated server they come from the
+`punishments` server mod in [dusk-mods](https://github.com/DuskClientDev/dusk-launcher-mods), a native mod built
 into the server ([native server export](hosting.md#native-server-export)). LAN worlds and single player have
 neither.
 
 ## Data from the built-in commands
 
-Horizon used to have `/mute`, `/tempmute`, `/mutelist`, `/unmute`, `/tempban` and `/tempbanlist`. What they
+Dusk used to have `/mute`, `/tempmute`, `/mutelist`, `/unmute`, `/tempban` and `/tempbanlist`. What they
 wrote stays in the server folder for `punishments` to import:
 
 - `chat-filter-mutes.json`, beside `server.properties`: the mutes. Nobody in it is muted until the mod has
@@ -25,8 +25,8 @@ id. The event stream (`GET /api/v1/events`) gets a `ban` event with `reason`, `b
 
 ## Filtering chat
 
-Horizon filters no text itself. The `chat_guard` server mod (`native/chat-guard` in
-[horizon-mods](https://github.com/DuskClientDev/dusk-launcher-mods)), a native mod built into the server
+Dusk filters no text itself. The `chat_guard` server mod (`native/chat-guard` in
+[dusk-mods](https://github.com/DuskClientDev/dusk-launcher-mods)), a native mod built into the server
 ([native server export](hosting.md#native-server-export)), filters:
 
 - slurs and your own word lists in chat, message commands (`/msg`, `/tell`, `/w`, `/me`, `/say`, `/teammsg`,

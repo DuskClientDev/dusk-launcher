@@ -15,7 +15,7 @@ Attach a `MenuPart` to the registered menu type and filter its input slot with t
 
 ```rust,ignore
 struct PotInput;
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::MenuPart for PotInput {
     fn menu_slot_rules(
         &self,
@@ -67,7 +67,7 @@ server's answer stands: answer the same on both sides, or the client's predictio
 resync.
 
 The player's own inventory menu has no registered type. A part registered on the reserved id
-`horizon:player_inventory` is asked `menu_slot_pickup` for it, with `context.pos` `None` and these slots.
+`dusk:player_inventory` is asked `menu_slot_pickup` for it, with `context.pos` `None` and these slots.
 `menu_slot_rules` is not asked for this id, and the creative item picker is asked neither.
 
 | Slots | `container` | `slot` |
@@ -131,7 +131,7 @@ modded block menus). A large machine whose menu belongs to a core block deep ins
 
 ```rust,ignore
 struct ShellReach;
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::MenuPart for ShellReach {
     fn menu_still_valid(
         &self,

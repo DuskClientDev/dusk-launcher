@@ -46,7 +46,7 @@ impl FeatureType for Boulder {
 
 #[derive(Default)]
 struct MyMod;
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for MyMod {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         let stone = registrar.block_key("minecraft:mossy_cobblestone");

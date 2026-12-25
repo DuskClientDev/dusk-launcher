@@ -1,8 +1,8 @@
 # Build log
 
-For `cargo horizon-mod build` and `cargo horizon-mod run`, look in the mod project:
-`target/horizon-mod/native/<commit>/build.log` holds the latest compiler output. Replace `<commit>`
-with the first 12 characters of the pinned Horizon commit. If the command fails before compilation
+For `cargo dusk-mod build` and `cargo dusk-mod run`, look in the mod project:
+`target/dusk-mod/native/<commit>/build.log` holds the latest compiler output. Replace `<commit>`
+with the first 12 characters of the pinned Dusk commit. If the command fails before compilation
 (for example, while looking for the right Rust toolchain), read the terminal error. Any existing log
 still describes an earlier compile.
 
@@ -18,7 +18,7 @@ whole file, **Open full log** opens it outside the launcher, **Show in folder** 
 refresh, not a live stream: a running build's later output appears only on the next refresh. Nothing is
 uploaded; the log stays on the player's computer.
 
-The `horizon-launcher native-build` command writes build progress to stderr. A terminal keeps
+The `dusk-launcher native-build` command writes build progress to stderr. A terminal keeps
 detailed download updates; redirected stderr reports only the first and completed updates for each
 Rust toolchain or mod-tools download. Build phases, compiler progress and failures are still
 reported in order, and the full build log is unchanged.

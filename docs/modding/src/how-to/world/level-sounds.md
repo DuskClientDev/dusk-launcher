@@ -61,7 +61,7 @@ can split the call into:
 
 Seeded playback sends the supplied seed directly without advancing the
 sound-seed stream, while unseeded `play_sound` / `play_bound_sound` and
-`next_sound_seed` each advance it by one draw. Horizon currently shares one
+`next_sound_seed` each advance it by one draw. Dusk currently shares one
 server-wide sound-seed stream across levels, where vanilla draws from each
 level's own generator.
 
@@ -76,8 +76,8 @@ breaks, only on the client window (never on the server thread and never for air)
 ## Sounds of viewed levels
 
 A client mod that shows another level, as Immersive Portals shows a portal's far side, hears it
-through `viewed_level_sound`, a client-only Horizon hook with no NeoForge counterpart. The server
-sends a level's sounds to a client that views it, from `horizon:levels` revision 3: only to one
+through `viewed_level_sound`, a client-only Dusk hook with no NeoForge counterpart. The server
+sends a level's sounds to a client that views it, from `dusk:levels` revision 3: only to one
 whose chunks of that level hold the sound's chunk, and whose area there has its centre chunk within
 the sound's broadcast distance plus 16 blocks. The engine plays none of them by itself. The hook
 gets the viewed level's handle, the sound, its source, its position in that level, its volume,

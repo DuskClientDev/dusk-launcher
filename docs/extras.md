@@ -1,4 +1,4 @@
-# Horizon extras
+# Dusk extras
 
 Optional conveniences built into the client: fullbright, dynamic lights, your own name tag, hiding block-break particles, auto-reconnect,
 Mouse Tweaks-style inventory controls, inventory sorting, a smooth chat and a music page. **Every one is off by default**: a fresh
@@ -9,17 +9,17 @@ again restores vanilla's behaviour completely.
 
 | Part | Code |
 |---|---|
-| Settings, parsing and saving | `crates/horizon-client-render/src/extras.rs` |
+| Settings, parsing and saving | `crates/dusk-client-render/src/extras.rs` |
 | FPS and click counters (for native mods) | `extras.rs` (pure logic, unit tested) |
-| Dynamic lights: item glow, nearest sources | `crates/horizon-client-render/src/dynamic_light.rs` (unit tested), `game/interface/dynamic_lights.rs`, `terrain.wgsl` and `entity.wgsl` (`dynamic_block_light`) |
-| HUD drawing (a native mod's minimap, corner stacking) | `crates/horizon-client/src/extras_hud.rs` |
-| Minimap colours, tiles and image (for the Minimap native mod) | `crates/horizon-client-render/src/minimap.rs` |
-| Reconnect policy and backoff | `crates/horizon-client/src/reconnect.rs`, a hook on the engine's connection lifecycle (`horizon_hooks`: `connecting`, `joined`, `left`, `ended`), registered in `game/interface/player_hooks.rs`; the engine shows and runs the attempt it plans (`last_server.rs`, `game/world/world_session.rs`); `game/interface/extras/reconnect.rs` hands it the setting |
-| Game glue (input hooks, per-frame update) | `crates/horizon-client/src/game/interface/extras.rs`; each extra's own glue in a child module, `game/interface/extras/` |
-| Mouse Tweaks-style controls, sort buttons | `crates/horizon-client/src/game/interface/extras/mouse_tweaks.rs`, `game/interface/extras/sorting.rs` |
-| Sort order and its clicks | `crates/horizon-client/src/inv_sort.rs` (pure, unit tested) |
-| The music page's rows, and the pools it filters | `options_ui.rs` (`Page::Music`), `crates/horizon-client/src/music.rs` (`track_groups`, `MusicManager::set_off`), `sound_events.rs` (`sound_except`) |
-| The settings page | `options_ui.rs` (`Page::Extras`): **Options → Horizon Settings... → Extras...**; fullbright, dynamic lights and hiding block-break particles are on the graphics screen's Quality page instead (`graphics_ui.rs`, **Options → Video Settings...**) |
+| Dynamic lights: item glow, nearest sources | `crates/dusk-client-render/src/dynamic_light.rs` (unit tested), `game/interface/dynamic_lights.rs`, `terrain.wgsl` and `entity.wgsl` (`dynamic_block_light`) |
+| HUD drawing (a native mod's minimap, corner stacking) | `crates/dusk-client/src/extras_hud.rs` |
+| Minimap colours, tiles and image (for the Minimap native mod) | `crates/dusk-client-render/src/minimap.rs` |
+| Reconnect policy and backoff | `crates/dusk-client/src/reconnect.rs`, a hook on the engine's connection lifecycle (`dusk_hooks`: `connecting`, `joined`, `left`, `ended`), registered in `game/interface/player_hooks.rs`; the engine shows and runs the attempt it plans (`last_server.rs`, `game/world/world_session.rs`); `game/interface/extras/reconnect.rs` hands it the setting |
+| Game glue (input hooks, per-frame update) | `crates/dusk-client/src/game/interface/extras.rs`; each extra's own glue in a child module, `game/interface/extras/` |
+| Mouse Tweaks-style controls, sort buttons | `crates/dusk-client/src/game/interface/extras/mouse_tweaks.rs`, `game/interface/extras/sorting.rs` |
+| Sort order and its clicks | `crates/dusk-client/src/inv_sort.rs` (pure, unit tested) |
+| The music page's rows, and the pools it filters | `options_ui.rs` (`Page::Music`), `crates/dusk-client/src/music.rs` (`track_groups`, `MusicManager::set_off`), `sound_events.rs` (`sound_except`) |
+| The settings page | `options_ui.rs` (`Page::Extras`): **Options → Dusk Settings... → Extras...**; fullbright, dynamic lights and hiding block-break particles are on the graphics screen's Quality page instead (`graphics_ui.rs`, **Options → Video Settings...**) |
 
 The settings are grouped by extra, under a header each, one to a row, and the strip
 under the list says what the row in focus or under the pointer does. An
@@ -31,12 +31,12 @@ extras stay out of the way of other input and options work.
 
 ## Options storage
 
-`horizon-extras.txt` beside `options.txt`, in the same `key:value` format as
-`horizon-graphics.txt`. `options.txt` is untouched, so a vanilla client can share
+`dusk-extras.txt` beside `options.txt`, in the same `key:value` format as
+`dusk-graphics.txt`. `options.txt` is untouched, so a vanilla client can share
 the folder. Unknown or broken lines fall back to the defaults.
 
-Extras' keys (the sort key) are Horizon settings stored in that file and bound on
-the Extras page, not in vanilla's Key Binds screen: Horizon has no Horizon category
+Extras' keys (the sort key) are Dusk settings stored in that file and bound on
+the Extras page, not in vanilla's Key Binds screen: Dusk has no Dusk category
 in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
 
 ## The extras
@@ -47,16 +47,16 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
   by about `d·cos(pitch)` and rolls it around the centre by `d·sin(pitch)` (exactly
   `atan2(sin d·cos p, cos d)`), so near the poles the picture barely moves sideways
   while the roll grows. Vanilla turns both axes at the same rate, which is why the
-  horizontal look slows down as the pitch climbs.
+  dusktal look slows down as the pitch climbs.
 - On, a scoped first-person yaw is multiplied by `1/cos(pitch)`
   (`spyglass_polar_look::yaw_scale`), which puts the sideways motion back; the pitch
   keeps vanilla's rate (`degrees_per_count`).
 - The factor is held at 8×, so it stops growing at 82.8°: at the pole itself `1/cos`
   would be an infinity, and the roll the turn adds grows with the factor, so a bounded
-  factor keeps that roll bounded too (still noticeably faster than at the horizon).
+  factor keeps that roll bounded too (still noticeably faster than at the dusk).
 - Off — the default — the turn is vanilla's, bit for bit. The switch stays on this
   client; the server sees the turns it makes like any other turn. The maintainer
-  decides whether vanilla's slow horizontal look near the poles should ever stop being
+  decides whether vanilla's slow dusktal look near the poles should ever stop being
   the default.
 
 ### Chunk pregeneration (`pregen`, default off)
@@ -66,9 +66,9 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
   needed. `--pregen` still enables it for the whole run. Dedicated servers use their own property.
 - Turning it off hides the command without cancelling an existing task; turn it on again to manage
   that task, or cancel it first. See [pregeneration](pregeneration.md).
-- A Horizon crate, `horizon-pregen`, registered by `horizon-official`: its switch per splitscreen
-  player, its line in `horizon-extras.txt` (same key) and its row in the Extras page's World group.
-  The engine keeps the command and asks `horizon_hooks::Hooks::pregen_command` when a world opens
+- A Dusk crate, `dusk-pregen`, registered by `dusk-official`: its switch per splitscreen
+  player, its line in `dusk-extras.txt` (same key) and its row in the Extras page's World group.
+  The engine keeps the command and asks `dusk_hooks::Hooks::pregen_command` when a world opens
   and after a setting changes; the plain executable offers `/pregen` only with `--pregen`.
 
 ### Fullbright (`fullbright`, default off)
@@ -79,7 +79,7 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
   lightmap and the graphics screen hides the row, while the saved choice stays for the next world. Single
   player, a LAN host, a splitscreen seat in P1's world and Replay Studio keep it (`fullbright_held`,
   `game/options.rs`).
-- Its own key, `key.fullbright` (Controls, unbound by default, saved in `horizon-extras.txt` as
+- Its own key, `key.fullbright` (Controls, unbound by default, saved in `dusk-extras.txt` as
   `fullbrightKey`), toggles it in play; client mods read and set it through the host's `fullbright` and
   `set_fullbright` (area `client_options`). Both change nothing while it is held off.
 
@@ -101,12 +101,12 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
 ### Moved to native mods
 
 The **FPS counter**, **Keystrokes**, **Zoom** and the **Minimap** are official native mods now (in
-DuskClientDev/dusk-launcher-mods under `native/<name>/`, [installing.md](modding/src/start/installing.md#horizons-own-mods)), with the same look and
+DuskClientDev/dusk-launcher-mods under `native/<name>/`, [installing.md](modding/src/start/installing.md#dusks-own-mods)), with the same look and
 options. Players install them from the launcher's Mods page, and the launcher builds them into the game
 ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)). The game keeps
-the hook points they use (`crates/horizon-client/src/game/native_hooks/`), and `horizon-extras.txt` keeps the old
+the hook points they use (`crates/dusk-client/src/game/native_hooks/`), and `dusk-extras.txt` keeps the old
 keys and `movedToMods`. A port reads its extra's old keys once through the mod API's `official_extra_settings`
-(the keys of each mod id are `MOVED_KEYS` in `crates/horizon-client-render/src/extras.rs`). The Extras page keeps a **Zoom** row: the mod's switch and Settings button when
+(the keys of each mod id are `MOVED_KEYS` in `crates/dusk-client-render/src/extras.rs`). The Extras page keeps a **Zoom** row: the mod's switch and Settings button when
 it is built in, else a note saying to install it from the Mods page.
 
 The game still draws the minimap, for the native mod (`native_minimap` in `native_hooks/`, [mods.md](modding/src/how-to/content-mods.md)):
@@ -127,9 +127,9 @@ The game still draws the minimap, for the native mod (`native_minimap` in `nativ
 - Hidden in first person, while sleeping, in spectator mode, while invisible, and
   whenever the team's name tag visibility would hide it, exactly as the other
   players' tags (`game/interface/names.rs`, `own_name_tag`). Client-only: nothing is sent.
-- A Horizon crate, `horizon-name-tag`, registered by `horizon-official`: its switch per
-  splitscreen player, its line in `horizon-extras.txt` (same key) and its row in the Extras
-  page's Third person group. The engine asks `horizon_hooks::Hooks::own_name_tag` each frame;
+- A Dusk crate, `dusk-name-tag`, registered by `dusk-official`: its switch per
+  splitscreen player, its line in `dusk-extras.txt` (same key) and its row in the Extras
+  page's Third person group. The engine asks `dusk_hooks::Hooks::own_name_tag` each frame;
   the plain executable has no own name tag.
 
 ### Hide block-break particles (`hideBlockParticles`, default off)
@@ -163,20 +163,20 @@ The game still draws the minimap, for the native mod (`native_minimap` in `nativ
   hundreds of blocks at once) then can't stop the pause menu's clicks.
 - Vanilla 26.3 gives all 247 to whatever starts first
   (`Library.acquireChannel` returns null once the pool is full); with the
-  extra off Horizon does exactly that. Below 231 sounds at once nothing
+  extra off Dusk does exactly that. Below 231 sounds at once nothing
   changes either way. Streaming sounds (music, records) are untouched
   (`sound_engine.rs`, `listener_reserve`). Client-only.
 
 ### macOS Shift hotbar scroll fix (`macosShiftHotbarScrollFix`, default off, macOS only)
-- On macOS, holding Shift turns a vertical wheel scroll into a horizontal one
-  with the same sign, and vanilla negates a horizontal-only scroll for the
+- On macOS, holding Shift turns a vertical wheel scroll into a dusktal one
+  with the same sign, and vanilla negates a dusktal-only scroll for the
   hotbar, so Shift plus the wheel runs backwards (MC-266429).
-- On, while Shift is held on macOS, a horizontal-only wheel scroll keeps its
+- On, while Shift is held on macOS, a dusktal-only wheel scroll keeps its
   sign for the hotbar and for the spectator menu, which reads the same wheel
   value in vanilla, so the slot changes in the direction scrolled.
 - Off, the default, the wheel is vanilla's in every case. The switch is on
   Options, Controls, below vanilla's rows, and the choice is saved in
-  `horizon-extras.txt`.
+  `dusk-extras.txt`.
 
 ### Mouse Tweaks controls (`mouseTweaks`, default off; `mouseTweaksWheel`, default on)
 In the player inventory, chest-like containers (chests, barrels, ender chests,
@@ -245,7 +245,7 @@ and the container screen tests are unchanged).
 
 ### Splitscreen (`splitscreen`, default off)
 
-**Options → Horizon Settings... → Splitscreen...** turns local joining on or off at once.
+**Options → Dusk Settings... → Splitscreen...** turns local joining on or off at once.
 In P1's single-player world, a controller P1 isn't using can press a button, then A to join
 (or Y to play as P1, while P1 has no controller). The controller P1 plays with as the switch
 changes stays P1's: **Give Up Pad** below hands it to a friend. With P1 on the keyboard and mouse
@@ -313,7 +313,7 @@ of P1: the others follow P1's answer.
 - **On/Off** at the right of a row takes a track out of every pool it plays in, so
   a situation with all its tracks off plays nothing. Every track is on by default,
   so vanilla's random selection is unchanged; the off ones are `musicOff` in
-  `horizon-extras.txt`.
+  `dusk-extras.txt`.
 - The pools are filtered where they are picked (`sound_except` in
   `sound_events.rs`), the manager is `music.rs`, and the page is in `options_ui.rs`.
 
@@ -321,16 +321,16 @@ of P1: the others follow P1's answer.
 - NeoForge's client setting of the same name, with no Extras page entry. On, a
   resource pack or a mod that provides `minecraft:texts/splashes.txt` replaces
   the title screen's whole splash pool; off, every namespace's
-  `texts/splashes.txt` joins it (`crates/horizon-client/src/splashes.rs`). Read
+  `texts/splashes.txt` joins it (`crates/dusk-client/src/splashes.rs`). Read
   on each resource reload.
 
 ### Shader pack key (`shaderPackKey`, default `K`; `lastShaderPack`)
 - Turns the currently picked shader pack off during play, or restores the last non-empty pick when pressed again.
-- Rebound click-then-press on the Extras page (Escape unbinds it), and stored in `horizon-extras.txt` beside `lastShaderPack` so the toggled-off state and remembered pack survive restarting.
+- Rebound click-then-press on the Extras page (Escape unbinds it), and stored in `dusk-extras.txt` beside `lastShaderPack` so the toggled-off state and remembered pack survive restarting.
 - Shared with the Shader Packs screen via `Settings::set_shader_pick`; `DUSK_SHADER_PACK` overrides the pick and leaves the key a no-op.
 
 ### Finer far terrain while zoomed (`lodZoomDetail`, default off)
-- No Extras page entry yet: set `lodZoomDetail:true` in `horizon-extras.txt` with
+- No Extras page entry yet: set `lodZoomDetail:true` in `dusk-extras.txt` with
   the game closed. While a zoom magnifies far terrain (LOD Distance on), its tiles
   are planned finer, at the cost of more tiles while the zoom is held
   (`lod::ZoomAim`, `fov.rs`). Off until a measurement shows those tiles arrive

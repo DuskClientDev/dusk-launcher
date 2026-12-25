@@ -62,7 +62,7 @@ type supplies its default storage. Item-container declarations may target vanill
 their callbacks run in registration order until one returns `Some`.
 Each block-storage declaration's faces (`faces`, or energy's `insert_faces` and `extract_faces`) are
 fixed to the world unless its `facing` names a direction-valued state property of the block
-(`facing`, `horizontal_facing`, a mod's own). Then the faces are written for the block facing north
+(`facing`, `dusktal_facing`, a mod's own). Then the faces are written for the block facing north
 and each state reads them turned as a blockstate turns a north-facing model: `east`, `south` and `west`
 by `y` 90, 180 and 270, `up` by `x` 270 and `down` by `x` 90, as vanilla's observer. A machine whose
 input is on its front and output on its back declares them on north and south once. A block whose
@@ -159,7 +159,7 @@ storage writes/restores do not manufacture notifications; game-held vanilla cont
 retain implicit root-commit coalescing. Keep storage in the transaction journal: a handler that
 ignores it can lose an extracted item on abort. The hopper does not guard or repair that loss.
 
-The ignored `horizon-client` library tests under
+The ignored `dusk-client` library tests under
 `game::machines::native_items::storage_attempt_tests::` exercise real ticks and Parts storage,
 including literal attempt/commit/abort/restore/mark traces, cooldowns, comparator scheduling,
 direct vanilla/saved-pot paths, writable notification callbacks and the minecart fallback. They require prepared `DUSK_TEST_RESOURCES`
@@ -178,16 +178,16 @@ Composters need no block entity. Their top and unsided `ITEMS` ports each expose
 slot: below level seven, each insertion consumes **one** compostable item, even when offered a
 stack, and evaluates the same vanilla layers provider and random draw algorithm as hopper insertion.
 Their bottom port exposes one bone meal only at level eight; extraction empties the composter.
-Horizontal faces have no game-provided handler. Retained handlers recheck the current level.
+Dusktal faces have no game-provided handler. Retained handlers recheck the current level.
 State changes are visible inside the transaction, but fill feedback, game events, maturation
 scheduling and outward block updates wait for the outermost commit. Aborting restores the
 level without those effects. The capability also journals its composter-local random stream,
 so an aborted transfer attempt and its retry have the same chance outcome, without rewinding
 unrelated world randomness. This ownership follows NeoForge's public
 [`TransactionalRandom` contract](https://aldak0.ru/javadoc/26.3.x/net/neoforged/neoforge/transfer/item/TransactionalRandom.html).
-Horizon initializes each position's stream once by copying the current level random state;
+Dusk initializes each position's stream once by copying the current level random state;
 capability composting then neither advances nor rewinds the ordinary level stream. This
-initialization is Horizon's mapping, not a claim about NeoForge's unspecified initial seed.
+initialization is Dusk's mapping, not a claim about NeoForge's unspecified initial seed.
 Cached streams retire with their chunk or world epoch. Direct hand, villager and vanilla
 container paths keep their existing level-random behavior.
 

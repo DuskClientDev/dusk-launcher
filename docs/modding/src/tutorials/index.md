@@ -1,13 +1,13 @@
 # Tutorials: a guided tour
 
-Fourteen short lessons take you from nothing to a published Horizon mod. Each lesson is one
+Fourteen short lessons take you from nothing to a published Dusk mod. Each lesson is one
 small task with commands and code you can type, and ends with the key ideas. The lessons build on each other;
 you can also start at any of them.
 
 ## What you need
 
 - Rust 1.95 or newer (`cargo`), and `rustup` for the WebAssembly lesson.
-- The Horizon launcher with an instance to play in, for content and WebAssembly mods. Native mods build and
+- The Dusk launcher with an instance to play in, for content and WebAssembly mods. Native mods build and
   run without the launcher.
 - Minecraft: Java Edition, for the launcher's resource preparation.
 
@@ -15,7 +15,7 @@ you can also start at any of them.
 
 | Lesson | What you end up with |
 | --- | --- |
-| [1. Set up the mod tool](01-setup.md) | The `cargo horizon-mod` command, and your game folder and mod folders mapped out |
+| [1. Set up the mod tool](01-setup.md) | The `cargo dusk-mod` command, and your game folder and mod folders mapped out |
 | [2. Make a content mod](02-content-mod.md) | A glowing block packed as a `.hmod` |
 | [3. Make a native mod](03-native-mod.md) | A Rust mod that greets every player who joins |
 | [4. Build the same mod for WebAssembly](04-wasm-mod.md) | The same code as `mod.wasm`, sandboxed |
@@ -38,4 +38,4 @@ you can also start at any of them.
 - [Reference](../reference/manifest.md) lists the facts: the manifest, the package and the registry formats.
 - [The mod API reference](../reference/api.md) documents every hook, event and `Host` method.
 
-An example mod lives at <https://github.com/arismoko/horizon-machine-sample>.
+An example mod lives at <https://github.com/arismoko/dusk-machine-sample>.

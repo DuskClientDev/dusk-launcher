@@ -123,7 +123,7 @@ side that holds a copy, before the copy is dropped.
 
 ```rust,ignore
 struct Node;
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::BlockEntityPart for Node {
     fn on_chunk_unloaded(
         &self,
@@ -146,7 +146,7 @@ the call, so a change made in it is not kept, and the chunk may already have lef
 handle's reads find nothing there. It is not called when the world closes, nor on a client when its whole
 level goes, and never for a vanilla block entity. The chunk-wide notice is `chunk_unload`, a
 server hook told after the chunk's block entities; a client is told of the block entities alone
-([hook notes](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/horizon-mod-vocab/src/hooks/on_chunk_unloaded.rs)).
+([hook notes](https://github.com/DuskClientDev/dusk-launcher/blob/main/crates/dusk-mod-vocab/src/hooks/on_chunk_unloaded.rs)).
 
 ## Client ticks: a machine's hum
 
@@ -176,9 +176,9 @@ static HUMS: LazyLock<Mutex<HashMap<mod_api::BlockEntityRef, mod_api::SoundRef>>
     LazyLock::new(Default::default);
 
 struct Hum;
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::BlockPart for Hum {}
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::BlockEntityPart for Hum {
     fn block_entity_client_ticks(
         &self,
@@ -214,7 +214,7 @@ impl mod_api::BlockEntityPart for Hum {
 }
 
 struct MyMod;
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl mod_api::Hooks for MyMod {
     // A machine removed, replaced or whose chunk unloaded ticks no more, and its handle no
     // longer reads: its hum stops.

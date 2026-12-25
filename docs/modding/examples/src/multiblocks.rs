@@ -19,7 +19,7 @@ pub fn furnace_pattern(casing: BlockKey, controller: BlockKey) -> Result<Pattern
     Pattern::new(&[&["CCC", "CHC", "CCC"], &["CKC", "C.C", "CHC"]], &legend)
 }
 
-/// Check every horizontal rotation at `origin` and return the matched hatch positions.
+/// Check every dusktal rotation at `origin` and return the matched hatch positions.
 pub fn find_hatches(
     pattern: &Pattern,
     level: LevelRef,

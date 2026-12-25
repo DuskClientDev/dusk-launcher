@@ -11,7 +11,7 @@ restart" to seconds. It builds on the registry v2 ([registry-v2.md](registry-v2.
 
 | | Install | Turn on or off | Change |
 |---|---|---|---|
-| Content mod (`.hmod`) | launcher, or by hand in `horizon-mods/` | Options > Mods, then **restart** | rebuild the `.hmod`, restart |
+| Content mod (`.hmod`) | launcher, or by hand in `dusk-mods/` | Options > Mods, then **restart** | rebuild the `.hmod`, restart |
 | Native mod (`.hnmod`) | launcher only | off: at once, if the mod checks `on`; on: **rebuild** | **rebuild** (minutes), restart |
 
 Three facts from the code shape the plan:
@@ -21,7 +21,7 @@ Three facts from the code shape the plan:
 - The server's data tables (recipes, tags, loot tables, advancements, functions, data maps) are rebuilt by `/reload`
   (`reload_world_tables`), from `options.resources`, and sent to the players (`lan::reload_sync_data`). A mod switch
   never reaches them.
-- The content root is one folder, `.horizon-cache/mod-content`, rebuilt **in place** when the mod set changes. A
+- The content root is one folder, `.dusk-cache/mod-content`, rebuilt **in place** when the mod set changes. A
   running game whose `Resources` were built from the old root then reads tables of the new one. Today that happens
   only between a switch and the restart the page asks for; with live switching it would happen every time.
 
@@ -82,7 +82,7 @@ this step out of the first PRs:
 
 - **Process-wide tables are set once.** Mob effects (`potions::MOD_EFFECTS`), thrown entity types
   (`projectiles::THROWN_TYPES`), mod menu types, living entity types and native component types
-  (`horizon_protocol::item::custom::install`) are `OnceLock`s, filled at start and read without a lock on hot
+  (`dusk_protocol::item::custom::install`) are `OnceLock`s, filled at start and read without a lock on hot
   paths. They become `ArcSwap`-style tables replaced between worlds, never while one is open.
 - **A mod turned off whose blocks are in the world.** Opening a world without a mod already drops its effects and
   keeps its entities frozen ([mods.md](../mods.md)), and its blocks get what opening the world without it does today. The world reload asks
@@ -111,19 +111,19 @@ the desktop (i7-13700KF, NVMe, under a load of 30 to 40), in #10217's test: buil
 
 ## The in-game mod browser
 
-Options > Mods gets a **Browse mods** button beside **Open mod folder**. It opens Horizon's own menu pages, drawn
+Options > Mods gets a **Browse mods** button beside **Open mod folder**. It opens Dusk's own menu pages, drawn
 with the options screen's widgets (`options_ui`), every string through `Text::tr` keys in
-`assets/horizon/lang/*.json`.
+`assets/dusk/lang/*.json`.
 
-- **The index.** The same file the launcher reads: the one Horizon's signed registry list pins, which the launcher
+- **The index.** The same file the launcher reads: the one Dusk's signed registry list pins, which the launcher
   verifies, fetches and keeps by its SHA-256 in `mod-browser/v2/` beside `options.txt`
-  (`horizon_mod_package::index::record`). The game reads it on a worker when the page opens, through
+  (`dusk_mod_package::index::record`). The game reads it on a worker when the page opens, through
   `mod-browser/v2/record.json` and its digest, under the folder's install lock; it never fetches the registry (the
   game can't link the signature verifier, `docs/layers.md`), and without a record it asks the player to open the
   launcher. The launcher writes that copy into every game folder it starts and removes it when its own list fails
   closed, so the in-game index is as fresh as the launcher's last verified read; an install reads the record again
   first. `DUSK_MOD_INDEX` still reads a test registry directly. Parsed with
-  `horizon_mod_package::index::Index::parse`, which refuses an index with a bad entry as the launcher does.
+  `dusk_mod_package::index::Index::parse`, which refuses an index with a bad entry as the launcher does.
 - **The list.** A search box and the projects this game can install, sorted by downloads: name, author, summary,
   its categories, and **Installed**, **Update** or nothing. A search matches the name, id, summary, tags and
   categories.
@@ -134,15 +134,15 @@ with the options screen's widgets (`options_ui`), every string through `Text::tr
   them as PNG and JPEG under its own Pages ([registry-v2.md](registry-v2.md)); the page will draw them through the
   same dynamic-texture path as player skins (`skin_slots`), one at a time, loaded when the page opens.
 - **Install.** As the launcher's `install_version`: the newest version for this game that was not taken down, into
-  `mod-browser/downloads/`, then `horizon_mod_package::index::check_file` (size, SHA-256, the author's signature, the
-  file's manifest against the index), then moved to `horizon-mods/<id>.hmod`, turned on in `horizon-mods.txt`, and
+  `mod-browser/downloads/`, then `dusk_mod_package::index::check_file` (size, SHA-256, the author's signature, the
+  file's manifest against the index), then moved to `dusk-mods/<id>.hmod`, turned on in `dusk-mods.txt`, and
   recorded in `mod-browser.json` with the launcher's own fields, so the launcher lists it, updates it and removes
   it. A file the index took down (`revoked.toml`) is refused. A `.hmod` with code (`needs_port`) is not offered.
 - **Kinds.** Content mods first. Resource packs, shader packs and data packs follow with the same page; each installs
   where the launcher puts it.
 - **Native mods.** Listed with the launcher's warning, word for word: they are native code with the player's rights,
   not sandboxed, and the red **Install** button asks first, as the launcher's trust notice does. The game can't
-  compile, so it installs the `.hnmod` into `horizon-native-mods/`, and the launcher builds it before the next play
+  compile, so it installs the `.hnmod` into `dusk-native-mods/`, and the launcher builds it before the next play
   (#9901). The registry review stays the gate for every kind.
 
 ## Native mods: the fast path
@@ -156,7 +156,7 @@ A native mod's code is in the game's binary. What can be made fast:
 | **B. Background build while playing, then a quick swap** | build while playing, then a restart into the same world | as A | restart | low; a second process and a hand-over |
 | **C. Rust `dylib`s** (#7386 stages 3 and 4, arismoko's #797) | that mod only, under 30 s (the spike's pass mark) | restart | **never**: a Rust `dylib` can't be unloaded soundly | medium: exact-build pinning, Windows export limit |
 | **D. A C ABI or `abi_stable` plugin layer over `native-hooks.json`** | that mod only, seconds | at run time | possible, with care | high: a second API to keep beside `mod_api`, and still not sandboxed |
-| **E. wasm mods** (arismoko's fork: `horizon-mod-wasm`, wasmtime, one API with native) | that mod only, seconds | at run time | **yes**: drop the instance | medium: performance of the hooks it covers, API coverage |
+| **E. wasm mods** (arismoko's fork: `dusk-mod-wasm`, wasmtime, one API with native) | that mod only, seconds | at run time | **yes**: drop the instance | medium: performance of the hooks it covers, API coverage |
 
 ### What each costs, and the choice
 
@@ -170,7 +170,7 @@ A native mod's code is in the game's binary. What can be made fast:
   interface is generated at build time). It would give native speed and run-time loading, but no sandbox and no
   sound unload. We don't build it.
 - **C and E are arismoko's work, and we build on it.** The fork has the `dylib` loader (#797), its acceptance harness
-  (#798) and the wasm runtime. They merge upstream through their own PRs; Horizon's side is to keep the hook catalog
+  (#798) and the wasm runtime. They merge upstream through their own PRs; Dusk's side is to keep the hook catalog
   and `Hooks` dispatch shaped so both can sit behind it.
 - **A is the biggest win for the least risk, now.** Turning a native mod on or off is the common case (trying a mod,
   finding a conflict, a modpack switch), and it needs no compiler at all while the mod is in the build. Step one
@@ -186,7 +186,7 @@ A native mod's code is in the game's binary. What can be made fast:
 ### Measured
 
 On the desktop (i7-13700KF, `-j 8`, Linux, `rustc` 1.99, the launcher's `profile.fast`, incremental), building
-`horizon-client` as the launcher does, on 2026-11-05 while other builds kept the machine at a load of about 30 to 40
+`dusk-client` as the launcher does, on 2026-11-05 while other builds kept the machine at a load of about 30 to 40
 (an idle machine is faster; the ratios are the point):
 
 | Build | Time |
@@ -194,7 +194,7 @@ On the desktop (i7-13700KF, `-j 8`, Linux, `rustc` 1.99, the launcher's `profile
 | Cold, empty target | 812 s |
 | No change | 55 s |
 | One line changed in gameplay (`game/modding/mods/mod.rs`), as a mixin into gameplay does | 570 s (the revert: 668 s) |
-| One line changed in `horizon-world`, as a mixin into a lower crate does | 427 s (the revert: 469 s) |
+| One line changed in `dusk-world`, as a mixin into a lower crate does | 427 s (the revert: 469 s) |
 | The gameplay change, linked with mold | 612 s |
 
 Mold changes nothing: the time is spent compiling the gameplay crate again, not linking it. A native mod's change
@@ -210,8 +210,8 @@ Nothing in this note widens what a mod can do.
 - Native mods stay full-trust native code. The in-game browser shows the launcher's trust notice and red warning
   before installing one, and installing never builds or runs it: the launcher does, behind its own warning.
 - The registry review stays the gate for listing a project, `revoked.toml` turns off taken-down files in the game
-  as in the launcher, and SHA-256 pinning and signatures are checked before a file reaches `horizon-mods/`.
-- The browser fetches only the index, the registry's release assets (`horizon_mod_package::index::FILE_HOST`) and, later,
+  as in the launcher, and SHA-256 pinning and signatures are checked before a file reaches `dusk-mods/`.
+- The browser fetches only the index, the registry's release assets (`dusk_mod_package::index::FILE_HOST`) and, later,
   the registry's own mirrored images. It never follows a project's own links.
 
 ## Plan, small PRs
@@ -236,9 +236,9 @@ What this note takes from them:
   reload above as they are; one dependency model for native and wasm.
 - From #7386: no unload for Rust `dylib`s, the spike's pass mark (under 30 s for a one-line mod change), and the
   static build kept for a settled mod set.
-- From levzzz5154's horizon-mixins: mixins stay for what has no hook; option A keeps every mixin mod working,
+- From levzzz5154's dusk-mixins: mixins stay for what has no hook; option A keeps every mixin mod working,
   turned off only through `on`.
-- From Vaspyyy's #9866: the browser says before install whether a native mod builds on the player's Horizon; the
+- From Vaspyyy's #9866: the browser says before install whether a native mod builds on the player's Dusk; the
   in-game list shows the same verdict.
 
 What we'd ask them:
@@ -246,6 +246,6 @@ What we'd ask them:
 - **arismoko:** Should option A's dispatch gate (skip a turned-off mod's `Hooks`) go in the generated dispatch
   upstream now, or does your fork's dispatch already have a per-mod switch we should take instead? When the wasm
   runtime lands upstream, can a wasm mod's instance be dropped while a world is open, so its switch is live too?
-- **levzzz5154:** Could horizon-mixins wrap each mixin's injected code in a generated `on(<mod id>)` check,
+- **levzzz5154:** Could dusk-mixins wrap each mixin's injected code in a generated `on(<mod id>)` check,
   so a mixin mod turns off at run time without its author writing the check?
 - **Both:** Is a content root per mod set (`mod-content/<hash>/`) in the way of anything you load from it?

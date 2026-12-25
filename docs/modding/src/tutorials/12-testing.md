@@ -1,6 +1,6 @@
 # Lesson 12: Test your mod with FakeHost
 
-Test a mod without the game: enable the `testing` feature on your `horizon-mod-api` test dependency, then use
+Test a mod without the game: enable the `testing` feature on your `dusk-mod-api` test dependency, then use
 `testing::with_mods` to install a mods list and `testing::FakeHost` as the game.
 
 ## Turn the feature on for tests only
@@ -10,10 +10,10 @@ line, so only `cargo test` turns it on:
 
 ```toml
 [dependencies]
-horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+dusk-mod-api = { path = ".dusk/sdk/api/crates/dusk-mod-api" }
 
 [dev-dependencies]
-horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }
+dusk-mod-api = { path = ".dusk/sdk/api/crates/dusk-mod-api", features = ["testing"] }
 ```
 
 `native-build` compiles the mod against the SDK's pinned features and never builds tests, so it accepts this

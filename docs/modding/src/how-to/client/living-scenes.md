@@ -101,10 +101,10 @@ use mod_api::{BlockEntityPart, BlockEntitySceneTickEvent, BlockPart};
 
 struct Rotor;
 
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl BlockPart for Rotor {}
 
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl BlockEntityPart for Rotor {
     fn block_entity_scene_tick(&self, event: &mut BlockEntitySceneTickEvent<'_>) {
         if let Some(angle) = event.fields.data.first_mut() {

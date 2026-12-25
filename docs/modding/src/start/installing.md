@@ -1,6 +1,6 @@
 # Installing and using mods
 
-Mods are off until you install and turn them on. A fresh Horizon install has no mods folder and plays exactly
+Mods are off until you install and turn them on. A fresh Dusk install has no mods folder and plays exactly
 like vanilla 26.3.
 
 ## Installing a mod
@@ -10,14 +10,14 @@ file by hand into the game folder (the folder that holds `options.txt`):
 
 | Mod | Goes in | What happens next |
 | --- | --- | --- |
-| Content mod (`.hmod`, or a folder holding `horizon-mod.toml`) | `horizon-mods/` | Read when the game starts |
-| WebAssembly mod (`.hmod` with `mod.wasm`) | `horizon-mods/` | Loaded into the game's sandbox when the game starts |
-| Native mod (`.hmod` with Rust source) | `horizon-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
+| Content mod (`.hmod`, or a folder holding `dusk-mod.toml`) | `dusk-mods/` | Read when the game starts |
+| WebAssembly mod (`.hmod` with `mod.wasm`) | `dusk-mods/` | Loaded into the game's sandbox when the game starts |
+| Native mod (`.hmod` with Rust source) | `dusk-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
 
 **Browse Mods** in the game lists content mods only, checked against the same registry as the launcher. Native and
 WebAssembly mods install from the launcher or by hand.
 
-Fabric and NeoForge jars do not run in Horizon: they target Minecraft's Java runtime, which Horizon does not have.
+Fabric and NeoForge jars do not run in Dusk: they target Minecraft's Java runtime, which Dusk does not have.
 The data and assets inside a jar can be carried over; see
 [Porting Java modpacks](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/modpacks.md).
 
@@ -25,8 +25,8 @@ The data and assets inside a jar can be carried over; see
 
 A newly installed mod is off.
 
-- A mod installed from the launcher's **Mods** page turns on there, or with `horizon-launcher mods enable <project>`.
-- A mod you copied in by hand turns on with a line `mod.<id>:true` in `horizon-mods.txt`, beside `options.txt`.
+- A mod installed from the launcher's **Mods** page turns on there, or with `dusk-launcher mods enable <project>`.
+- A mod you copied in by hand turns on with a line `mod.<id>:true` in `dusk-mods.txt`, beside `options.txt`.
 
 A content mod that holds only assets and reloadable data (textures, models, sounds, languages, recipes, tags,
 loot, advancements and functions) starts working as soon as it is installed from Browse Mods: the game reloads
@@ -41,7 +41,7 @@ Benchmarks (`--benchmark`) never load mods.
 
 ## The Mods screen
 
-The **Mods** button on the title screen (also **Options > Mods**) lists Minecraft and Horizon first, then each
+The **Mods** button on the title screen (also **Options > Mods**) lists Minecraft and Dusk first, then each
 installed mod with its icon, name and version. Search the list and sort it A–Z or Z–A. Select a mod to read its
 id, version, license, authors, credits and description:
 
@@ -49,11 +49,11 @@ id, version, license, authors, credits and description:
 - **Config** opens the settings page of a mod that registers settings.
 - A mod that is installed but off says so. A mod that could not load shows the reason in red.
 
-The screen has no on/off switch; the launcher and `horizon-mods.txt` decide which mods run.
+The screen has no on/off switch; the launcher and `dusk-mods.txt` decide which mods run.
 
-## Horizon's own mods
+## Dusk's own mods
 
-Horizon's optional extras are native mods in
+Dusk's optional extras are native mods in
 [DuskClientDev/dusk-launcher-mods](https://github.com/DuskClientDev/dusk-launcher-mods), under `native/<name>/`:
 
 | Mod | Folder | Adds |

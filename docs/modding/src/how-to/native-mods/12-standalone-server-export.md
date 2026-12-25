@@ -7,13 +7,13 @@ these commands in the project. If the mod uses `[[native.mixin]]`, use a
 [launcher instance build](04-what-the-launcher-does.md) instead: the mod tool can't compile mixins.
 
 ```sh
-cargo horizon-mod build
-cargo horizon-mod run -- --resources /path/to/resources
+cargo dusk-mod build
+cargo dusk-mod run -- --resources /path/to/resources
 ```
 
 `build` packs the `.hmod` and compiles the native library. `run` compiles and plays in a scratch
 game folder without installing the mod. Both write compiler output to
-`target/horizon-mod/native/<commit>/build.log` (first 12 characters of the pinned Horizon commit).
+`target/dusk-mod/native/<commit>/build.log` (first 12 characters of the pinned Dusk commit).
 Neither command exports a server.
 
 ## Export a dedicated server
@@ -22,7 +22,7 @@ Choose an installed launcher base with a dedicated-server SDK for your host. Use
 to build from the mod folder, not the client library:
 
 ```sh
-horizon-launcher native-build FOLDER --server-output DIR --version TAG --trust-native-code
+dusk-launcher native-build FOLDER --server-output DIR --version TAG --trust-native-code
 ```
 
 `--trust-native-code` saves your consent to run unsandboxed native code. You can omit it when
@@ -31,18 +31,18 @@ consent is saved. Optional flags include `--profile PROFILE` and `--allow-jar-do
 The command exports a standalone dedicated-server engine into `DIR`, which must not exist. `FOLDER` (a mod folder or a
 folder of them) is required. The export does not select, edit or launch an instance.
 It uses the pinned prebuilt dedicated-server SDK and builds only the mods and native
-function-replacement libraries, never the game. `--version` pins the Horizon release/Nightly
+function-replacement libraries, never the game. `--version` pins the Dusk release/Nightly
 for reproducibility. The export holds the engine executable, prepared resources,
-`horizon-native-mods/<id>/` projects and provenance `native-mods.json`, and prints the exported engine executable's path. Use that value for `engine.path`.
+`dusk-native-mods/<id>/` projects and provenance `native-mods.json`, and prints the exported engine executable's path. Use that value for `engine.path`.
 The export lives outside managed cache folders and runs on the same OS/architecture as the host.
-On Windows use `horizon-engine.exe`. If export fails, check the terminal first. An uninstalled
+On Windows use `dusk-engine.exe`. If export fails, check the terminal first. An uninstalled
 `--version` stops the command before logging starts, so the launcher's
 [`native/build.log`](05-build-log.md) may still describe a previous build.
 
 Wasm packages use API hooks, not engine internals. Install and enable their `.hmod` packages
-in the server game folder's `horizon-mods/`.
+in the server game folder's `dusk-mods/`.
 
-A mod's crate depends on `horizon-mod-api` and never on the game: a `horizon-client` dependency,
+A mod's crate depends on `dusk-mod-api` and never on the game: a `dusk-client` dependency,
 under any name or target, is refused naming the mod and the key, before toolchain work. The mod API
 has no sound or controller features, so server and client builds stage the same crate.
 
@@ -56,8 +56,8 @@ name the required files and cache paths. No Java code from a jar runs.
 
 Point a server at the exported engine:
 
-    horizon-server --dir SERVER config set engine.path=/absolute/export/horizon-engine
-    horizon-server --dir SERVER restart
+    dusk-server --dir SERVER config set engine.path=/absolute/export/dusk-engine
+    dusk-server --dir SERVER restart
 
 Updates do not rebuild a pinned `engine.path`: build a new export folder, set `engine.path` to it, restart, and keep
 the old folder for manual rollback. The supervisor does not auto-update or rebuild a pinned engine path.

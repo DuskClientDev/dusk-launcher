@@ -183,7 +183,7 @@ impl ExperimentsScreen {
     fn grid_left(w: f32) -> f32 {
         ((w - GRID) / 2.0).trunc()
     }
-    /// The i-th switch's button (`alignHorizontallyRight` in the 44-wide
+    /// The i-th switch's button (`alignDusktallyRight` in the 44-wide
     /// column), shifted by the scroll amount as the container shifts its
     /// content (`content.setY(top - (int) scrollAmount)`).
     fn switch_rect(&self, grid_top: f32, w: f32, i: usize) -> (f32, f32) {

@@ -305,7 +305,7 @@ checks! {
 
     /// Blatant: gross speed or air flight far above what the replay allows.
     blatant: Blatant => BlatantConfig [CheckMode::LogOnly, 20.0, 20.0, 1.0, 500, 2] {
-        /// Horizontal blocks/tick above the replay that count as a gross speed tick.
+        /// Dusktal blocks/tick above the replay that count as a gross speed tick.
         speed: f64 = 0.25,
         /// Shadow score thresholds (log-only diagnostic).
         shadow_kick: f32 = 28.0,

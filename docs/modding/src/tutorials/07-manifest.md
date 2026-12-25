@@ -1,12 +1,12 @@
 # Lesson 7: The manifest: capabilities and dependencies
 
-Every Horizon mod ships as one `.hmod`: a zip holding a `horizon-mod.toml` manifest, the mod's `assets/` and
+Every Dusk mod ships as one `.hmod`: a zip holding a `dusk-mod.toml` manifest, the mod's `assets/` and
 `data/` folders, and, for a code mod, its Rust source or compiled `mod.wasm`. In this lesson you read the
 manifest and declare what your mod needs.
 
 ## The shared fields
 
-`horizon-mod.toml` is the only source of the mod's id and version. Cargo's package name and version are not the
+`dusk-mod.toml` is the only source of the mod's id and version. Cargo's package name and version are not the
 mod's identity. IDs are plain `[a-z0-9_]{1,64}` names, also used as resource namespaces:
 
 ```toml
@@ -32,8 +32,8 @@ The whole schema is in [The manifest and the package](../reference/manifest.md).
 
 | Shape | Files | Extra manifest |
 | --- | --- | --- |
-| Content only | `horizon-mod.toml`, `assets/`, `data/`, optional `icon.png` | none; nothing compiles |
-| Native code | the above plus root `Cargo.toml` and `src/` | `[native]`: `game`, `horizon` (the exact build commit) and `mixins` pins |
+| Content only | `dusk-mod.toml`, `assets/`, `data/`, optional `icon.png` | none; nothing compiles |
+| Native code | the above plus root `Cargo.toml` and `src/` | `[native]`: `game`, `dusk` (the exact build commit) and `mixins` pins |
 | Wasm code | the above plus `mod.wasm` | `[wasm]`: `sha512` and `toolchain`, written by the build |
 
 A mod carries native code or WebAssembly, never both. `icon.png` is optional: a square PNG, at most 512 × 512
@@ -45,8 +45,8 @@ of the player's worlds from the title screen), `level_reset` (regenerate the van
 
 ## Dependencies between mods
 
-Declare dependencies in `horizon-mod.toml`, not `Cargo.toml`. Requirements use Cargo semver syntax and are
-checked against each installed mod's `horizon-mod.toml` `version`:
+Declare dependencies in `dusk-mod.toml`, not `Cargo.toml`. Requirements use Cargo semver syntax and are
+checked against each installed mod's `dusk-mod.toml` `version`:
 
 ```toml
 [dependencies]
@@ -71,7 +71,7 @@ Do not define these dependencies or Cargo features yourself. The full rules are 
 
 ## Load rules
 
-`horizon-mod.toml` can also refuse or warn beside other mods, and order against them:
+`dusk-mod.toml` can also refuse or warn beside other mods, and order against them:
 
 ```toml
 load_before = ["minimap"]            # their hooks run after ours when they are loaded
@@ -84,12 +84,12 @@ shaders = { version = "*", reason = "Flickers with the water shader", url = "htt
 ```
 
 A matching incompatible mod refuses startup with the owner's reason and link; a matching discouraged mod loads
-with a warning. A player can override a rule in `horizon-mods/dependency-overrides.toml`.
+with a warning. A player can override a rule in `dusk-mods/dependency-overrides.toml`.
 
 ## Key ideas
 
 - One `.hmod`, one manifest, three shapes: content, native, wasm.
-- `id` and `version` come only from `horizon-mod.toml`.
+- `id` and `version` come only from `dusk-mod.toml`.
 - `capabilities`, `[dependencies]`, `load_before`, `[incompatible]` and `[discouraged]` declare what the mod
   needs and how it sits beside other mods.
 

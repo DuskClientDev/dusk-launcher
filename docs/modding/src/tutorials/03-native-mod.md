@@ -1,38 +1,38 @@
 # Lesson 3: Make a native mod
 
-A native mod is a Rust crate that implements hooks from the mod API. `cargo horizon-mod` compiles it against the
-exact Horizon build it pins, then runs that build with your mod loaded. In this lesson you make a mod that greets
+A native mod is a Rust crate that implements hooks from the mod API. `cargo dusk-mod` compiles it against the
+exact Dusk build it pins, then runs that build with your mod loaded. In this lesson you make a mod that greets
 every player who joins.
 
 You need Rust 1.95 or newer and the mod tool from [Lesson 1](01-setup.md). You do not need the launcher. Make the
-mod outside any Horizon checkout.
+mod outside any Dusk checkout.
 
 ## 1. Make the project
 
 ```sh
-cargo horizon-mod new greeter --template native
+cargo dusk-mod new greeter --template native
 cd greeter
 ```
 
 `new` pins the current Nightly. If the tool reports that Nightly has no SDK, pick a
 [signed SDK release](../reference/sdk/01-release.md) with client files for your platform and pin it instead:
-`cargo horizon-mod new greeter --template native --horizon BUILD`, where `BUILD` is the full commit after `sdk-`
+`cargo dusk-mod new greeter --template native --dusk BUILD`, where `BUILD` is the full commit after `sdk-`
 in the release tag.
 
 The tool writes a flat project and fetches the pinned SDK:
 
 ```text
 greeter/
-├── horizon-mod.toml     # the manifest; [native] pins the exact Horizon build
-├── Cargo.toml           # depends on horizon-mod-api in .horizon/sdk/, never on the game
+├── dusk-mod.toml     # the manifest; [native] pins the exact Dusk build
+├── Cargo.toml           # depends on dusk-mod-api in .dusk/sdk/, never on the game
 ├── src/lib.rs           # the hooks
 ├── assets/
 ├── data/
-└── .horizon/sdk/        # the pinned SDK: fetched by the tool, never committed or packed
+└── .dusk/sdk/        # the pinned SDK: fetched by the tool, never committed or packed
 ```
 
-After cloning a mod, run `cargo horizon-mod build` before opening it in an editor to restore `.horizon/sdk/`.
-`cargo horizon-mod update` moves the pin to a newer Horizon later.
+After cloning a mod, run `cargo dusk-mod build` before opening it in an editor to restore `.dusk/sdk/`.
+`cargo dusk-mod update` moves the pin to a newer Dusk later.
 
 ## 2. Read the hook
 
@@ -44,7 +44,7 @@ use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for Mod {
     /// A player joined the server: greet them.
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
@@ -62,7 +62,7 @@ Line by line:
   trait, the event and host for this hook, and the text type for chat.
 - `#[derive(Default)] struct Mod;` is the mod type. The game makes one value of it per mod; `Hooks` methods take
   `&self`.
-- `#[mod_api::horizon_mod]` marks the one `impl Hooks` at the crate root. It generates the mod's `hooks()`
+- `#[mod_api::dusk_mod]` marks the one `impl Hooks` at the crate root. It generates the mod's `hooks()`
   factory and subscribes the mod to exactly the methods written in the block — the game calls your mod only for
   those moments.
 - `fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>)` is the hook:
@@ -78,22 +78,22 @@ The full rules of this shape are in [Writing hooks](../start/writing-hooks.md).
 ## 3. Build it
 
 ```sh
-cargo horizon-mod build
+cargo dusk-mod build
 ```
 
-`build` packs the source into `target/horizon-mod/greeter.hmod`, then fetches the pinned SDK's compiled client
+`build` packs the source into `target/dusk-mod/greeter.hmod`, then fetches the pinned SDK's compiled client
 files into your user cache and compiles a local library. Share the `.hmod`, not the library: the
 [player's launcher](../how-to/native-mods/04-what-the-launcher-does.md) builds the source for their instance.
 
 ## 4. Play it
 
-To play, you also need prepared game resources. `run` does not prepare them. If you have a Horizon checkout, run
-[`horizon-prepare` from it](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/native-client.md#run-from-a-checkout)
+To play, you also need prepared game resources. `run` does not prepare them. If you have a Dusk checkout, run
+[`dusk-prepare` from it](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/native-client.md#run-from-a-checkout)
 with your own copy of Minecraft: Java Edition. Back in the mod project, replace `/path/to/resources` with the
-absolute path to the output folder holding `horizon-resources.json`:
+absolute path to the output folder holding `dusk-resources.json`:
 
 ```sh
-cargo horizon-mod run -- --resources /path/to/resources
+cargo dusk-mod run -- --resources /path/to/resources
 ```
 
 `run` compiles the library and starts the client in a scratch game folder. Join a world; the greeting appears in
@@ -104,16 +104,16 @@ has not copied: use a launcher instance build from your mod folder instead, as
 [What the launcher does](../how-to/native-mods/04-what-the-launcher-does.md) describes. Preparing the resources
 again does not fix that error.
 
-Both commands save compiler output in `target/horizon-mod/native/<commit>/build.log`, where `<commit>` is the
-first 12 characters of the pinned Horizon commit. For failures before compilation, read the terminal output
+Both commands save compiler output in `target/dusk-mod/native/<commit>/build.log`, where `<commit>` is the
+first 12 characters of the pinned Dusk commit. For failures before compilation, read the terminal output
 instead.
 
 ## Key ideas
 
-- A code mod is one crate whose root implements `mod_api::Hooks`, marked with `#[mod_api::horizon_mod]`.
+- A code mod is one crate whose root implements `mod_api::Hooks`, marked with `#[mod_api::dusk_mod]`.
 - Each method of `Hooks` is one moment in the game; you implement only the ones you need.
 - Hosts are typed by side (`ServerHost`, `ClientHost`); events carry the moment's data.
-- `horizon-mod.toml` is the only source of the mod's id and version; the `[native]` table pins the exact Horizon
+- `dusk-mod.toml` is the only source of the mod's id and version; the `[native]` table pins the exact Dusk
   build the launcher compiles against.
 
 ## Next

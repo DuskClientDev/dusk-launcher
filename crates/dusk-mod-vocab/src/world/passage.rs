@@ -113,7 +113,7 @@ pub enum PassageRegistrationError {
         max: u32,
     },
     /// A corner of the opening or of where it comes out is past the positions vanilla's
-    /// server accepts from a client (`ServerGamePacketListenerImpl.clampHorizontal`,
+    /// server accepts from a client (`ServerGamePacketListenerImpl.clampDusktal`,
     /// `clampVertical`): 30,000,000 blocks across, 20,000,000 up or down.
     OutsideWorld,
     /// The level already has `limit` passages: 256.

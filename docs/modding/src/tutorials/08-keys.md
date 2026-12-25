@@ -9,7 +9,7 @@ load, resolve names at run time, and keep them for the hot paths.
 Inside `Hooks::register`, ask for every entry your mod touches, and retain the keys:
 
 ```rust,ignore
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let stone = r.block_key("minecraft:stone");

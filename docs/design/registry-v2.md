@@ -18,8 +18,8 @@ the launcher installs each one, the category lists and the rollout. The format i
 | `native-mod` | `.hnmod` | Native source mod | bundle + pins (today) | the native build; rebuilt after an update |
 | `modpack` | `.hpack` | Registry mods played together | manifest + its mods in the index (today) | its own profile |
 | `resourcepack` | `.zip` | `pack.mcmeta` + `assets/` | plain paths + `pack.mcmeta` (today) | `resourcepacks/<file>` |
-| `shader` | `.hshader` | Horizon's WGSL shader pack | `horizon_shader_api::check` (today) | `shaderpacks/<file>` |
-| `shaderpack` | `.zip` | **new**: a `shaders/`-folder pack (the OptiFine/Iris format Horizon loads with `horizon-shaders`) | plain paths, a `shaders/` folder at the root | `shaderpacks/<file>` |
+| `shader` | `.hshader` | Dusk's WGSL shader pack | `dusk_shader_api::check` (today) | `shaderpacks/<file>` |
+| `shaderpack` | `.zip` | **new**: a `shaders/`-folder pack (the OptiFine/Iris format Dusk loads with `dusk-shaders`) | plain paths, a `shaders/` folder at the root | `shaderpacks/<file>` |
 | `datapack` | `.zip` | **new**: `pack.mcmeta` + `data/` | plain paths, `pack.mcmeta` with a `pack` object, a `data/` folder; its pack format | a world the player picks: `<world>/datapacks/<file>` |
 
 - Why a separate `shaderpack` kind rather than `.zip` files under `shader`: launchers already released check every
@@ -27,7 +27,7 @@ the launcher installs each one, the category lists and the rollout. The format i
   `Kind::Other` by them: not offered, nothing refused. The same holds for `datapack`.
 - A `shaderpack` is accepted only when the submitter is the pack's author and its licence allows redistribution. The
   form asks for both as a ticked statement; the reviewer checks the licence and the author against the source. Ports
-  of someone else's pack are refused (Mojang rules and [MOD-POLICY.md] in horizon-mods apply as for every kind).
+  of someone else's pack are refused (Mojang rules and [MOD-POLICY.md] in dusk-mods apply as for every kind).
 - Data packs: the game discovers `<world>/datapacks/*.zip` and turns them on at world open and on `/reload`
   (`datapack::discover`). The launcher already installs Modrinth data packs into a chosen world
   (`browser::installed::install_datapack`); registry data packs go through the same picker.
@@ -66,7 +66,7 @@ One fixed list per kind, Modrinth's, minus `cursed`:
   colored-lighting, foliage, path-tracing, pbr, reflections, shadows (features); potato, low, medium, high,
   screenshot (performance).
 
-They live in `horizon_mod_package::index::categories(kind)`; the site and the launcher read them from the index's projects
+They live in `dusk_mod_package::index::categories(kind)`; the site and the launcher read them from the index's projects
 and show the kind's list as filters.
 
 ## Submitting and editing
@@ -93,17 +93,17 @@ and show the kind's list as filters.
 
 ## Rollout
 
-The `cargo horizon-mod` pinned by horizon-mods (`DUSK_REV`) refuses unknown entry fields (#9688), so:
+The `cargo dusk-mod` pinned by dusk-mods (`DUSK_REV`) refuses unknown entry fields (#9688), so:
 
-1. horizon: the new fields as optional (serde defaults), the two kinds, the checks of what is present, the category
+1. dusk: the new fields as optional (serde defaults), the two kinds, the checks of what is present, the category
    lists and docs/api/mod-index.md. Nothing is required yet.
-2. horizon-mods: `gh variable set DUSK_REV` to that merge.
+2. dusk-mods: `gh variable set DUSK_REV` to that merge.
 3. In parallel: the service (uploads, Edit project), the site (form, pages, filters, screenshots), the launcher
    (kinds, filters, screenshots, auto-update), and the backfill of every existing entry (description, categories,
-   tags, icon) in batches of horizon-mods PRs. The service deploys from horizon main on merge, so its PR merges after
+   tags, icon) in batches of dusk-mods PRs. The service deploys from dusk main on merge, so its PR merges after
    step 2.
-4. horizon: description, categories and icon required in `check_fields`; bump `DUSK_REV` again; the form
-   requires them. One issue in horizon-mods tells each owner what was filled in for them and how to change it.
+4. dusk: description, categories and icon required in `check_fields`; bump `DUSK_REV` again; the form
+   requires them. One issue in dusk-mods tells each owner what was filled in for them and how to change it.
 
 Progress: `agent-state/registry-v2.md` in the orchestration repo.
 

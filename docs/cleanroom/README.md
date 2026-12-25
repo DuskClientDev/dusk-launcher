@@ -5,7 +5,7 @@
 > clean-room shader rewrite (#6739, #1555). The two-team clean-room ban on reading third-party
 > renderers no longer applies.
 
-Going forward, Horizon follows standard open-source licence compliance as set out in
+Going forward, Dusk follows standard open-source licence compliance as set out in
 [CONTRIBUTING.md#licence](../../CONTRIBUTING.md#licence):
 
 - **Allowed:** Code and technical references under LGPL-3.0-compatible licences (MIT, BSD, ISC,
@@ -21,9 +21,9 @@ Going forward, Horizon follows standard open-source licence compliance as set ou
 
 ## Shader-pack macros (OQ-2)
 
-- **Capability macros (`IRIS_FEATURE_<name>`):** Horizon may define `IRIS_FEATURE_<name>` macros
-  for features Horizon genuinely implements, so shader packs can use standard feature detection.
-- **Loader-identity macros (`IS_IRIS`, `IRIS_VERSION`):** Kept undefined. Horizon is not Iris, and
+- **Capability macros (`IRIS_FEATURE_<name>`):** Dusk may define `IRIS_FEATURE_<name>` macros
+  for features Dusk genuinely implements, so shader packs can use standard feature detection.
+- **Loader-identity macros (`IS_IRIS`, `IRIS_VERSION`):** Kept undefined. Dusk is not Iris, and
   packs use identity macros for loader-specific workarounds.
 - **Format macros:** Standard `MC_*` macros documented by the shader-pack format are defined.
 
@@ -31,5 +31,5 @@ Going forward, Horizon follows standard open-source licence compliance as set ou
 
 | File | Purpose |
 | --- | --- |
-| [shader-packs-spec.md](shader-packs-spec.md) | Revision 1 (2026-10-24) shader-pack format specification written from public docs for the original `crates/horizon-shaders` rewrite. |
+| [shader-packs-spec.md](shader-packs-spec.md) | Revision 1 (2026-10-24) shader-pack format specification written from public docs for the original `crates/dusk-shaders` rewrite. |
 | [provenance-log.md](provenance-log.md) | Source revisions and hashes recorded for Revision 1 of the spec. |
