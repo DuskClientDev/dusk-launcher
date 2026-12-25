@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# A Horizon CI runner (labels self-hosted, Linux, X64, horizon-game and the host's name) on a Linux machine
-# (playhorizon, a partner's Ubuntu server; NixOS works too), as a systemd user service
+# A Dusk CI runner (labels self-hosted, Linux, X64, dusk-game and the host's name) on a Linux machine
+# (playdusk, a partner's Ubuntu server; NixOS works too), as a systemd user service
 # of the account that holds his Minecraft files, like the Mac mini's runners (docs/release-flow.md). Run it on that
 # machine, as that user:
 #
@@ -8,14 +8,14 @@
 #   bash tools/ci/linux-runner.sh status     # the services, the runner's state, the pause watcher's last lines
 #   bash tools/ci/linux-runner.sh uninstall  # stop and unregister
 #
-# Everything lives in ~/.actions-runners/horizon (never in ~/code): the runner, its own rustup and cargo homes,
+# Everything lives in ~/.actions-runners/dusk (never in ~/code): the runner, its own rustup and cargo homes,
 # the work folder, and copies of this script and runner_pause.py taken at install time (a pull request's checkout
-# never runs as the service). horizon-runner-pause.service (runner_pause.py) starts the runner only while nobody
+# never runs as the service). dusk-runner-pause.service (runner_pause.py) starts the runner only while nobody
 # uses the machine (screen locked or untouched for 15 min, no game), and stops it otherwise. The runner runs nice,
-# in horizon-ci.slice (low CPU and I/O weight, memory capped), on its own virtual screen: vscreen (a headless sway)
+# in dusk-ci.slice (low CPU and I/O weight, memory capped), on its own virtual screen: vscreen (a headless sway)
 # where it is installed, else Xvfb with Mesa's Vulkan drivers (from nixpkgs on NixOS, from the system elsewhere).
-# DUSK_SHARED_SOURCE: the imported vanilla data (default ~/horizon-local/shared-local, else
-# ~/code/horizon/.local); RUNNER_JOBS: cargo jobs and harnesses at once (default a third of the threads, at most 8:
+# DUSK_SHARED_SOURCE: the imported vanilla data (default ~/dusk-local/shared-local, else
+# ~/code/dusk/.local); RUNNER_JOBS: cargo jobs and harnesses at once (default a third of the threads, at most 8:
 # the maintainer's desktop froze under ~7 cold cargo builds on 2026-10-14).
 # RUNNER_CPUS and RUNNER_MEMORY (GB): the slice's CPU quota and memory cap (default half the threads, two thirds of
 # the memory), for a machine that does nothing else. RUNNER_TOKEN: the registration (or, for uninstall, removal)
@@ -25,7 +25,7 @@
 # PATH (uv python install 3.13, linked into ~/.local/bin).
 set -euo pipefail
 repo=DuskClientDev/dusk-launcher
-dir=$HOME/.actions-runners/horizon
+dir=$HOME/.actions-runners/dusk
 units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 version=2.338.0
 sha=af4b794c1bc41d73d40535e3fe092a39f9679cd8d965954c2aca25a05ca41d32
@@ -47,11 +47,11 @@ token() {
 # NixOS has no /bin/bash: the runner's scripts (again after each of its self-updates) get a portable one.
 fix_shebangs() { sed -i '1s|^#!/bin/bash|#!/usr/bin/env bash|' "$dir"/*.sh "$dir"/bin/*.sh; }
 
-# Other machines' parity runs can send harnesses here (tools/parity_hosts.json "playhorizon": parity.py --worker over
-# ssh, in horizon-ci.slice). Their vanilla data is the runner checkout's: parity-host/shared-local links to its
+# Other machines' parity runs can send harnesses here (tools/parity_hosts.json "playdusk": parity.py --worker over
+# ssh, in dusk-ci.slice). Their vanilla data is the runner checkout's: parity-host/shared-local links to its
 # .local links, so it follows the preparation of the runner's last job.
 parity_host_links() {
-  local checkout=$dir/_work/horizon/horizon/.local shared=$dir/parity-host/shared-local entry
+  local checkout=$dir/_work/dusk/dusk/.local shared=$dir/parity-host/shared-local entry
   [ -d "$checkout" ] || return 0
   mkdir -p "$shared"
   for entry in "$checkout"/*; do
@@ -62,19 +62,19 @@ parity_host_links() {
 display_env() {
   # The jobs' screen. Never the maintainer's: the user manager hands every service his DISPLAY and WAYLAND_DISPLAY.
   if command -v vscreen > /dev/null; then
-    VSCREEN=ci-horizon vscreen env
+    VSCREEN=ci-dusk vscreen env
   else
     echo "unset WAYLAND_DISPLAY; export DISPLAY=:$(cat "$dir/display")"
   fi
 }
 
 install() {
-  local name=${RUNNER_NAME:-$(hostname)-horizon} threads jobs
+  local name=${RUNNER_NAME:-$(hostname)-dusk} threads jobs
   threads=$(nproc)
   jobs=${RUNNER_JOBS:-$(( threads / 3 > 8 ? 8 : threads / 3 > 1 ? threads / 3 : 1 ))}
   local source=${DUSK_SHARED_SOURCE:-}
   if [ -z "$source" ]; then
-    for candidate in "$HOME/horizon-local/shared-local" "$HOME/code/horizon/.local"; do
+    for candidate in "$HOME/dusk-local/shared-local" "$HOME/code/dusk/.local"; do
       [ -d "$candidate/minecraft" ] && { source=$candidate; break; }
     done
   fi
@@ -93,7 +93,7 @@ install() {
     fix_shebangs
     token registration-token |
       (cd "$dir" && bash ./config.sh --unattended --replace --url "https://github.com/$repo" --token "$(cat)" \
-        --name "$name" --labels "${RUNNER_LABELS:-horizon-game,$(hostname)}" --work _work > /dev/null)
+        --name "$name" --labels "${RUNNER_LABELS:-dusk-game,$(hostname)}" --work _work > /dev/null)
   fi
 
   # Libraries for building (pkg-config) and running (dlopen) the game, the JDK pinned by research-lock.json, sccache.
@@ -156,7 +156,7 @@ DUSK_NO_AUDIO=1
 DUSK_LAUNCHER_NO_SELF_UPDATE=1
 EOF
     [ -n "$platform_env" ] && echo "$platform_env"
-    command -v vscreen > /dev/null && echo "VSCREEN=ci-horizon"
+    command -v vscreen > /dev/null && echo "VSCREEN=ci-dusk"
     true
   } > "$dir/.env"
   echo "$path" > "$dir/.path"
@@ -165,9 +165,9 @@ EOF
   local memory cpus
   memory=${RUNNER_MEMORY:-$(( $(awk '/MemTotal/ {print int($2 / 1048576)}' /proc/meminfo) * 2 / 3 ))}
   cpus=${RUNNER_CPUS:-$(( threads / 2 > 1 ? threads / 2 : 1 ))}
-  cat > "$units/horizon-ci.slice" <<EOF
+  cat > "$units/dusk-ci.slice" <<EOF
 [Unit]
-Description=Horizon CI: the runner's jobs and parity workers sent from other machines
+Description=Dusk CI: the runner's jobs and parity workers sent from other machines
 [Slice]
 CPUWeight=20
 IOWeight=20
@@ -175,12 +175,12 @@ CPUQuota=$(( cpus * 100 ))%
 MemoryHigh=$(( memory * 3 / 4 ))G
 MemoryMax=${memory}G
 EOF
-  cat > "$units/horizon-runner.service" <<EOF
+  cat > "$units/dusk-runner.service" <<EOF
 [Unit]
-Description=GitHub Actions runner for $repo (parity), started and stopped by horizon-runner-pause
+Description=GitHub Actions runner for $repo (parity), started and stopped by dusk-runner-pause
 After=network-online.target
 [Service]
-Slice=horizon-ci.slice
+Slice=dusk-ci.slice
 WorkingDirectory=$dir
 ExecStart=/usr/bin/env bash $dir/linux-runner.sh run
 Nice=19
@@ -191,9 +191,9 @@ TimeoutStopSec=5min
 Restart=on-failure
 RestartSec=30
 EOF
-  cat > "$units/horizon-runner-pause.service" <<EOF
+  cat > "$units/dusk-runner-pause.service" <<EOF
 [Unit]
-Description=Runs the Horizon CI runner only while nobody uses the machine or plays on it
+Description=Runs the Dusk CI runner only while nobody uses the machine or plays on it
 [Service]
 ExecStart=$(command -v python3) $dir/runner_pause.py
 Environment=NORMAL_CPUS=$cpus
@@ -208,12 +208,12 @@ EOF
   fi
   systemctl --user daemon-reload
   # Only the watcher starts the runner (never the boot itself): it decides whether anyone is at the screen.
-  systemctl --user enable horizon-runner-pause.service > /dev/null
+  systemctl --user enable dusk-runner-pause.service > /dev/null
   # The runner reads .env when it starts: stop it, unless it is in a job (that would cancel the job); the watcher
   # starts it again when it may run.
-  if pgrep -f "$dir/bin[^/]*/Runner.Worker" > /dev/null; then echo "In a job: stop horizon-runner.service after it"
-  else systemctl --user stop horizon-runner.service; rm -f "$dir/paused"; fi
-  systemctl --user restart horizon-runner-pause.service
+  if pgrep -f "$dir/bin[^/]*/Runner.Worker" > /dev/null; then echo "In a job: stop dusk-runner.service after it"
+  else systemctl --user stop dusk-runner.service; rm -f "$dir/paused"; fi
+  systemctl --user restart dusk-runner-pause.service
   status
 }
 
@@ -235,16 +235,16 @@ run() {
 }
 
 status() {
-  systemctl --user --no-pager list-units 'horizon-runner*' 'vscreen-ci-horizon*'
+  systemctl --user --no-pager list-units 'dusk-runner*' 'vscreen-ci-dusk*'
   [ -e "$dir/paused" ] && echo "paused: $(cat "$dir/paused")"
   tail -5 "$dir/pause.log" 2>/dev/null || true
 }
 
 uninstall() {
-  systemctl --user disable --now horizon-runner-pause.service horizon-runner.service 2>/dev/null || true
+  systemctl --user disable --now dusk-runner-pause.service dusk-runner.service 2>/dev/null || true
   token remove-token |
     (cd "$dir" && bash ./config.sh remove --token "$(cat)")
-  rm -f "$units/horizon-runner.service" "$units/horizon-runner-pause.service" "$units/horizon-ci.slice"
+  rm -f "$units/dusk-runner.service" "$units/dusk-runner-pause.service" "$units/dusk-ci.slice"
   systemctl --user daemon-reload
 }
 

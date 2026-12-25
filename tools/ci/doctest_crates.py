@@ -2,7 +2,7 @@
 """List workspace crates whose lib target runs doctests, as deterministic JSON.
 
 Prints a sorted JSON array of crate names on stdout, one line, e.g.
-`["horizon-core", "horizon-world"]`. Only workspace members are considered:
+`["dusk-core", "dusk-world"]`. Only workspace members are considered:
 dependencies from outside the workspace never appear. A crate is listed when
 it has a lib target whose `doctest` flag in `cargo metadata` is not `false`
 (a missing flag counts as enabled, matching cargo's default).

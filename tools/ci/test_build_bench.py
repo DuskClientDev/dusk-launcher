@@ -57,20 +57,20 @@ class PairOrderTest(unittest.TestCase):
 
 class CargoArgvTest(unittest.TestCase):
     def test_step_mapping(self):
-        self.assertEqual(cargo_argv("check", "horizon-core", timings=False),
-                         ["cargo", "check", "-p", "horizon-core"])
-        self.assertEqual(cargo_argv("check", "horizon-core"),
-                         ["cargo", "check", "-p", "horizon-core", "--timings"])
-        self.assertEqual(cargo_argv("build", "horizon-core", "horizon-server", timings=False),
-                         ["cargo", "build", "-p", "horizon-core", "--bin", "horizon-server"])
-        self.assertEqual(cargo_argv("test-no-run", "horizon-core", timings=False),
-                         ["cargo", "test", "-p", "horizon-core", "--no-run"])
-        self.assertEqual(cargo_argv("clippy", "horizon-core", timings=False),
-                         ["cargo", "clippy", "-p", "horizon-core"])
+        self.assertEqual(cargo_argv("check", "dusk-core", timings=False),
+                         ["cargo", "check", "-p", "dusk-core"])
+        self.assertEqual(cargo_argv("check", "dusk-core"),
+                         ["cargo", "check", "-p", "dusk-core", "--timings"])
+        self.assertEqual(cargo_argv("build", "dusk-core", "dusk-server", timings=False),
+                         ["cargo", "build", "-p", "dusk-core", "--bin", "dusk-server"])
+        self.assertEqual(cargo_argv("test-no-run", "dusk-core", timings=False),
+                         ["cargo", "test", "-p", "dusk-core", "--no-run"])
+        self.assertEqual(cargo_argv("clippy", "dusk-core", timings=False),
+                         ["cargo", "clippy", "-p", "dusk-core"])
 
     def test_unknown_step_rejected(self):
         with self.assertRaises(ValueError):
-            cargo_argv("bench", "horizon-core")
+            cargo_argv("bench", "dusk-core")
 
 
 class VerdictTest(unittest.TestCase):
@@ -186,9 +186,9 @@ class RunnerErrorTest(unittest.TestCase):
 
     def test_sync_dir_resolved_from_setup_stage(self):
         records = [{"type": "stage", "stage": "setup",
-                    "sync_dir": "/home/runner/_work/horizon/horizon"}] + pairs([10], [9])
+                    "sync_dir": "/home/runner/_work/dusk/dusk"}] + pairs([10], [9])
         report = self.report(records)
-        self.assertEqual(report["sync_dir_resolved"], "/home/runner/_work/horizon/horizon")
+        self.assertEqual(report["sync_dir_resolved"], "/home/runner/_work/dusk/dusk")
         self.assertNotEqual(report["sync_dir_resolved"], "/home/runner")
 
     def test_summarize_tolerates_empty_medians(self):
@@ -265,12 +265,12 @@ class SetupCommandTest(unittest.TestCase):
         # Capture happens while still in the synced checkout, before the
         # cd $HOME that used to make SYNC=/home/runner.
         self.assertLess(cmd.index("BB_SYNC=$PWD"), cmd.index("cd $HOME"))
-        self.assertIn("$HOME/_work/horizon/horizon", cmd)  # explicit fallback
+        self.assertIn("$HOME/_work/dusk/dusk", cmd)  # explicit fallback
 
     def test_explicit_sync_dir_threaded_literally(self):
         cmd = setup_command("run-1", {"run_id": "run-1"},
-                            sync_dir="/home/runner/_work/horizon/horizon")
-        self.assertIn("BB_SYNC=/home/runner/_work/horizon/horizon", cmd)
+                            sync_dir="/home/runner/_work/dusk/dusk")
+        self.assertIn("BB_SYNC=/home/runner/_work/dusk/dusk", cmd)
         self.assertNotIn("BB_SYNC=$PWD", cmd)
         self.assertLess(cmd.index("BB_SYNC="), cmd.index("cd $HOME"))
 

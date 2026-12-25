@@ -2,7 +2,7 @@
 
 The asset index and each object are checked by SHA-1 before they enter the
 runner's private cache.  The script deliberately builds only the launcher
-asset store.  ``horizon-prepare`` remains the owner of copying those assets
+asset store.  ``dusk-prepare`` remains the owner of copying those assets
 into a prepared resource tree.
 """
 
@@ -68,7 +68,7 @@ def _body(url: str):
             path = parsed.path or "/"
             if parsed.query:
                 path = f"{path}?{parsed.query}"
-            connection.request("GET", path, headers={"User-Agent": "horizon-prepare"})
+            connection.request("GET", path, headers={"User-Agent": "dusk-prepare"})
             candidate = connection.getresponse()
             if candidate.status == 200:
                 response = candidate

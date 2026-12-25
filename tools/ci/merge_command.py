@@ -242,13 +242,13 @@ def pull_refusal(pr: Pull, actor: ns.Actor) -> str | None:
     if pr.author_id == actor.id:
         return "This is your own pull request: someone else reviews and merges it."
     if pr.people_cut:
-        return "It has too many commits or authors to read them all: the Horizon Team merges it."
+        return "It has too many commits or authors to read them all: the Dusk Team merges it."
     if actor.id in pr.people:
         return "It holds a commit of yours: someone else reviews and merges it."
     if (why := hold_refusal(pr.labels)):
         return why
     if pr.reviews_cut:
-        return "This pull request has more reviewers than this can read: the Horizon Team merges it."
+        return "This pull request has more reviewers than this can read: the Dusk Team merges it."
     asking = [r.login for r in pr.reviews if r.state == "CHANGES_REQUESTED"]
     if asking:
         return f"{ns.safe(asking[0])}'s change request is still open."
@@ -267,7 +267,7 @@ def pull_refusal(pr: Pull, actor: ns.Actor) -> str | None:
 def hold_refusal(labels: list[str]) -> str | None:
     for name in labels:
         if name.lower() in HELD:
-            return f"This pull request is labelled `{ns.safe(name)}`: the Horizon Team merges those."
+            return f"This pull request is labelled `{ns.safe(name)}`: the Dusk Team merges those."
     return None
 
 
@@ -286,7 +286,7 @@ def files_refusal(files: list[tuple[str, str | None]], count: int, paths: list[s
     renamed from, which counts too. A list GitHub cut short hides the rest. `count` is the pull request's file count
     for the contributed diff, or zero for the applied diff, whose file count can differ."""
     if not files or len(files) < count or len(files) >= MAX_FILES:
-        return "GitHub didn't list every file this pull request changes: the Horizon Team merges it."
+        return "GitHub didn't list every file this pull request changes: the Dusk Team merges it."
     return paths_refusal(files, paths, guarded)
 
 

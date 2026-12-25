@@ -7,7 +7,7 @@ Usage: ignored_tests.py [--without-data] SHARD...  (DUSK_TEST_RESOURCES points a
 A SHARD is a package, or one leg of it written `PACKAGE#NofM` (tools/ci/ignored_shards.py splits the biggest
 package so one process does not hold every test's memory). A leg runs the tests whose name hashes to its
 number, so every test runs in exactly one leg, and only judges the list's entries for those same tests.
-An unqualified horizon-client-lib runs two such selections consecutively on the same runner, releasing
+An unqualified dusk-client-lib runs two such selections consecutively on the same runner, releasing
 retained fixture memory between processes without adding a matrix job.
 
 Each package's library tests run with `--include-ignored`: the #[ignore]d ones that need the data, and the
@@ -40,7 +40,7 @@ own lockfile (`--locked`).
 (`--list` prints those commands instead), and fails unless every run reports exactly one test passed: a
 renamed test would otherwise match nothing and pass. Every test runs, then the step fails if any did.
 `--daily-tests PACKAGE TARGET` prints the tests one target's daily rows list, one per line (the Windows daily job
-runs horizon-mod-package's with `-- --ignored --exact`).
+runs dusk-mod-package's with `-- --ignored --exact`).
 `--report FILE` also writes the run's verdict as JSON for the daily run's summary (tools/ci/daily_summary.py): each
 problem's package, test identity, kind, panic location and policy file, the tests that passed, and the runs that
 did not complete with why (stopped()). It is written before each run too, naming that run as in progress, so a job
@@ -86,7 +86,7 @@ RETIRED = Path(__file__).with_name("ignored-tests-known-failures.txt")
 RESULT = re.compile(r"^test (\S+)(?: - should panic)? \.\.\. (ok|FAILED)$")
 SUMMARY = re.compile(r"^test result: \S+\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured;")
 # Cargo's line as a test executable starts: `Running unittests src/lib.rs (…)`, `Running tests/x.rs (…)`, or a
-# target whose source lives in another package's folder (`Running ../horizon-client/tests/lan_bot.rs (…)`).
+# target whose source lives in another package's folder (`Running ../dusk-client/tests/lan_bot.rs (…)`).
 TARGET = re.compile(r"^\s+Running (?:unittests )?\S+ \(")
 COUNT = re.compile(r"^running (\d+) tests?$")
 PANIC = re.compile(r"^thread '([^']+)'.* panicked at (.+):$")
@@ -100,7 +100,7 @@ ABORTS = (
     (re.compile(r"^memory allocation of \d+ bytes failed$"), "a failed memory allocation"),
 )
 # Packages whose integration tests (`tests/*.rs`) run too, beside their library tests.
-INTEGRATION_TESTS = {"horizon-client"}
+INTEGRATION_TESTS = {"dusk-client"}
 LEG = re.compile(r"^(?P<package>[^#]+)#(?P<number>\d+)of(?P<count>\d+)$")
 LISTED = re.compile(r"^(\S+): test$")
 # A daily row's TARGET: the library, or one binary or integration test (cargo's --bin NAME, --test NAME).
@@ -334,7 +334,7 @@ def scratch_env():
     Resource-backed fixtures need a fresh home, not the runner user's game
     files, so every home variable is pointed at the scratch folder even when
     the runner already set it (a bare `game_env` would keep those)."""
-    with tempfile.TemporaryDirectory(prefix="horizon-ignored-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="dusk-ignored-") as scratch:
         homes = {}
         for key in ("DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
             home = Path(scratch) / key.lower()
@@ -754,12 +754,12 @@ def run(package, skip, number=None, count=None, only=None):
     started = time.monotonic()
     kills_before = cgroup_memory()["oom_kills"]
     with scratch_env() as env:
-        if package == "horizon-client-lib":
+        if package == "dusk-client-lib":
             # Worldgen must meet its real-time deadlines without disabling test assertions.
             env["CARGO_PROFILE_TEST_OPT_LEVEL"] = "3"
         # --no-fail-fast: a target with accepted known failures must not stop the targets after it.
-        # Owner-approved stopgap; arismoko/horizon#2944 removes this when the legs run under 15 minutes.
-        client_half = package == "horizon-client" and count == 2 and number in (1, 2)
+        # Owner-approved stopgap; arismoko/dusk#2944 removes this when the legs run under 15 minutes.
+        client_half = package == "dusk-client" and count == 2 and number in (1, 2)
         command = ["cargo", "test", "-p", package, "--lib", *(["--bins", "--tests"] if package in INTEGRATION_TESTS else []), "--no-fail-fast"]
         workspace = "."
         if only:
@@ -996,8 +996,8 @@ def main(shards, report=None, without_data=False):
         selection
         for shard in shards
         for selection in (
-            ("horizon-client-lib#1of2", "horizon-client-lib#2of2")
-            if shard == "horizon-client-lib" else
+            ("dusk-client-lib#1of2", "dusk-client-lib#2of2")
+            if shard == "dusk-client-lib" else
             [f"{shard}:{package}:{target}" for package, target in groups
              if ignored_shards.daily_rows_leg(package) == daily_legs[shard][0]
              and in_leg(f"{package}:{target}", daily_legs[shard][1], daily_legs[shard][2])]

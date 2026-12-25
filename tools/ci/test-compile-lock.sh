@@ -25,14 +25,14 @@ command=("$@")
 if [ -n "${DUSK_TEST_RUSTC_WRAPPER:-}" ]; then
   command=("$DUSK_TEST_RUSTC_WRAPPER" "$@")
 fi
-if $test_unit && { [ "$crate_name" = horizon_client ] || [ "$crate_name" = horizon_client_lib ]; }; then
+if $test_unit && { [ "$crate_name" = dusk_client ] || [ "$crate_name" = dusk_client_lib ]; }; then
   # Keep the lock in this shell, not in compiler/cache daemon descendants: the compiler runs with the
   # lock descriptor closed, so a background grandchild cannot inherit it and hold the lock after the
   # compiler exits (flock -o on util-linux; BusyBox flock has no -o, and vanilla-data.sh locks this way).
   # The descriptor is found free at or above 9 rather than fixed at 9, so nothing Cargo handed this
   # wrapper (a jobserver pipe, say) is overwritten; searched by hand because bash 3.2 (/bin/bash on
   # macOS) has no `{lock_fd}` allocation syntax.
-  lock_file="${RUNNER_TEMP:?}/horizon-lib-test-compile.lock"
+  lock_file="${RUNNER_TEMP:?}/dusk-lib-test-compile.lock"
   lock_fd=9
   while (true >&"$lock_fd") 2>/dev/null; do lock_fd=$((lock_fd + 1)); done
   printf -v quoted_lock_file '%q' "$lock_file"

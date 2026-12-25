@@ -5,7 +5,7 @@ policy (`parity-harness.txt`, `wasm-fixture.txt`, `gpu.txt`, `flaky.txt`, ...) o
 its issue (`issue-2177.txt`). A lane that adds a known failure writes its own file; fixing it deletes that file.
 A test may be listed in one file only: a second listing fails naming both files.
 
-Horizon keeps its own CI workflows; the fork-only daily, wasm-mods and launcher-windows-check workflows are not
+Dusk keeps its own CI workflows; the fork-only daily, wasm-mods and launcher-windows-check workflows are not
 adopted here. This catalogue describes the standalone runners' selections, not automatic CI coverage. Run the
 full matrix explicitly with prepared data where available; `by-hand` rows require an explicit local invocation
 and their stated inputs. A workflow owner is valid only when that workflow exists in `.github/workflows/`.
@@ -59,7 +59,7 @@ reasons. It accepts `DUSK_GAME_DISCOVERY=/absolute/path/to/dusk-game-discovery` 
 otherwise it builds/runs only that lightweight package. Comments, examples in strings and unreferenced source
 copies are not treated as runnable tests.
 
-The arismoko/horizon#4451 source inventory found 3,996 actual Rust ignore attributes in 1,139 files, including 3,022 non-daily
+The arismoko/dusk#4451 source inventory found 3,996 actual Rust ignore attributes in 1,139 files, including 3,022 non-daily
 descriptive attributes in 853 files (not string/comment examples). Of those, 3,021 have runnable canonical
 identities: 2,896 become daily rows (2,872 `resources`, 24 `child-process`), and 125 retain exact documented
 exceptions: 77 manual/measurement cases, 22 parity-harness steps, 23 separately supplied inputs, and three
@@ -67,7 +67,7 @@ adapter-gated GPU cases. Ordinary `needs DUSK_TEST_RESOURCES`/`DUSK_RESOURCES` r
 as external-fixture exceptions. The fishing RNG step specifically needs the independent oracle supplied by
 `tools/test_fishing_rng_parity.py`, not just prepared resources; every parity assertion stays in that harness step.
 
-One preserved source copy, `crates/horizon-client/src/mobs/living_tests.rs`, is not declared or included by any
+One preserved source copy, `crates/dusk-client/src/mobs/living_tests.rs`, is not declared or included by any
 Cargo target. Its `living_jump_power_respects_honey_block_and_jump_boost` attribute retains the exact reason
 `requires prepared vanilla resources; run explicitly with --ignored`. It has no logical libtest identity while
 uncompiled; no prefix exemption is granted. If a target declares it later, its descriptive reason fails the guard
@@ -78,7 +78,7 @@ until it is explicitly scheduled. No tests or assertions are removed from this s
 such as `ci.yml`) and the note says why (a benchmark, a fixture writer, a real GPU, the OS keychain, ...). The shards
 skip it. Do not name an excluded fork workflow as an owner or substitute a workflow that does not run the test.
 
-A rowless `#[ignore]` in a target a package's shard builds (`horizon-client`'s targets, the other shard packages'
+A rowless `#[ignore]` in a target a package's shard builds (`dusk-client`'s targets, the other shard packages'
 libraries) still runs every day with `--include-ignored` and must pass, so it needs no row. Anywhere else it would run
 nowhere, so verify-tree fails it until it has a row: `daily` to run it in the daily run, or `manual` to say who does.
 

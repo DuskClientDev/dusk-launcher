@@ -43,7 +43,7 @@ class IgnoredTestsHomeTest(unittest.TestCase):
             with patch.object(ignored_tests.lab, "game_env", wraps=lab.game_env) as sandbox:
                 with patch.object(ignored_tests.subprocess, "run", side_effect=execute):
                     for _ in range(2):
-                        self.assertEqual(ignored_tests.run("horizon-client", []), {"fixture": True})
+                        self.assertEqual(ignored_tests.run("dusk-client", []), {"fixture": True})
                         self.assertEqual(os.environ["DUSK_HOME"], "parent-home")
                 self.assertEqual(sandbox.call_count, 2)
             self.assertNotEqual(homes[0], homes[1])
@@ -78,7 +78,7 @@ class IgnoredTestsHomeTest(unittest.TestCase):
             def wait(self):
                 return 0
 
-        command = ["cargo", "test", "-p", "horizon-client", "--lib", "--", "--exact", "fixture"]
+        command = ["cargo", "test", "-p", "dusk-client", "--lib", "--", "--exact", "fixture"]
         with patch.dict(os.environ, DUSK_FAKE_NEEDS="prepared-fixture", DUSK_HOME="parent-home",
                         XDG_DATA_HOME="parent-xdg", DUSK_LAUNCHER_TRASH="parent-trash"):
             os.environ.pop("RUST_MIN_STACK", None)

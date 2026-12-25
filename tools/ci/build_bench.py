@@ -5,16 +5,16 @@ Phase-1 agents reuse this instead of hand-rolling testbox scaffolding. All
 compile work happens on the box; this file is only the local control plane
 (stdlib only). It never runs cargo locally.
 
-    python3 tools/ci/build_bench.py --crate horizon-core --step check --pairs 4
-    python3 tools/ci/build_bench.py --crate horizon-core --pairs 2 --keep-box
-    python3 tools/ci/build_bench.py --crate horizon-core --valgrind-small --json
+    python3 tools/ci/build_bench.py --crate dusk-core --step check --pairs 4
+    python3 tools/ci/build_bench.py --crate dusk-core --pairs 2 --keep-box
+    python3 tools/ci/build_bench.py --crate dusk-core --valgrind-small --json
 
 How a run works:
 
 - Warm (or reuse via ``--box-id``) one testbox: ``blacksmith testbox warmup
   testbox.yml --ref testbox/agents --idle-timeout 15``.
 - The first ``blacksmith testbox run`` syncs this worktree to the box's
-  checkout (``/home/runner/_work/horizon/horizon``; that command starts
+  checkout (``/home/runner/_work/dusk/dusk``; that command starts
   there). The setup command captures that synced path explicitly
   (``BB_SYNC=$PWD`` *before* any ``cd $HOME``, with the ``_work`` checkout
   as fallback, or a literal ``--sync-dir``) and passes it to the runner as
@@ -534,7 +534,7 @@ def setup_command(run_id: str, config: dict, sync_dir: str = None) -> str:
     The synced checkout path is passed to the runner explicitly as argv.
     It is captured here, before the ``cd $HOME`` that launches the runner
     (``blacksmith testbox run`` starts in the synced checkout, so ``$PWD``
-    is that checkout; ``$HOME/_work/horizon/horizon`` is the fallback), or
+    is that checkout; ``$HOME/_work/dusk/dusk`` is the fallback), or
     taken literally from ``sync_dir``. It must never be derived from the
     runner's own cwd/$HOME -- that was the ``SYNC=/home/runner`` bug.
     """
@@ -547,7 +547,7 @@ def setup_command(run_id: str, config: dict, sync_dir: str = None) -> str:
     else:
         resolve = (
             "BB_SYNC=$PWD; "
-            "if [ ! -f \"$BB_SYNC/Cargo.toml\" ]; then BB_SYNC=$HOME/_work/horizon/horizon; fi; "
+            "if [ ! -f \"$BB_SYNC/Cargo.toml\" ]; then BB_SYNC=$HOME/_work/dusk/dusk; fi; "
             "if [ ! -f \"$BB_SYNC/Cargo.toml\" ]; then "
             "for d in \"$HOME\"/_work/*/*; do "
             "if [ -f \"$d/Cargo.toml\" ]; then BB_SYNC=$d; break; fi; done; fi; "
@@ -636,7 +636,7 @@ def summarize(report: dict) -> str:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--crate", default="horizon-core")
+    parser.add_argument("--crate", default="dusk-core")
     parser.add_argument("--step", choices=["check", "build", "test-no-run", "clippy"], default="check")
     parser.add_argument("--bin", default=None, help="binary name for --step build sha256 hook")
     parser.add_argument("--pairs", type=int, default=4, help="interleaved base/branch pairs (default 4)")

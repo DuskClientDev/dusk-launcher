@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# The tools the vanilla harnesses need, on a self-hosted runner (label horizon-game): the Mac mini's, whose service
+# The tools the vanilla harnesses need, on a self-hosted runner (label dusk-game): the Mac mini's, whose service
 # starts with a bare PATH, and the Linux ones (tools/ci/linux-runner.sh: NixOS, Ubuntu). Python 3.13 and the JDK pinned by
 # research-lock.json come from the machine, never from a download. Writes them to $GITHUB_PATH and $GITHUB_ENV for
 # the next steps.
 set -euo pipefail
 java_major=$(sed -n 's/.*"java_major": *\([0-9]*\).*/\1/p' research-lock.json | head -1)
-bin="$RUNNER_TEMP/horizon-bin"
+bin="$RUNNER_TEMP/dusk-bin"
 mkdir -p "$bin"
 if [ "$(uname)" = Darwin ]; then
   ln -sfn /opt/homebrew/bin/python3.13 "$bin/python3"

@@ -21,7 +21,7 @@ class PreparedCacheTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / "target") as directory:
             root = Path(directory)
             source, cache, work, tmp = [root / x for x in ("source", "cache", "work", "temp")]
-            for path in (source / "minecraft/26.3", source / "horizon-client/26.3", source / "tools", cache, work, tmp):
+            for path in (source / "minecraft/26.3", source / "dusk-client/26.3", source / "tools", cache, work, tmp):
                 path.mkdir(parents=True)
             (source / "minecraft/26.3/prepared.json").write_text("{}")
             sound_data = b"sound fixture"
@@ -46,12 +46,12 @@ class PreparedCacheTest(unittest.TestCase):
                 object_path = asset_root / "objects" / checksum(data)[:2] / checksum(data)
                 object_path.parent.mkdir(parents=True, exist_ok=True)
                 object_path.write_bytes(data)
-            (source / "horizon-client/26.3/extra").write_text("shared")
-            (source / "horizon-client/26.3/generated").write_text("old")
-            sounds = source / "horizon-client/26.3/assets/minecraft/sounds"
+            (source / "dusk-client/26.3/extra").write_text("shared")
+            (source / "dusk-client/26.3/generated").write_text("old")
+            sounds = source / "dusk-client/26.3/assets/minecraft/sounds"
             sounds.mkdir(parents=True)
             (sounds / "fixture.ogg").write_bytes(b"sound fixture")
-            (source / "horizon-client/26.3/horizon-data.bin").write_bytes(b"stale runtime cache")
+            (source / "dusk-client/26.3/dusk-data.bin").write_bytes(b"stale runtime cache")
             (work / "research-lock.json").write_text('{"version": "26.3"}')
             (work / "tools/ci").mkdir(parents=True)
             shutil.copyfile(ROOT / "tools/prepare_output.py", work / "tools/prepare_output.py")
@@ -60,20 +60,20 @@ class PreparedCacheTest(unittest.TestCase):
             shutil.copyfile(ROOT / "tools/ci/prepare_vanilla_extras.py", work / "tools/ci/prepare_vanilla_extras.py")
             target = work / "target/release"
             target.mkdir(parents=True)
-            prepare = target / "horizon-prepare"
+            prepare = target / "dusk-prepare"
             prepare.write_text('''#!/bin/sh
-mkdir -p .local/horizon-client/26.3 .local/datagen
-printf new > .local/horizon-client/26.3/generated
-printf "{}" > .local/horizon-client/26.3/horizon-resources.json
+mkdir -p .local/dusk-client/26.3 .local/datagen
+printf new > .local/dusk-client/26.3/generated
+printf "{}" > .local/dusk-client/26.3/dusk-resources.json
 if [ "$1" = sounds ]; then
-  mkdir -p .local/horizon-client/26.3/assets/minecraft/sounds
-  printf "{}" > .local/horizon-client/26.3/assets/minecraft/sounds.json
-  printf 'sound fixture' > .local/horizon-client/26.3/assets/minecraft/sounds/fixture.ogg
+  mkdir -p .local/dusk-client/26.3/assets/minecraft/sounds
+  printf "{}" > .local/dusk-client/26.3/assets/minecraft/sounds.json
+  printf 'sound fixture' > .local/dusk-client/26.3/assets/minecraft/sounds/fixture.ogg
 fi
 if [ "$1" = languages ]; then
-  mkdir -p .local/horizon-client/26.3/assets/minecraft/lang
-  printf pack > .local/horizon-client/26.3/assets/pack.mcmeta
-  printf language > .local/horizon-client/26.3/assets/minecraft/lang/fr_fr.json
+  mkdir -p .local/dusk-client/26.3/assets/minecraft/lang
+  printf pack > .local/dusk-client/26.3/assets/pack.mcmeta
+  printf language > .local/dusk-client/26.3/assets/minecraft/lang/fr_fr.json
 fi
 ''')
             prepare.chmod(0o755)
@@ -90,12 +90,12 @@ fi
                 return subprocess.run(["bash", SCRIPT], cwd=work, env=env, text=True,
                                       capture_output=True, check=True).stdout
             self.assertIn("prepared key fixture stale", run())
-            self.assertFalse((work / ".local/horizon-client/26.3/extra").exists())
-            self.assertFalse((work / ".local/horizon-client/26.3/horizon-data.bin").exists())
-            self.assertEqual((work / ".local/horizon-client/26.3/assets/minecraft/sounds/fixture.ogg").read_bytes(), b"sound fixture")
-            self.assertEqual((work / ".local/horizon-client/26.3/generated").read_text(), "new")
+            self.assertFalse((work / ".local/dusk-client/26.3/extra").exists())
+            self.assertFalse((work / ".local/dusk-client/26.3/dusk-data.bin").exists())
+            self.assertEqual((work / ".local/dusk-client/26.3/assets/minecraft/sounds/fixture.ogg").read_bytes(), b"sound fixture")
+            self.assertEqual((work / ".local/dusk-client/26.3/generated").read_text(), "new")
             seeded = subprocess.check_output(["python3", ROOT / "tools/prepare_output.py", "digest",
-                                              work / ".local/horizon-client/26.3"], text=True).strip()
+                                              work / ".local/dusk-client/26.3"], text=True).strip()
             self.assertEqual((tmp / "export.digest").read_text().strip(), seeded)
             self.assertTrue(run().startswith("prepared key fixture fresh (manifest "))
             lock = cache / "prepared/.lock-file"

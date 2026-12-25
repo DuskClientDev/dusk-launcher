@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Exercise the built artifact with private resources, never in a player's game folder.
 set -euo pipefail
-home=$(mktemp -d "$RUNNER_TEMP/horizon-smoke.XXXXXX")
+home=$(mktemp -d "$RUNNER_TEMP/dusk-smoke.XXXXXX")
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' research-lock.json | head -1)
-client="$(cd "$BIN" && pwd)/horizon-client"
-resources="$PWD/.local/horizon-client/$version"
+client="$(cd "$BIN" && pwd)/dusk-client"
+resources="$PWD/.local/dusk-client/$version"
 tools=$(cd "$(dirname "$0")" && pwd)
 display=()
 if [[ "$RUNNER_OS" == Linux ]]; then

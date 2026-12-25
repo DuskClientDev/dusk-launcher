@@ -87,7 +87,7 @@ if [ "${HOSTED:-false}" = true ] && [ -z "${DUSK_NO_SCCACHE:-}" ] \
          && { [ -n "${SCCACHE_GHA_RUNTIME_TOKEN:-}" ] || [ -n "${ACTIONS_RUNTIME_TOKEN:-}" ]; }; then
         echo "CARGO_INCREMENTAL=0"
         echo "SCCACHE_GHA_ENABLED=on"
-        echo "SCCACHE_GHA_VERSION=horizon-sccache-v1"
+        echo "SCCACHE_GHA_VERSION=dusk-sccache-v1"
         case "${GITHUB_EVENT_NAME:-} ${GITHUB_REF:-}" in
           "push refs/heads/main" | "schedule refs/heads/main") ;;
           *) echo "SCCACHE_GHA_RW_MODE=READ_ONLY" ;;

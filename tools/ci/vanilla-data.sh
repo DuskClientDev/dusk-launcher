@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# The vanilla data for this checkout on the self-hosted runner. Horizon never downloads the game: the runner
+# The vanilla data for this checkout on the self-hosted runner. Dusk never downloads the game: the runner
 # holds the maintainer's own copy, imported and decompiled once (DUSK_SHARED_SOURCE, default
-# ~/code/horizon-parity/shared-local; tools/ci/linux-runner.sh sets it on Linux). It is cloned once into the runner's
+# ~/code/dusk-parity/shared-local; tools/ci/linux-runner.sh sets it on Linux). It is cloned once into the runner's
 # work folder ($RUNNER_WORKSPACE/shared-local; APFS clones, or reflinks where the file system has them, so no second
 # copy of the bytes), and .local/ links to it as in a parity worktree.
-# .local/horizon-client and the exporter outputs beside it, what horizon-prepare makes, are prepared by this
+# .local/dusk-client and the exporter outputs beside it, what dusk-prepare makes, are prepared by this
 # checkout's own preparer once per preparer version (its sources, the exporters and research-lock.json), so a
 # change to the preparer is checked with what it prepares; the four newest preparations are kept on legacy runners.
 # A runner pool that keeps DUSK_PREPARED_CACHE between jobs (DUSK_PERSISTENT_CACHE=true) reads a read-only
 # DUSK_SHARED_SOURCE; old keys stay until the pool collects them.
 set -euo pipefail
 shared="${DUSK_PREPARED_CACHE:-${RUNNER_WORKSPACE:?}/shared-local}"
-source="${DUSK_SHARED_SOURCE:-$HOME/code/horizon-parity/shared-local}"
+source="${DUSK_SHARED_SOURCE:-$HOME/code/dusk-parity/shared-local}"
 persistent="${DUSK_PERSISTENT_CACHE:-false}"
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' research-lock.json | head -1)
 version_json="$source/minecraft/$version/manifest.json"
@@ -23,14 +23,14 @@ mkdir -p .local "$shared/prepared"
 
 # DUSK_PREPARE_KEY: the same key, computed where the Git history is (tools/pr_ready.py on another machine).
 sha256() { if command -v shasum > /dev/null; then shasum -a 256; else sha256sum; fi; }
-key=${DUSK_PREPARE_KEY:-$(git ls-files -s crates/horizon-prepare mods/horizon/src/test/java research-lock.json tools/ci/vanilla-data.sh tools/ci/seed_prepared_extras.py tools/ci/prepare_vanilla_extras.py tools/ci/preparation_step.py tools/prepare_output.py | sha256 | cut -c1-16)}
+key=${DUSK_PREPARE_KEY:-$(git ls-files -s crates/dusk-prepare mods/dusk/src/test/java research-lock.json tools/ci/vanilla-data.sh tools/ci/seed_prepared_extras.py tools/ci/prepare_vanilla_extras.py tools/ci/preparation_step.py tools/prepare_output.py | sha256 | cut -c1-16)}
 prepared="$shared/prepared/$key"
 # .entries stores output names only, not a digest of the preparation that made them.
 # The directory name is the expected lookup key, not independent found-key evidence.
 export DUSK_DIAGNOSTIC_EXPECTED_KEY="$key"
 export DUSK_DIAGNOSTIC_CACHE_STATE=missing-entry-list
 if [ -f "$prepared/.entries" ]; then
-  export DUSK_DIAGNOSTIC_CACHE_STATE=missing-horizon-client
+  export DUSK_DIAGNOSTIC_CACHE_STATE=missing-dusk-client
 fi
 report_prepared() {
   echo "prepared cache footprint KiB: $(du -sk "$prepared" | cut -f1)"
@@ -71,10 +71,10 @@ use_private_copy() {
   while read -r name; do ln -sfn "$work/$name" ".local/$name"; done < "$work/.entries"
   echo "prepared key $key: private copy for this job ($(find "$work" -type f | wc -l) files)"
 }
-if [ "$persistent" = true ] && [ -f "$prepared/.entries" ] && grep -qx horizon-client "$prepared/.entries"; then
+if [ "$persistent" = true ] && [ -f "$prepared/.entries" ] && grep -qx dusk-client "$prepared/.entries"; then
   expected=$(cat "$prepared/.manifest" 2>/dev/null || echo none)
   found=$(digest "$prepared")
-  if [ "$found" = "$expected" ] && extra_resources_ready "$prepared/horizon-client/$version"; then
+  if [ "$found" = "$expected" ] && extra_resources_ready "$prepared/dusk-client/$version"; then
     echo "prepared key $key fresh (manifest $found)"
     use_private_copy
     report_prepared
@@ -107,13 +107,13 @@ if [ "$persistent" = true ]; then
   # The preparer owns its scratch data; never let it write through the source mount.
   for name in minecraft tools; do ln -sfn "$source/$name" ".local/$name"; done
   # A killed preparation may have left private scratch that must not enter the next key.
-  for name in datagen command-registries horizon-client horizon-client-motion horizon-client-health horizon-client-collision horizon-client-render; do
+  for name in datagen command-registries dusk-client dusk-client-motion dusk-client-health dusk-client-collision dusk-client-render; do
     if [ ! -L ".local/$name" ]; then rm -rf ".local/$name"; fi
   done
 else
   for entry in "$source"/*; do
     name=$(basename "$entry")
-    [ "$name" = horizon-client ] || [ -e "$shared/$name" ] && continue
+    [ "$name" = dusk-client ] || [ -e "$shared/$name" ] && continue
     if [ "$(uname)" = Darwin ]; then cp -cR "$entry" "$shared/"; else cp -R --reflink=auto "$entry" "$shared/"; fi
   done
   for entry in "$shared"/*; do
@@ -122,24 +122,24 @@ else
     if [ -L ".local/$name" ] || [ ! -e ".local/$name" ]; then ln -sfn "$entry" ".local/$name"; fi
   done
 fi
-# horizon-prepare writes .local/horizon-client and its exporters' outputs beside it: all of them live in
+# dusk-prepare writes .local/dusk-client and its exporters' outputs beside it: all of them live in
 # $prepared, listed in $prepared/.entries, and .local/ links to them. A real folder of that kind in .local/ is
 # what an older failed preparation left: it would hide the preparations (and a new one would not count it as its
 # own output), so it goes.
-outputs=$({ cat "$shared"/prepared/*/.entries; cd .local && ls -d horizon-client*; } 2>/dev/null || true)
+outputs=$({ cat "$shared"/prepared/*/.entries; cd .local && ls -d dusk-client*; } 2>/dev/null || true)
 for name in $(echo "$outputs" | LC_ALL=C sort -u); do
   if [ -e ".local/$name" ] && [ ! -L ".local/$name" ]; then
     rm -rf ".local/${name:?}"
     echo "Removed .local/$name, left by a failed preparation"
   fi
 done
-# A preparation made while such a folder was there did not list it (horizon-client above all), so it is made again.
-if [ -f "$prepared/.entries" ] && ! grep -qx horizon-client "$prepared/.entries"; then
-  echo "Preparation $key lacks horizon-client: preparing again"
+# A preparation made while such a folder was there did not list it (dusk-client above all), so it is made again.
+if [ -f "$prepared/.entries" ] && ! grep -qx dusk-client "$prepared/.entries"; then
+  echo "Preparation $key lacks dusk-client: preparing again"
   rm -rf "$prepared"
 fi
 if [ ! -f "$prepared/.entries" ]; then
-  echo "Preparing resources with this checkout's horizon-prepare ($key)"
+  echo "Preparing resources with this checkout's dusk-prepare ($key)"
   rm -rf "$prepared" && mkdir -p "$prepared"
   # Links to another preparation's outputs go first, so what this one writes shows up as new entries.
   for entry in .local/*; do
@@ -156,11 +156,11 @@ if [ ! -f "$prepared/.entries" ]; then
   if [ -n "$preparer" ]; then
     [ -f "$preparer" ] && [ -x "$preparer" ] || { echo "::error::DUSK_PREPARE_BINARY is not a program"; exit 1; }
   elif [ "$persistent" = true ]; then
-    $in_turn python3 tools/ci/preparation_step.py preparer-build "$RUNNER_TEMP/prepare-build.log" cargo build --release --locked -p horizon-prepare
+    $in_turn python3 tools/ci/preparation_step.py preparer-build "$RUNNER_TEMP/prepare-build.log" cargo build --release --locked -p dusk-prepare
   else
-    $in_turn cargo build --release --locked -p horizon-prepare
+    $in_turn cargo build --release --locked -p dusk-prepare
   fi
-  [ -n "$preparer" ] || preparer="${CARGO_TARGET_DIR:-target}/release/horizon-prepare"
+  [ -n "$preparer" ] || preparer="${CARGO_TARGET_DIR:-target}/release/dusk-prepare"
   if python3 tools/ci/preparation_step.py resource-export "$RUNNER_TEMP/prepare.log" "$preparer" --root "$PWD"; then
     :
   else
@@ -174,7 +174,7 @@ if [ ! -f "$prepared/.entries" ]; then
   for kind in sounds languages; do
     if python3 tools/ci/preparation_step.py copy-extras "$RUNNER_TEMP/prepare-$kind.log" \
       "$preparer" "$kind" --root "$PWD" --version-json "$version_json" \
-      --assets-dir "$asset_store/assets" --output ".local/horizon-client/$version"; then
+      --assets-dir "$asset_store/assets" --output ".local/dusk-client/$version"; then
       :
     else
       status=$?
@@ -189,10 +189,10 @@ if [ ! -f "$prepared/.entries" ]; then
   if [ "$persistent" = true ]; then
     # Optional dispatch-only measurement of the preparer's output.
     if [ -n "${DUSK_PREPARE_EXPORT_DIGEST:-}" ]; then
-      python3 tools/prepare_output.py digest "$prepared/horizon-client/$version" > "$DUSK_PREPARE_EXPORT_DIGEST" 2> "$RUNNER_TEMP/export-digest.log" || { echo "::error::export digest unavailable"; exit 1; }
+      python3 tools/prepare_output.py digest "$prepared/dusk-client/$version" > "$DUSK_PREPARE_EXPORT_DIGEST" 2> "$RUNNER_TEMP/export-digest.log" || { echo "::error::export digest unavailable"; exit 1; }
     fi
     # Recover launcher-owned files left by an older trusted preparation without importing runtime output.
-    python3 tools/ci/preparation_step.py seed-extras "$RUNNER_TEMP/seed-extras.log" python3 -m tools.ci.seed_prepared_extras "$source/horizon-client/$version" "$prepared/horizon-client/$version/"
+    python3 tools/ci/preparation_step.py seed-extras "$RUNNER_TEMP/seed-extras.log" python3 -m tools.ci.seed_prepared_extras "$source/dusk-client/$version" "$prepared/dusk-client/$version/"
   fi
   mv "$RUNNER_TEMP/prepared-entries" "$prepared/.entries"
   if [ "$persistent" != true ]; then echo "Prepared in $((SECONDS - started)) s: $(tr '\n' ' ' < "$prepared/.entries")"; fi

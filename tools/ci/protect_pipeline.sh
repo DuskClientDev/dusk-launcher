@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Makes main's branch protection require the code owners' review (docs/security.md): a pull request that
-# changes a file .github/CODEOWNERS lists waits for a @horizon-rust/council member's approval; every other one
+# changes a file .github/CODEOWNERS lists waits for a @dusk-rust/council member's approval; every other one
 # still merges as soon as `verify` and `verify-static` pass (no approvals are required otherwise). Approvals are
 # dismissed by a later push. Existing required checks and their providers are preserved, not installed: both
 # checks must already be required.
 #
-# @horizon-rust/council is allowed to bypass the pull-request review rules (bypass_pull_request_allowances) for
+# @dusk-rust/council is allowed to bypass the pull-request review rules (bypass_pull_request_allowances) for
 # consistency across council members (who already own the repository). The alternative, not enforcing the
 # protection on admins, would also let an admin merge without the checks; here both checks stay required for
 # everyone, admins and council included (enforce_admins stays on), and only the review requirement has an
-# exception for @horizon-rust/council.
+# exception for @dusk-rust/council.
 #
-# Apply it only once agents open, push and merge pull requests as the horizon-agent GitHub App, not as a council
+# Apply it only once agents open, push and merge pull requests as the dusk-agent GitHub App, not as a council
 # member: while agents use a council member's token, that bypass is theirs too, and their changes to listed files
 # would skip review.
 #
@@ -51,7 +51,7 @@ if [[ "${1:-}" == --apply ]]; then
     echo "GitHub didn't keep everything (code owners, admins enforced, council bypass, verify, verify-static): $set_now" >&2
     exit 1
   fi
-  echo "main now requires code owners' reviews; @horizon-rust/council may bypass them; verify and verify-static are required for everyone."
+  echo "main now requires code owners' reviews; @dusk-rust/council may bypass them; verify and verify-static are required for everyone."
 else
   echo "(not applied: run with --apply)"
 fi

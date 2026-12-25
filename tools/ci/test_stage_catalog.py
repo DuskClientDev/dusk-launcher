@@ -35,7 +35,7 @@ class StageBuildData(unittest.TestCase):
             self.assertTrue(points)
             self.assertTrue(all(len(point["signature_hash"]) == 32 for point in points))
             self.assertTrue(documents[PREBUILT.INTERNALS]["internals"])
-            self.assertFalse((ROOT / ".horizon-source-staged").exists())
+            self.assertFalse((ROOT / ".dusk-source-staged").exists())
         # Staging must not change the tracked source it describes.
         subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=ROOT, check=True)
 

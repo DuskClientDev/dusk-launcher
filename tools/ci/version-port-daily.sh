@@ -1,24 +1,24 @@
 #!/bin/bash
-# Daily on the Mac mini, from launchd (tools/ci/dev.horizon.version-port.plist; docs/version-ports.md, "Detect"):
-# when Mojang releases a Minecraft version Horizon doesn't pin, port it as far as the report: prepare, diff,
+# Daily on the Mac mini, from launchd (tools/ci/dev.dusk.version-port.plist; docs/version-ports.md, "Detect"):
+# when Mojang releases a Minecraft version Dusk doesn't pin, port it as far as the report: prepare, diff,
 # regen (ports/NEW on the local branch port/NEW), every harness against it, the report, and publish's dry run.
 # It never publishes (version_port.py publish --yes stays a person's call) and never pushes.
 #
 # It runs from a copy taken from main, never from a checkout (it updates its own worktree of origin/main):
 #   curl -fsSL https://raw.githubusercontent.com/DuskClientDev/dusk-launcher/main/tools/ci/version-port-daily.sh \
-#     -o ~/code/horizon-parity/version-port-daily.sh
+#     -o ~/code/dusk-parity/version-port-daily.sh
 #
-# DUSK_REPO       the clone to make the worktree from (default ~/code/horizon)
-# DUSK_PORT_MAIN  the worktree of origin/main it works in (default ~/code/horizon-parity/port-main)
+# DUSK_REPO       the clone to make the worktree from (default ~/code/dusk)
+# DUSK_PORT_MAIN  the worktree of origin/main it works in (default ~/code/dusk-parity/port-main)
 # DUSK_PORT_REF   what that worktree checks out (default origin/main)
 # DUSK_PORT_VERSION=V  port release V now, without asking Mojang what is new (by hand, or to replay one)
 # DUSK_PORT_SNAPSHOTS=1  snapshots too: prepared, diffed and reported only (no regen, no harnesses)
 # DUSK_PORT_KIRA_CARD=N  post a note on Kira card N when a port report is ready
 set -euo pipefail
-repo=${DUSK_REPO:-$HOME/code/horizon}
-root=${DUSK_PORT_MAIN:-$HOME/code/horizon-parity/port-main}
+repo=${DUSK_REPO:-$HOME/code/dusk}
+root=${DUSK_PORT_MAIN:-$HOME/code/dusk-parity/port-main}
 ref=${DUSK_PORT_REF:-origin/main}
-shared=$HOME/code/horizon-parity/shared-local
+shared=$HOME/code/dusk-parity/shared-local
 log() { echo "$(date -u +%FT%TZ) $*"; }
 
 if [ ! -e "$root/.git" ]; then
@@ -30,10 +30,10 @@ git fetch -q origin
 git checkout -q --detach "$ref"
 if [ ! -d .local ]; then
   mkdir .local
-  for d in minecraft horizon-client tools datagen; do ln -s "$shared/$d" ".local/$d"; done
+  for d in minecraft dusk-client tools datagen; do ln -s "$shared/$d" ".local/$d"; done
 fi
 # shellcheck disable=SC1091
-source "$HOME/code/horizon-parity/env.sh"
+source "$HOME/code/dusk-parity/env.sh"
 
 # --dry-run: what is new is remembered (versions/detect-state.json) only once its port went through, so a port
 # that fails is tried again the next day.
@@ -54,7 +54,7 @@ else
   new=$(sed -n "s/^New $kind: \([^ ]*\) .*/\1/p" "$root/.local/detect.txt" | head -1)
 fi
 old=$(python3 -c 'import json; print(json.load(open("research-lock.json"))["minecraft"]["version"])')
-log "Minecraft $new ($kind) is out; Horizon pins $old"
+log "Minecraft $new ($kind) is out; Dusk pins $old"
 
 if [ "$kind" = snapshot ]; then
   python3 tools/version_port.py port "$new" --no-regen
@@ -67,11 +67,11 @@ else
   python3 tools/version_port.py publish "$old" "$new" --check-github --show 0
 fi
 [ -n "${DUSK_PORT_VERSION:-}" ] || python3 tools/version_port.py detect ${DUSK_PORT_SNAPSHOTS:+--snapshots} > /dev/null || true
-report=${DUSK_VERSIONS:-$HOME/code/horizon-parity/versions}/diff-$old-$new/report.md
+report=${DUSK_VERSIONS:-$HOME/code/dusk-parity/versions}/diff-$old-$new/report.md
 log "Port report: $report"
 if [ -n "${DUSK_PORT_KIRA_CARD:-}" ]; then
   text="Minecraft $new ($kind) is out. Port report ready on the Mac mini ($report); publish's dry run is in the log."
-  node "$HOME/code/horizon-parity/tools/kira.mjs" card_note \
+  node "$HOME/code/dusk-parity/tools/kira.mjs" card_note \
     "$(python3 -c 'import json,sys; print(json.dumps({"ref": "card " + sys.argv[1], "text": sys.argv[2]}))' \
       "$DUSK_PORT_KIRA_CARD" "$text")" > /dev/null || true
 fi
