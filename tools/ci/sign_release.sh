@@ -61,7 +61,11 @@ else
     if [[ -n "${!name:-}" ]]; then
       # From the environment into a private temporary file: never an argument, never printed.
       # Strip whitespace/newlines so pasted secrets decode reliably.
-      printf '%s' "${!name}" | tr -d '\r\n[:space:]' | base64 --decode > "$work/key"
+      cleaned=$(printf '%s' "${!name}" | tr -d '\r\n[:space:]')
+      if ! printf '%s' "$cleaned" | base64 --decode > "$work/key" 2>/dev/null; then
+        echo "$name is set but is not valid base64 (length ${#cleaned})" >&2
+        exit 1
+      fi
       sign_with "$work/key"
     fi
   done
