@@ -6,7 +6,6 @@ let
   skipped = [
     ".github"
     ".githooks"
-    ".claude"
     ".local"
     "benchmarks"
     "launcher"

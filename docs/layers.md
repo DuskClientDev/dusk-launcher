@@ -214,7 +214,7 @@ and Parts registration state; it is not yet a stateless or unsafe-free interface
 
 | I add... | Layer | Where |
 |---|---|---|
-| A vanilla behaviour, block, mob, packet, command or screen | engine | the crate that owns the area ([CLAUDE.md](../CLAUDE.md) crate table) |
+| A vanilla behaviour, block, mob, packet, command or screen | engine | the crate that owns the area (the `AGENTS.md` crate table) |
 | A speed-up that keeps vanilla's results | engine | next to the code it speeds up |
 | A call to a Mojang or Microsoft service vanilla makes | engine | `auth.rs`, `realms/`, `skins.rs`, `horizon-server-files` |
 | A place mods, ports or Horizon can hook into | engine + platform | an extension point in the engine crate, naming no type from above; its public face in the platform |
