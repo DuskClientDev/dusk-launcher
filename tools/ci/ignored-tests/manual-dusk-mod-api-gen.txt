@@ -1,0 +1,3 @@
+# dusk-mod-api-gen's ignored tests that never run in the daily shards, and who runs them (README.md: `manual`).
+dusk-mod-api-gen patch::census::refusal_census by-hand manual # measurement: prints the census
+dusk-mod-api-gen patch::spike::write_patch_crate by-hand manual # manual: writes a patch crate

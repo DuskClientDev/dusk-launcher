@@ -1,0 +1,2 @@
+# dusk-mod-package's ignored tests that never run in the daily shards, and who runs them (README.md: `manual`).
+dusk-mod-package holder::game_entry::tests::write_missing_registration_actor subprocess manual # fixture writer subprocess only
