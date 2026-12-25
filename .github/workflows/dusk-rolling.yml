@@ -1,5 +1,5 @@
-name: dusk nightly
-# Simple Dusk nightly: builds the Linux client on GitHub (no vanilla-data secrets)
+name: dusk rolling build
+# Simple Dusk rolling build: builds the Linux client on GitHub (no vanilla-data secrets)
 # and publishes it to the rolling `nightly` pre-release.
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: dusk-nightly
+  group: dusk-rolling
   cancel-in-progress: false
 jobs:
   build-linux:
@@ -61,17 +61,17 @@ jobs:
         with:
           name: dusk-linux-x86_64
           path: dist
-      - name: Publish nightly pre-release
+      - name: Publish rolling pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=nightly
-          notes="Dusk nightly build (Linux x86_64, no vanilla-data pipeline). Built from ${GITHUB_SHA}."
+          tag=rolling
+          notes="Dusk rolling build (Linux x86_64, no vanilla-data pipeline). Built from ${GITHUB_SHA}."
           if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
             gh release upload "$tag" dist/* --repo "$REPO" --clobber
-            gh release edit "$tag" --repo "$REPO" --prerelease --title "Dusk Nightly" --notes "$notes"
+            gh release edit "$tag" --repo "$REPO" --prerelease --title "Dusk Rolling" --notes "$notes"
           else
-            gh release create "$tag" dist/* --repo "$REPO" --prerelease --title "Dusk Nightly" --notes "$notes" --target "$GITHUB_SHA"
+            gh release create "$tag" dist/* --repo "$REPO" --prerelease --title "Dusk Rolling" --notes "$notes" --target "$GITHUB_SHA"
           fi
