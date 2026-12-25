@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare 82 full mob-tick wet-fire observations against the pinned vanilla server.
 
-Reads prepared resources from HORIZON_TEST_RESOURCES, or .local's when unset. Does not start a server,
+Reads prepared resources from DUSK_TEST_RESOURCES, or .local's when unset. Does not start a server,
 open a window, or modify the resource root. The Java fixture fixes movement and
 world boundaries while retaining real Mob.tick, damage, fluids and block effects.
 """
@@ -45,10 +45,10 @@ def native_rows(text):
 
 
 def main():
-    # parity.py sets no HORIZON_TEST_RESOURCES: default to the prepared resources, as the other harnesses do.
-    resources = Path(os.environ.get("HORIZON_TEST_RESOURCES", lab.RESOURCES))
+    # parity.py sets no DUSK_TEST_RESOURCES: default to the prepared resources, as the other harnesses do.
+    resources = Path(os.environ.get("DUSK_TEST_RESOURCES", lab.RESOURCES))
     if not (resources / "movement-properties.nbt").is_file():
-        raise RuntimeError("HORIZON_TEST_RESOURCES must contain prepared 26.3 resources")
+        raise RuntimeError("DUSK_TEST_RESOURCES must contain prepared 26.3 resources")
     build = lab.LOCAL / "wet-fire-parity"
     build.mkdir(parents=True, exist_ok=True)
     lock, jars, libraries = base.verify_artifacts()
@@ -65,7 +65,7 @@ def main():
     oracle_harness.java_run(build, classes, dependencies, "VanillaWetFireOracle", [], "vanilla")
     oracle_harness.run_logged(["cargo", "test", "--locked", "-p", "horizon-client-lib", "--lib",
         "wet_fire_damage_and_extinguishing_follow_the_full_mob_tick", "--", "--ignored", "--nocapture"],
-        build, "rust", env=dict(lab.game_env(), HORIZON_TEST_RESOURCES=str(resources)))
+        build, "rust", env=dict(lab.game_env(), DUSK_TEST_RESOURCES=str(resources)))
     expected = vanilla_rows((build / "vanilla.log").read_text())
     actual = native_rows((build / "rust.log").read_text())
     # Sort by labels, retaining repeated transition labels and their tick order.

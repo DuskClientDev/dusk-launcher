@@ -37,9 +37,9 @@ public final class ParityData {
     public static void init() throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        // HORIZON_DATAPACKS: a folder of packs, every pack in it enabled after
+        // DUSK_DATAPACKS: a folder of packs, every pack in it enabled after
         // vanilla in name order, as VanillaChunkGenerationOracle selects them.
-        String datapacks = System.getenv("HORIZON_DATAPACKS");
+        String datapacks = System.getenv("DUSK_DATAPACKS");
         var repo = datapacks == null ? ServerPacksSource.createVanillaTrustedRepository()
             : ServerPacksSource.createPackRepository(Path.of(datapacks), new net.minecraft.world.level.validation.DirectoryValidator(path -> true));
         repo.reload();

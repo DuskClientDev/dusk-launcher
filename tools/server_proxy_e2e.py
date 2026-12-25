@@ -22,7 +22,7 @@ Steps, each checked:
 7. A game that never comes back (the engine swapped for a program that fails) ends with the translated
    disconnect after `[proxy] hold_seconds`, not with a dropped connection.
 
-Everything runs in a fresh temporary folder with fresh HORIZON_HOME and XDG folders and no audio. Logs go to
+Everything runs in a fresh temporary folder with fresh DUSK_HOME and XDG folders and no audio. Logs go to
 --out. Build first:
     cargo build --profile fast -p horizon-client -p horizon-server
 """

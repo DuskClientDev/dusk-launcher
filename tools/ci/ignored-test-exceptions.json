@@ -20,40 +20,40 @@
     "target": "lib",
     "test": "game::attachment_instruction_bench::attachment_instruction_count",
     "path": "crates/horizon-client/src/game/modding/attachment_instruction_bench.rs",
-    "reason": "callgrind fixture; needs HORIZON_TEST_RESOURCES",
-    "rationale": "Opt-in instruction-count measurement, not a daily correctness check: returns without measuring unless ATTACHMENT_PASSES parses as usize. Run by hand with HORIZON_TEST_RESOURCES and ATTACHMENT_PASSES, exact-selecting this full test path with --ignored --exact --nocapture under the intended measurement tooling. No automated runner currently supplies ATTACHMENT_PASSES; the source diagnostic naming a parity harness does not establish such a runner. All assertions remain in the test."
+    "reason": "callgrind fixture; needs DUSK_TEST_RESOURCES",
+    "rationale": "Opt-in instruction-count measurement, not a daily correctness check: returns without measuring unless ATTACHMENT_PASSES parses as usize. Run by hand with DUSK_TEST_RESOURCES and ATTACHMENT_PASSES, exact-selecting this full test path with --ignored --exact --nocapture under the intended measurement tooling. No automated runner currently supplies ATTACHMENT_PASSES; the source diagnostic naming a parity harness does not establish such a runner. All assertions remain in the test."
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::block_entity_part_state_tests::native_and_compiled_wasm_part_state_count_ticks",
     "path": "crates/horizon-client/src/game/modding/block_entity_part_state_tests.rs",
-    "reason": "needs prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/rollup-82-resources.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD"
+    "reason": "needs prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/rollup-82-resources.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::block_entity_tick_items_bench_tests::unscoped_item_entity_reads",
     "path": "crates/horizon-client/src/game/modding/block_entity_tick_items_bench_tests.rs",
-    "reason": "measurement; needs prepared resources in HORIZON_TEST_RESOURCES",
-    "rationale": "Opt-in measurement, not an ordinary daily correctness check: measurement; needs prepared resources in HORIZON_TEST_RESOURCES. Run by hand on an idle machine with the optimized profile and its explicitly requested inputs; all assertions remain in the test."
+    "reason": "measurement; needs prepared resources in DUSK_TEST_RESOURCES",
+    "rationale": "Opt-in measurement, not an ordinary daily correctness check: measurement; needs prepared resources in DUSK_TEST_RESOURCES. Run by hand on an idle machine with the optimized profile and its explicitly requested inputs; all assertions remain in the test."
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::block_entity_tick_reply_tests::native_and_compiled_wasm_tick_reply_matrix",
     "path": "crates/horizon-client/src/game/modding/block_entity_tick_reply_tests.rs",
-    "reason": "needs prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD",
-    "rationale": "Separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; ordinary prepared resources do not contain it. Build the fixture and matching HORIZON_WASM_STD locally, then invoke the one-process runner explicitly. No adopted workflow supplies them."
+    "reason": "needs prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD",
+    "rationale": "Separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; ordinary prepared resources do not contain it. Build the fixture and matching DUSK_WASM_STD locally, then invoke the one-process runner explicitly. No adopted workflow supplies them."
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::creative_catalog_tests::compiled_wasm_creative_catalog_game_dispatch",
     "path": "crates/horizon-client/src/game/modding/creative_catalog_tests.rs",
-    "reason": "requires prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD",
-    "rationale": "The wasm-fixture runner requires separately supplied HORIZON_WASM_FIXTURE and HORIZON_WASM_STD from this tree. The native case uses only prepared resources and runs in the daily shard."
+    "reason": "requires prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD",
+    "rationale": "The wasm-fixture runner requires separately supplied DUSK_WASM_FIXTURE and DUSK_WASM_STD from this tree. The native case uses only prepared resources and runs in the daily shard."
   },
   {
     "package": "horizon-client",
@@ -172,8 +172,8 @@
     "target": "lib",
     "test": "game::end::cooldown_tests::gateway_counters_match_actual_vanilla_methods",
     "path": "crates/horizon-client/src/game/world/end/gateway_cooldown_tests.rs",
-    "reason": "needs explicit HORIZON_TEST_RESOURCES and HORIZON_PORTAL_REFERENCE",
-    "rationale": "Existing separately supplied input HORIZON_PORTAL_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit HORIZON_TEST_RESOURCES and HORIZON_PORTAL_REFERENCE"
+    "reason": "needs explicit DUSK_TEST_RESOURCES and DUSK_PORTAL_REFERENCE",
+    "rationale": "Existing separately supplied input DUSK_PORTAL_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit DUSK_TEST_RESOURCES and DUSK_PORTAL_REFERENCE"
   },
   {
     "package": "horizon-client",
@@ -221,7 +221,7 @@
     "test": "game::fishing::tests::fishing_retrieve_reference",
     "path": "crates/horizon-client/src/game/items/fishing.rs",
     "reason": "requires prepared resources and the vanilla fishing reference",
-    "rationale": "tools/test_fishing_rng_parity.py:120-125 supplies HORIZON_FISHING_RESOURCES and the independent HORIZON_FISHING_REFERENCE JSON and exact-selects this test; the ordinary prepared-resource daily leg has neither oracle input."
+    "rationale": "tools/test_fishing_rng_parity.py:120-125 supplies DUSK_FISHING_RESOURCES and the independent DUSK_FISHING_REFERENCE JSON and exact-selects this test; the ordinary prepared-resource daily leg has neither oracle input."
   },
   {
     "package": "horizon-client",
@@ -229,7 +229,7 @@
     "test": "game::functions::typed_state_range_read_tests::loaded_pack_direction_ranges_keep_full_and_filtered_domains",
     "path": "crates/horizon-client/src/game/administration/functions/typed_state_range_tests.rs",
     "reason": "needs prepared resources, actual pack and scratch homes/cwd",
-    "rationale": "Existing separately supplied input HORIZON_TYPED_RANGE_PACK in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources, actual pack and scratch homes/cwd"
+    "rationale": "Existing separately supplied input DUSK_TYPED_RANGE_PACK in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources, actual pack and scratch homes/cwd"
   },
   {
     "package": "horizon-client",
@@ -237,31 +237,31 @@
     "test": "game::functions::typed_state_range_read_tests::loaded_pack_state_ranges_match_typed_controls",
     "path": "crates/horizon-client/src/game/administration/functions/typed_state_range_tests.rs",
     "reason": "needs prepared resources, actual pack and scratch homes/cwd",
-    "rationale": "Existing separately supplied input HORIZON_TYPED_RANGE_PACK in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources, actual pack and scratch homes/cwd"
+    "rationale": "Existing separately supplied input DUSK_TYPED_RANGE_PACK in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources, actual pack and scratch homes/cwd"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::levels::tests::an_old_chunk_saves_the_heights_its_new_neighbour_calculated",
     "path": "crates/horizon-client/src/game/world/levels.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, a scratch HORIZON_HOME and the constructed H077_OLD_WORLD",
-    "rationale": "Existing separately supplied input H077_OLD_WORLD in tools/ci/ignored-tests/old-world.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, a scratch HORIZON_HOME and the constructed H077_OLD_WORLD"
+    "reason": "needs DUSK_TEST_RESOURCES, a scratch DUSK_HOME and the constructed H077_OLD_WORLD",
+    "rationale": "Existing separately supplied input H077_OLD_WORLD in tools/ci/ignored-tests/old-world.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, a scratch DUSK_HOME and the constructed H077_OLD_WORLD"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::levels::tests::features_write_a_full_neighbour_only_through_its_sections",
     "path": "crates/horizon-client/src/game/world/levels.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, a scratch HORIZON_HOME and the constructed H077_OLD_WORLD",
-    "rationale": "Existing separately supplied input H077_OLD_WORLD in tools/ci/ignored-tests/old-world.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, a scratch HORIZON_HOME and the constructed H077_OLD_WORLD"
+    "reason": "needs DUSK_TEST_RESOURCES, a scratch DUSK_HOME and the constructed H077_OLD_WORLD",
+    "rationale": "Existing separately supplied input H077_OLD_WORLD in tools/ci/ignored-tests/old-world.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, a scratch DUSK_HOME and the constructed H077_OLD_WORLD"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::levels::tests::the_overworld_cache_holds_the_edge_chunks_calculated_heights",
     "path": "crates/horizon-client/src/game/world/levels.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, a scratch HORIZON_HOME and the constructed H077_OLD_WORLD",
-    "rationale": "Existing separately supplied input H077_OLD_WORLD in tools/ci/ignored-tests/old-world.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, a scratch HORIZON_HOME and the constructed H077_OLD_WORLD"
+    "reason": "needs DUSK_TEST_RESOURCES, a scratch DUSK_HOME and the constructed H077_OLD_WORLD",
+    "rationale": "Existing separately supplied input H077_OLD_WORLD in tools/ci/ignored-tests/old-world.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, a scratch DUSK_HOME and the constructed H077_OLD_WORLD"
   },
   {
     "package": "horizon-client",
@@ -276,32 +276,32 @@
     "target": "lib",
     "test": "game::minecarts::cart_cost_bench::tick_carts_with_many_parked_carts",
     "path": "crates/horizon-client/src/game/entities/minecarts.rs",
-    "reason": "a timing, needs prepared resources in HORIZON_TEST_RESOURCES",
-    "rationale": "Manual wall-clock measurement, not a daily correctness check: prints tick_carts time without behavioral assertions. Run by hand on an idle machine with HORIZON_TEST_RESOURCES, exact-selecting the full test path with --ignored --exact --nocapture. CARTS_PARKED, CARTS_MOVING, MOBS and TICKS optionally control the workload; defaults include 600 parked carts, 100 moving carts and 3000 mobs. Test body remains unchanged."
+    "reason": "a timing, needs prepared resources in DUSK_TEST_RESOURCES",
+    "rationale": "Manual wall-clock measurement, not a daily correctness check: prints tick_carts time without behavioral assertions. Run by hand on an idle machine with DUSK_TEST_RESOURCES, exact-selecting the full test path with --ignored --exact --nocapture. CARTS_PARKED, CARTS_MOVING, MOBS and TICKS optionally control the workload; defaults include 600 parked carts, 100 moving carts and 3000 mobs. Test body remains unchanged."
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::mod_api_host::attachment_membership_tests::attachment_entity_read_bench",
     "path": "crates/horizon-client/src/game/modding/mod_api_host.rs",
-    "reason": "manual attachment scaling benchmark; needs HORIZON_TEST_RESOURCES",
-    "rationale": "Opt-in measurement, not an ordinary daily correctness check: manual attachment scaling benchmark; needs HORIZON_TEST_RESOURCES. Run by hand on an idle machine with the optimized profile and its explicitly requested inputs; all assertions remain in the test."
+    "reason": "manual attachment scaling benchmark; needs DUSK_TEST_RESOURCES",
+    "rationale": "Opt-in measurement, not an ordinary daily correctness check: manual attachment scaling benchmark; needs DUSK_TEST_RESOURCES. Run by hand on an idle machine with the optimized profile and its explicitly requested inputs; all assertions remain in the test."
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::native_block_entity_item_tests::timing_container_moves_beside_saved_data",
     "path": "crates/horizon-client/src/game/modding/native_block_entity_item_tests.rs",
-    "reason": "needs prepared resources in HORIZON_TEST_RESOURCES; runs in an isolated scratch process",
-    "rationale": "Opt-in wall-clock measurement, not a daily correctness check: returns without measuring unless HORIZON_JOURNAL_TIMING is set. Run by hand with HORIZON_JOURNAL_TIMING=1 and HORIZON_TEST_RESOURCES, using --ignored --exact --nocapture on its full test path; with_mod_parts runs the measurement in an isolated child process. All assertions remain in the test."
+    "reason": "needs prepared resources in DUSK_TEST_RESOURCES; runs in an isolated scratch process",
+    "rationale": "Opt-in wall-clock measurement, not a daily correctness check: returns without measuring unless DUSK_JOURNAL_TIMING is set. Run by hand with DUSK_JOURNAL_TIMING=1 and DUSK_TEST_RESOURCES, using --ignored --exact --nocapture on its full test path; with_mod_parts runs the measurement in an isolated child process. All assertions remain in the test."
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::native_block_entity_item_tests::timing_storage_against_items_across_barrel_cells",
     "path": "crates/horizon-client/src/game/modding/native_block_entity_item_tests.rs",
-    "reason": "needs prepared resources in HORIZON_TEST_RESOURCES; runs in an isolated scratch process",
-    "rationale": "Opt-in wall-clock measurement, not a daily correctness check: returns without measuring unless HORIZON_STORAGE_TIMING is set. Run by hand with HORIZON_STORAGE_TIMING=1 and HORIZON_TEST_RESOURCES, using --ignored --exact --nocapture on its full test path; with_mod_parts runs the measurement in an isolated child process. All assertions remain in the test."
+    "reason": "needs prepared resources in DUSK_TEST_RESOURCES; runs in an isolated scratch process",
+    "rationale": "Opt-in wall-clock measurement, not a daily correctness check: returns without measuring unless DUSK_STORAGE_TIMING is set. Run by hand with DUSK_STORAGE_TIMING=1 and DUSK_TEST_RESOURCES, using --ignored --exact --nocapture on its full test path; with_mod_parts runs the measurement in an isolated child process. All assertions remain in the test."
   },
   {
     "package": "horizon-client",
@@ -316,8 +316,8 @@
     "target": "lib",
     "test": "game::native_hooks::math::tests::compiled_wasm_math_profile_import_matches_actual_game_host",
     "path": "crates/horizon-client/src/game/native_hooks/math/tests.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree"
+    "reason": "needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree"
   },
   {
     "package": "horizon-client",
@@ -332,15 +332,15 @@
     "target": "lib",
     "test": "game::native_hooks::runtime_environment::tests::native_and_wasm_process_environment_in_registration_and_game_hosts",
     "path": "crates/horizon-client/src/game/native_hooks/runtime_environment/tests.rs",
-    "reason": "requires prepared HORIZON_TEST_RESOURCES and rebuilt HORIZON_WASM_FIXTURE/HORIZON_WASM_STD",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared HORIZON_TEST_RESOURCES and rebuilt HORIZON_WASM_FIXTURE/HORIZON_WASM_STD"
+    "reason": "requires prepared DUSK_TEST_RESOURCES and rebuilt DUSK_WASM_FIXTURE/DUSK_WASM_STD",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared DUSK_TEST_RESOURCES and rebuilt DUSK_WASM_FIXTURE/DUSK_WASM_STD"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::native_live_holder_tests::thousand_live_block_entity_ticks",
     "path": "crates/horizon-client/src/game/modding/native_live_holder_tests.rs",
-    "reason": "measurement; needs HORIZON_TEST_RESOURCES and HORIZON_LIVE_BENCH=none|trivial|write",
+    "reason": "measurement; needs DUSK_TEST_RESOURCES and DUSK_LIVE_BENCH=none|trivial|write",
     "rationale": "Existing parity-harness step in tools/ci/ignored-tests/issue-2177.txt; #2177 supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
   },
   {
@@ -348,8 +348,8 @@
     "target": "lib",
     "test": "game::native_recipes::tests::craft_cost",
     "path": "crates/horizon-client/src/game/modding/native_recipes.rs",
-    "reason": "a benchmark: run it in release with HORIZON_TEST_RESOURCES",
-    "rationale": "Opt-in measurement, not an ordinary daily correctness check: a benchmark: run it in release with HORIZON_TEST_RESOURCES. Run by hand on an idle machine with the optimized profile and its explicitly requested inputs; all assertions remain in the test."
+    "reason": "a benchmark: run it in release with DUSK_TEST_RESOURCES",
+    "rationale": "Opt-in measurement, not an ordinary daily correctness check: a benchmark: run it in release with DUSK_TEST_RESOURCES. Run by hand on an idle machine with the optimized profile and its explicitly requested inputs; all assertions remain in the test."
   },
   {
     "package": "horizon-client",
@@ -364,16 +364,16 @@
     "target": "lib",
     "test": "game::native_server::wasm_selector_tests::wasm_selectors_resolve_in_game_and_refuse_before_guest_dispatch",
     "path": "crates/horizon-client/src/game/modding/native_server/wasm_selector_tests.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree"
+    "reason": "needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::native_server::wasm_selector_tests::wasm_server_tick_messages_reach_dedicated_game",
     "path": "crates/horizon-client/src/game/modding/native_server/wasm_selector_tests.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree"
+    "reason": "needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree"
   },
   {
     "package": "horizon-client",
@@ -404,64 +404,64 @@
     "target": "lib",
     "test": "game::nether_portal::cooldown_tests::portal_contact_and_waiting_handoff_match_vanilla_counters",
     "path": "crates/horizon-client/src/game/blocks/tests/portal_cooldown_tests.rs",
-    "reason": "needs explicit HORIZON_TEST_RESOURCES and HORIZON_PORTAL_REFERENCE",
-    "rationale": "Existing separately supplied input HORIZON_PORTAL_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit HORIZON_TEST_RESOURCES and HORIZON_PORTAL_REFERENCE"
+    "reason": "needs explicit DUSK_TEST_RESOURCES and DUSK_PORTAL_REFERENCE",
+    "rationale": "Existing separately supplied input DUSK_PORTAL_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit DUSK_TEST_RESOURCES and DUSK_PORTAL_REFERENCE"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::nether_portal::persistence_tests::live_and_saved_portal_counters_follow_runtime_and_data_updates",
     "path": "crates/horizon-client/src/game/blocks/tests/portal_persistence_tests.rs",
-    "reason": "needs explicit HORIZON_TEST_RESOURCES and HORIZON_PORTAL_REFERENCE",
-    "rationale": "Existing separately supplied input HORIZON_PORTAL_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit HORIZON_TEST_RESOURCES and HORIZON_PORTAL_REFERENCE"
+    "reason": "needs explicit DUSK_TEST_RESOURCES and DUSK_PORTAL_REFERENCE",
+    "rationale": "Existing separately supplied input DUSK_PORTAL_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit DUSK_TEST_RESOURCES and DUSK_PORTAL_REFERENCE"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::payload_transport::wasm_config_tests::compiled_guest_runs_on_configuration_connection_thread",
     "path": "crates/horizon-client/src/game/modding/payload_transport/wasm_config_tests.rs",
-    "reason": "requires prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD"
+    "reason": "requires prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::payload_transport::wasm_tests::compiled_guest_runs_in_actual_game_roots",
     "path": "crates/horizon-client/src/game/modding/payload_transport/wasm_tests.rs",
-    "reason": "requires prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared resources and compiled HORIZON_WASM_FIXTURE/HORIZON_WASM_STD"
+    "reason": "requires prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared resources and compiled DUSK_WASM_FIXTURE/DUSK_WASM_STD"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::potions::arrow_contents::actual_arrow_contents_match_pinned_methods",
     "path": "crates/horizon-client/src/game/items/potions.rs",
-    "reason": "explicit HORIZON_TEST_RESOURCES and isolated potion oracle input/output",
-    "rationale": "Existing separately supplied input HORIZON_POTION_INPUT in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. explicit HORIZON_TEST_RESOURCES and isolated potion oracle input/output"
+    "reason": "explicit DUSK_TEST_RESOURCES and isolated potion oracle input/output",
+    "rationale": "Existing separately supplied input DUSK_POTION_INPUT in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. explicit DUSK_TEST_RESOURCES and isolated potion oracle input/output"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::registration_capability_coverage_wasm_tests::compiled_guest_reads_game_coverage_during_registration",
     "path": "crates/horizon-client/src/game/modding/registration_capability_coverage_wasm_tests.rs",
-    "reason": "requires prepared HORIZON_TEST_RESOURCES and rebuilt HORIZON_WASM_FIXTURE/HORIZON_WASM_STD",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared HORIZON_TEST_RESOURCES and rebuilt HORIZON_WASM_FIXTURE/HORIZON_WASM_STD"
+    "reason": "requires prepared DUSK_TEST_RESOURCES and rebuilt DUSK_WASM_FIXTURE/DUSK_WASM_STD",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires prepared DUSK_TEST_RESOURCES and rebuilt DUSK_WASM_FIXTURE/DUSK_WASM_STD"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::remote::interaction_event_tests::interaction_event_wasm_tests::wasm_interaction_shared_matrix",
     "path": "crates/horizon-client/src/game/network/remote/interaction_event_wasm_tests.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD; build with horizon-mod-wasm/listener-fixture",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD; build with horizon-mod-wasm/listener-fixture"
+    "reason": "needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD; build with horizon-mod-wasm/listener-fixture",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD; build with horizon-mod-wasm/listener-fixture"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::remote::movement_input_tests::wasm_movement_input_keys_axes_and_sprint",
     "path": "crates/horizon-client/src/game/network/remote/movement_input_tests.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD"
+    "reason": "needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD"
   },
   {
     "package": "horizon-client",
@@ -492,24 +492,24 @@
     "target": "lib",
     "test": "game::special_attack_fixture::tests::special_attack_cases_without_world_startup",
     "path": "crates/horizon-client/src/game/items/special_attack_fixture.rs",
-    "reason": "needs prepared resources and HORIZON_SPECIAL_ATTACK_CASES=INPUT,OUTPUT",
-    "rationale": "Existing separately supplied input HORIZON_SPECIAL_ATTACK_CASES in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources and HORIZON_SPECIAL_ATTACK_CASES=INPUT,OUTPUT"
+    "reason": "needs prepared resources and DUSK_SPECIAL_ATTACK_CASES=INPUT,OUTPUT",
+    "rationale": "Existing separately supplied input DUSK_SPECIAL_ATTACK_CASES in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs prepared resources and DUSK_SPECIAL_ATTACK_CASES=INPUT,OUTPUT"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::server_travel::tests::end_portal_vehicle_credits_gate_matches_vanilla_can_teleport",
     "path": "crates/horizon-client/src/game/world/server_travel.rs",
-    "reason": "needs explicit HORIZON_TEST_RESOURCES and HORIZON_CAN_TELEPORT_REFERENCE",
-    "rationale": "Existing separately supplied input HORIZON_CAN_TELEPORT_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit HORIZON_TEST_RESOURCES and HORIZON_CAN_TELEPORT_REFERENCE"
+    "reason": "needs explicit DUSK_TEST_RESOURCES and DUSK_CAN_TELEPORT_REFERENCE",
+    "rationale": "Existing separately supplied input DUSK_CAN_TELEPORT_REFERENCE in tools/ci/ignored-tests/harness-inputs.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs explicit DUSK_TEST_RESOURCES and DUSK_CAN_TELEPORT_REFERENCE"
   },
   {
     "package": "horizon-client",
     "target": "lib",
     "test": "game::stats::stat_award_tests::wasm_real_break_and_jump_rewrite_awards",
     "path": "crates/horizon-client/src/game/interface/tests/stat_award_tests.rs",
-    "reason": "needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD; build with horizon-mod-wasm/listener-fixture",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/stat-award-wasm.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs HORIZON_TEST_RESOURCES, HORIZON_WASM_FIXTURE and HORIZON_WASM_STD; build with horizon-mod-wasm/listener-fixture"
+    "reason": "needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD; build with horizon-mod-wasm/listener-fixture",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/stat-award-wasm.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. needs DUSK_TEST_RESOURCES, DUSK_WASM_FIXTURE and DUSK_WASM_STD; build with horizon-mod-wasm/listener-fixture"
   },
   {
     "package": "horizon-client",
@@ -517,7 +517,7 @@
     "test": "game::remote::tests::sync_parity_tests::connected_player_sync",
     "path": "crates/horizon-client/src/game/network/remote/sync_parity_tests.rs",
     "reason": "parity harness: tools/test_remote_sync_parity.py runs it",
-    "rationale": "The driver compiles the 26.3 client oracle and runs this exact probe with HORIZON_REMOTE_SYNC_TRACE pointing to the loopback trace file. It compares the result to the shipped client, which a prepared-resource daily shard alone cannot do."
+    "rationale": "The driver compiles the 26.3 client oracle and runs this exact probe with DUSK_REMOTE_SYNC_TRACE pointing to the loopback trace file. It compares the result to the shipped client, which a prepared-resource daily shard alone cannot do."
   },
   {
     "package": "horizon-client",
@@ -525,7 +525,7 @@
     "test": "game::remote::movement_input_tests::player_world_edge_parity_tests::a_tick_from_the_world_edge_lands_like_vanilla",
     "path": "crates/horizon-client/src/game/network/remote/player_world_edge_parity_tests.rs",
     "reason": "parity harness: tools/test_player_tick_world_edge_parity.py runs it",
-    "rationale": "The Rust side of the player-tick world-edge parity harness, run by its own driver: python tools/test_player_tick_world_edge_parity.py compiles the vanilla oracle, runs it, then exact-selects this test with --ignored --exact and HORIZON_PLAYER_TICK_TRACE pointing at its trace file, and compares the two JSON outputs case by case. The test writes no trace and asserts nothing without that variable, so daily shards have nothing to run here; the driver runs it wherever the harness runs (the parity job, which a maintainer starts on a fork's pull request, and main's own parity run)."
+    "rationale": "The Rust side of the player-tick world-edge parity harness, run by its own driver: python tools/test_player_tick_world_edge_parity.py compiles the vanilla oracle, runs it, then exact-selects this test with --ignored --exact and DUSK_PLAYER_TICK_TRACE pointing at its trace file, and compares the two JSON outputs case by case. The test writes no trace and asserts nothing without that variable, so daily shards have nothing to run here; the driver runs it wherever the harness runs (the parity job, which a maintainer starts on a fork's pull request, and main's own parity run)."
   },
   {
     "package": "horizon-client",
@@ -533,15 +533,15 @@
     "test": "game::interaction_click_parity_tests::a_click_on_a_server_interaction_consumes_like_vanilla",
     "path": "crates/horizon-client/src/game/items/interaction_click_parity_tests.rs",
     "reason": "parity harness: tools/test_interaction_click_parity.py runs it",
-    "rationale": "The Rust side of the interaction-click parity harness, run by its own driver: python tools/test_interaction_click_parity.py compiles the vanilla oracle, runs it, then exact-selects this test with --ignored --exact and HORIZON_INTERACTION_CLICK_TRACE pointing at its trace file, and compares the two JSON outputs case by case. The test writes no trace and asserts nothing without that variable, so daily shards have nothing to run here; the driver runs it wherever the harness runs (the parity job, which a maintainer starts on a fork's pull request, and main's own parity run)."
+    "rationale": "The Rust side of the interaction-click parity harness, run by its own driver: python tools/test_interaction_click_parity.py compiles the vanilla oracle, runs it, then exact-selects this test with --ignored --exact and DUSK_INTERACTION_CLICK_TRACE pointing at its trace file, and compares the two JSON outputs case by case. The test writes no trace and asserts nothing without that variable, so daily shards have nothing to run here; the driver runs it wherever the harness runs (the parity job, which a maintainer starts on a fork's pull request, and main's own parity run)."
   },
   {
     "package": "horizon-client-core",
     "target": "lib",
     "test": "lang::tests::every_lang_file_of_a_pack_reads",
     "path": "crates/horizon-client-core/src/lang.rs",
-    "reason": "needs a downloaded pack in HORIZON_LANG_PACK_DIR",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-core.txt: needs a downloaded pack in HORIZON_LANG_PACK_DIR. Not selected by daily shards."
+    "reason": "needs a downloaded pack in DUSK_LANG_PACK_DIR",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-core.txt: needs a downloaded pack in DUSK_LANG_PACK_DIR. Not selected by daily shards."
   },
   {
     "package": "horizon-client-lib",
@@ -564,8 +564,8 @@
     "target": "lib",
     "test": "entity_nbt::equipment_tests::write_fixtures",
     "path": "crates/horizon-client/src/entity_nbt/equipment_tests.rs",
-    "reason": "writes the fixtures; run with HORIZON_WRITE_FIXTURES=1 on the codec to record",
-    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; HORIZON_WRITE_FIXTURES supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
+    "reason": "writes the fixtures; run with DUSK_WRITE_FIXTURES=1 on the codec to record",
+    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; DUSK_WRITE_FIXTURES supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
   },
   {
     "package": "horizon-client-lib",
@@ -573,23 +573,23 @@
     "test": "item_render::glint_tests::external_item_atlas_oracle",
     "path": "crates/horizon-client/src/item_render/glint_tests.rs",
     "reason": "requires an independently generated pinned vanilla atlas JSON and matching resources",
-    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; HORIZON_GLINT_ROOT supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
+    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; DUSK_GLINT_ROOT supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
   },
   {
     "package": "horizon-client-lib",
     "target": "lib",
     "test": "lan::entity::send_bench::tracker_send_benchmark",
     "path": "crates/horizon-client/src/lan/entity/send_bench.rs",
-    "reason": "performance measurement; requires HORIZON_SEND_BENCH=1 on an idle machine",
-    "rationale": "Existing separately supplied input HORIZON_SEND_BENCH in tools/ci/ignored-tests/sync-38-resources.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. performance measurement; requires HORIZON_SEND_BENCH=1 on an idle machine"
+    "reason": "performance measurement; requires DUSK_SEND_BENCH=1 on an idle machine",
+    "rationale": "Existing separately supplied input DUSK_SEND_BENCH in tools/ci/ignored-tests/sync-38-resources.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. performance measurement; requires DUSK_SEND_BENCH=1 on an idle machine"
   },
   {
     "package": "horizon-client-lib",
     "target": "lib",
     "test": "lan::guest::tests::reach_cases_without_world_startup",
     "path": "crates/horizon-client/src/lan/guest.rs",
-    "reason": "needs prepared resources and HORIZON_REACH_CASES=INPUT,OUTPUT",
-    "rationale": "Existing separately supplied input HORIZON_REACH_CASES in tools/ci/ignored-tests/harness-inputs.txt; tools/test_special_attack_parity.py supplies its independent vanilla oracle and drives it separately, not as a prepared-resource daily test. needs prepared resources and HORIZON_REACH_CASES=INPUT,OUTPUT"
+    "reason": "needs prepared resources and DUSK_REACH_CASES=INPUT,OUTPUT",
+    "rationale": "Existing separately supplied input DUSK_REACH_CASES in tools/ci/ignored-tests/harness-inputs.txt; tools/test_special_attack_parity.py supplies its independent vanilla oracle and drives it separately, not as a prepared-resource daily test. needs prepared resources and DUSK_REACH_CASES=INPUT,OUTPUT"
   },
   {
     "package": "horizon-client-lib",
@@ -604,7 +604,7 @@
     "target": "lib",
     "test": "mobs::leash::tests::happy_ghast_leash_dispatch_matches_vanilla",
     "path": "crates/horizon-client/src/mobs/leash.rs",
-    "reason": "requires HORIZON_TEST_RESOURCES and the vanilla Happy Ghast leash reference",
+    "reason": "requires DUSK_TEST_RESOURCES and the vanilla Happy Ghast leash reference",
     "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; tools/test_happy_ghast_leash_parity.py supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
   },
   {
@@ -652,8 +652,8 @@
     "target": "lib",
     "test": "raw_payloads::wasm_tests::compiled_guest_observes_physical_provider_pressure",
     "path": "crates/horizon-client/src/raw_payloads/wasm_tests.rs",
-    "reason": "requires compiled HORIZON_WASM_FIXTURE and HORIZON_WASM_STD",
-    "rationale": "Existing separately supplied input HORIZON_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires compiled HORIZON_WASM_FIXTURE and HORIZON_WASM_STD"
+    "reason": "requires compiled DUSK_WASM_FIXTURE and DUSK_WASM_STD",
+    "rationale": "Existing separately supplied input DUSK_WASM_FIXTURE in tools/ci/ignored-tests/wasm-fixture.txt; its dedicated workflow/harness must supply this input, which ordinary prepared resources do not contain. requires compiled DUSK_WASM_FIXTURE and DUSK_WASM_STD"
   },
   {
     "package": "horizon-client-lib",
@@ -677,7 +677,7 @@
     "test": "save::far_census::far_floating_cells_per_level",
     "path": "crates/horizon-client/src/save.rs",
     "reason": "requires prepared data and a save (see the module docs)",
-    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; HORIZON_FAR_SAVE supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
+    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; DUSK_FAR_SAVE supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
   },
   {
     "package": "horizon-client-lib",
@@ -725,7 +725,7 @@
     "test": "gfx::pack_post::indirect_tests::an_unsupported_indirect_device_keeps_the_direct_and_render_passes",
     "path": "crates/horizon-client-render/src/gfx/pack_post/indirect_tests.rs",
     "reason": "requires an explicit capability mask",
-    "rationale": "Exact opt-in adapter capability control, not an ordinary daily selection: requires a real GPU and HORIZON_SHADER_PACK_WITHOUT=indirect. Its by-hand row in tools/ci/ignored-tests/manual-horizon-client-render.txt gives the exact cargo test command. Preserve the explicit environment assertion, unsupported-indirect diagnostic and direct/render pixel assertions."
+    "rationale": "Exact opt-in adapter capability control, not an ordinary daily selection: requires a real GPU and DUSK_SHADER_PACK_WITHOUT=indirect. Its by-hand row in tools/ci/ignored-tests/manual-horizon-client-render.txt gives the exact cargo test command. Preserve the explicit environment assertion, unsupported-indirect diagnostic and direct/render pixel assertions."
   },
   {
     "package": "horizon-client-render",
@@ -845,7 +845,7 @@
     "test": "packs::cache::tests::benchmark_real_resource_root",
     "path": "crates/horizon-client-render/src/packs/cache.rs",
     "reason": "requires prepared resources and real pack paths in environment",
-    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; HORIZON_OVERLAY_BENCH_VANILLA supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
+    "rationale": "Existing parity-harness step in tools/ci/ignored-tests/parity-harness.txt; DUSK_OVERLAY_BENCH_VANILLA supplies its independent oracle/private fixture and drives it separately, not as a prepared-resource daily test."
   },
   {
     "package": "horizon-client-render",
@@ -1068,8 +1068,8 @@
     "target": "lib",
     "test": "storage::inventory::eviction_tests::allocated_forty_gib_cleanup_proof",
     "path": "launcher/src/storage/inventory.rs",
-    "reason": "manual allocated 40 GiB proof; requires HORIZON_EVICTION_PROOF_ROOT in checkout scratch",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: manual allocated 40 GiB proof; requires HORIZON_EVICTION_PROOF_ROOT in checkout scratch. Not selected by daily shards."
+    "reason": "manual allocated 40 GiB proof; requires DUSK_EVICTION_PROOF_ROOT in checkout scratch",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-launcher.txt: manual allocated 40 GiB proof; requires DUSK_EVICTION_PROOF_ROOT in checkout scratch. Not selected by daily shards."
   },
   {
     "package": "horizon-launcher",
@@ -1140,24 +1140,24 @@
     "target": "lib",
     "test": "module_cache::tests::measure_child_compile",
     "path": "crates/horizon-mod-wasm/src/module_cache_tests.rs",
-    "reason": "local child measurement; set HORIZON_CACHE_BENCH_WASM",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local child measurement; set HORIZON_CACHE_BENCH_WASM. Not selected by daily shards."
+    "reason": "local child measurement; set DUSK_CACHE_BENCH_WASM",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local child measurement; set DUSK_CACHE_BENCH_WASM. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "lib",
     "test": "module_cache::tests::measure_compile_and_cached_load",
     "path": "crates/horizon-mod-wasm/src/module_cache_tests.rs",
-    "reason": "local timing measurement; set HORIZON_CACHE_BENCH_WASM",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local timing measurement; set HORIZON_CACHE_BENCH_WASM. Not selected by daily shards."
+    "reason": "local timing measurement; set DUSK_CACHE_BENCH_WASM",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local timing measurement; set DUSK_CACHE_BENCH_WASM. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "lib",
     "test": "module_cache::tests::measure_serialized_sizes",
     "path": "crates/horizon-mod-wasm/src/module_cache_tests.rs",
-    "reason": "local size measurement; set HORIZON_CACHE_SIZE_MODULES",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local size measurement; set HORIZON_CACHE_SIZE_MODULES. Not selected by daily shards."
+    "reason": "local size measurement; set DUSK_CACHE_SIZE_MODULES",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: local size measurement; set DUSK_CACHE_SIZE_MODULES. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
@@ -1188,80 +1188,80 @@
     "target": "test:capability_registration",
     "test": "compiled_guest_capability_registration_order_and_proxy_metadata",
     "path": "crates/horizon-mod-wasm/tests/capability_registration.rs",
-    "reason": "needs HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built HORIZON_WASM_FIXTURE and HORIZON_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD built by wasm-mods",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:capability_registration",
     "test": "compiled_guest_proxy_false_then_true_refuses_registration",
     "path": "crates/horizon-mod-wasm/tests/capability_registration.rs",
-    "reason": "needs HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built HORIZON_WASM_FIXTURE and HORIZON_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD built by wasm-mods",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:capability_registration",
     "test": "compiled_guest_proxy_true_then_false_refuses_registration",
     "path": "crates/horizon-mod-wasm/tests/capability_registration.rs",
-    "reason": "needs HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built HORIZON_WASM_FIXTURE and HORIZON_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD built by wasm-mods",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:datapack_reads",
     "test": "real_wasm_datapack_reads_preserve_values_and_ordering",
     "path": "crates/horizon-mod-wasm/tests/datapack_reads.rs",
-    "reason": "requires HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree. Not selected by daily shards."
+    "reason": "requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:listener_outputs",
     "test": "generated_mixed_outputs_cross_real_guest_boundary",
     "path": "crates/horizon-mod-wasm/tests/listener_outputs.rs",
-    "reason": "needs HORIZON_WASM_MIXED_OUTPUT_FIXTURE and HORIZON_WASM_STD built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built HORIZON_WASM_MIXED_OUTPUT_FIXTURE and HORIZON_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "reason": "needs DUSK_WASM_MIXED_OUTPUT_FIXTURE and DUSK_WASM_STD built by wasm-mods",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_MIXED_OUTPUT_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:real_member",
     "test": "dump_members",
     "path": "crates/horizon-mod-wasm/tests/real_member.rs",
-    "reason": "needs HORIZON_WASM_STD or HORIZON_WASM_FIXTURE_RAW; prints a member's sections",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built HORIZON_WASM_STD or HORIZON_WASM_FIXTURE_RAW to inspect a member's sections. Not selected by daily shards."
+    "reason": "needs DUSK_WASM_STD or DUSK_WASM_FIXTURE_RAW; prints a member's sections",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_STD or DUSK_WASM_FIXTURE_RAW to inspect a member's sections. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:real_member",
     "test": "real_member",
     "path": "crates/horizon-mod-wasm/tests/real_member.rs",
-    "reason": "needs HORIZON_WASM_FIXTURE and HORIZON_WASM_STD, which the wasm-mods workflow builds",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built HORIZON_WASM_FIXTURE and HORIZON_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD, which the wasm-mods workflow builds",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:selector_commands",
     "test": "real_wasm_command_listener_receives_ordered_selector_handles",
     "path": "crates/horizon-mod-wasm/tests/selector_commands.rs",
-    "reason": "requires HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree. Not selected by daily shards."
+    "reason": "requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:self_refusal",
     "test": "real_member_self_refusal",
     "path": "crates/horizon-mod-wasm/tests/self_refusal.rs",
-    "reason": "needs HORIZON_WASM_FIXTURE and HORIZON_WASM_STD, built by wasm-mods",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built HORIZON_WASM_FIXTURE and HORIZON_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
+    "reason": "needs DUSK_WASM_FIXTURE and DUSK_WASM_STD, built by wasm-mods",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: supply locally built DUSK_WASM_FIXTURE and DUSK_WASM_STD. The fork's wasm-mods workflow is not adopted. Not selected by daily shards."
   },
   {
     "package": "horizon-mod-wasm",
     "target": "test:strict_math",
     "test": "compiled_guest_strict_math_matches_literal_jdk_vectors",
     "path": "crates/horizon-mod-wasm/tests/strict_math.rs",
-    "reason": "requires HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built from this tree",
-    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires HORIZON_WASM_FIXTURE and HORIZON_WASM_STD built locally from this tree. Not selected by daily shards."
+    "reason": "requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built from this tree",
+    "rationale": "Explicit by-hand runner in tools/ci/ignored-tests/manual-horizon-mod-wasm.txt: requires DUSK_WASM_FIXTURE and DUSK_WASM_STD built locally from this tree. Not selected by daily shards."
   },
   {
     "package": "horizon-perf",
@@ -1292,8 +1292,8 @@
     "target": "test:it",
     "test": "real_packs::real_packs_read",
     "path": "crates/horizon-shaders/tests/it/real_packs.rs",
-    "reason": "needs HORIZON_TEST_SHADER_PACKS",
-    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-shaders.txt: needs HORIZON_TEST_SHADER_PACKS. Not selected by daily shards."
+    "reason": "needs DUSK_TEST_SHADER_PACKS",
+    "rationale": "Existing explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-shaders.txt: needs DUSK_TEST_SHADER_PACKS. Not selected by daily shards."
   },
   {
     "package": "horizon-threads",
@@ -1381,7 +1381,7 @@
     "test": "lan::hub::tests::block_send_bench::block_fanout_benchmark",
     "path": "crates/horizon-client/src/lan/hub/tests/block_send_bench.rs",
     "reason": "timing",
-    "rationale": "Opt-in measurement, not an ordinary daily correctness check: timing. Run by hand on an idle machine with HORIZON_BLOCK_FANOUT_BENCH=1 and the optimized profile; all assertions remain in the test."
+    "rationale": "Opt-in measurement, not an ordinary daily correctness check: timing. Run by hand on an idle machine with DUSK_BLOCK_FANOUT_BENCH=1 and the optimized profile; all assertions remain in the test."
   },
   {
     "package": "horizon-antidupe",
@@ -1428,8 +1428,8 @@
     "target": "lib",
     "test": "mobs::ai::contact_scan_tests::hazard_scan_bench",
     "path": "crates/horizon-client/src/mobs/contact_scan_tests.rs",
-    "reason": "performance measurement; requires HORIZON_CONTACT_SCAN_BENCH=1 on an idle machine",
-    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-lib-contact-scans.txt: timing of the mob block-contact scans with and without the per-section hazard skip; run with HORIZON_CONTACT_SCAN_BENCH=1 --ignored --nocapture on an idle machine. Not selected by daily shards; the scans' results are covered by the other contact_scan_tests."
+    "reason": "performance measurement; requires DUSK_CONTACT_SCAN_BENCH=1 on an idle machine",
+    "rationale": "Explicit manual runner by-hand in tools/ci/ignored-tests/manual-horizon-client-lib-contact-scans.txt: timing of the mob block-contact scans with and without the per-section hazard skip; run with DUSK_CONTACT_SCAN_BENCH=1 --ignored --nocapture on an idle machine. Not selected by daily shards; the scans' results are covered by the other contact_scan_tests."
   },
   {
     "package": "horizon-client-lib",

@@ -131,7 +131,7 @@ got=$("$out/$name" --appimage-extract-and-run --version)
 # The menu entry it installs starts the AppImage, not the copy inside its mount, which is gone
 # once the launcher exits. A data folder of its own: never a player's.
 data=$work/data
-HORIZON_LAUNCHER_HOME=$work/home XDG_DATA_HOME=$data \
+DUSK_LAUNCHER_HOME=$work/home XDG_DATA_HOME=$data \
   "$out/$name" --appimage-extract-and-run desktop-entry > /dev/null
 grep -Fq "Exec=\"$out/$name\"" "$data/applications/horizon-launcher.desktop" || {
   echo "error: the menu entry does not start $out/$name" >&2

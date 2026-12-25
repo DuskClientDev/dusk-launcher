@@ -51,7 +51,7 @@ def observe_file(directory, build, label, phase):
 
 def run_side(label, command, client_command, build, world):
     directory = build/label; port = net.server_dir(directory, world)
-    audit = 'HORIZON_DEV_ADVANCEMENT_SELECTOR_AUDIT'; before = os.environ.get(audit)
+    audit = 'DUSK_DEV_ADVANCEMENT_SELECTOR_AUDIT'; before = os.environ.get(audit)
     if label == 'native': os.environ[audit] = '1'
     try: server = net.Server(command, directory, label)
     finally:

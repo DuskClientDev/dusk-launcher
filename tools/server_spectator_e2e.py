@@ -12,7 +12,7 @@ spectator: right after the switch,
 after a teleport onto Pat, a death and respawn, a trip to the Nether and back, Pat joining again, and Ops joining
 again as a spectator. Ops, spectating, sees Pat's.
 
-The server and the games run in fresh folders with fresh HORIZON_HOME and XDG folders (lab.game_env), on a free
+The server and the games run in fresh folders with fresh DUSK_HOME and XDG folders (lab.game_env), on a free
 port. Build first:
     cargo build --profile fast -p horizon-game -p horizon-client-lib --bin horizon-client -p horizon-ctl --bin horizon-ctl
 """

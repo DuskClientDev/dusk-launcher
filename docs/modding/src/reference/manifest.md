@@ -192,7 +192,7 @@ is `Both`, not an API library declaration. The metadata is the same on client an
 `ModContainer.getModInfo`, `IModInfo` and `getModProperties`).
 
 A port of a Java mod records the mod it came from as top-level `ported_from`, so its licence travels with the port
-([Porting Java modpacks](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md#licences)):
+([Porting Java modpacks](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/modpacks.md#licences)):
 
 ```toml
 ported_from = { id = "totemcounter", version = "1.14.0+mc26.3-fabric", license = "MIT", url = "https://modrinth.com/mod/totemcounter" }
@@ -359,6 +359,6 @@ the mod list. The scaffold does not create a default icon.
 | --- | --- |
 | A registry file, as downloaded | 64 MiB |
 | Selected native source files, excluding the manifest, icon and resources | 262,144 files, 64 MiB unpacked in total |
-| Content files | 262,144 files (override with `HORIZON_MAX_CONTENT_FILES`; an invalid or zero value falls back to 262,144), 16 MiB each, 512 MiB in total |
+| Content files | 262,144 files (override with `DUSK_MAX_CONTENT_FILES`; an invalid or zero value falls back to 262,144), 16 MiB each, 512 MiB in total |
 | `horizon-mod.toml` | 32 MiB |
 | `icon.png` | 256 KiB encoded, 512 × 512 pixels |

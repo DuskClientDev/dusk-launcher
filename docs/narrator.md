@@ -109,7 +109,7 @@ show the expected sentences as translation keys.
 
 ## Scripted runs
 
-- `HORIZON_NO_AUDIO=1` keeps the narrator active but silent: everything it
+- `DUSK_NO_AUDIO=1` keeps the narrator active but silent: everything it
   would say still goes through its status and into its recent messages.
 - `horizon-ctl narration` prints the status, whether text-to-speech is
   there, and the last 32 messages its status let through, oldest first

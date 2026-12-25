@@ -288,7 +288,7 @@ CLEANUP_IFS = ("always()", "always() && runner.environment == 'self-hosted'")
 ASSIGNMENT = re.compile(r"(?<![\w$\{])([A-Za-z_][A-Za-z0-9_]*)="
                         r"|\b(?:export|declare\s+-x|typeset\s+-x)\s+([A-Za-z_][A-Za-z0-9_]*)")
 CARGO_CALL = re.compile(r"\bcargo\b(?!-home)|\bxtask\b|\brustup\b|vanilla-data\.sh|runner-env\.sh")
-ENV_WRITE = re.compile(r"\b(CARGO_\w+|RUSTC\w*|RUSTDOC\w*|RUSTFLAGS|HORIZON_NO_SCCACHE)=.*GITHUB_ENV")
+ENV_WRITE = re.compile(r"\b(CARGO_\w+|RUSTC\w*|RUSTDOC\w*|RUSTFLAGS|DUSK_NO_SCCACHE)=.*GITHUB_ENV")
 
 
 SHELL_BUILTINS = {"set", "[", "echo", "printf", "exit"}
@@ -317,7 +317,7 @@ def self_hosted(job):
 
 def machine_cache_problems(workflow):
     """(job, problem) for each job that builds on a self-hosted runner, or sets up its tools (runner-env.sh), without
-    the protections: HORIZON_NO_SCCACHE: '1', empty compiler wrappers, cargo_isolation.py before the first cargo
+    the protections: DUSK_NO_SCCACHE: '1', empty compiler wrappers, cargo_isolation.py before the first cargo
     call on every self-hosted leg, no step that sets what it refuses, and the cargo home's removal."""
     found = []
     for name, job in workflow["jobs"].items():
@@ -353,12 +353,12 @@ def machine_cache_problems(workflow):
         for step, run in zip(steps, runs):
             step_env = step.get("env", {})
             for key, value in step_env.items():
-                if key == "HORIZON_NO_SCCACHE" and value == "1":
+                if key == "DUSK_NO_SCCACHE" and value == "1":
                     continue
-                if key in ("CARGO_HOME", "HORIZON_NO_SCCACHE") or cargo_isolation.forbidden(key):
+                if key in ("CARGO_HOME", "DUSK_NO_SCCACHE") or cargo_isolation.forbidden(key):
                     problem(f"a step sets {key}")
-            if "runner-env.sh" in run and {**env, **step_env}.get("HORIZON_NO_SCCACHE") != "1":
-                problem("runner-env.sh without HORIZON_NO_SCCACHE: '1'")
+            if "runner-env.sh" in run and {**env, **step_env}.get("DUSK_NO_SCCACHE") != "1":
+                problem("runner-env.sh without DUSK_NO_SCCACHE: '1'")
             if ENV_WRITE.search(run):
                 problem("a step writes cargo settings to GITHUB_ENV")
             for match in ASSIGNMENT.finditer(run):
@@ -526,7 +526,7 @@ class UntrustedBuildTests(unittest.TestCase):
             "env": {"RUSTC_WRAPPER": "", "RUSTC_WORKSPACE_WRAPPER": ""},
             "steps": [{"uses": "actions/checkout@x"},
                       {"name": "guard", "if": "runner.environment == 'self-hosted'", "run": SETUP_RUN},
-                      {"run": "bash tools/ci/runner-env.sh", "env": {"HORIZON_NO_SCCACHE": "1"}},
+                      {"run": "bash tools/ci/runner-env.sh", "env": {"DUSK_NO_SCCACHE": "1"}},
                       {"run": "bash tools/ci/vanilla-data.sh"},
                       {"run": "cargo build --release --locked -p dusk-prepare"},
                       {"run": CLEANUP_RUN, "if": "always()"}],
@@ -565,7 +565,7 @@ class UntrustedBuildTests(unittest.TestCase):
             "step overrides CARGO_HOME": lambda job: later(job).setdefault("env", {}).update(CARGO_HOME="/x"),
             "step sets RUSTFLAGS": lambda job: later(job).setdefault("env", {}).update(RUSTFLAGS="-C x"),
             "sccache conditional": lambda job: runner_env(job)["env"].update(
-                HORIZON_NO_SCCACHE="${{ inputs.trusted && '1' || '' }}"),
+                DUSK_NO_SCCACHE="${{ inputs.trusted && '1' || '' }}"),
             "step writes RUSTC_WRAPPER": lambda job: later(job).update(run='echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"'),
             "job env wrapper dropped": lambda job: job["env"].pop("RUSTC_WRAPPER"),
             "job env CARGO_HOME": lambda job: job["env"].update(CARGO_HOME="/x"),
@@ -601,7 +601,7 @@ class UntrustedBuildTests(unittest.TestCase):
             mutated["jobs"]["new-mac"] = new
             self.assertEqual({job for job, _ in machine_cache_problems(mutated)}, {"new-mac"})
         env = (Path(__file__).resolve().parents[1] / "tools/ci/runner-env.sh").read_text()
-        self.assertEqual(env.count('-z "${HORIZON_NO_SCCACHE:-}"'), 2)
+        self.assertEqual(env.count('-z "${DUSK_NO_SCCACHE:-}"'), 2)
 
     def test_the_guard_never_comes_from_the_checkout_it_checks(self):
         # Fetched at the workflow's own commit into a new RUNNER_TEMP folder, so a Nightly of an older commit still

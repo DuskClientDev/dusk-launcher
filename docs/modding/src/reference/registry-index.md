@@ -39,7 +39,7 @@ entry leaves out.
     "versions": [{
       "version": "0.1.0", "published": "2026-10-24", "changelog": "",
       "api": "0.2", "side": "client", "capabilities": ["registries"], "game": "26.4.1",
-      "file": { "name": "coords_hud-0.1.0.hmod", "url": "https://github.com/horizon-rust/horizon-mods/releases/download/...",
+      "file": { "name": "coords_hud-0.1.0.hmod", "url": "https://github.com/DuskClientDev/dusk-launcher-mods/releases/download/...",
                 "size": 438, "sha256": "e113...", "signature": "untrusted comment: ...\n...\ntrusted comment: ...\n...\n" }
     }]
   }],
@@ -69,7 +69,7 @@ entry leaves out.
 | `side`, `capabilities` | A mod's, read from its manifest during validation. |
 | `game` | The Minecraft version it is for. |
 | `requires` | A modpack's mods: `{ id, version, sha256 }`, each a version in this index with that hash. |
-| `file` | A plain name with the kind's extension (`.hmod`, `.hpack`, `.zip`, `.hshader`), an `https://` URL (the registry's release `https://github.com/horizon-rust/horizon-mods/releases/download/<id>-<version>/<name>`, or an asset of the project's own repository, `https://github.com/<owner>/<repo>/releases/download/<tag>/<name>`: the launcher accepts exactly these shapes), the size (at most 64 MiB), the lowercase hex SHA-256, and the `.minisig` text when the project has a key. |
+| `file` | A plain name with the kind's extension (`.hmod`, `.hpack`, `.zip`, `.hshader`), an `https://` URL (the registry's release `https://github.com/DuskClientDev/dusk-launcher-mods/releases/download/<id>-<version>/<name>`, or an asset of the project's own repository, `https://github.com/<owner>/<repo>/releases/download/<tag>/<name>`: the launcher accepts exactly these shapes), the size (at most 64 MiB), the lowercase hex SHA-256, and the `.minisig` text when the project has a key. |
 | `revoked` | Files taken down: one file by `sha256`, or every version of `id` without it. The launcher refuses to install them and turns installed copies off with the reason. |
 
 Companion packages are declared the same way in a registry entry (`mods/<id>.toml` in horizon-mods): set `companion_of = "<primary id>"` there, and the generated index carries it. Changing a project's group is pointed out to reviewers like an owners or key change.
@@ -134,7 +134,7 @@ them into the profile's game folder.
 
 ## Submitting a project
 
-Submit a pull request on [horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods) ([Publishing your mod](../how-to/publish.md)); the
+Submit a pull request on [DuskClientDev/dusk-launcher-mods](https://github.com/DuskClientDev/dusk-launcher-mods) ([Publishing your mod](../how-to/publish.md)); the
 submission form can't take `.hmod` files made with this SDK yet. Your page needs:
 
 - A description of 50–10,000 characters after trimming.
@@ -162,7 +162,7 @@ Run these commands in your native mod’s project folder.
 
 | Command | Behaviour |
 | --- | --- |
-| `cargo horizon-mod internals sync` | Explicitly checks a native mod's library through the launcher against an isolated copy of its pinned game source, then replaces top-level `internals` with compiler-discovered paths, kinds and hashes. Handles globs and macros, removes unused declarations, preserves retained entries and prints additions/removals. Requires a trusted mod and `horizon-launcher` on `PATH` (or `HORIZON_LAUNCHER` set to its executable). Never runs automatically on build. |
+| `cargo horizon-mod internals sync` | Explicitly checks a native mod's library through the launcher against an isolated copy of its pinned game source, then replaces top-level `internals` with compiler-discovered paths, kinds and hashes. Handles globs and macros, removes unused declarations, preserves retained entries and prints additions/removals. Requires a trusted mod and `horizon-launcher` on `PATH` (or `DUSK_LAUNCHER` set to its executable). Never runs automatically on build. |
 | `cargo horizon-mod internals add <path>…` | Adds each declared internal and its tool-written hash to top-level `internals` in your mod's `horizon-mod.toml`. Without support modules, reads `internals.json` from the build data of the native mod's pinned SDK; with `[[native.module]]` tables it asks the launcher for a discovery catalog of the pinned source with those modules applied (trusted native code required). Unknown paths, shape-only entries and paths available only under a `cfg` are refused before the manifest is changed. Existing declarations are refreshed, not duplicated. |
 | `cargo horizon-mod update [--horizon <build>]` | Moves the mod's pin to the current Nightly's build (or the build given: `nightly-<date>` or a sha): a native mod's `[native] horizon`, a wasm mod's `sdk` under `[package.metadata.horizon]`. The next command fetches that build's SDK into `.horizon/sdk/`. `Cargo.toml` names the SDK by path, so its dependency does not change. For a native mod, for every declared internal, prints `missing`, `changed` (old signature → new signature), or `unchanged`, then refreshes the available hashes. Missing or gated declarations keep their old hash and must be removed or replaced before building. Build names: [the pin](sdk/03-in-a-project.md#the-pin). |
 
@@ -178,7 +178,7 @@ check cache is not a native mod build route. `[[native.state]]` is refused with
 `E_MIXIN_STATE_LAYOUT`; use attachments for per-object mod data.
 
 Without support modules, `internals add` and `update` read `internals.json` from the build data (`build-data.tar.xz`) of each pin's SDK release, `sdk-<build id>`, fetched and
-checked against its signed `SHA256SUMS` as every SDK is, from `HORIZON_SDK_BASE` when it is set. A build with no
+checked against its signed `SHA256SUMS` as every SDK is, from `DUSK_SDK_BASE` when it is set. A build with no
 SDK release is refused by name; there is no other source. No game or mod code is run. With support modules, they run
 `horizon-launcher native-build --catalog` (which needs trusted native code), stage the pinned source with the
 modules, and keep the discovery catalog under `target/horizon-mod/catalog-snapshots/`; the game and the mod do not

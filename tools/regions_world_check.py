@@ -132,7 +132,7 @@ def prepare(directory, world, port, view, seed, regions, ops=()):
 
 
 def start_server(command, directory, log):
-    server = sb.Server(command, directory, log, env=lab.game_env(HORIZON_TRACE_MOVEMENT=1))
+    server = sb.Server(command, directory, log, env=lab.game_env(DUSK_TRACE_MOVEMENT=1))
     server.wait_for(sb.DONE, 900)
     return server
 
@@ -705,7 +705,7 @@ def main():
     common.add_argument('--view', type=int, default=8)
     common.add_argument('--seed', type=int, default=12345)
     common.add_argument('--regions', choices=['on', 'off'], default='on')
-    common.add_argument('--bots-bin', default='', help='horizon-bots (default: beside horizon-server, HORIZON_BENCH_BIN)')
+    common.add_argument('--bots-bin', default='', help='horizon-bots (default: beside horizon-server, DUSK_BENCH_BIN)')
     c = sub.add_parser('check', parents=[common])
     c.add_argument('world', type=Path, help='the world folder to copy (never changed)')
     c.add_argument('--bots', type=int, default=100)

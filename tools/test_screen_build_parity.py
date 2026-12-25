@@ -7,7 +7,7 @@ survival, crafting, furnace, chest (one to six rows), hopper and shulker
 screens, with or without the recipe book's offset, and reports the panel
 (`leftPos`/`topPos`/`imageWidth`/`imageHeight`), the slots' screen positions and
 the slot `AbstractContainerScreen`'s hover test answers for the case's cursor
-points. The game (`HORIZON_SCREEN_BUILD_FIXTURE`) builds the same screens'
+points. The game (`DUSK_SCREEN_BUILD_FIXTURE`) builds the same screens'
 `ScreenBuild::ContainerLayout` (and the pause screen's `PauseLayout`) and
 reports the panel, the origin, the slot boxes, the slot `slot_at` answers and
 the pause menu's buttons and icons. For chat in bed and the command block and
@@ -137,7 +137,7 @@ def main():
     executable = lab.cargo_target() / ('fast/horizon-client.exe' if os.name == 'nt' else 'fast/horizon-client')
     with tempfile.TemporaryDirectory(prefix='game-', dir=work) as game_dir:
         done = run_game([str(executable), '--resources', str(resources), '--game-dir', game_dir], cwd=work,
-                        env=lab.game_env(HORIZON_SCREEN_BUILD_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.jsonl"}'))
+                        env=lab.game_env(DUSK_SCREEN_BUILD_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.jsonl"}'))
         if done.returncode:
             sys.exit(f'horizon-client fixture failed with exit code {done.returncode}')
     native = [json.loads(line) for line in (work / 'native.jsonl').read_text().splitlines()]

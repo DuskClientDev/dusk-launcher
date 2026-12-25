@@ -114,7 +114,7 @@ class SessionCheckTests(unittest.TestCase):
     def loaded(self, *sessions):
         """Each session's log with its pack's load line, as the game prints it."""
         for name in sessions:
-            pack = identity.SESSIONS[name][1]['HORIZON_SHADER_PACK']
+            pack = identity.SESSIONS[name][1]['DUSK_SHADER_PACK']
             meta = tomllib.loads((identity.pack_dir(pack) / 'horizon-shaders.toml').read_text(encoding='utf-8'))
             (self.dir / f'{name}.log').write_text(f'INFO shader pack {meta["id"]} {meta["version"]}: Warm horizon in 12 ms\n')
 

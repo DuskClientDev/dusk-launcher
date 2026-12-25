@@ -332,7 +332,7 @@ REQUIRE_DIFFER={1 if cfg['require_differ'] else 0}
 BENCH_TIMEOUT={int(cfg['bench_timeout'])}
 WARMUP={1 if cfg['warmup'] else 0}
 {args_decl}
-export HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off TMPDIR="$RUN_DIR/tmp"
+export DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off TMPDIR="$RUN_DIR/tmp"
 mkdir -p "$RUN_DIR" "$RUN_DIR/tmp"
 log() {{ echo "[$(date +%T)] $*"; }}
 fail() {{ echo "failed: $*" > "$RUN_DIR/status"; log "FAILED: $*"; exit 1; }}

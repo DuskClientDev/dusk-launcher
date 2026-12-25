@@ -43,18 +43,18 @@ plan are in [server.md](server.md).
 Linux (x86-64) and macOS (Apple Silicon or Intel):
 
 ```sh
-curl -fsSL https://dl.playhorizon.dev/install/install.sh | sh
+curl -fsSL https://dl.duskclientdev.github.io/dusk-launcher/install/install.sh | sh
 ```
 
 Windows (x64 or ARM64), in PowerShell:
 
 ```powershell
-irm https://dl.playhorizon.dev/install/install.ps1 | iex
+irm https://dl.duskclientdev.github.io/dusk-launcher/install/install.ps1 | iex
 ```
 
 The script picks the machine's x64 or ARM64 archive, including when PowerShell runs under x64 emulation. It installs
 the newest Horizon Nightly that Horizon's signed releases list offers (`--version` picks another listed build),
-downloaded from dl.playhorizon.dev and checked against the SHA-256 the list pins. It needs OpenSSL 3 to check the
+downloaded from dl.duskclientdev.github.io/dusk-launcher and checked against the SHA-256 the list pins. It needs OpenSSL 3 to check the
 list's signature (on Windows, Git for Windows includes it; on macOS, `brew install openssl@3`) and installs nothing
 without it. It never asks for sudo or administrator rights. It installs:
 
@@ -80,7 +80,7 @@ cp target/release/horizon-client server-bin/horizon-engine
 ```
 
 Keep these three programs together. If you unpacked a source archive without Git metadata,
-set `HORIZON_GAME_BUILD_ID` to the full commit hash of that archive before building.
+set `DUSK_GAME_BUILD_ID` to the full commit hash of that archive before building.
 You still need the prepared game files in step 2.
 
 On Nix and NixOS, the repository's flake builds `horizon-server` from source and has a
@@ -105,7 +105,7 @@ Add `--minecraft-dir PATH` if your launcher keeps the game elsewhere. The prepar
 **On a headless machine** (a VPS, a home server), `horizon-launcher` can do the whole job on the host itself —
 no official-launcher install played once, and no `server.jar` to fetch by hand. Section 1's installer puts only
 `horizon-server` and `horizon-prepare` on the host, so download the launcher for this OS and architecture from
-[playhorizon.dev/download](https://playhorizon.dev/download) first (Linux: the `.tar.gz` or the AppImage; macOS
+[duskclientdev.github.io/dusk-launcher/download](https://duskclientdev.github.io/dusk-launcher/download) first (Linux: the `.tar.gz` or the AppImage; macOS
 and Windows: the zip, Windows also `horizon-launcher-setup.exe`), put `horizon-launcher` on the PATH, and then:
 
 ```sh
@@ -369,7 +369,7 @@ distribution release or an older one.
 
 ### Server mods
 
-[horizon-mods](https://github.com/horizon-rust/horizon-mods) has these server mods under `native/`. Each README
+[horizon-mods](https://github.com/DuskClientDev/dusk-launcher-mods) has these server mods under `native/`. Each README
 lists its commands, permission nodes and files; settings go in `config/` beside `server.properties`, data in
 `horizon-mod-data/<mod>/` (smp's in the world, `world/horizon-smp/`).
 
@@ -478,7 +478,7 @@ To generate the world around spawn ahead of the players, Horizon has its own `pr
 ([pregeneration](pregeneration.md)).
 To let only the Horizon client join, set `horizon-clients-only = true` under `[properties]` (off by default).
 Other clients are turned away while they connect with "This server is for the Horizon client:
-playhorizon.dev", and the console says which client it was. The check reads the brand a client names itself
+duskclientdev.github.io/dusk-launcher", and the console says which client it was. The check reads the brand a client names itself
 by (`minecraft:brand`), which any client can fake: it keeps out players who didn't install Horizon, not
 cheaters. The server's own checks (reach, movement) are what protect it.
 
@@ -487,7 +487,7 @@ Horizon clients can get their far terrain (Video Settings → LOD Distance) from
 tiles each player's client asks for out to there. It is off (0) by default: far tiles show the world's terrain
 far past the view distance, which helps players find the seed. A player's own LOD Distance applies when it is
 shorter. Each player may have 16 tiles waiting and ask for 256 a second on average (a client reads these limits from the server's offer, so an older server's 8 and 64 hold for it), and background threads
-(the logical CPUs less two, at least one and at most 64; `HORIZON_FAR_WORKERS=n` sets the number, clamped to 1–64) sample them for everyone in turn, behind the
+(the logical CPUs less two, at least one and at most 64; `DUSK_FAR_WORKERS=n` sets the number, clamped to 1–64) sample them for everyone in turn, behind the
 ticks. Far terrain gives way to the ticks like the far ring does (`[properties] max_view_distance`): once a
 second the average tick sets how many of the threads may take a tile. Over 50 ms (under 20 TPS) the number halves
 each second down to one thread, and past 100 ms none works; after 30 seconds of ticks under 45 ms one more thread
@@ -520,7 +520,7 @@ decode. A summary is written again when its chunk was saved since, and ignored w
 world's block states (its mods) changed. Summaries take about 4.3 MB on disk per 1,000 chunks, half of what the
 chunks themselves take (about 9 MB); deleting the folder only makes them be written again, and frees the space
 older summaries kept (a world that had them from an earlier Horizon keeps their files' size until then). Vanilla clients never hear of it. Start the server with
-`HORIZON_FAR_TIMING=1` and it logs a `[far]` line every 10 seconds while tiles are served: tiles sent, how long
+`DUSK_FAR_TIMING=1` and it logs a `[far]` line every 10 seconds while tiles are served: tiles sent, how long
 they waited in the queue, took to sample, and waited to be sent (a player's connection with a backlog waits, as does one
 that just changed level), how busy each thread was and how many may work now. The console also says when that number changes.
 
@@ -553,13 +553,13 @@ passes flags to `horizon-report`) and adds the run's record, MSPT, RSS, CPU and 
 To see a slow stretch tick by tick, `horizon-trace [SECONDS]` (30 by default, up to 600) writes a capture with every
 thread's timed steps to `reports/profile-<time>Z.hzperf`, one row per thread. `horizon-trace stop` ends it early, and
 `horizon-report --timeline` adds the same steps to a report. The steps are recorded for the first 60 seconds of a
-capture, or until they pass 256 MiB; the capture then says when they stopped. `HORIZON_TRACE=FILE` in the server's
+capture, or until they pass 256 MiB; the capture then says when they stopped. `DUSK_TRACE=FILE` in the server's
 environment writes such a capture to FILE from the first tick. It holds step names and times only.
 
 To profile your server from a game, join it as an operator of level 4 and run `horizon-ctl profile server start` (or `profile start`, which captures your game and the server in one file). Another operator level is refused and nothing is written. One server capture runs at a time. The server writes its copy to its own `reports/`, logs who started it and when, and sends the file to your game in the background, at most 256 KiB a second and after gameplay packets; the game says where it saved it. Open a capture with `horizon-perf` ([perf-platform.md](perf-platform.md)), which you build from this repository (`cargo build --release -p horizon-perf`).
 
 Between reports, the server keeps its last 256 slow ticks in memory, each with its eight largest steps. A tick
-counts as slow from 250 ms (`HORIZON_SPIKES=MS` in the engine's environment sets another threshold), and every
+counts as slow from 250 ms (`DUSK_SPIKES=MS` in the engine's environment sets another threshold), and every
 capture carries the ring as it stood at its start and adds the slow ticks of its own window. The log no longer has a
 line for them: `horizon-perf query spans --slow` says which steps they spent their time in, and `query ticks --worst 5`
 lists the five worst with their step trees (the newest capture, or name a file last). When a slow tick spent 10 ms or more on one player's packets or one event, the log says so in a `Horizon: … ms tick was busy with:` line with the player's name; the capture never holds names. A server more than two seconds behind still says `Can't keep up!` as
@@ -628,7 +628,7 @@ for a kick, only the reason `multiplayer.disconnect.server_shutdown` is held; ba
 player as they are.
 
 It is not a general proxy: one game, the one this server runs, and no routing (for several servers, see
-[#7484](https://github.com/horizon-rust/horizon/issues/7484)). Clients of an older release (`accept_older_clients`)
+[#7484](https://github.com/DuskClientDev/dusk-launcher/issues/7484)). Clients of an older release (`accept_older_clients`)
 can't join through it. The game's own port is private: a login that doesn't come from the proxy is refused.
 
 The server restarts the game by itself if it crashes: after 5 s, then waiting longer each time, up to 5
@@ -650,7 +650,7 @@ and puts the world back as it was just before the switch (the world the new game
 archive you have, such as your own build. A server still on a release from before the last dated one doesn't know
 that 0.2 comes after the dated releases and says it is up to date: run `horizon-server update --version v0.2.0`
 once ([versioning](versioning.md)). A stopped server is switched and starts on the new release next
-time. Set `HORIZON_NO_UPDATE_CHECK=1` in the server's environment to turn the check off.
+time. Set `DUSK_NO_UPDATE_CHECK=1` in the server's environment to turn the check off.
 
 ## 6. Web panel
 
@@ -939,7 +939,7 @@ online mode) are read on the first start; afterwards edit `server.toml`. The pan
 the world first.
 
 Import `packaging/server/pterodactyl-egg.json` under Nests. Its Docker image is
-`ghcr.io/ptero-eggs/yolks:debian`. The `HORIZON_VERSION` variable picks the release to install (`nightly`, or a tag);
+`ghcr.io/ptero-eggs/yolks:debian`. The `DUSK_VERSION` variable picks the release to install (`nightly`, or a tag);
 it is read at install and reinstall. The install fetches `install.sh` from GitHub and runs it, so it installs only
 what Horizon's signed releases list pins; it installs OpenSSL in the installer container when the image lacks it.
 
@@ -955,20 +955,20 @@ No image is published: build one from the repository. The image holds none of Mi
 folder you prepared (step 2) read-only.
 
 ```sh
-git clone https://github.com/horizon-rust/horizon && cd horizon
+git clone https://github.com/DuskClientDev/dusk-launcher && cd horizon
 docker build -f packaging/server/Dockerfile -t horizon-server .
 
 docker run -d --name horizon -p 25565:25565 --stop-timeout 180 \
   -v horizon-data:/data \
   -v /path/to/26.4.1:/opt/horizon/.local/horizon-client/26.4.1:ro \
-  -e HORIZON_EULA=true -e HORIZON_WHITELIST=true -e HORIZON_PLAYERS=Alex,Steve -e HORIZON_OP=Alex \
+  -e DUSK_EULA=true -e DUSK_WHITELIST=true -e DUSK_PLAYERS=Alex,Steve -e DUSK_OP=Alex \
   horizon-server
 ```
 
-- `HORIZON_EULA=true` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for this server. Without it
+- `DUSK_EULA=true` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for this server. Without it
   the container stops and says why.
-- The first start writes `/data/server.toml` from `HORIZON_EULA`, `HORIZON_WORLD`, `HORIZON_SEED`,
-  `HORIZON_LEVEL_TYPE`, `HORIZON_GENERATOR_SETTINGS`, `HORIZON_PORT`, `HORIZON_WHITELIST`, `HORIZON_PLAYERS`, `HORIZON_OP` and `HORIZON_ONLINE`. Later starts use
+- The first start writes `/data/server.toml` from `DUSK_EULA`, `DUSK_WORLD`, `DUSK_SEED`,
+  `DUSK_LEVEL_TYPE`, `DUSK_GENERATOR_SETTINGS`, `DUSK_PORT`, `DUSK_WHITELIST`, `DUSK_PLAYERS`, `DUSK_OP` and `DUSK_ONLINE`. Later starts use
   the file.
 - The mounted folder must come from release v2026.10.17.07 or newer (see step 2).
 - Manage it with `docker exec horizon horizon-server status` (and `cmd`, `backup`, `logs`, ...).
@@ -1021,15 +1021,15 @@ Off by default, and the server ticks on one thread as vanilla does until you tur
 `parallel_tick = true` starts the game with its parallel tick on: the
 phases of the server tick that give the same result in any order share their work among helper threads (at
 most 8, as many as the machine has cores). It applies at the next start. It is the same switch as the
-environment variable `HORIZON_PARALLEL_TICK=1`, for a host that gives you no way to set one (a game panel
-with a fixed startup command). With the setting off, a `HORIZON_PARALLEL_TICK` already in the server's
+environment variable `DUSK_PARALLEL_TICK=1`, for a host that gives you no way to set one (a game panel
+with a fixed startup command). With the setting off, a `DUSK_PARALLEL_TICK` already in the server's
 environment still applies.
 
 `parallel_tick = "auto"` lets the server decide between ticks: the tick stays on one thread until it is heavy,
 then shares only the ticks that need it, and goes back to one thread when they are light again. `true` keeps
-sharing every tick and `false` never shares, as before; with `false` a `HORIZON_PARALLEL_TICK` already in the
+sharing every tick and `false` never shares, as before; with `false` a `DUSK_PARALLEL_TICK` already in the
 server's environment still applies, as above, while `true` and `"auto"` set that variable for the game
-themselves. `HORIZON_PARALLEL_TICK=auto` is the same as the setting, for a host without a `server.toml` to
+themselves. `DUSK_PARALLEL_TICK=auto` is the same as the setting, for a host without a `server.toml` to
 edit. The log says which way it went, which is the proof it works: `Horizon: the tick takes 31.4 ms, sharing
 it among threads` when it starts sharing, `Horizon: the tick takes 8.2 ms, back on one thread` when it stops.
 A server whose ticks stay light never shares them, and the status says `watching`. The thresholds Auto watches
@@ -1066,13 +1066,13 @@ can't keep up (more than two seconds behind, it skips the ticks it missed), and 
 thread keep their 20 ticks a second. `/tps` shows each region's own ticks a second. `deadline_ms`, how long a tick
 waited for its regions, is gone: a `server.toml` that still sets it loads and ignores it.
 
-For a CPU investigation, start the server with `HORIZON_REGION_PROFILE=1`. The 200-tick region log then
+For a CPU investigation, start the server with `DUSK_REGION_PROFILE=1`. The 200-tick region log then
 includes elapsed time alongside worker CPU, missed deadlines, start lag and topology counters.
 See [Profiling region ticks](performance/server-benchmarks.md#profiling-region-ticks) for the measurements
 and how to compare runs with the same players.
 
 A watchdog looks after each region alone. A region whose tick panics, or runs for longer than a minute
-(`HORIZON_REGION_WATCHDOG_MS`), is let go: its players are disconnected (their files stay as the last save left
+(`DUSK_REGION_WATCHDOG_MS`), is let go: its players are disconnected (their files stay as the last save left
 them), its part of the level is freed, and its chunks and entities are read again from disk by the next region or
 the server thread that needs them, so what changed there since the last save is lost. The other regions tick on,
 and the log tells which region it was and why. "Last save" for a player means exactly that: their player file
@@ -1096,8 +1096,8 @@ that still sets it loads and ignores it).
 `/tps` (TPS and tick times, and each region's last tick) and `/mspt` are Horizon's own commands. A dedicated server
 always has them (operators only), whether or not `horizon-pregen` is on.
 
-The environment variables still override it: `HORIZON_PARALLEL_TICK=0` keeps every tick serial, `HORIZON_REGIONS=0` or
-`HORIZON_REGION_THREADS=0` keep the older parallel tick without regions (`HORIZON_REGIONS=1` is what `enabled = true` sets).
+The environment variables still override it: `DUSK_PARALLEL_TICK=0` keeps every tick serial, `DUSK_REGIONS=0` or
+`DUSK_REGION_THREADS=0` keep the older parallel tick without regions (`DUSK_REGIONS=1` is what `enabled = true` sets).
 
 #### What changes with regions on
 
@@ -1299,7 +1299,7 @@ the edge keeps that approximate light: a known limitation, by design.
 and the level's own files (`level.dat`, the border, forced chunks, maps, scores), and each region writes its own
 chunks, entities, players' files and raids on its thread at the end of its next tick, through each region file's
 lock. Periodic autosaves return immediately while the regions finish in the background; `save-all` and `save-all flush`
-wait (bounded by `HORIZON_REGION_WATCHDOG_MS`, logging a warning naming any region that timed out) until every active
+wait (bounded by `DUSK_REGION_WATCHDOG_MS`, logging a warning naming any region that timed out) until every active
 resident region has finished writing and flushing that save round, so backups taken once the command succeeds see every
 region's state on disk. A save that fails is logged (`the autosave failed`) and tried again; it never stops the server.
 `stop` brings no region home either: each region stops between two ticks, its players leave, are saved and sent away
@@ -1320,7 +1320,7 @@ that reads or writes another region's player directly (the `smp` mod's `/invsee`
 until it does so.
 
 **When a region fails.** A watchdog looks after each region alone. A region whose tick panics, or runs for longer
-than a minute (`HORIZON_REGION_WATCHDOG_MS`), is let go: its players are disconnected unsaved (their files stay as
+than a minute (`DUSK_REGION_WATCHDOG_MS`), is let go: its players are disconnected unsaved (their files stay as
 the last save left them), its part of the level is freed, and its chunks and entities are read again from disk by
 whoever needs them next, so what changed there since the last save is lost. A raid it held goes on in the server
 thread's game as the region last told it at the end of a tick (and in the region that owns its centre when one
@@ -1350,8 +1350,8 @@ mob that is ridden, riding, carrying a passenger or on a lead; a tamed mob that 
 
 Unlike Pufferfish, it applies to every mob (Pufferfish limits the brain part to villagers, axolotls, hoglins,
 zombified piglins and goats and has an entity blacklist), and a level with no player counts as far away. It applies at
-the next start, and is the same switch as the environment variables `HORIZON_DAB=1`, `HORIZON_DAB_START_DISTANCE`,
-`HORIZON_DAB_MAX_TICK_FREQ` and `HORIZON_DAB_ACTIVATION_DIST_MOD`.
+the next start, and is the same switch as the environment variables `DUSK_DAB=1`, `DUSK_DAB_START_DISTANCE`,
+`DUSK_DAB_MAX_TICK_FREQ` and `DUSK_DAB_ACTIVATION_DIST_MOD`.
 
 ## When something goes wrong
 
@@ -1363,4 +1363,4 @@ the next start, and is the same switch as the environment variables `HORIZON_DAB
   open in your firewall. On a tailnet, use the server's tailnet address.
 - **It keeps restarting**: `horizon-server status` shows the last crash and `horizon-server logs -n 200` the log
   before it. Crash reports are in `crash-reports/`.
-- Report problems at <https://github.com/horizon-rust/horizon/issues>, with the end of the log.
+- Report problems at <https://github.com/DuskClientDev/dusk-launcher/issues>, with the end of the log.

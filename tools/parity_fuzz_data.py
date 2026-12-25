@@ -27,7 +27,7 @@ GAME = {}  # component -> every value some item's prototype gives it, as SNBT: v
 
 
 def load_prototypes():
-    root = Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES))
+    root = Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES))
     PROTOTYPES.update(json.loads((root / 'items.json').read_text(encoding='utf-8')))
     for prototype in PROTOTYPES.values():
         for key, value in prototype.items():

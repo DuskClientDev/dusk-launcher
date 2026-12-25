@@ -49,7 +49,7 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Prepare Horizon's game files from your own copy of Minecraft: Java Edition 26.3";
-    homepage = "https://playhorizon.dev";
+    homepage = "https://duskclientdev.github.io/dusk-launcher";
     license = lib.licenses.lgpl3Plus;
     mainProgram = "horizon-prepare";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;

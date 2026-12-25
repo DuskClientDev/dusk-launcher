@@ -10,8 +10,8 @@ code never assumes the frame's format and leaves the frame's alpha to the
 renderer. arismoko/horizon#869's typed configuration doesn't offer the colour format.
 
 This is a Horizon contract, with no NeoForge counterpart. The upstream basis is
-horizon-rust/horizon#9600 (HDR), horizon-rust/horizon#9930 (shader API 0.2) and
-horizon-rust/horizon#10040 (serving 0.2).
+DuskClientDev/dusk-launcher#9600 (HDR), DuskClientDev/dusk-launcher#9930 (shader API 0.2) and
+DuskClientDev/dusk-launcher#10040 (serving 0.2).
 
 ## What exists today
 
@@ -30,7 +30,7 @@ The existing pack generator supplies the conversion helpers in
 helpers at `:133` in their generated entry points; mod passes (arismoko/horizon#867, arismoko/horizon#869) do not
 exist yet. The current
 experimental serving limits are in `docs/api/shaders.md:163`: 0.2 needs
-`HORIZON_HDR_FRAME=float`; linear frame blending is not yet served.
+`DUSK_HDR_FRAME=float`; linear frame blending is not yet served.
 
 Instance inputs remain vanilla-space inputs: `ModelInstance::tint` is packed
 `0xAARRGGBB`, and block and sky light are each `0..=15`

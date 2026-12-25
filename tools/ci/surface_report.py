@@ -341,7 +341,7 @@ def main() -> int:
         print(f"Stored {store_layouts(Path(sys.argv[2]))}")
         return 0
     started = time.monotonic()
-    tool = os.environ["HORIZON_STAGE_TOOL"]
+    tool = os.environ["DUSK_STAGE_TOOL"]
     gate_on = gate(ROOT / "tools/ci/surface.toml")
     with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as directory:
         work = Path(directory)

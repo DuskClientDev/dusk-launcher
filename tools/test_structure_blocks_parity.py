@@ -8,7 +8,7 @@ start of a mod world, its blocks (`blocks`, the start's box) and every position 
 Horizon side: the chunk_dump probe generates the chunks around each start in full (terrain, structures,
 features) twice: from the 26.3 resources (the no-mod world) and from those resources with the mods carried
 by `horizon-port-pack carry` (the mod world), as test_structure_layout_parity.py builds them. In the mod
-world each start whose pieces are all jigsaw pieces is the oracle's own (HORIZON_SAVED_STARTS): the blocks
+world each start whose pieces are all jigsaw pieces is the oracle's own (DUSK_SAVED_STARTS): the blocks
 are checked whatever the layout (Lithostitched lays out jigsaws its own way, spec-lithostitched OPEN-L5), and
 test_structure_layout_parity.py checks layouts apart.
 
@@ -101,7 +101,7 @@ def saved_element(element):
 
 
 def saved_starts(starts):
-    """The starts chunk_dump can place as saved (every piece a jigsaw piece), in HORIZON_SAVED_STARTS's form."""
+    """The starts chunk_dump can place as saved (every piece a jigsaw piece), in DUSK_SAVED_STARTS's form."""
     return [{'id': s['id'], 'chunk': s['start_chunk'],
              'pieces': [{**p, 'pool_element': saved_element(p['pool_element'])} for p in s['pieces']]}
             for s in starts if s['pieces'] and all(p['id'] == 'minecraft:jigsaw' for p in s['pieces'])]
@@ -114,7 +114,7 @@ def generate(binary, resources, seed, dimension, boxes, names, saved=()):
     if saved:
         path = lab.LOCAL / 'structure-layout' / 'saved-starts.json'
         path.write_text(json.dumps(list(saved)))
-        env['HORIZON_SAVED_STARTS'] = str(path)
+        env['DUSK_SAVED_STARTS'] = str(path)
     result = subprocess.run([str(binary), 'chunk_dump', str(resources), str(seed), dimension,
                              *(chunk_rect(b) for b in boxes)], capture_output=True, text=True, cwd=lab.ROOT, env=env)
     if result.returncode:

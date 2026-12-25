@@ -60,8 +60,8 @@ dumps diff clean.
 ## Replay semantics
 
 The replay lives in the state-digest build (`crates/horizon-client/src/game/world/state_digest.rs`).
-`rng-tape-load` on the dedicated console (with `HORIZON_RNG_TAPE=<tape>` and
-`HORIZON_RNG_TAPE_REPORT=<report>`) takes the current game time as tick 0 and resyncs the level
+`rng-tape-load` on the dedicated console (with `DUSK_RNG_TAPE=<tape>` and
+`DUSK_RNG_TAPE_REPORT=<report>`) takes the current game time as tick 0 and resyncs the level
 random and every present entity's own random to their tick-0 taped states — issue it after the
 setup while frozen, before stepping, so summoned entities exist. At the end of each later tick
 it then, per source:

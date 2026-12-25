@@ -38,13 +38,13 @@ def main():
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     harness.run_logged(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
                         '-cp', dependencies, '-d', classes, java], build, 'compile-java')
-    resources = Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
+    resources = Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix='horizon-body-support-') as scratch:
         expected, actual = Path(scratch) / 'server.txt', Path(scratch) / 'rust.txt'
         harness.run_logged(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies,
                             'dev.horizonlab.parity.VanillaBodySupportOracle', expected], build, 'server')
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_TEST_RESOURCES=str(resources), HORIZON_BODY_SUPPORT_OUTPUT=str(actual))
+        env.update(DUSK_TEST_RESOURCES=str(resources), DUSK_BODY_SUPPORT_OUTPUT=str(actual))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', TEST,
                             '--', '--ignored', '--exact'], build, 'rust', env=env)
         matched = harness.compare(expected, actual, 9 * 7)

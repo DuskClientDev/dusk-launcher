@@ -69,7 +69,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='hz-player-blocking-') as game_dir:
         run_game([str(binary.resolve()), '--headless', '--game-dir', game_dir,
                   '--resources', str(resources.resolve())], cwd=game_dir, check=True, timeout=args.timeout,
-                 env=lab.game_env(HORIZON_DISPENSE_FIXTURE=f'{cases.resolve()},{rust.resolve()}'))
+                 env=lab.game_env(DUSK_DISPENSE_FIXTURE=f'{cases.resolve()},{rust.resolve()}'))
     expected = native.read_text(encoding='utf-8').splitlines()
     rust_lines = rust.read_text(encoding='utf-8').splitlines()
     actual = [line for line in rust_lines

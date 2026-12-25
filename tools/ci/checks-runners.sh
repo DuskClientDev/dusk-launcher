@@ -7,7 +7,7 @@
 #   bash tools/ci/checks-runners.sh uninstall < token  # stop and unregister (a remove-token)
 #
 # The token is made on a machine whose gh has admin on the repository, never printed or stored here:
-#   gh api -X POST repos/horizon-rust/horizon/actions/runners/registration-token --jq .token |
+#   gh api -X POST repos/DuskClientDev/dusk-launcher/actions/runners/registration-token --jq .token |
 #     ssh ludovic@playhorizon 'bash ~/horizon-install/checks-runners.sh install'   # git-slim.sh beside it
 #
 # Two kinds of runner, each a systemd user service in ~/.actions-runners/<name>:
@@ -25,7 +25,7 @@
 # empties a cargo target folder grown past MAX_TARGET_GB and drops a checkout's .git grown past MAX_GIT_GB (every
 # fetch adds a pack and nothing repacks them: 6822 packs, 50 GB, in each light runner's checkout on 2026-11-03).
 set -euo pipefail
-repo=horizon-rust/horizon
+repo=DuskClientDev/dusk-launcher
 base=$HOME/.actions-runners
 shared=$base/ci-shared
 units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
@@ -51,14 +51,14 @@ shared_files() {
 #!/usr/bin/env bash
 # ACTIONS_RUNNER_HOOK_JOB_STARTED of the checks runners (tools/ci/checks-runners.sh): runs before each job's steps;
 # a failure fails the job. A fork's pull request runs its own copy of the workflows, so its runs-on can name any
-# runner whatever ci.yml says: on a runner whose .env lacks HORIZON_RUNNER_POOL=checks (the light runners) such a job
+# runner whatever ci.yml says: on a runner whose .env lacks DUSK_RUNNER_POOL=checks (the light runners) such a job
 # stops here, before any of its code is on disk. The checks runners take a fork's pull request (approved by a
 # maintainer first, isolated user, no secret).
 set -euo pipefail
 case ${GITHUB_EVENT_NAME:-} in
   pull_request|pull_request_review|pull_request_review_comment)
     head=$(jq -r '.pull_request.head.repo.full_name // "unknown"' "${GITHUB_EVENT_PATH:-/dev/null}" 2>/dev/null || echo unknown)
-    if [ "$head" != "${GITHUB_REPOSITORY:-}" ] && [ "${HORIZON_RUNNER_POOL:-}" != checks ]; then
+    if [ "$head" != "${GITHUB_REPOSITORY:-}" ] && [ "${DUSK_RUNNER_POOL:-}" != checks ]; then
       echo "::error::A pull request from $head never runs on this self-hosted runner: use runs-on ubuntu-latest for forks"
       exit 1
     fi;;
@@ -154,11 +154,11 @@ EOF
       echo "LANG=C.UTF-8"
       echo "HOME=$dir/home"
       echo "ACTIONS_RUNNER_HOOK_JOB_STARTED=$shared/job-started.sh"
-      echo "HORIZON_NO_AUDIO=1"
-      echo "HORIZON_LAUNCHER_NO_SELF_UPDATE=1"
+      echo "DUSK_NO_AUDIO=1"
+      echo "DUSK_LAUNCHER_NO_SELF_UPDATE=1"
       echo "GH_PROMPT_DISABLED=1"
       if [ "$label" = playhorizon-ci ]; then
-        echo "HORIZON_RUNNER_POOL=checks"
+        echo "DUSK_RUNNER_POOL=checks"
         rust "$dir"
         echo "RUSTUP_HOME=$dir/rustup"
         echo "CARGO_HOME=$shared/cargo"

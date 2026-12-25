@@ -3,7 +3,7 @@
 
 Every case has a composter at a random level and runs one action over the
 headless level of the dispenser harness (`VanillaDispenserOracle` against
-`HORIZON_DISPENSE_FIXTURE`):
+`DUSK_DISPENSE_FIXTURE`):
 
 - `use`: a player (survival or creative) right-clicks the composter holding a
   compostable item, another item or nothing (`ComposterBlock.useItemOn`, then
@@ -126,7 +126,7 @@ def main():
     d.run([*fast_bins.command('horizon-client'), '-q'], cwd=lab.ROOT,
           env={**os.environ, 'CARGO_BUILD_JOBS': os.environ.get('CARGO_BUILD_JOBS', '3')})
     d.run([str(lab.cargo_target() / 'fast/horizon-client'), '--resources', str(resources)], cwd=work,
-          env=lab.game_env(HORIZON_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
+          env=lab.game_env(DUSK_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
     ignore = tuple(prefix + ' ' for prefix in args.ignore.split(',') if prefix) + ('D ',)
     native = h.split_cases((work / 'native.txt').read_text(), ignore)
     rust = h.split_cases((work / 'rust.txt').read_text(), ignore)

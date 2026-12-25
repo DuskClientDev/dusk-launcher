@@ -6,7 +6,7 @@ in any case, else the profile service's `getByName` (asked with the lower-case n
 mode, the offline player of that lower-case name; what it finds is cached for a month and the file
 rewritten, most recently used first. A small mock of the Minecraft services (dev only: the discovery
 document and `getByName`, which knows one account) stands in for Mojang's; vanilla finds it through
-`-Dminecraft.api.discovery.host`, Horizon through `HORIZON_API_DISCOVERY`.
+`-Dminecraft.api.discovery.host`, Horizon through `DUSK_API_DISCOVERY`.
 
 Each server starts in offline mode in a folder holding a usercache.json with a live entry, an expired
 one, entries without a date, with a bad date, without an id, and not an object. The console then
@@ -217,7 +217,7 @@ def main():
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', f'-Dminecraft.api.discovery.host={discovery}',
                       '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
     horizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
-    os.environ['HORIZON_API_DISCOVERY'] = discovery
+    os.environ['DUSK_API_DISCOVERY'] = discovery
     try:
         vanilla = run_side('vanilla', vanilla_server, build, services)
         horizon = run_side('horizon', horizon_server, build, services)

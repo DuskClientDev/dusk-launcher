@@ -16,7 +16,7 @@ from tests.environment import patched_environment
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 11, 23, 12, tzinfo=timezone.utc)
-URL = "https://github.com/horizon-rust/horizon/pull/5#issuecomment-1"
+URL = "https://github.com/DuskClientDev/dusk-launcher/pull/5#issuecomment-1"
 HEAD, BASE, MERGE = "a" * 40, "c" * 40, "d" * 40
 ENTRY = "MQE_test"
 APP_BOT_ID = 14673881
@@ -424,7 +424,7 @@ class MergeGroupTests(unittest.TestCase):
         self.write(self.OUTSIDE, "ordinary bot edit\n")
         entry = self.entry(self.commit(), bot_id=APP_BOT_ID + 1)
         self.api.queue_entries.return_value = (self.base, [entry])
-        env = {"REPO": "horizon-rust/horizon", "BASE_SHA": self.base, "HEAD_SHA": entry.squash}
+        env = {"REPO": "DuskClientDev/dusk-launcher", "BASE_SHA": self.base, "HEAD_SHA": entry.squash}
         with patched_environment(env, clear=True), mock.patch.object(mc, "Api", return_value=self.api), \
                 redirect_stdout(io.StringIO()):
             self.assertEqual(mc.verify_merge_group(), 0)
@@ -453,7 +453,7 @@ class MergeGroupTests(unittest.TestCase):
         self.write(self.INSIDE, "updated\n")
         head = self.commit()
         self.api.queue_entries.return_value = (self.base, [self.entry(head)])
-        env = {"REPO": "horizon-rust/horizon", "BASE_SHA": self.base, "HEAD_SHA": head,
+        env = {"REPO": "DuskClientDev/dusk-launcher", "BASE_SHA": self.base, "HEAD_SHA": head,
                "MERGE_APP_BOT_ID": str(APP_BOT_ID)}
         with patched_environment(env), mock.patch.object(mc, "Api", return_value=self.api), \
                 mock.patch.object(mc.sys, "stderr", new_callable=io.StringIO) as err:
@@ -531,7 +531,7 @@ class AnswerTests(unittest.TestCase):
     """What GitHub answers, read into the pull request the rules judge."""
 
     def test_enqueue_reply_must_identify_the_configured_app_bot(self):
-        api = mc.Api("horizon-rust/horizon", "app-token", APP_BOT_ID)
+        api = mc.Api("DuskClientDev/dusk-launcher", "app-token", APP_BOT_ID)
         for bot_id in (APP_BOT_ID, APP_BOT_ID + 1):
             reply = {"data": {"enqueuePullRequest": {"mergeQueueEntry": {
                 "id": ENTRY, "enqueuer": {"databaseId": bot_id}}}}}
@@ -547,7 +547,7 @@ class AnswerTests(unittest.TestCase):
         comments = [{"author": {}, "body": queued_answer(actor=OTHER), "createdAt": ENQUEUED},
                     {"author": {"databaseId": 136622811}, "body": queued_answer(actor=OTHER), "createdAt": ENQUEUED},
                     {"author": {"databaseId": mc.ACTIONS_BOT}, "body": queued_answer(), "createdAt": ENQUEUED}]
-        api = mc.Api("horizon-rust/horizon")
+        api = mc.Api("DuskClientDev/dusk-launcher")
         entry = mc.QueueEntry(ENTRY, 5, HEAD, BASE, MERGE, APP_BOT_ID, ENQUEUED)
         page = {"nodes": comments, "pageInfo": {"hasPreviousPage": False}}
         with mock.patch.object(api, "repository", return_value={"pr5": {"comments": page}}):
@@ -561,7 +561,7 @@ class AnswerTests(unittest.TestCase):
         newest_page = {"nodes": [newer] * 30, "pageInfo": {"hasPreviousPage": True, "startCursor": "page-2"}}
         older_page = {"nodes": [old_reply, receipt, newer],
                       "pageInfo": {"hasPreviousPage": True, "startCursor": "page-3"}}
-        api = mc.Api("horizon-rust/horizon")
+        api = mc.Api("DuskClientDev/dusk-launcher")
         with mock.patch.object(api, "repository", side_effect=[{"pr5": {"comments": p}}
                                                                for p in (newest_page, older_page)]) as read:
             self.assertEqual(api.delegation_answers([entry]), {5: [queued_answer()]})
@@ -575,7 +575,7 @@ class AnswerTests(unittest.TestCase):
                            '{"body":"🤖 Merge: refused, x (asked by @duzzl)","created_at":"2026-11-23T10:00:00Z"}',
                            '{"body":"%s","created_at":"2026-11-20T09:00:00Z"}' % done.replace('"', '\\"')])
         with mock.patch.object(mc.ns, "gh", return_value=lines):  # the script's own import of nightly_set
-            self.assertEqual(mc.merges_by(mc.Api("horizon-rust/horizon"), REVIEWER, NOW), 1)
+            self.assertEqual(mc.merges_by(mc.Api("DuskClientDev/dusk-launcher"), REVIEWER, NOW), 1)
 
     def test_a_ready_pull_request_reads_as_one(self):
         self.assertEqual(mc.read_pull(answer()), pull())
@@ -624,7 +624,7 @@ class CommandTests(unittest.TestCase):
 
     def run_command(self, body, author=REVIEWER, token="app-token", api=None):
         api = api or Fake()
-        env = {"REPO": "horizon-rust/horizon", "ISSUE": "5", "AUTHOR": author.login, "AUTHOR_ID": str(author.id),
+        env = {"REPO": "DuskClientDev/dusk-launcher", "ISSUE": "5", "AUTHOR": author.login, "AUTHOR_ID": str(author.id),
                "BODY": body, "COMMENT_URL": URL, "GH_TOKEN": "token", "MERGE_TOKEN": token,
                "MERGE_APP_BOT_ID": str(APP_BOT_ID)}
         self.api_token = None
@@ -674,7 +674,7 @@ class CommandTests(unittest.TestCase):
     def test_githubs_answer_in_another_shape_still_gets_a_reply(self):
         api = Fake()
         api.pull = lambda n: mc.read_pull({"data": {"repository": {"pullRequest": {"id": "PR_1"}}}})
-        env = {"REPO": "horizon-rust/horizon", "ISSUE": "5", "AUTHOR": "duzzl", "AUTHOR_ID": "301", "BODY": "/merge",
+        env = {"REPO": "DuskClientDev/dusk-launcher", "ISSUE": "5", "AUTHOR": "duzzl", "AUTHOR_ID": "301", "BODY": "/merge",
                "MERGE_TOKEN": "app-token", "MERGE_APP_BOT_ID": str(APP_BOT_ID)}
         with patched_environment(env), mock.patch.object(mc, "Api", lambda repo, token, bot_id: api), \
                 mock.patch.object(mc, "read_grants", lambda text: LIST), \

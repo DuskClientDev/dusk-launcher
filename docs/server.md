@@ -484,9 +484,9 @@ comes out of the headless-engine work.
 **One-command install** (`packaging/server/`):
 
 - Linux and macOS:
-  `curl -fsSL https://dl.playhorizon.dev/install/install.sh | sh`
+  `curl -fsSL https://dl.duskclientdev.github.io/dusk-launcher/install/install.sh | sh`
   The script picks the release archive for the OS and architecture (on Linux x86_64 the server archive,
-  on macOS arm64 the game's) from Horizon's signed releases list on `dl.playhorizon.dev`, checks the list's
+  on macOS arm64 the game's) from Horizon's signed releases list on `dl.duskclientdev.github.io/dusk-launcher`, checks the list's
   signature with OpenSSL 3, and checks the download against the SHA-256 the list pins (docs/security.md). It never asks for sudo. Options: `--version vX.Y.Z`, `--dir` (default
   `~/.local/share/horizon`), `--bin` (default `~/.local/bin`), and `--archive FILE` to install an archive
   already on the machine (a build of your own; no download and no checksum).
@@ -496,7 +496,7 @@ comes out of the headless-engine work.
   any that are missing, `init` warns, and `run` stops at once with what to install, rather than restarting
   a game that can't load.
 - Windows:
-  `irm https://dl.playhorizon.dev/install/install.ps1 | iex`
+  `irm https://dl.duskclientdev.github.io/dusk-launcher/install/install.ps1 | iex`
   The script does the same into `%LOCALAPPDATA%\Horizon` (`-Version`, `-Dir`), with junctions instead of
   links (no admin rights), and adds `bin` to the user's PATH. It finds OpenSSL 3 on the PATH or in Git for
   Windows to check the signature.
@@ -511,9 +511,9 @@ ends on `debian:bookworm-slim` as user `horizon`, with the server build as `hori
 no ALSA or udev. It uses volume `/data` for the server folder, takes the owner's prepared game files as a read-only
 mount on `/opt/horizon/.local/horizon-client/26.4.1`, exposes port `25565/tcp`, and keeps the control API and
 the panel on 127.0.0.1 inside the container: `docker exec <name> horizon-server status|cmd|backup`.
-On the first start, `HORIZON_EULA=true` and `HORIZON_WORLD`, `HORIZON_SEED`, `HORIZON_LEVEL_TYPE`,
-`HORIZON_GENERATOR_SETTINGS`, `HORIZON_PORT`,
-`HORIZON_WHITELIST`, `HORIZON_PLAYERS` and `HORIZON_OP` answer `init`'s questions; without the EULA answer
+On the first start, `DUSK_EULA=true` and `DUSK_WORLD`, `DUSK_SEED`, `DUSK_LEVEL_TYPE`,
+`DUSK_GENERATOR_SETTINGS`, `DUSK_PORT`,
+`DUSK_WHITELIST`, `DUSK_PLAYERS` and `DUSK_OP` answer `init`'s questions; without the EULA answer
 the container exits and says why. `docker stop` sends SIGTERM, which saves and stops cleanly (give it
 `--stop-timeout 180`). The image is published only with the council's OK (it's hosted infrastructure).
 
@@ -541,10 +541,10 @@ the container exits and says why. `docker stop` sends SIGTERM, which saves and s
    (`horizon-server start`) or as a service.
 
 Every question has a flag (`--eula`, `--world`, `--seed`, `--port`, `--whitelist`/`--no-whitelist`,
-`--player NAME`, `--op NAME`, `--yes`) and an environment variable for Docker (`HORIZON_EULA`, …; flags win).
+`--player NAME`, `--op NAME`, `--yes`) and an environment variable for Docker (`DUSK_EULA`, …; flags win).
 A new world's preset is a flag only, never a question: `--level-type minecraft:flat` and
-`--generator-settings JSON` (or `@FILE` for the JSON in a file), `HORIZON_LEVEL_TYPE` and
-`HORIZON_GENERATOR_SETTINGS` in the environment.
+`--generator-settings JSON` (or `@FILE` for the JSON in a file), `DUSK_LEVEL_TYPE` and
+`DUSK_GENERATOR_SETTINGS` in the environment.
 
 ## 4. One config file: `server.toml`
 
@@ -659,7 +659,7 @@ typed: a file that sets one there and not under `[world]` still starts, the valu
   tick is skipped by the others, and the counts start again every tick. The mobs pushed are the first N in
   vanilla's order, so the result is the same from run to run. `max_entity_cramming` still counts every entity
   in the box before the cap applies, so cramming damage is vanilla's. It covers mobs pushing mobs: players,
-  boats and minecarts push as in vanilla. It reaches the game as `HORIZON_MAX_ENTITY_COLLISIONS`, at the next
+  boats and minecarts push as in vanilla. It reaches the game as `DUSK_MAX_ENTITY_COLLISIONS`, at the next
   start; with the setting at 0 a variable already in the server's environment still applies.
 - **Mob spawn caps (`[entities.spawn_limits]`).** Opt-in, vanilla when omitted. Overrides vanilla's per-category
   natural mob spawn limits (`MobCategory.getMaxInstancesPerChunk`): `monster` (70), `creature` (10), `ambient`
@@ -866,7 +866,7 @@ runtime or new dependency. Server-sent events can replace the polling later if a
 - **Updates** (`crates/horizon-server/src/update.rs`), for a `horizon-server` installed by `install.sh` or
   `install.ps1`. Releases ship often (release-flow.md), so updates stay opt-in: a running server looks for a
   newer release a minute after it starts and then every 6 hours, and only says so, in its log, in `status`
-  and in the panel (`HORIZON_NO_UPDATE_CHECK=1` turns the check off). `update --check` refreshes Horizon's signed lists once (docs/security.md, "Signed lists").
+  and in the panel (`DUSK_NO_UPDATE_CHECK=1` turns the check off). `update --check` refreshes Horizon's signed lists once (docs/security.md, "Signed lists").
   `update`:
   1. downloads the newest build Horizon's signed releases list offers for this computer (on Linux the server
      build) from the hosts the list names, and checks it against the SHA-256 the list pins. `--version` picks

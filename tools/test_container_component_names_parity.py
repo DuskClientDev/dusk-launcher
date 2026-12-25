@@ -73,7 +73,7 @@ def main(argv=None):
                 world=cwd/'universe/harness'
             else:
                 assert digest(binary)==seal
-                env=runner.lab.game_env(HORIZON_PLAYER_NAME='Player',HORIZON_COMMAND_SCRIPT=original,HORIZON_COMMAND_OUTPUT=output,HORIZON_API_DISCOVERY='http://127.0.0.1:9/')
+                env=runner.lab.game_env(DUSK_PLAYER_NAME='Player',DUSK_COMMAND_SCRIPT=original,DUSK_COMMAND_OUTPUT=output,DUSK_API_DISCOVERY='http://127.0.0.1:9/')
                 command=[str(binary),'--resources',str(runner.lab.RESOURCES),'--world','harness','--seed',str(runner.SEED),'--radius','4']
                 result=runner.run_game(command,cwd=cwd,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=600)
                 world=cwd/'saves/harness'

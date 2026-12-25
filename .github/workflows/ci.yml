@@ -49,7 +49,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   # Test runs never reach the telemetry server: no live-count ping, no uploads (docs/telemetry.md).
-  HORIZON_TELEMETRY_URL: "off"
+  DUSK_TELEMETRY_URL: "off"
   # Whether a job saves its build folder's sticky disk (see verify below). Only main's pushes and the merge queue do;
   # every pull request, a fork's too, and every hand-started run (any branch's) starts from what they built and its
   # changes are discarded, so nothing a branch builds reaches main's disk. Forks once had a disk of their own, but
@@ -677,7 +677,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           cargo build --locked --quiet -p horizon-stage --bin horizon-stage
-          HORIZON_STAGE_TOOL="${CARGO_TARGET_DIR:-$PWD/target}/debug/horizon-stage" \
+          DUSK_STAGE_TOOL="${CARGO_TARGET_DIR:-$PWD/target}/debug/horizon-stage" \
             WIRE_LAYOUTS_STORE="${CARGO_TARGET_DIR:-$PWD/target}/wire-layouts" python3 tools/ci/surface_report.py
       - name: Load probe
         if: always()
@@ -891,12 +891,12 @@ jobs:
         working-directory: launcher
         shell: pwsh
         env:
-          HORIZON_LAUNCHER_HOME: ${{ runner.temp }}\horizon-native-arm64-toolchain
-          HORIZON_NATIVE_TARGET_DIR: ${{ runner.temp }}\horizon-native-arm64-toolchain\target
+          DUSK_LAUNCHER_HOME: ${{ runner.temp }}\horizon-native-arm64-toolchain
+          DUSK_NATIVE_TARGET_DIR: ${{ runner.temp }}\horizon-native-arm64-toolchain\target
         run: |
           $ErrorActionPreference = 'Stop'
           cargo test --release --locked --target aarch64-pc-windows-msvc --lib rust_toolchain::tests::managed_arm64_toolchain_builds_the_game -- --ignored --exact --nocapture
-          $client = Join-Path $env:HORIZON_NATIVE_TARGET_DIR 'fast/horizon-client.exe'
+          $client = Join-Path $env:DUSK_NATIVE_TARGET_DIR 'fast/horizon-client.exe'
           python ../tools/check_pe_arch.py arm64 $client
           python ../tools/check_imports.py $client
   # A try run's Windows part (`gh workflow run checks --ref <branch> -f windows=true`): the game for Windows x64 as
@@ -957,17 +957,17 @@ jobs:
         working-directory: launcher
         env:
           RUSTFLAGS: -C target-feature=+crt-static
-          HORIZON_LAUNCHER_NO_SELF_UPDATE: '1'
-          HORIZON_NO_AUDIO: '1'
+          DUSK_LAUNCHER_NO_SELF_UPDATE: '1'
+          DUSK_NO_AUDIO: '1'
         run: |
           set -euo pipefail
           rustup toolchain install stable --profile minimal
           scratch=$(mktemp -d "${RUNNER_TEMP//\\//}/horizon-launcher-tests-XXXXXX")
-          export HORIZON_LAUNCHER_HOME="$scratch/launcher" HORIZON_HOME="$scratch/game"
-          export HORIZON_LAUNCHER_LOCATION_FILE="$scratch/location.json"
+          export DUSK_LAUNCHER_HOME="$scratch/launcher" DUSK_HOME="$scratch/game"
+          export DUSK_LAUNCHER_LOCATION_FILE="$scratch/location.json"
           export XDG_DATA_HOME="$scratch/data" XDG_CONFIG_HOME="$scratch/config"
-          export HORIZON_LAUNCHER_TRASH="$scratch/trash" HORIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
-          export HORIZON_LAUNCHER_DESKTOP="$scratch/desktop"
+          export DUSK_LAUNCHER_TRASH="$scratch/trash" DUSK_LAUNCHER_CLIPBOARD="$scratch/clipboard"
+          export DUSK_LAUNCHER_DESKTOP="$scratch/desktop"
           cargo +stable test --release --locked
   # Most pull requests leave the harnesses to parity-main, which runs them on main a batch of merges at a time
   # (.github/workflows/parity-main.yml; releases wait for it). A pull request still runs them itself when it changes

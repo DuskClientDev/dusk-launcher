@@ -159,7 +159,7 @@ EXAMPLE={_q('gen_light_bench')}
 PROFILE={_q(cfg['profile'])}
 EXTRA_CARGO={_q('')}
 BENCH_TIMEOUT={int(cfg['bench_timeout'])}
-export HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off TMPDIR="$RUN_DIR/tmp"
+export DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off TMPDIR="$RUN_DIR/tmp"
 {debuginfo}
 mkdir -p "$RUN_DIR/tmp" "$RUN_DIR/runs"
 log() {{ echo "[$(date +%T)] $*"; }}
@@ -195,7 +195,7 @@ PROFILE={_q(cfg['profile'])}
 EXTRA_CARGO={_q(cfg['extra_cargo'])}
 BENCH_TIMEOUT={int(cfg['bench_timeout'])}
 {args_decl}
-export HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off TMPDIR="$RUN_DIR/tmp"
+export DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off TMPDIR="$RUN_DIR/tmp"
 {debuginfo}
 mkdir -p "$RUN_DIR/tmp" "$RUN_DIR/runs"
 log() {{ echo "[$(date +%T)] $*"; }}

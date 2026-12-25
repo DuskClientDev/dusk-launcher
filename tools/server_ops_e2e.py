@@ -14,7 +14,7 @@ horizon-bots players stand in as the moderated ones. Each command her level allo
 her chat and change what it changes (the bot leaves, banned-players.json, banned-ips.json, whitelist.json,
 ops.json); at level 2 the admins' commands must do nothing.
 
-The game and the server run with fresh HORIZON_HOME, launcher and XDG folders and without audio. Logs go to --out.
+The game and the server run with fresh DUSK_HOME, launcher and XDG folders and without audio. Logs go to --out.
 Build first:
     cargo build --profile fast -p horizon-game -p horizon-ctl --bins
     cargo build --profile fast -p horizon-bots
@@ -97,9 +97,9 @@ def run(bins, level, out):
     command = [bins / f'horizon-client{EXE}', '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     server = Server(command, folder, out / f'server-{level}.log')
     game = Game(f'opal{level}', lab.binary(bins, 'horizon-ctl'), lab.RESOURCES.resolve())
-    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'HORIZON_LAUNCHER_HOME'):
+    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'DUSK_LAUNCHER_HOME'):
         game.d.env[key] = str(game.work / key.lower())
-    game.d.env['HORIZON_LAUNCHER_NO_SELF_UPDATE'] = '1'
+    game.d.env['DUSK_LAUNCHER_NO_SELF_UPDATE'] = '1'
     bots = []
     failed = []
     try:

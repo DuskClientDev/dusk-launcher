@@ -124,14 +124,14 @@ class CompileLockTests(unittest.TestCase):
         for value, slots in ((None, 1), ("1", 1), ("3", 3), ("0", 1), ("-2", 1), ("99", 16), ("x", 1), ("2.5", 1)):
             environ = dict(MAC)
             if value is not None:
-                environ["HORIZON_COMPILE_LOCK_SLOTS"] = value
+                environ["DUSK_COMPILE_LOCK_SLOTS"] = value
             turn = Turn("pr", folder=self.folder, environ=environ, platform="darwin", clock=self.clock,
                         sleep=self.clock.sleep, say=self.lines.append)
             self.assertEqual(turn.slots, slots, value)
 
     @needs_flock
     def test_two_slots_run_two_compiles_side_by_side(self):
-        environ = dict(MAC, HORIZON_COMPILE_LOCK_SLOTS="2")
+        environ = dict(MAC, DUSK_COMPILE_LOCK_SLOTS="2")
         first, second = self.turn("pr", environ=environ), self.turn("pr", job="second", environ=environ)
         self.assertTrue(first.acquire())
         self.assertTrue(second.acquire(), "the second slot is free while the first is held")
@@ -149,7 +149,7 @@ class CompileLockTests(unittest.TestCase):
 
     @needs_flock
     def test_slots_keep_the_priority_order(self):
-        environ = dict(MAC, HORIZON_COMPILE_LOCK_SLOTS="2")
+        environ = dict(MAC, DUSK_COMPILE_LOCK_SLOTS="2")
         main = self.turn("main", job="parity-main", environ=environ)
         main.open()
         self.assertTrue(main.arrive())  # here, but has taken no slot yet
@@ -162,7 +162,7 @@ class CompileLockTests(unittest.TestCase):
 
     @needs_flock
     def test_a_pull_request_gives_back_only_its_own_slot(self):
-        environ = dict(MAC, HORIZON_COMPILE_LOCK_SLOTS="2")
+        environ = dict(MAC, DUSK_COMPILE_LOCK_SLOTS="2")
         main, giver, other = (self.turn("main", job="parity-main", environ=environ),
                               self.turn("pr", environ=environ), self.turn("pr", job="other", environ=environ))
         self.assertTrue(other.acquire())
@@ -215,7 +215,7 @@ class CompileLockTests(unittest.TestCase):
         command = ("import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], "
                    "start_new_session=True, close_fds=False, stdout=subprocess.DEVNULL)")
         wrapper = subprocess.run([sys.executable, str(ROOT / "tools/compile_lock.py"), "build", "--", sys.executable,
-                                  "-c", command], env=dict(os.environ, HORIZON_COMPILE_LOCK_DIR=self.folder),
+                                  "-c", command], env=dict(os.environ, DUSK_COMPILE_LOCK_DIR=self.folder),
                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=60)
         self.assertEqual(wrapper.returncode, 0)
         self.assertIn("compile lock: taken, no wait", wrapper.stdout)
@@ -776,7 +776,7 @@ class CompileLockTests(unittest.TestCase):
 
     def test_the_wrapper_says_once_that_it_takes_no_turn_off_the_mac(self):
         environ = {key: value for key, value in os.environ.items()
-                   if key not in ("HORIZON_COMPILE_LOCK_DIR", "RUNNER_ENVIRONMENT")}
+                   if key not in ("DUSK_COMPILE_LOCK_DIR", "RUNNER_ENVIRONMENT")}
         result = subprocess.run([sys.executable, str(ROOT / "tools/compile_lock.py"), "pr", "--", sys.executable,
                                  "-c", "raise SystemExit(5)"], env=environ, capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 5)
@@ -798,7 +798,7 @@ class CompileLockTests(unittest.TestCase):
             sys.exit(compile_lock.main(sys.argv[2:]))
         """)
         wrapper = subprocess.Popen([sys.executable, "-c", script, str(ROOT), "build", "--", sys.executable, "-c",
-                                    command], env=dict(os.environ, HORIZON_COMPILE_LOCK_DIR=self.folder),
+                                    command], env=dict(os.environ, DUSK_COMPILE_LOCK_DIR=self.folder),
                                    stdout=subprocess.PIPE, text=True)
         self.addCleanup(lambda: (wrapper.poll() is None and wrapper.kill(), wrapper.stdout.close()))
         self.assertIn("taken", wrapper.stdout.readline())
@@ -921,11 +921,11 @@ class CompileLockTests(unittest.TestCase):
         main = load("parity-main.yml")["jobs"]["parity-main"]
         # 20 min of waiting and the 240 min prebuild limit (tools/parity.py) leave setup and the harnesses 100.
         self.assertEqual(main["timeout-minutes"], 360)
-        self.assertEqual(main["env"]["HORIZON_COMPILE_LOCK_ROLE"], "main")
+        self.assertEqual(main["env"]["DUSK_COMPILE_LOCK_ROLE"], "main")
         harnesses = next(step for step in main["steps"] if step.get("id") == "harnesses")
         self.assertIn("\nexec python3 tools/parity.py --changed", harnesses["run"])
         verdict = next(step for step in main["steps"] if "verdict" in step.get("run", ""))
-        self.assertEqual(verdict["env"]["HORIZON_COMPILE_LOCK_ROLE"], "off")
+        self.assertEqual(verdict["env"]["DUSK_COMPILE_LOCK_ROLE"], "off")
         parity = [step.get("run", "") for step in load("parity.yml")["jobs"]["parity"]["steps"]]
         self.assertEqual(len([run for run in parity if run.startswith("exec python3 tools/parity.py")]), 2)
         # The launcher builds both targets in one turn on the Mac mini, before running the tests.
@@ -944,7 +944,7 @@ class CompileLockTests(unittest.TestCase):
         self.assertEqual(launcher["timeout-minutes"],
                          "${{ matrix.mac && needs.decide.outputs.main == 'true' && 90 || matrix.mac && 60 || 40 }}")
         vanilla = (ROOT / "tools/ci/vanilla-data.sh").read_text(encoding="utf-8")
-        self.assertIn('in_turn="bash tools/ci/compile-lock.sh ${HORIZON_COMPILE_LOCK_ROLE:-pr} --"', vanilla)
+        self.assertIn('in_turn="bash tools/ci/compile-lock.sh ${DUSK_COMPILE_LOCK_ROLE:-pr} --"', vanilla)
         self.assertEqual(vanilla.count("$in_turn "), 2)
         # `lock` stays the preparation lock's folder, which the mkdir fallback's EXIT trap removes.
         self.assertEqual([line.strip() for line in vanilla.splitlines() if line.strip().startswith("lock=")],

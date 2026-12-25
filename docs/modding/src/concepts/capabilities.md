@@ -162,7 +162,7 @@ ignores it can lose an extracted item on abort. The hopper does not guard or rep
 The ignored `horizon-client` library tests under
 `game::machines::native_items::storage_attempt_tests::` exercise real ticks and Parts storage,
 including literal attempt/commit/abort/restore/mark traces, cooldowns, comparator scheduling,
-direct vanilla/saved-pot paths, writable notification callbacks and the minecart fallback. They require prepared `HORIZON_TEST_RESOURCES`
+direct vanilla/saved-pot paths, writable notification callbacks and the minecart fallback. They require prepared `DUSK_TEST_RESOURCES`
 and scratch homes/cwd.
 The comparator regression uses a supported comparator in a forced, lit chunk with its 3x3
 neighbours loaded. It drives the real scheduler before each hopper tick, retaining literal
@@ -170,7 +170,7 @@ comparator executions on game ticks 3 and 5 rather than manually firing those ti
 
 `game::machines::native_items::storage_attempt_wasm_tests::compiled_guest_storage_notifies_reentrantly_before_actual_hopper_abort`
 loads the repository's compiled `wasm-fixture` package and matching shared standard library
-(`HORIZON_WASM_FIXTURE`, `HORIZON_WASM_STD`). Its pull and push cases invoke real guest storage,
+(`DUSK_WASM_FIXTURE`, `DUSK_WASM_STD`). Its pull and push cases invoke real guest storage,
 reenter that same active guest through `contents_changed`, and retain the callback observations
 across actual Game transaction aborts.
 

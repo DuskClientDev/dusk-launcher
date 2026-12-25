@@ -103,8 +103,8 @@ def run_side(label, command, client, folder, decoder):
         passed('execute if block 4 201 4 minecraft:air')
         # The final silent command keeps the existing net harness connected
         # while the console runs this bounded scene. It then stops Studio.
-        env = lab.game_env(HORIZON_NET_REPORT=folder / 'client-report.json',
-            HORIZON_NET_CHAT='/studio record start h331;h331_capture_ready;'
+        env = lab.game_env(DUSK_NET_REPORT=folder / 'client-report.json',
+            DUSK_NET_CHAT='/studio record start h331;h331_capture_ready;'
             '/scoreboard players set #hold h331 0;/studio record stop')
         with (folder / 'client.log').open('w') as log:
             process = subprocess.Popen([str(client), '--resources', str(lab.RESOURCES.resolve()),

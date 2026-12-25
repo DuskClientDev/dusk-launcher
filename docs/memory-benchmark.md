@@ -78,7 +78,7 @@ requested bytes, `RSS` = resident set (peak sampled or `ru_maxrss`),
 |---|---|---|---|---|---|---|
 | `attribute_memory` | `horizon-world` example | – | held-live set | **yes (external `/proc` VmRSS/VmHWM)** | `health_sum` in JSON | Holds 20k entity attribute maps live, blocks on stdin; driven by `tools/measure_attribute_memory.py` (5 fresh processes, median RSS/peak, source+catalog sha256 pinned). Best existing retained-bytes probe for entities. |
 | `resource_memory` | `horizon-client` example | per-step | **yes, live + step-peak requested heap (counting allocator over System)** | **yes, per step (`ps`/`footprint`)** | – | Each resource loader in game start order; needs prepared resources root. The richest single memory bench. |
-| `model_library_bench` | `horizon-client` example + `tools/model_library_bench.py` | **yes** | **yes, `retained_bytes`/`block_retained_bytes` (only `HORIZON_BENCH_COUNT_ALLOCATIONS=1`)** | yes (`wait4` `ru_maxrss` in the .py, 10 alternating samples after 2 warmups) | `--parity` mode | Full block/assets + item startup. The .py already does interleaving — the pattern `memory_swarm_bench.py` generalises. |
+| `model_library_bench` | `horizon-client` example + `tools/model_library_bench.py` | **yes** | **yes, `retained_bytes`/`block_retained_bytes` (only `DUSK_BENCH_COUNT_ALLOCATIONS=1`)** | yes (`wait4` `ru_maxrss` in the .py, 10 alternating samples after 2 warmups) | `--parity` mode | Full block/assets + item startup. The .py already does interleaving — the pattern `memory_swarm_bench.py` generalises. |
 | `alloc_count_bench` | `horizon-threads` example | **yes (ns/pair)** | counts the *cost* of counting, not payload bytes | – | – | 10M 64B alloc+free, 1/8 threads, mimalloc vs `CountingAllocator` vs heap sampler. Measures instrumentation overhead. |
 | `palette_bench` | `horizon-world` example | **yes (ns/op, median/MAD, `--json --repeats N`)** | – (no allocator accounting) | external only (via swarm helper `ru_maxrss`) | asserts expected NBT internally | Tiny, synthetic, no resources needed — the default smoke-test target for the swarm helper. |
 | `chunkgen_bench` | `horizon-world` example | **yes** (`--json`, per phase) | – | external only | snapshot/verify modes | Needs client resources. Generation throughput, not memory. |
@@ -120,7 +120,7 @@ with swarm-helper numbers per PR; do not quote absolute RSS across machines:
 
 1. **`resource_memory`** — per-loader live + step-peak heap and RSS; the
    only bench that attributes retained bytes to individual loaders.
-2. **`model_library_bench`** (`HORIZON_BENCH_COUNT_ALLOCATIONS=1`) —
+2. **`model_library_bench`** (`DUSK_BENCH_COUNT_ALLOCATIONS=1`) —
    retained requested bytes for the whole block/item startup, alternating
    fresh processes.
 3. **`attribute_memory` + `measure_attribute_memory.py`** — held-live
@@ -149,7 +149,7 @@ Use a *small* input (e.g. `--repeats 1`): valgrind is 20–50× slower and
 Ir is per-run deterministic, so one run per side suffices; `Ir` drops with
 identical output hash are claimable. If valgrind is uninstallable on the
 box, fall back to the counting-allocator examples (`nbt_write_bench`,
-`model_library_bench` with `HORIZON_BENCH_COUNT_ALLOCATIONS=1`,
+`model_library_bench` with `DUSK_BENCH_COUNT_ALLOCATIONS=1`,
 `resource_memory`) run through the swarm helper — requested bytes are the
 deterministic metric there. `heaptrack`/`massif` for the whole game need
 multi-GB and are documented in [memory.md](memory.md), not recommended for

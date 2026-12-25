@@ -42,7 +42,7 @@ def main():
     inputs, output = out / 'scenarios.txt', out / 'horizon.txt'
     inputs.write_text('\n'.join(scenarios) + '\n')
     with tempfile.TemporaryDirectory(prefix='hz-shoot-home-') as home, (out / 'game.log').open('w') as log:
-        env = dict(os.environ, HOME=home, HORIZON_SCULK_FIXTURE=f'{inputs},{output}')
+        env = dict(os.environ, HOME=home, DUSK_SCULK_FIXTURE=f'{inputs},{output}')
         result = integration_env.run_game([args.bin.resolve(), '--resources', lab.RESOURCES],
                                           env=env, stdout=log, stderr=log, timeout=180)
         if result.returncode:

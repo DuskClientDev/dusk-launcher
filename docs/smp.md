@@ -6,7 +6,7 @@ requests, land claims and rules.
 
 **None of it is in Horizon.** The server people download stays a plain server, like vanilla's server jar: no SMP
 command, no SMP setting in `server.toml`, nothing in the release build. The SMP is a native server mod, `smp`, in
-[horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods) (`native/smp/`), which a server builds into
+[DuskClientDev/dusk-launcher-mods](https://github.com/DuskClientDev/dusk-launcher-mods) (`native/smp/`), which a server builds into
 its engine. Staff tools, chat filtering, punishments and permissions are separate server mods beside it
 ([server mods](hosting.md#server-mods)).
 

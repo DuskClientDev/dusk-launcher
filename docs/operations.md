@@ -103,7 +103,7 @@ version file the game is pinned to. If its text says the jars are unchanged, a p
 from the issue into `research-lock.json` fixes it. New players can't prepare the game until a Nightly with that fix
 is out, so label that pull request `release-now` (or ask the council to) once it merged.
 
-## The mods registry (horizon-rust/horizon-mods)
+## The mods registry (DuskClientDev/dusk-launcher-mods)
 
 - **Submissions from the website** arrive as pull requests authored by `ludovic111` (the registry's account). A
   Team member reviews the mod (what it does, its licence, no sign-in or token handling, no Mojang files; see
@@ -123,12 +123,12 @@ Kira runs on Ludovic's home server (ludothinkpad, behind a Cloudflare Tunnel) an
   thread.
 - **Switches anyone on staff can use:** `/kira-ai off|on` (AI answers), the triage pause.
 - **Polls:** `/vote question:` (council members) starts a 24-hour poll; `/poll start` for the other kinds. The
-  results are in #polls-and-decisions and in `https://mcp.playhorizon.dev/decisions.json`.
+  results are in #polls-and-decisions and in `https://mcp.duskclientdev.github.io/dusk-launcher/decisions.json`.
 - **If Kira is down:** only the account holder can reach the host today. Post in #council so someone tells him.
 
 ## The official server
 
-The server (play.playhorizon.dev) runs on its host's panel, not on the maintainer's machines, and keeps running the
+The server (play.duskclientdev.github.io/dusk-launcher) runs on its host's panel, not on the maintainer's machines, and keeps running the
 engine it has. Engine updates, backups and disk clean-ups are done by people with panel access; who has it, and the
 steps, are in the council's private notes. Players' reports go to #mod-chat as usual. If the server is down, a
 council member tells the panel holders and the host.

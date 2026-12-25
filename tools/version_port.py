@@ -20,8 +20,8 @@
     version_port.py gc [--keep VERSION...]        keep the pinned, the newest two others and --keep
 
 The downloads are for development only: they go to the version store (~/code/horizon-parity/versions,
-HORIZON_VERSIONS overrides it), never into the repository, and nothing from them is shipped. Candidate
-worktrees go to ~/code/horizon-parity/ports/NEW (HORIZON_PORTS overrides it). The pinned
+DUSK_VERSIONS overrides it), never into the repository, and nothing from them is shipped. Candidate
+worktrees go to ~/code/horizon-parity/ports/NEW (DUSK_PORTS overrides it). The pinned
 version is not downloaded: its files are read where tools/lab.py prepared them (.local/).
 
 detect exits 0 when nothing is new, 10 for a new release and 11 for a new snapshot (with --snapshots).
@@ -52,8 +52,8 @@ except ImportError:
     import vanilla_map
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
-STORE = Path(os.environ.get("HORIZON_VERSIONS", Path.home() / "code" / "horizon-parity" / "versions"))
-PORTS = Path(os.environ.get("HORIZON_PORTS", STORE.parent / "ports"))
+STORE = Path(os.environ.get("DUSK_VERSIONS", Path.home() / "code" / "horizon-parity" / "versions"))
+PORTS = Path(os.environ.get("DUSK_PORTS", STORE.parent / "ports"))
 STATES = ["handshake", "status", "login", "configuration", "play"]
 # How many changed JSON paths one changed file keeps in diff.json.
 PATH_LIMIT = 50
@@ -719,13 +719,13 @@ def main():
     command = commands.add_parser("regen", help="a candidate worktree pinned to NEW, every table regenerated")
     command.add_argument("new")
     command.add_argument("--base", default="origin/main", help="what port/NEW starts from (default origin/main)")
-    command.add_argument("--worktree", help="where (default: $HORIZON_PORTS/NEW)")
+    command.add_argument("--worktree", help="where (default: $DUSK_PORTS/NEW)")
     command.add_argument("--only", nargs="*", help="these generators only (names in tools/port_regen.py)")
     command = commands.add_parser("harnesses", help="horizon-prepare and every harness in the candidate")
     command.add_argument("new")
     command.add_argument("names", nargs="*", help="these harnesses only (default: all)")
     command.add_argument("--old", help="the version the port starts from (default: the pinned one)")
-    command.add_argument("--worktree", help="the candidate (default: $HORIZON_PORTS/NEW)")
+    command.add_argument("--worktree", help="the candidate (default: $DUSK_PORTS/NEW)")
     command.add_argument("--baseline", help="tools/parity.py's state.json from a run on the pinned version: what "
                                             "fails there too is not newly failing")
     command.add_argument("--timeout", type=int, help="per harness, seconds (tools/parity.py --timeout)")

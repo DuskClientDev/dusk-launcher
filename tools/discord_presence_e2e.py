@@ -2,7 +2,7 @@
 """End-to-end check of Discord Rich Presence: real games talk to a fake Discord.
 
 Each game gets its own fake Discord IPC server (a Unix socket in a scratch folder, pointed to by
-HORIZON_DISCORD_IPC_DIR) that answers the handshake with READY and records every SET_ACTIVITY.
+DUSK_DISCORD_IPC_DIR) that answers the handshake with READY and records every SET_ACTIVITY.
 The game goes title -> world -> Nether -> quit through horizon-ctl, and the activities must say
 "In the menus", "Singleplayer" in the Overworld, then the Nether, and be cleared on quit:
 
@@ -135,7 +135,7 @@ class Game:
         self.discord = FakeDiscord()
         if discord_running:
             self.discord.start()
-        extra = {'HORIZON_HOME': self.home, 'HORIZON_TELEMETRY_URL': 'off', 'HORIZON_DISCORD_IPC_DIR': self.discord.dir}
+        extra = {'DUSK_HOME': self.home, 'DUSK_TELEMETRY_URL': 'off', 'DUSK_DISCORD_IPC_DIR': self.discord.dir}
         self.env = lab.game_env(**extra)
         self.ctl_run('launch', '--offscreen', '--game', str(lab.binary(bins, 'horizon-official')), '--resources',
                      str(lab.RESOURCES.resolve()), *args)

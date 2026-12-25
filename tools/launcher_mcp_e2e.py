@@ -143,7 +143,7 @@ def window_game_scenario(m, client, resources, work):
         args = [str(client), '--resources', str(resources), *extra]
         if sys.platform == 'darwin':
             args.append('--offscreen')
-        return subprocess.Popen(args, cwd=home, env=dict(m.env, HORIZON_HOME=str(home)),
+        return subprocess.Popen(args, cwd=home, env=dict(m.env, DUSK_HOME=str(home)),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     window_home = work / 'window-home'
@@ -228,8 +228,8 @@ def main():
     (version / '.installed').write_text('')
     (work / 'home').mkdir()
     # Isolate the game control endpoint from any player session.
-    env = lab.game_env(HORIZON_LAUNCHER_HOME=work / 'launcher', HORIZON_HOME=work / 'home',
-                       HORIZON_CONTROL=work / 'default.sock')
+    env = lab.game_env(DUSK_LAUNCHER_HOME=work / 'launcher', DUSK_HOME=work / 'home',
+                       DUSK_CONTROL=work / 'default.sock')
     m = Mcp(Path(args.launcher).resolve(), env)
     try:
         summary = window_game_scenario(m, bins / ('horizon-client' + suffix), resources, work)

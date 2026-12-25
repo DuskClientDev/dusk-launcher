@@ -28,14 +28,14 @@ no Microsoft sign-in"); release builds have it.
    `api.minecraftservices.com/authentication/login_with_xbox` (HTTP 403, "Invalid app registration")
    until Mojang approves them. Apply with the form linked from https://aka.ms/mce-reviewappid
    (Minecraft Java "App ID review"), giving the client ID above, the app name, the project URL
-   (https://github.com/horizon-rust/horizon) and a short description ("open-source Minecraft Java
+   (https://github.com/DuskClientDev/dusk-launcher) and a short description ("open-source Minecraft Java
    Edition client written in Rust; signs players in to join online-mode servers"). Approval takes
    days to weeks; sign-in fails at the Minecraft step with "This app is not approved by Mojang yet"
    until then.
 3. **Where the ID goes**:
    - Release builds: the GitHub repository variable (not a secret: client IDs are public)
-     `HORIZON_MSA_CLIENT_ID`; the launcher's build reads it with `option_env!` at compile time.
-   - Any build, at run time: the environment variable `HORIZON_MSA_CLIENT_ID` overrides the built-in
+     `DUSK_MSA_CLIENT_ID`; the launcher's build reads it with `option_env!` at compile time.
+   - Any build, at run time: the environment variable `DUSK_MSA_CLIENT_ID` overrides the built-in
      value (empty or unset = not configured).
 
 Never use another application's client ID (the official launcher's or another launcher's). The same
@@ -105,7 +105,7 @@ possible; the launcher just doesn't offer it on its own.
   `dev_offline` in settings.json).
 - **Who isn't affected:** the game binary itself (`horizon-client`, `horizon-ctl launch`, the
   harnesses, CI), the dedicated server and `horizon-server`, the website. There is no bypass flag:
-  the launcher's tests use accounts in a memory store (`MemoryStore`, and `HORIZON_NO_KEYCHAIN`
+  the launcher's tests use accounts in a memory store (`MemoryStore`, and `DUSK_NO_KEYCHAIN`
   for the CLI and MCP tests, which then have no owner).
 
 ## Downloading the game for an owner
@@ -188,7 +188,7 @@ one is selected. "Sign out" deletes the account's secrets from the keychain.
   (Internet servers) administers the player's whole tailnet, so without a keychain it stays in
   memory for the run (`account::keychain`). MCP's `account_list` says `secrets_file: true` while
   the file holds a sign-in (sign-out marks alone, or a file that can't be read, don't count).
-- No keychain on macOS or Windows, or `HORIZON_NO_KEYCHAIN` (the launcher's own tests): secrets
+- No keychain on macOS or Windows, or `DUSK_NO_KEYCHAIN` (the launcher's own tests): secrets
   stay in memory for the run, and the launcher says "No keychain available: you are signed in until
   the launcher closes".
 - Tokens never appear in logs, errors, `horizon-launcher` CLI output, MCP results or crash reports.
@@ -219,7 +219,7 @@ operations are serialized in-process and between launchers using the same launch
 
 The reusable `account::session` API has no GPUI dependency. Keychain reads and browser sign-in
 remain owned by the launcher. A running game asks it for a renewed session through the CLI:
-the launcher passes its own path to the game as `HORIZON_LAUNCHER_EXE`, and
+the launcher passes its own path to the game as `DUSK_LAUNCHER_EXE`, and
 `account session NAME_OR_UUID --json` renews that account and returns a new read-once session
 file (`{"session_file"}`), or the public status (`{"authentication"}`) when the account needs a
 browser sign-in or a retry. `account sign-in --for NAME_OR_UUID` is the targeted sign-in below,
@@ -258,13 +258,13 @@ machine can read it in the process list. Horizon keeps it out of argv:
 - The game reads the file at start and deletes it at once; the token lives only in the game's memory.
   A file older than two minutes is refused (and deleted), so a stale file can't be replayed.
 - Without a session file the game is offline as today (`--name`, offline UUID).
-- `HORIZON_SESSION_FILE` is the same as `--session-file` (development and harnesses).
+- `DUSK_SESSION_FILE` is the same as `--session-file` (development and harnesses).
 - `--session-stdin` takes the same JSON on standard input instead, so nothing touches the disk (for other
   launchers: [the Launch API](api/launch.md)).
 
 
 - While the game's Splitscreen setting is on (`splitscreen:true` in `horizon-extras.txt`), the
-  other signed-in accounts get a session file each too, for splitscreen players to sign in with, listed in `HORIZON_ACCOUNT_SESSIONS` (`[{"name", "uuid", "file"}]`). Each token is renewed
+  other signed-in accounts get a session file each too, for splitscreen players to sign in with, listed in `DUSK_ACCOUNT_SESSIONS` (`[{"name", "uuid", "file"}]`). Each token is renewed
   first when due; after ten seconds no further renewal starts (an in-flight request finishes).
   Accounts whose sessions cannot be provided are listed with `skipped` instead
   of `file`, with no token. They remain in the picker marked “(Offline)”, with a “Sign in again
@@ -306,7 +306,7 @@ verifies its guests when the host is signed in, as vanilla's `IntegratedServer` 
 stays offline-mode. The host's own player joins through
 memory and is never asked to authenticate.
 
-`HORIZON_API_DISCOVERY` overrides the discovery URL, the counterpart of authlib's
+`DUSK_API_DISCOVERY` overrides the discovery URL, the counterpart of authlib's
 `-Dminecraft.api.discovery.host`; it is how the harness points both the vanilla server and Horizon at
 a local mock.
 
@@ -365,7 +365,7 @@ services (discovery document, `join`, `hasJoined`/`verify`, no public keys) and 
 dedicated server in online mode started with `-Dminecraft.api.discovery.host=<mock>` (authlib
 10.0.77's only override: it replaces the whole discovery URL; the old `minecraft.api.session.host`
 style properties are gone). Horizon's
-headless client (`HORIZON_NET_REPORT`) joins with a session file holding a mock token: the server
+headless client (`DUSK_NET_REPORT`) joins with a session file holding a mock token: the server
 verifies the join through the mock with the hash it computed itself (so the RSA wrapping, the hash
 and AES/CFB8 are all checked against vanilla's code), the player spawns, chats and runs `/list`.
 Negative cases: a token the mock rejects (the client must show vanilla's "Invalid session" message)

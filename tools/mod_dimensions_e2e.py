@@ -24,7 +24,7 @@ client of that server, so a block is read from both sides.
     python3 tools/mod_dimensions_e2e.py --scenario mod
     python3 tools/mod_dimensions_e2e.py --bin-dir target/fast
 
-Needs the prepared resources in .local/horizon-client. Each game gets fresh HORIZON_HOME, launcher and XDG
+Needs the prepared resources in .local/horizon-client. Each game gets fresh DUSK_HOME, launcher and XDG
 folders, a scratch game directory and no audio; only the logs in --out outlive the run.
 """
 import argparse
@@ -86,7 +86,7 @@ class Session:
         self.binary = lab.binary(bins, 'horizon-client')
         self.socket = self.root / 'ctl.sock'
         self.env = lab.game_env({k: v for k, v in os.environ.items()
-                                 if k not in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME',
+                                 if k not in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME',
                                               'XDG_DATA_HOME', 'XDG_CONFIG_HOME')},
                                 XDG_RUNTIME_DIR=runtime, XDG_CACHE_HOME=self.root / 'cache')
         self.failures = []
@@ -182,12 +182,12 @@ class Session:
             self.failures.append(what)
 
     def log(self):
-        path = Path(self.env['HORIZON_HOME']) / 'logs/latest.log'
+        path = Path(self.env['DUSK_HOME']) / 'logs/latest.log'
         return path.read_text(errors='replace') if path.is_file() else ''
 
     def close(self):
         self.quit()
-        logs = Path(self.env['HORIZON_HOME']) / 'logs'
+        logs = Path(self.env['DUSK_HOME']) / 'logs'
         if logs.is_dir():
             shutil.copytree(logs, self.out / self.name, dirs_exist_ok=True)
         shutil.rmtree(self.root, ignore_errors=True)
@@ -401,7 +401,7 @@ def dedicated_scenario(s):
         with (s.root / 'client.log').open('a') as log:
             run_game([str(s.binary), '--resources', str(lab.RESOURCES), '--render-distance', '2',
                       '--server', f'127.0.0.1:{port}', '--name', PLAYER], cwd=home,
-                     env=dict(os.environ, HORIZON_NET_REPORT=str(report), HORIZON_NET_QUIET=''),
+                     env=dict(os.environ, DUSK_NET_REPORT=str(report), DUSK_NET_QUIET=''),
                      stdout=log, stderr=subprocess.STDOUT, timeout=120, check=False)
         reports.append(json.loads(report.read_text()) if report.is_file() else {'error': 'no report'})
 

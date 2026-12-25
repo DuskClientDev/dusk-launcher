@@ -70,7 +70,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     with tempfile.TemporaryDirectory(prefix='horizon-firework-deflect-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_FIREWORK_DEFLECT_INPUT=str(inputs), HORIZON_FIREWORK_DEFLECT_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_FIREWORK_DEFLECT_INPUT=str(inputs), DUSK_FIREWORK_DEFLECT_OUTPUT=str(build / 'rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                             'game::fireworks::impact::tests::firework_deflect_parity_fixture', '--', '--exact', '--ignored'],
                            build, 'rust', env=env)
@@ -83,8 +83,8 @@ def main():
                      ['wall', wall_inputs, build / 'wall-client.txt'], 'wall-client')
     with tempfile.TemporaryDirectory(prefix='horizon-firework-wall-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_TEST_RESOURCES=str(lab.RESOURCES),
-                   HORIZON_FIREWORK_WALL_INPUT=str(wall_inputs), HORIZON_FIREWORK_WALL_OUTPUT=str(build / 'wall-rust.txt'))
+        env.update(DUSK_TEST_RESOURCES=str(lab.RESOURCES),
+                   DUSK_FIREWORK_WALL_INPUT=str(wall_inputs), DUSK_FIREWORK_WALL_OUTPUT=str(build / 'wall-rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                             'game::fireworks::impact::tests::firework_wall_parity_fixture', '--', '--exact', '--ignored'],
                            build, 'wall-rust', env=env)

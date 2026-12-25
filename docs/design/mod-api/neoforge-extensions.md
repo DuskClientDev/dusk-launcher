@@ -182,8 +182,8 @@ which is the same place NeoForge's item components live. Reads are on `host` (`h
 | `canBeHurtBy(stack, source)` | Missing | — | No item damage-immunity query. |
 | `applyEnchantments(stack, enchantments)` | Covered | `ItemPart::apply_enchantments` (`hooks/apply_enchantments.rs`) | Asked at the enchanting table (`EnchantmentMenu.clickMenuButton`) with the chosen list; `result` starts from vanilla's and goes through the stack boundary, and a count other than the input's is refused. Loot, trades and spawn gear don't ask. Server-side, read-only `Host`. |
 | `canFitInsideContainerItems(stack)` | Covered | `ItemPart::can_fit_inside_container_items` (`hooks/can_fit_inside_container_items.rs`) | One entry point, starting from vanilla's (not a shulker box), asked by a shulker box's slots, bundles (clicks and `/item` contents) and a mod's item slots. A hopper filling a shulker box doesn't ask, as in vanilla. Both sides, loop context, no `Host`. |
-| `canElytraFly(stack, entity)` | Covered | `ItemPart::item_can_glide` (`hooks/item_can_glide.rs`) | Replaces `canGlideUsing`'s answer for the slot the stack is checked in (`head`, `chest`, `legs`, `feet`, `mainhand`, `offhand`), starting from the stack's own `glider` component and `equippable` slot, so a part lets a stack glide that vanilla refuses and refuses one vanilla allows. Asked in the player's glide check (`LivingEntity.canGlide`) and in the wear's candidate list, so a stack the part refuses is not a wear candidate either; a mob's glide eligibility stays vanilla, where no part's host is live. Read-only `Host`. [horizon-rust/horizon#23594](https://github.com/horizon-rust/horizon/issues/23594). |
-| `elytraFlightTick(stack, entity, flightTime)` | Covered | `ItemPart::item_glide_tick` (`hooks/item_glide_tick.rs`) | Runs where `updateFallFlying` wears a glider, on every 20th glide tick, with the tick count the wear landed for (vanilla's `getFallFlyingTicks` + 1); a cancel takes the wear, so the part pays the durability itself or none at all. Server-side, mutable `ServerHost`: a part may take or redirect the wear through it, and the game rechecks the worn stack after the hook so a replacement is never charged the old stack's point. A stack that isn't damageable is not asked, as in vanilla (`hurtAndBreak` skips it). [horizon-rust/horizon#23594](https://github.com/horizon-rust/horizon/issues/23594). |
+| `canElytraFly(stack, entity)` | Covered | `ItemPart::item_can_glide` (`hooks/item_can_glide.rs`) | Replaces `canGlideUsing`'s answer for the slot the stack is checked in (`head`, `chest`, `legs`, `feet`, `mainhand`, `offhand`), starting from the stack's own `glider` component and `equippable` slot, so a part lets a stack glide that vanilla refuses and refuses one vanilla allows. Asked in the player's glide check (`LivingEntity.canGlide`) and in the wear's candidate list, so a stack the part refuses is not a wear candidate either; a mob's glide eligibility stays vanilla, where no part's host is live. Read-only `Host`. [DuskClientDev/dusk-launcher#23594](https://github.com/DuskClientDev/dusk-launcher/issues/23594). |
+| `elytraFlightTick(stack, entity, flightTime)` | Covered | `ItemPart::item_glide_tick` (`hooks/item_glide_tick.rs`) | Runs where `updateFallFlying` wears a glider, on every 20th glide tick, with the tick count the wear landed for (vanilla's `getFallFlyingTicks` + 1); a cancel takes the wear, so the part pays the durability itself or none at all. Server-side, mutable `ServerHost`: a part may take or redirect the wear through it, and the game rechecks the worn stack after the hook so a replacement is never charged the old stack's point. A stack that isn't damageable is not asked, as in vanilla (`hurtAndBreak` skips it). [DuskClientDev/dusk-launcher#23594](https://github.com/DuskClientDev/dusk-launcher/issues/23594). |
 | `onGlideDamage(stack, entity, slot)` | Missing | — | No per-item glide-damage callback. |
 
 ## `IEntityExtension`
@@ -289,7 +289,7 @@ not its type properties, so "partial" below means the vanilla answer is readable
 | --- | --- | --- | --- |
 | `onBlockPlacedBy(context, level, pos, state, placer, stack)` | Covered | `ItemPart::on_block_placed_by` (`hooks/on_block_placed_by.rs`, hook version 1) | Server notice with a `ServerHost`, the pre-shrink stack, optional player, primary position, final state and placement face/click. Fires once after stack block-entity data and `Block.setPlacedBy` companions exist, before level events and consumption, on player and dispenser block-item placement; a dispenser has no placer. Refused, failed and `entity_place`-canceled placements never notify. An item with no subscribed Part costs one lookup and no stack conversion. |
 
-With `HORIZON_TEST_RESOURCES` pointing to prepared 26.3 resources, the isolated Game regression
+With `DUSK_TEST_RESOURCES` pointing to prepared 26.3 resources, the isolated Game regression
 places a custom block item, a two-part red bed and a dispenser's shulker box, and checks cancellation
 and refusal without consuming the stack:
 
@@ -342,7 +342,7 @@ their rows have landed or become partial since and should be narrowed when they 
 
 ### Resource-backed block-part checks
 
-With `HORIZON_TEST_RESOURCES` pointing to prepared resources, run the tool and player-removal
+With `DUSK_TEST_RESOURCES` pointing to prepared resources, run the tool and player-removal
 fixtures together (including the ice-denial regression):
 
 ```sh
@@ -430,7 +430,7 @@ and `models::catalog::standalone_tests::standalone_missing_dependency_drops_enti
 The resource-backed `horizon-client` test
 `game::model_baking_completed_tests::standalone_forms_resolve_as_one_model_and_republish_after_resource_reload`
 exercises real Game publication, model-registry lookup, distinct full-block/slab geometry,
-missing-form refusal and stale/replacement handles. It requires `HORIZON_TEST_RESOURCES`
+missing-form refusal and stale/replacement handles. It requires `DUSK_TEST_RESOURCES`
 and `--ignored`. These are CPU/model-registry proofs, not GPU rendering or screenshot proof.
 
 ## Changes

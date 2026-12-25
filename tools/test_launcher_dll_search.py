@@ -26,10 +26,10 @@ def check(binary):
         exe_dir.mkdir()
         cwd.mkdir()
         homes = {key: root / key for key in (
-            "HORIZON_HOME", "HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
-            "HORIZON_LAUNCHER_TRASH", "HORIZON_LAUNCHER_CLIPBOARD", "HORIZON_LAUNCHER_DESKTOP",
+            "DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
+            "DUSK_LAUNCHER_TRASH", "DUSK_LAUNCHER_CLIPBOARD", "DUSK_LAUNCHER_DESKTOP",
         )}
-        env = lab.game_env(**homes, HORIZON_TELEMETRY_URL="off")
+        env = lab.game_env(**homes, DUSK_TELEMETRY_URL="off")
 
         def version(exe):
             result = subprocess.run([str(exe), "--version"], cwd=cwd, env=env,

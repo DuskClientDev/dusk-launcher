@@ -112,7 +112,7 @@ class Runner(unittest.TestCase):
         self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
         given = {}
         # Whatever this process was started with stays as it was.
-        self.enterContext(patched_environment(HORIZON_ACCOUNT_SESSIONS='[]'))
+        self.enterContext(patched_environment(DUSK_ACCOUNT_SESSIONS='[]'))
 
         def game(*args, **env):
             given.update(env)
@@ -122,8 +122,8 @@ class Runner(unittest.TestCase):
             with self.assertRaises(KeyError):
                 e.scenario_launcher()
         # The fake accounts went to that game, and the next scenario's game doesn't inherit them.
-        self.assertIn('Ann', given['HORIZON_ACCOUNT_SESSIONS'])
-        self.assertEqual(os.environ['HORIZON_ACCOUNT_SESSIONS'], '[]')
+        self.assertIn('Ann', given['DUSK_ACCOUNT_SESSIONS'])
+        self.assertEqual(os.environ['DUSK_ACCOUNT_SESSIONS'], '[]')
 
     def launch_words(self, **kwargs):
         """The words of the `launch` a `Game` sends, with horizon-ctl faked."""

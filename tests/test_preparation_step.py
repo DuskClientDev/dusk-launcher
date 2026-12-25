@@ -79,8 +79,8 @@ class PreparationStepTests(unittest.TestCase):
                                   (".local/minecraft/secret", "unavailable-or-invalid"),
                                   ("", "unavailable-or-invalid")]:
                 result = self.invoke(root, "import sys; print('Permission denied'); sys.exit(2)",
-                                     HORIZON_DIAGNOSTIC_EXPECTED_KEY=key,
-                                     HORIZON_DIAGNOSTIC_CACHE_STATE="missing-entry-list")
+                                     DUSK_DIAGNOSTIC_EXPECTED_KEY=key,
+                                     DUSK_DIAGNOSTIC_CACHE_STATE="missing-entry-list")
                 self.assertEqual(result.returncode, 2)
                 self.assertTrue(result.stdout.endswith("\nPermission denied\n"))
                 data = json.loads((root / "private.diagnostic.json").read_text())
@@ -128,8 +128,8 @@ class PreparationStepTests(unittest.TestCase):
             prepare = root / "target/release/horizon-prepare"
             prepare.write_text('#!/bin/sh\nmkdir .local/scratch\necho "SECRET No space left on device"\nexit 23\n')
             prepare.chmod(0o755)
-            env = dict(os.environ, HORIZON_PERSISTENT_CACHE="true", HORIZON_PREPARED_CACHE=str(root / "cache"),
-                       HORIZON_SHARED_SOURCE=str(root / "source"), HORIZON_PREPARE_KEY="0123456789abcdef",
+            env = dict(os.environ, DUSK_PERSISTENT_CACHE="true", DUSK_PREPARED_CACHE=str(root / "cache"),
+                       DUSK_SHARED_SOURCE=str(root / "source"), DUSK_PREPARE_KEY="0123456789abcdef",
                        RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
                        PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
             result = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
@@ -169,19 +169,19 @@ class PreparationStepTests(unittest.TestCase):
             given = root / "built/horizon-prepare"
             given.write_text('#!/bin/sh\necho "the given preparer"\nexit 23\n')
             given.chmod(0o755)
-            env = dict(os.environ, HORIZON_PERSISTENT_CACHE="true", HORIZON_PREPARED_CACHE=str(root / "cache"),
-                       HORIZON_SHARED_SOURCE=str(root / "source"), HORIZON_PREPARE_KEY="0123456789abcdef",
+            env = dict(os.environ, DUSK_PERSISTENT_CACHE="true", DUSK_PREPARED_CACHE=str(root / "cache"),
+                       DUSK_SHARED_SOURCE=str(root / "source"), DUSK_PREPARE_KEY="0123456789abcdef",
                        RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
-                       HORIZON_PREPARE_BINARY=str(given), PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
+                       DUSK_PREPARE_BINARY=str(given), PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
             result = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 23, (result.stdout, result.stderr))
             self.assertIn("step=resource-export exit=23", result.stdout)
             self.assertFalse((root / "cargo-ran").exists())
             missing = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, capture_output=True, text=True,
-                                     env=dict(env, HORIZON_PREPARE_BINARY=str(root / "built/none")))
+                                     env=dict(env, DUSK_PREPARE_BINARY=str(root / "built/none")))
             self.assertEqual(missing.returncode, 1, missing.stderr)
-            self.assertIn("HORIZON_PREPARE_BINARY is not a program", missing.stdout)
+            self.assertIn("DUSK_PREPARE_BINARY is not a program", missing.stdout)
             self.assertFalse((root / "cargo-ran").exists())
 
     @unittest.skipUnless(os.name == "posix", "runs POSIX shell scripts/signals")
@@ -212,8 +212,8 @@ class PreparationStepTests(unittest.TestCase):
             prepare.write_text('#!/bin/sh\nmkdir -p .local/horizon-client/26.3\necho one > .local/horizon-client/26.3/a\n'
                                'if [ "$1" != sounds ] && [ "$1" != languages ]; then echo "prepared" >> "$PREPARED_RUNS"; fi\n')
             prepare.chmod(0o755)
-            env = dict(os.environ, HORIZON_PERSISTENT_CACHE="true", HORIZON_PREPARED_CACHE=str(root / "cache"),
-                       HORIZON_SHARED_SOURCE=str(root / "source"), HORIZON_PREPARE_KEY="0123456789abcdef",
+            env = dict(os.environ, DUSK_PERSISTENT_CACHE="true", DUSK_PREPARED_CACHE=str(root / "cache"),
+                       DUSK_SHARED_SOURCE=str(root / "source"), DUSK_PREPARE_KEY="0123456789abcdef",
                        RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
                        PREPARED_RUNS=str(root / "runs"), PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
 

@@ -211,7 +211,7 @@ class PrReadyTests(unittest.TestCase):
                 mock.patch.object(pr_ready, "ROOT", Path(directory) / "checkout/repo"), \
                 mock.patch.object(pr_ready, "git", side_effect=lambda *args: "a" * 40 if args[0] == "rev-parse" else ""), \
                 patched_environment():
-            os.environ.pop("HORIZON_TEST_RESOURCES", None)
+            os.environ.pop("DUSK_TEST_RESOURCES", None)
             step = pr_ready.Step("content root tests", summary=pr_ready.tests_passed)
             step.output = "test result: ok. 3 passed; 0 failed; 0 ignored"
             step.status = "pass"
@@ -227,7 +227,7 @@ class PrReadyTests(unittest.TestCase):
             self.assertIn("data-backed tests: horizon-client-lib mod_content::tests:: (--ignored): 3 passed", render())
             override = Path(directory) / "override"
             override.mkdir()
-            os.environ["HORIZON_TEST_RESOURCES"] = str(override)
+            os.environ["DUSK_TEST_RESOURCES"] = str(override)
             self.assertIn("data-backed tests not run: no prepared data here", render())
             (override / "gameplay-facts.json").write_text("{}")
             (prepared / "gameplay-facts.json").unlink()

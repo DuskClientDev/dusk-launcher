@@ -18,7 +18,7 @@ tunnels sit side by side around where the function runs. index.txt in the datapa
 lists every cell.
 
 HDR's light sources are tuned with Brightness and Smooth Lighting at Horizon's defaults, HDR10 at
-Paper White 200 and Peak 500 nits, and HORIZON_HDR_DEBUG=1 to see which pixels lift: judge
+Paper White 200 and Peak 500 nits, and DUSK_HDR_DEBUG=1 to see which pixels lift: judge
 under the same. The block list and light levels come from the prepared resources
 (gameplay-facts.json, facts.json), so the gallery follows the pinned version.
 """

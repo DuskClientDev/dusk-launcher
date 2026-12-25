@@ -1101,7 +1101,7 @@ class SnapshotStoreTests(unittest.TestCase):
     def test_another_toolchain_or_point_name_selection_is_a_miss(self):
         self.stored()
         for key, differs in ((gate.snapshot_key("c0ffee", "rustc 2.0.0", env={}), "rustc"),
-                             (gate.snapshot_key("c0ffee", self.RUSTC, env={"HORIZON_POINT_NAMES": '["tick"]'}),
+                             (gate.snapshot_key("c0ffee", self.RUSTC, env={"DUSK_POINT_NAMES": '["tick"]'}),
                               "point_names")):
             self.assertEqual(gate.find_snapshot(self.store, key),
                              (None, None, f"miss: stored under another key ({differs})"))

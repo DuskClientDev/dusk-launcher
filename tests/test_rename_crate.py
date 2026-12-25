@@ -46,7 +46,7 @@ let link = "horizon_mods={}";
 let module = horizon_mods::Package;
 fn horizon_mods_test_name() {}
 let folder = "horizon-mods";
-let registry = "https://github.com/horizon-rust/horizon-mods";
+let registry = "https://github.com/DuskClientDev/dusk-launcher-mods";
 '''
         expected = '''use horizon_mod_package::{Content, Side};
 mod horizon_mod_package { fn fixture() {} }
@@ -54,7 +54,7 @@ let link = "horizon_mod_package={}";
 let module = horizon_mod_package::Package;
 fn horizon_mods_test_name() {}
 let folder = "horizon-mods";
-let registry = "https://github.com/horizon-rust/horizon-mods";
+let registry = "https://github.com/DuskClientDev/dusk-launcher-mods";
 '''
         self.assertEqual(rename.rewrite("launcher/src/native_mods/prebuilt.rs", source), expected)
 

@@ -5,10 +5,10 @@ A mock of the Minecraft services stands in for Mojang's: its key set holds a key
 session service lets the player join, and its certificates endpoint (`player` / `getCertificates`) hands
 out a fresh chat key pair whose public key the mock signs (publicKeySignatureV2: SHA1withRSA over the
 profile id, the expiry and the key), as Mojang's does. Vanilla's server finds the mock through
-`-Dminecraft.api.discovery.host`, Horizon's client through `HORIZON_API_DISCOVERY`; the client signs in
+`-Dminecraft.api.discovery.host`, Horizon's client through `DUSK_API_DISCOVERY`; the client signs in
 with a session file naming a made-up access token, as the launcher would hand it over.
 
-Horizon's headless client (`HORIZON_NET_REPORT`, the net harness) joins, sends two chat messages, a
+Horizon's headless client (`DUSK_NET_REPORT`, the net harness) joins, sends two chat messages, a
 `/msg` to itself (a signed command argument) and `/list`, then leaves. Two servers:
 
 - online mode with enforce-secure-profile: the client sends its chat session, the server logs the chat
@@ -213,8 +213,8 @@ def join(args, port, out, label, discovery):
     session.write_text(json.dumps({'name': PLAYER, 'uuid': str(PLAYER_ID), 'access_token': 'mock-token',
                                    'user_type': 'msa'}))
     session.chmod(0o600)
-    env = dict(os.environ, HORIZON_NET_REPORT=str(report), HORIZON_NET_CHAT=';'.join(LINES),
-               HORIZON_API_DISCOVERY=discovery, RUST_LOG='info')
+    env = dict(os.environ, DUSK_NET_REPORT=str(report), DUSK_NET_CHAT=';'.join(LINES),
+               DUSK_API_DISCOVERY=discovery, RUST_LOG='info')
     with (out / f'{label}-client.log').open('w') as log:
         run_game([str(args.binary), '--resources', str(args.resources), '--render-distance', '2',
                   '--server', f'127.0.0.1:{port}', '--name', PLAYER, '--session-file', str(session)],

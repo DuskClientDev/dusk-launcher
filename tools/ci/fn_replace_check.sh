@@ -4,9 +4,9 @@
 # dedicated server.
 #   [FNR_MODS="alpha beta"] [FNR_MOD_ROOT=DIR] [FNR_ROUTE=prebuilt|prebuilt-api] [FNR_TARGET=HOST] tools/ci/fn_replace_check.sh LAUNCHER SDK_BASE SCRATCH [RESOURCES]
 # SDK_BASE is a folder holding one `sdk-<commit>/` release folder (the SDK's archives, `sdk.json`, `SHA256SUMS` and its
-# signature) of this checkout's HEAD: the launcher reads its SDK from there (HORIZON_SDK_BASE), checking the signature
+# signature) of this checkout's HEAD: the launcher reads its SDK from there (DUSK_SDK_BASE), checking the signature
 # as it does a release's. A CI dry run signs its candidate SDK with a throwaway key and passes the public key in
-# HORIZON_SDK_TRUSTED_KEY, which only a launcher built with debug_assertions trusts (horizon_release_sign::sdk_keys_for);
+# DUSK_SDK_TRUSTED_KEY, which only a launcher built with debug_assertions trusts (horizon_release_sign::sdk_keys_for);
 # a published release needs no key. With RESOURCES (a prepared `horizon-client/26.3` folder), the server starts, takes `/tick` commands
 # and stops; every mixin helper prints a line starting `fnr:`.
 set -euo pipefail
@@ -80,10 +80,10 @@ PYGAME
 )
 game_library() { find "$data/native/prebuilt/$revision"-* -type f \( -name '*horizon_mod_host.so' -o -name '*horizon_mod_host.dylib' -o -name '*horizon_mod_host.dll' \) | head -1; }
 
-env_vars=(HORIZON_HOME="$scratch/home" HORIZON_LAUNCHER_HOME="$data" XDG_DATA_HOME="$scratch/data"
-  XDG_CONFIG_HOME="$scratch/config" HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_AUDIO=1
-  HORIZON_LAUNCHER_TRASH="$scratch/trash" HORIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
-  HORIZON_LAUNCHER_DESKTOP="$scratch/desktop" HORIZON_NATIVE_CARGO_TIMINGS=1 HORIZON_SDK_BASE="$sdk_base")
+env_vars=(DUSK_HOME="$scratch/home" DUSK_LAUNCHER_HOME="$data" XDG_DATA_HOME="$scratch/data"
+  XDG_CONFIG_HOME="$scratch/config" DUSK_LAUNCHER_NO_SELF_UPDATE=1 DUSK_NO_AUDIO=1
+  DUSK_LAUNCHER_TRASH="$scratch/trash" DUSK_LAUNCHER_CLIPBOARD="$scratch/clipboard"
+  DUSK_LAUNCHER_DESKTOP="$scratch/desktop" DUSK_NATIVE_CARGO_TIMINGS=1 DUSK_SDK_BASE="$sdk_base")
 started=$(date +%s.%N)
 output_args=()
 if [ -n "${FNR_MIXINS_FROM_SOURCE:-}" ]; then

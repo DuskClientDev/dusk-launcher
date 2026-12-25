@@ -25,7 +25,7 @@ class StageBuildData(unittest.TestCase):
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         (ROOT / "target").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "target") as temporary:
-            stage_tool = os.environ.get("HORIZON_STAGE_TOOL")
+            stage_tool = os.environ.get("DUSK_STAGE_TOOL")
             staged = PREBUILT.stage(Path(temporary), stage_tool=Path(stage_tool) if stage_tool else None)
             documents = {name: json.loads((staged / name).read_text()) for name in PREBUILT.BUILD_DATA}
             for name, document in documents.items():

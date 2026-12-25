@@ -9,7 +9,7 @@
 
 How it works
 - `Game(players)` launches P1's game through horizon-ctl (`target/fast/horizon-ctl`, built with
-  `cargo build --profile fast -p horizon-game`) with `HORIZON_SPLIT=players`: the game adds the
+  `cargo build --profile fast -p horizon-game`) with `DUSK_SPLIT=players`: the game adds the
   others itself, as P2, P3...
 - Every player has its own control socket (`c.sock`, `c.sock2`...). `g.ctl(n, words...)` sends one
   horizon-ctl command to player n (docs/horizon-ctl-commands.md).
@@ -96,10 +96,10 @@ class Stuck(RuntimeError):
 
 
 class Game:
-    """One splitscreen session: P1 launched with `players` (HORIZON_SPLIT), each on its socket."""
+    """One splitscreen session: P1 launched with `players` (DUSK_SPLIT), each on its socket."""
 
     def __init__(self, players, split=True, pick=False, seed=None, args=(), ready=True, home=None, saved_split=False, **env):
-        """`pick`: the others stop at the profile picker (`HORIZON_SPLIT_PICK`) instead of
+        """`pick`: the others stop at the profile picker (`DUSK_SPLIT_PICK`) instead of
         joining as P2, P3...; `seed(home)` fills the game folder first; `args` go to the game;
         `ready=False`: return once P1's game answers, before it is in a world."""
         self.home = Path(home) if home is not None else Path(tempfile.mkdtemp(prefix='horizon-split-e2e-'))
@@ -111,12 +111,12 @@ class Game:
         self.sockets = Path(tempfile.mkdtemp(prefix='hzse-'))  # short: Unix socket paths
         self.pid = None
         if pick:
-            env['HORIZON_SPLIT_PICK'] = '1'
-        self.env = lab.game_env(HORIZON_HOME=self.home, HORIZON_SPLIT=str(players), **env)
+            env['DUSK_SPLIT_PICK'] = '1'
+        self.env = lab.game_env(DUSK_HOME=self.home, DUSK_SPLIT=str(players), **env)
         if OFFSCREEN and '--offscreen' not in args:
             args = (*args, '--offscreen')
         if not split:
-            self.env.pop("HORIZON_SPLIT", None)
+            self.env.pop("DUSK_SPLIT", None)
         try:
             launched = self.ctl(1, 'launch', *(['--wait'] if ready else []), '--world', 'Split', '--creative',
                      '--resources', str(RESOURCES), '--width', str(WIDTH), '--height', str(HEIGHT),
@@ -448,7 +448,7 @@ def scenario_alone():
 
 def scenario_windows():
     print('windows: P3 in a window of its own, then it leaves and the window closes')
-    g = Game(3, HORIZON_SPLIT_WINDOWS='1,1,2')
+    g = Game(3, DUSK_SPLIT_WINDOWS='1,1,2')
     try:
         halves = g.sizes([1, 2])
         check('P1 and P2 share Window 1 in halves', halves[0] == halves[1], True)
@@ -463,7 +463,7 @@ def scenario_windows():
 
 def scenario_picker():
     print('picker: a joining player makes a profile and plays as it')
-    g = Game(2, HORIZON_SPLIT_PICK='1')
+    g = Game(2, DUSK_SPLIT_PICK='1')
     try:
         def picking():
             return (g.ctl(2, 'state').get('menu') or {}).get('mode') == 'splitscreen-profiles'
@@ -481,7 +481,7 @@ def scenario_picker():
 
 def scenario_cancel():
     print('cancel: a joining player cancels its pick and leaves; P1 gets its window back')
-    g = Game(2, HORIZON_SPLIT_PICK='1')
+    g = Game(2, DUSK_SPLIT_PICK='1')
     try:
         g.wait(lambda: (g.ctl(2, 'state').get('menu') or {}).get('mode') == 'splitscreen-profiles',
                'the picker')
@@ -567,7 +567,7 @@ def scenario_controller_profiles():
 
 def scenario_bumpers():
     print('bumpers: reorder views, move into a new window, return and join there')
-    g = Game(2, HORIZON_SPLIT_PICK='1')
+    g = Game(2, DUSK_SPLIT_PICK='1')
     try:
         g.wait(lambda: (g.ctl(2, 'state').get('menu') or {}).get('mode')
                == 'splitscreen-profiles', 'the picker')
@@ -1584,7 +1584,7 @@ def scenario_launcher():
     accounts = json.dumps(
         [{'name': 'Ann', 'uuid': '069a79f444e94726a5befca90e38aaf5', 'file': str(session)}, {'name': 'Cal', 'uuid': '00000000000000000000000000000001', 'skipped': 'Sign in again'}])
     g = Game(3, pick=True, seed=lambda home: (home / 'splitscreen/profiles/Bea').mkdir(parents=True),
-             HORIZON_ACCOUNT_SESSIONS=accounts)
+             DUSK_ACCOUNT_SESSIONS=accounts)
     try:
         menu = lambda n: g.ctl(n, 'state').get('menu') or {}  # noqa: E731
         g.wait(lambda: menu(2).get('mode') == 'splitscreen-profiles', 'the picker')
@@ -1633,7 +1633,7 @@ def scenario_custom_skin():
 
     # A synthetic texture exercises the same dynamic atlas slots as a downloaded
     # Microsoft skin, without using an account or a player's skin. No native input.
-    game = Game(2, pick=True, seed=seed, args=('--offscreen',), HORIZON_OFFLINE_SKIN=str(skin))
+    game = Game(2, pick=True, seed=seed, args=('--offscreen',), DUSK_OFFLINE_SKIN=str(skin))
     results = []
     try:
         game.wait(lambda: (game.ctl(2, 'state').get('menu') or {}).get('mode')

@@ -26,18 +26,18 @@ python3 tools/check_imports.py --musl "$@"
 python3 tools/check_cpu_baseline.py "$@"
 
 # Even --help must never touch real player data.
-export HORIZON_HOME="$(mktemp -d)"
-export HORIZON_LAUNCHER_HOME="$(mktemp -d)"
+export DUSK_HOME="$(mktemp -d)"
+export DUSK_LAUNCHER_HOME="$(mktemp -d)"
 export XDG_DATA_HOME="$(mktemp -d)"
 export XDG_CONFIG_HOME="$(mktemp -d)"
-export HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_AUDIO=1
-"$bin/horizon-client" --help > "$HORIZON_HOME/client-help"
-grep -q -- '--resources' "$HORIZON_HOME/client-help"
+export DUSK_LAUNCHER_NO_SELF_UPDATE=1 DUSK_NO_AUDIO=1
+"$bin/horizon-client" --help > "$DUSK_HOME/client-help"
+grep -q -- '--resources' "$DUSK_HOME/client-help"
 "$bin/horizon-ctl" --help > /dev/null
-"$bin/horizon-prepare" --help > "$HORIZON_HOME/prepare-help"
-grep -q -- '--minecraft-dir' "$HORIZON_HOME/prepare-help"
+"$bin/horizon-prepare" --help > "$DUSK_HOME/prepare-help"
+grep -q -- '--minecraft-dir' "$DUSK_HOME/prepare-help"
 for binary in horizon-prepare horizon-server; do
-  test "$("$bin/$binary" --version)" = "$binary $HORIZON_VERSION"
+  test "$("$bin/$binary" --version)" = "$binary $DUSK_VERSION"
 done
 
 cargo run --locked --target "$target" -p xtask -- package \

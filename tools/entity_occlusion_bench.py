@@ -100,7 +100,7 @@ bench.write_options = write_options
 original_game_env = lab.game_env
 
 def game_env(base=None, **extra):
-    extra['HORIZON_OCCLUSION_CULL_COUNTS'] = '1'
+    extra['DUSK_OCCLUSION_CULL_COUNTS'] = '1'
     return original_game_env(base, **extra)
 
 bench.lab.game_env = game_env

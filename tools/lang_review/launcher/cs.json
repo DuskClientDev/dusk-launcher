@@ -168,7 +168,7 @@
   "Close the game and servers, and wait for downloads, builds, imports and sign-in to finish before moving data.": "Před přesunem dat zavřete hru i servery a počkejte na dokončení stahování, sestavování, importů a přihlášení.",
   "Could not choose data folder: {error}": "Složku s daty se nepodařilo vybrat: {error}",
   "Could not start data move: {error}": "Přesun dat se nepodařilo zahájit: {error}",
-  "Data folders are set by HORIZON_LAUNCHER_HOME or HORIZON_HOME. Remove these environment overrides and restart the launcher before moving data here.": "Datové složky jsou určeny proměnnými HORIZON_LAUNCHER_HOME nebo HORIZON_HOME. Před přesunem dat sem odstraňte tato přepsání prostředí a restartujte launcher.",
+  "Data folders are set by DUSK_LAUNCHER_HOME or DUSK_HOME. Remove these environment overrides and restart the launcher before moving data here.": "Datové složky jsou určeny proměnnými DUSK_LAUNCHER_HOME nebo DUSK_HOME. Před přesunem dat sem odstraňte tato přepsání prostředí a restartujte launcher.",
   "Data move failed: {error}": "Přesun dat selhal: {error}",
   "Data moved. Old folders still use disk space: {paths}. Verify your worlds and instances before removing them yourself.": "Data byla přesunuta. Původní složky stále zabírají místo na disku: {paths}. Před jejich ručním smazáním raději ověřte své světy a instance.",
   "Move all data to {path}?": "Přesunout všechna data do {path}?",

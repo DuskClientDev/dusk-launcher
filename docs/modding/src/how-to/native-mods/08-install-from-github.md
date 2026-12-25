@@ -22,7 +22,7 @@ GitHub installs are not reviewed by the Horizon registry.
 | `https://github.com/OWNER/REPO/commit/SHA` | Exact commit |
 
 The launcher resolves links through GitHub's public API without sign-in. It reports rate-limit
-errors; set `HORIZON_GITHUB_TOKEN` to use an authenticated rate limit.
+errors; set `DUSK_GITHUB_TOKEN` to use an authenticated rate limit.
 
 A release with a `.hmod` asset installs that package. The launcher compares its SHA-256 with
 GitHub's digest **when GitHub supplies one**. Without a package asset, it downloads the source

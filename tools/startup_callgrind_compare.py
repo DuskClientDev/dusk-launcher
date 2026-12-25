@@ -59,7 +59,7 @@ echo "building base $MB" > $OUT/status.txt
 cp $CB/release/examples/{example} $OUT/base-{example} || fail "copy base binary"
 sha256sum $OUT/base-{example} $OUT/branch-{example} > $OUT/sha256.txt
 rm -rf $TB $CB $HOME/base-{runid}
-export HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off
+export DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off
 for label in base branch; do
   echo "callgrind $label" > $OUT/status.txt
   timeout {int(run_timeout)} valgrind --tool=callgrind --callgrind-out-file=$OUT/$label.callgrind $OUT/$label-{example} {exargs_sh} > $OUT/$label.stdout.txt 2> $OUT/$label.valgrind.log || fail "callgrind $label (see $label.valgrind.log)"

@@ -37,9 +37,9 @@ def main(argv=None):
                lab.ROOT / 'crates/horizon-client/src/game/entities/kill_die_vibration_tests.rs']
     hashes = base.source_hashes(sources)
     clean = dict(os.environ)
-    for key in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         clean.pop(key, None)
-    env = lab.game_env(clean, HORIZON_TEST_RESOURCES=args.resources.resolve(), PYTHONNOUSERSITE=1)
+    env = lab.game_env(clean, DUSK_TEST_RESOURCES=args.resources.resolve(), PYTHONNOUSERSITE=1)
     scratch = Path(lab._scratch_dir('villager-reputation-cwd-'))
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
@@ -55,7 +55,7 @@ def main(argv=None):
         base.ensure_sources_unchanged(sources, hashes)
         print('\n'.join(rows))
         return
-    env['HORIZON_REPUTATION_ORACLE'] = str(expected.resolve())
+    env['DUSK_REPUTATION_ORACLE'] = str(expected.resolve())
     artifacts = {}
     executed = {}
     for package, group, count in [

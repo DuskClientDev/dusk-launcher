@@ -37,7 +37,7 @@ CHAIN_CASES = ('copassenger', 'root', 'unrelated')
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--output', type=Path, default=lab.LOCAL / 'primed-tnt-crosshair-parity')
     args = parser.parse_args()
     build = args.output.resolve()
@@ -64,7 +64,7 @@ def main():
         for test in (TEST, SPEAR_TEST):
             subprocess.run(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                             test, '--', '--exact', '--ignored', '--nocapture'],
-                           cwd=lab.ROOT, env=lab.game_env(HORIZON_TEST_RESOURCES=args.resources.resolve()),
+                           cwd=lab.ROOT, env=lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve()),
                            stdout=log, stderr=subprocess.STDOUT, check=True, timeout=3600)
     output = (build / 'rust.log').read_text(encoding='utf-8')
     lines = [line.removeprefix(PREFIX) for line in output.splitlines() if line.startswith(PREFIX)]

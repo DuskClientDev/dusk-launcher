@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kill wrong-owner dispatch faults through the real Game tick, restoring source.
 
-Needs HORIZON_TEST_RESOURCES and isolated game home environment variables.
+Needs DUSK_TEST_RESOURCES and isolated game home environment variables.
 """
 from pathlib import Path
 import subprocess

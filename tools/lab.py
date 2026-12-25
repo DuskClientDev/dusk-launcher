@@ -104,21 +104,21 @@ def _remove_scratch_dirs():
 def game_env(base=None, **extra):
     """The environment for every run of the game, the launcher or horizon-ctl from a tool or a harness: no audio,
     fresh scratch folders for the game's home (logs, saves, options), the launcher's home and the XDG folders,
-    so a run never writes into a real player's folders (the game falls back to them when HORIZON_HOME is unset).
+    so a run never writes into a real player's folders (the game falls back to them when DUSK_HOME is unset).
     A folder the caller already has in `base` (default os.environ) or passes in `extra` is kept. The scratch folders
     are removed when this process exits."""
     env = dict(os.environ if base is None else base)
     env.update({key: str(value) for key, value in extra.items()})
-    env["HORIZON_NO_AUDIO"] = "1"
-    env["HORIZON_LAUNCHER_NO_SELF_UPDATE"] = "1"
+    env["DUSK_NO_AUDIO"] = "1"
+    env["DUSK_LAUNCHER_NO_SELF_UPDATE"] = "1"
     # Local fixtures use real TCP, but need no inbound access from other machines.
-    # Network/discovery suites can explicitly set HORIZON_TEST_LOOPBACK=0.
-    env.setdefault("HORIZON_TEST_LOOPBACK", "1")
+    # Network/discovery suites can explicitly set DUSK_TEST_LOOPBACK=0.
+    env.setdefault("DUSK_TEST_LOOPBACK", "1")
     # Large server fixtures overflow the default spawned-thread stack; the parity
     # harnesses already pass 16 MiB explicitly, so tool-driven runs default to it
     # here (a caller's own RUST_MIN_STACK, in base or extra, still wins).
     env.setdefault("RUST_MIN_STACK", "16777216")
-    for key, prefix in (("HORIZON_HOME", "horizon-home-"), ("HORIZON_LAUNCHER_HOME", "horizon-launcher-home-"),
+    for key, prefix in (("DUSK_HOME", "horizon-home-"), ("DUSK_LAUNCHER_HOME", "horizon-launcher-home-"),
                         ("XDG_DATA_HOME", "horizon-xdg-data-"), ("XDG_CONFIG_HOME", "horizon-xdg-config-")):
         if not env.get(key):
             env[key] = _scratch_dir(prefix)
@@ -258,16 +258,16 @@ def download(url, destination, checksum, algorithm="sha1"):
 
 LAUNCHER_HINT = ("Horizon does not download the game: install Minecraft Java Edition with the official "
                  "launcher, play {version} once, then rerun. If the launcher uses another game directory, "
-                 "pass --minecraft-dir or set HORIZON_MINECRAFT_DIR.")
+                 "pass --minecraft-dir or set DUSK_MINECRAFT_DIR.")
 SERVER_HINT = ("Horizon does not download the game: download the {version} server jar yourself (minecraft.net/download/server "
                "while {version} is the current release, otherwise the downloads.server.url in your launcher's "
-               "versions/{version}/{version}.json), then pass --server-jar PATH or set HORIZON_SERVER_JAR.")
+               "versions/{version}/{version}.json), then pass --server-jar PATH or set DUSK_SERVER_JAR.")
 
 
 def minecraft_dir(override=None):
     """The official launcher's game directory, which holds the user's own copy of the game."""
-    if override or os.environ.get("HORIZON_MINECRAFT_DIR"):
-        return Path(override or os.environ["HORIZON_MINECRAFT_DIR"]).expanduser()
+    if override or os.environ.get("DUSK_MINECRAFT_DIR"):
+        return Path(override or os.environ["DUSK_MINECRAFT_DIR"]).expanduser()
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / "minecraft"
     if sys.platform == "win32":
@@ -347,7 +347,7 @@ def import_server(lock, directory, server_jar=None):
     version = lock["minecraft"]["version"]
     destination = directory / "jars" / "server.jar"
     checksum = lock["minecraft"]["server_sha1"]
-    source = server_jar or os.environ.get("HORIZON_SERVER_JAR")
+    source = server_jar or os.environ.get("DUSK_SERVER_JAR")
     hint = SERVER_HINT.format(version=version)
     if source is None:
         if destination.exists() and digest(destination, "sha1") == checksum:

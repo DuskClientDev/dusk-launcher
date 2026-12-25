@@ -25,7 +25,7 @@ from tools.ci.rust_changes import changed_paths  # noqa: E402
 # own files had changed: whatever depends on it is selected too.
 # tests/test_ci_test_scope.py scans crates/ and xtask/ and fails on a read missing here. Entries outside every package
 # directory only document the read: a change there selects the whole workspace.
-HORIZON_CLIENT = [
+DUSK_CLIENT = [
     # The build script and the native hook tests read the hook targets' sources.
     "crates/horizon-client-render/src", "crates/horizon-world/src", "crates/horizon-items/src",
     "crates/horizon-guest-stack/src/guest_stack_constants.rs", "crates/horizon-mod-wasm/tests/fixture/src",
@@ -54,9 +54,9 @@ READERS = {
     ],
     # The recorder settings' test reads the documented `[anticheat.recorder]` section.
     "horizon-anticheat": ["docs/anticheat.md"],
-    "horizon-client": HORIZON_CLIENT,
+    "horizon-client": DUSK_CLIENT,
     # Shares horizon-client's sources, so its unit tests run the same reads.
-    "horizon-client-lib": HORIZON_CLIENT,
+    "horizon-client-lib": DUSK_CLIENT,
     # lang.rs embeds the bundled language files; its tests read the unformattable keys, and text.rs's the
     # template cases tools/lang_coverage.py shares.
     "horizon-client-core": [

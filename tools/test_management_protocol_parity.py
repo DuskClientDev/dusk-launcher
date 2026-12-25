@@ -732,7 +732,7 @@ def main():
                    'dev.horizonlab.parity.LocatorBarClient']
     target = lab.cargo_target() / 'fast'
     work = Path(tempfile.mkdtemp(prefix='hz-management-'))
-    os.environ['HORIZON_API_DISCOVERY'] = NO_SERVICES
+    os.environ['DUSK_API_DISCOVERY'] = NO_SERVICES
     try:
         keystore, context = make_keystore(work)
         sides = {}

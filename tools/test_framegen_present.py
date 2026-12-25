@@ -75,8 +75,8 @@ def main() -> int:
     # game_env keeps this home and turns audio off. A missing home would fall back to the player's folder.
     env = lab.game_env(
         os.environ,
-        HORIZON_HOME=home,
-        HORIZON_LAUNCHER_HOME=home / "launcher",
+        DUSK_HOME=home,
+        DUSK_LAUNCHER_HOME=home / "launcher",
         XDG_DATA_HOME=home / "xdg-data",
         XDG_CONFIG_HOME=home / "xdg-config",
     )

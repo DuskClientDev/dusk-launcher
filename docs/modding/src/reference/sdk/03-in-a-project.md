@@ -74,7 +74,7 @@ lines, such as `2.x`, can coexist. This does not repin the project's existing lo
 
 ## Mirrors and offline use
 
-`HORIZON_SDK_BASE` replaces the releases' base for the SDK fetches of the tool and the launcher alike:
+`DUSK_SDK_BASE` replaces the releases' base for the SDK fetches of the tool and the launcher alike:
 
 - a URL: a mirror with the same layout, `<base>/sdk-<build id>/<file>`;
 - anything else: a folder holding `sdk-<build id>/` folders, and `nightly/` or `nightly-<date>/` folders with their
@@ -82,7 +82,7 @@ lines, such as `2.x`, can coexist. This does not repin the project's existing lo
 
 Every SDK base is checked the same way, against Horizon's signature. An override reads only the releases list
 already stored, so a new download through it needs one: on a fresh machine, run one command without
-`HORIZON_SDK_BASE` first, and the tool says so when that is what is missing. With the override set, that base is
+`DUSK_SDK_BASE` first, and the tool says so when that is what is missing. With the override set, that base is
 the only host: when it answers that an old build's release or build data isn't there (a 404, or a folder without
 it), `update` moves past that build's catalog without comparing, even when the base is a mistyped URL whose server
 answers 404 for everything. The reason it prints names the base's answer. The launcher's own copies are
@@ -90,7 +90,7 @@ described in [Cache and disk](../../how-to/native-mods/10-cache-and-disk.md).
 
 The internals commands (`internals add`, and `update` on a mod with an `internals` list) read `internals.json`
 from the pinned build's signed SDK, through the
-same fetch and `HORIZON_SDK_BASE`: its `build-data.tar.xz` is unpacked once into
+same fetch and `DUSK_SDK_BASE`: its `build-data.tar.xz` is unpacked once into
 `.horizon/cache/<build id>/build-data-<archive>/`, named by the archive's full SHA-256, so two archives never share
 one. Inside it, `.archive.sha256` names that archive too: the folder is downloaded and unpacked under names of the
 command's own, stamped, and then put in place whole. Build data from other archives stays until you delete it. A

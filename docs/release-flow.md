@@ -145,7 +145,7 @@ applies, and three of them are checked by machine rather than by a reader:
   and the pull request holds itself for a person.
 
 Nothing here judges how a translation is formatted: a conversion the game cannot render still passes `verify` and
-reaches a player as the raw template ([#19966](https://github.com/horizon-rust/horizon/issues/19966) tracks that
+reaches a player as the raw template ([#19966](https://github.com/DuskClientDev/dusk-launcher/issues/19966) tracks that
 check), so that part of translation quality is not covered by this exception.
 
 Setting it up takes nothing in Settings: `main` already requires the merge queue, and this repository's
@@ -172,7 +172,7 @@ Unsure? Add `needs-proof`: it costs a few hours, a broken release costs more.
 `parity` becomes required once it has run green on pull requests for a while (a week without a false failure):
 
 ```sh
-gh api -X POST repos/horizon-rust/horizon/branches/main/protection/required_status_checks/contexts -f 'contexts[]=parity / parity'
+gh api -X POST repos/DuskClientDev/dusk-launcher/branches/main/protection/required_status_checks/contexts -f 'contexts[]=parity / parity'
 ```
 
 A skipped `parity` (a fork's pull request without the label) counts as passed, so requiring it never blocks a
@@ -214,7 +214,7 @@ which runs them on main a batch of merges at a time, on the dedicated z2-mini Li
   minutes: Cargo's `--timings` report of each prebuild run (`cargo-NN.html`, the largest left out above 20 MB in
   all) and `prebuild-calls.txt`, each run's `cargo N/M` line with the change in the machine's sccache hits and
   misses since the reading before it. Only parity-main
-  collects them (`HORIZON_PARITY_PREBUILD_TIMINGS=1` on its harness step).
+  collects them (`DUSK_PARITY_PREBUILD_TIMINGS=1` on its harness step).
 - Nightlies build only on a commit both `checks` and `parity-main` passed on (`tools/release_train.py`,
   `tools/ci/nightly.py`, see below), so a broken merge holds them instead of reaching players. They take the
   newest such commit even when a later batch failed: that failure is in merges the green commit doesn't contain, so
@@ -267,7 +267,7 @@ The mod SDK of a Nightly is built inside `nightly build`, for the exact main com
    All four legs must pass: Linux client and server, Windows GNU client and macOS ARM64 client. Each builds two
    native starter mods against the SDK alone, starts their installed executable, and checks Windows export capacity.
    A live run can reuse an existing SDK only after its complete inventory and signed index are authenticated.
-   Each leg logs its runner's cores and memory. On a dry run only (`dry_run`, which sets `HORIZON_SDK_TIMINGS`), it
+   Each leg logs its runner's cores and memory. On a dry run only (`dry_run`, which sets `DUSK_SDK_TIMINGS`), it
    also uploads `sdk-timings-<leg>` (3 days), the `cargo rustc --timings` report of its SDK build, apart from the
    SDK's own artifact: cargo fails a build that can't write the report, so a published SDK's build never makes one. The surface export reuses the `horizon-stage` that
    staging built (`target/prebuilt/tools`).
@@ -325,7 +325,7 @@ The launcher still supports matching existing prebuilts and the explicit `native
 For the candidate's native canaries, `SDK_BASE` must hold exactly one complete `sdk-<candidate SHA>` folder and
 `LAUNCHER` must be the matching launcher for the machine running the command. Use a fresh `SCRATCH` parent;
 the script creates isolated game/launcher/XDG homes and checks that the prebuilt game library's hash is unchanged.
-Dry-run SDKs additionally require a debug-assertions launcher with `HORIZON_SDK_TRUSTED_KEY` set to that run's
+Dry-run SDKs additionally require a debug-assertions launcher with `DUSK_SDK_TRUSTED_KEY` set to that run's
 throwaway public key; never pass production private signing material.
 
 ```sh
@@ -371,7 +371,7 @@ An `#[ignore]`d test also runs when something else starts it:
 - An ordinary test can start it as a child process, as `processes_sharing_the_secrets_file_lose_nothing` starts
   `secrets_file_writer` (`launcher/src/account/tests.rs`).
 - A parity harness can run it with its oracle's output: the tests in `tools/ci/ignored-tests/parity-harness.txt`, such
-  as `vanilla_bed_poi_states`, which `tools/test_bed_poi_parity.py` (`bed_poi`) runs with `HORIZON_BED_POI_ORACLE` set.
+  as `vanilla_bed_poi_states`, which `tools/test_bed_poi_parity.py` (`bed_poi`) runs with `DUSK_BED_POI_ORACLE` set.
   Run these through their harness (`python3 tools/parity.py bed_poi`), not with `-- --ignored`: without the
   oracle's file the test panics.
 
@@ -551,16 +551,16 @@ turns:
    the new `roles-<n>.json` last, then build it in as one more line of `BUILT_IN_CHAIN` in
    `crates/horizon-release-sign/src/dist_store.rs`), to `packaging/server/releases-list-keys.txt` and to the installers' copies
    (`packaging/server/install.sh`, `install.ps1`) beside the old one, then upload both scripts from main to
-   `dl.playhorizon.dev/install/`. From then on
+   `dl.duskclientdev.github.io/dusk-launcher/install/`. From then on
    every release is signed with both keys (one line each).
 2. Wait until launchers and servers built with both keys are in use (a few weeks: launchers update themselves).
 3. Delete the old key's secret (`gh secret delete <its name> --env release`) and its line in release-keys.txt,
-   releases-list-keys.txt and the installers, and upload the installers to `dl.playhorizon.dev/install/` again.
+   releases-list-keys.txt and the installers, and upload the installers to `dl.duskclientdev.github.io/dusk-launcher/install/` again.
    The next rotation makes its new key under the name just freed.
 
 If the old key may have leaked, skip the wait: stop publishing, remove its public key from release-keys.txt (and
 releases-list-keys.txt and the installers' copies) at once, upload the installers from main to
-`dl.playhorizon.dev/install/` (new installs fetch that copy first) and delete its secret. Removing a key from the source doesn't untrust it in
+`dl.duskclientdev.github.io/dusk-launcher/install/` (new installs fetch that copy first) and delete its secret. Removing a key from the source doesn't untrust it in
 binaries already installed, so ship new launchers, servers and installers through a channel players can check.
 Launchers built before the new key cannot check releases signed only with it: they refuse to install them with a
 clear message, and players download the launcher again from the website once.
@@ -601,7 +601,7 @@ is out as soon as main's checks and parity-main pass. Meanwhile a player can pic
 Versions page (the last week's `nightly-<date>`, or a `vX.Y.Z`), and `horizon-server update --version <tag>` does
 the same for a server.
 
-## Prebuilt SDK retention design (horizon-rust/horizon, arismoko/horizon#3011)
+## Prebuilt SDK retention design (DuskClientDev/dusk-launcher, arismoko/horizon#3011)
 
 **Proposed for review, not enabled.** This is an availability policy, not an implementation or an instruction to
 build an SDK. Automated SDK pruning stays removed until this design is reviewed. SDK signing and authentication
@@ -770,8 +770,8 @@ release.
   patches separately). Without `.github/release-line.txt`, `launcher-vX.Y.Z`: the patch after the last launcher tag,
   or the next minor (`X.Y+1.0`) when one of those pull requests is labelled `feature`. `launcher-v0.2.0` was taken
   long before 0.2, hence the new prefix.
-- No version-bump commits: the build gets the version in `HORIZON_LAUNCHER_VERSION` and the tag in
-  `HORIZON_LAUNCHER_TAG`, which `launcher/src/backend.rs` reads with `option_env!` (falling back to `Cargo.toml`'s),
+- No version-bump commits: the build gets the version in `DUSK_LAUNCHER_VERSION` and the tag in
+  `DUSK_LAUNCHER_TAG`, which `launcher/src/backend.rs` reads with `option_env!` (falling back to `Cargo.toml`'s),
   so `--version`, the window, the User-Agent and the self-update comparison all use them. Each build checks
   `--version` says it.
 - Linux on GitHub `ubuntu-22.04`, Windows x64 on `windows-latest`, Windows ARM64 on `windows-11-vs2026-arm`, and
@@ -999,7 +999,7 @@ comment on any issue or pull request (`.github/workflows/nightly-command.yml`, `
   Fixed, as a release's notes), then each picked pull request with its title, author and who picked it, the known
   issues and the thanks. `build` is
   `game-build.yml`, the same builds and smoke test as a release, with the version `nightly-<date>` and
-  `HORIZON_NIGHTLY="<date> <short sha>"` built in, macOS signed ad hoc. `sign` signs SHA256SUMS for the channel
+  `DUSK_NIGHTLY="<date> <short sha>"` built in, macOS signed ad hoc. `sign` signs SHA256SUMS for the channel
   (the message says `horizon release nightly`, so a nightly's signature never passes for a release's). `publish`
   checks the signature, the smoke test and that no `release-blocker` is open (as a release; a dry run only warns, so
   `/nightly dry-run <pr>` still tries a blocker's fix), renames the
@@ -1089,7 +1089,7 @@ Releases ship often, so nothing they leave behind may grow without bound.
   pile up (1051 of them, 111 GB, in one desktop checkout on 2026-11-09). git-slim removes the leftovers of cut-short
   fetches, collects a `.git` over 5 GB (`MAX_GIT_MB`) with `git gc --prune=now` and folds more than 40 packs
   (`MAX_PACKS`) into few. Update the copies after changing the scripts (git-slim.sh goes beside runner-gc.sh):
-  `ssh macmini 'cd ~/.actions-runners && for f in runner-gc.sh git-slim.sh; do curl -fsSL https://raw.githubusercontent.com/horizon-rust/horizon/main/tools/ci/$f -o $f; done'`.
+  `ssh macmini 'cd ~/.actions-runners && for f in runner-gc.sh git-slim.sh; do curl -fsSL https://raw.githubusercontent.com/DuskClientDev/dusk-launcher/main/tools/ci/$f -o $f; done'`.
 
 Guest-stack release note (arismoko/horizon#3232): game and server executables reserve 136 MiB
 (144 MiB on macOS) for their main stack through MSVC `/STACK` or Apple `-stack_size` linker arguments;

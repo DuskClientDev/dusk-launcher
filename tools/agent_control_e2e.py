@@ -27,7 +27,7 @@ horizon-ctl, its MCP server and the game's control socket all refuse.
 Needs vscreen on Linux (the desktop); on macOS the game renders offscreen, so it also runs in a
 locked session or over SSH. It needs the prepared resources in .local/horizon-client and a build of
 horizon-client and horizon-ctl (built with the fast profile unless --bin-dir is given). Games
-started here have no audio (HORIZON_NO_AUDIO=1).
+started here have no audio (DUSK_NO_AUDIO=1).
 """
 import argparse
 import base64
@@ -76,11 +76,11 @@ class Failed(Exception):
 
 
 def game_env(screen, home=None):
-    """The environment of a game: lab.game_env with HORIZON_HOME `home` (a scratch folder when None),
+    """The environment of a game: lab.game_env with DUSK_HOME `home` (a scratch folder when None),
     and on Linux the virtual screen `screen` (macOS and Windows have none)."""
     extra = {}
     if home is not None:
-        extra['HORIZON_HOME'] = home
+        extra['DUSK_HOME'] = home
     if sys.platform in ('darwin', 'win32'):
         return lab.game_env(**extra)
     if not shutil.which('vscreen') and os.environ.get('DISPLAY'):
@@ -1092,7 +1092,7 @@ def no_ai_check(mode, ctl, resources):
                 assert r.returncode == 4 and reply == {'error': REFUSAL, 'kind': 'denied'}, (r.returncode, reply)
             client = lab.binary(ctl.parent, 'horizon-client')
             args = [str(client), '--control-socket', str(socket), '--world', 'NoAi', '--world-frames', '30']
-            if sys.platform == 'darwin' or os.environ.get('HORIZON_E2E_HEADLESS'):
+            if sys.platform == 'darwin' or os.environ.get('DUSK_E2E_HEADLESS'):
                 args.append('--offscreen')
             r = subprocess.run(args, cwd=work, env=env, capture_output=True, text=True, timeout=600)
             text = r.stdout + r.stderr + ''.join(
@@ -1130,7 +1130,7 @@ def setting_check(mode, ctl, out, resources):
     Details copies the socket, and turning the switch off closes the endpoint at once."""
     work, env = scratch(mode, resources)
     socket = work / 'c.sock'
-    env['HORIZON_CONTROL'] = str(socket)  # the default endpoint, this home's
+    env['DUSK_CONTROL'] = str(socket)  # the default endpoint, this home's
     (work / 'horizon-extras.txt').write_text('agentControl:true\n')
     args = [str(lab.binary(ctl.parent, 'horizon-client'))]
     if sys.platform == 'darwin':
@@ -1197,7 +1197,7 @@ def run(mode, ctl, out, resources, which='survival'):
     started = time.time()
     try:
         driver('launch', wait=False,
-               offscreen=sys.platform == 'darwin' or bool(os.environ.get('HORIZON_E2E_HEADLESS')))
+               offscreen=sys.platform == 'darwin' or bool(os.environ.get('DUSK_E2E_HEADLESS')))
         summary = SCENARIOS[which](driver, out)
         print(f'[{mode}] PASS in {time.time() - started:.0f} s: {summary}')
         return True

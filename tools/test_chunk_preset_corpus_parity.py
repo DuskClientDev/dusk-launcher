@@ -23,8 +23,8 @@ SEEDS = (12345, 4242)
 PRESETS = ('normal', 'amplified', 'large_biomes', 'single_biome_surface')
 PACKS = {'overlay': FIXTURES / 'datapacks', 'custom': FIXTURES / 'chunk_preset_datapacks'}
 DUMP_OPTIONS = (
-    'HORIZON_PRESET', 'HORIZON_DATAPACKS', 'HORIZON_FLAT', 'HORIZON_SCAN', 'HORIZON_LIST_ORDER',
-    'HORIZON_SAVED_STARTS', 'HORIZON_OLD_CHUNKS', 'HORIZON_ORDER', 'HORIZON_PIECES',
+    'DUSK_PRESET', 'DUSK_DATAPACKS', 'DUSK_FLAT', 'DUSK_SCAN', 'DUSK_LIST_ORDER',
+    'DUSK_SAVED_STARTS', 'DUSK_OLD_CHUNKS', 'DUSK_ORDER', 'DUSK_PIECES',
 )
 
 
@@ -37,11 +37,11 @@ def cases():
 
 def dump(binary, resources, preset, seed, packs, dimension='minecraft:overworld'):
     env = {key: value for key, value in os.environ.items() if key not in DUMP_OPTIONS}
-    env['HORIZON_PHASE'] = 'terrain'
+    env['DUSK_PHASE'] = 'terrain'
     if preset is not None:
-        env['HORIZON_PRESET'] = preset
+        env['DUSK_PRESET'] = preset
     if packs in PACKS:
-        env['HORIZON_DATAPACKS'] = str(PACKS[packs])
+        env['DUSK_DATAPACKS'] = str(PACKS[packs])
     result = subprocess.run(
         [str(binary), 'chunk_dump', str(resources), str(seed), dimension, *SITES],
         capture_output=True, env=env, cwd=lab.ROOT,

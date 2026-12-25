@@ -40,8 +40,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix='horizon-client-ingress-') as tmp:
         scratch = Path(tmp)
         env = game_environment(os.environ, scratch)
-        env['HORIZON_TEST_RESOURCES'] = str(Path(env.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)).resolve())
-        env['HORIZON_INGRESS_FIXTURE'] = str(scratch)
+        env['DUSK_TEST_RESOURCES'] = str(Path(env.get('DUSK_TEST_RESOURCES', lab.RESOURCES)).resolve())
+        env['DUSK_INGRESS_FIXTURE'] = str(scratch)
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', '--',
                             '--ignored', '--exact', TEST], build, 'game', env=env)
         with (build / 'vanilla.log').open('w') as log:

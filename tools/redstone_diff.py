@@ -741,7 +741,7 @@ def run_horizon(batch, args, work):
     import shutil
     shutil.rmtree(game_dir, ignore_errors=True)
     game_dir.mkdir(parents=True)
-    env = lab.game_env(HORIZON_HOME=str(game_dir), HORIZON_TELEMETRY_URL='off')
+    env = lab.game_env(DUSK_HOME=str(game_dir), DUSK_TELEMETRY_URL='off')
     ctl = Ctl(ctl_path, sock)
     launch = subprocess.run([str(ctl_path), '--socket', str(sock), 'launch', '--world', WORLD, '--seed', str(SEED),
                              '--creative', '--wait', '--offscreen', '--resources', str(args.resources),

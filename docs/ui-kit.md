@@ -144,7 +144,7 @@ segment counts, a clip that keeps half a disc and its blend run, gradient stops,
 things happened and asks where a tween is now.
 
 - `Clock { now, still }` is built once a frame by the game (`Game::hud_clock`). `still` is set
-  while the game is paused, frame-stepped (`HORIZON_STILL`, a screenshot sequence) or a repro
+  while the game is paused, frame-stepped (`DUSK_STILL`, a screenshot sequence) or a repro
   recording or replay runs. A still clock shows every tween at its end, so recordings and
   screenshots are the same every run.
 - `Tween::new(duration, motion)` takes a curve from the design system (`horizon_theme::QUICK` for
@@ -418,7 +418,7 @@ short line (the item's name), the pages are Create World's tabs, and there are n
 state chips. A view too tight for the frames takes vanilla's 18 px inventory slots before the HUD's rows
 are covered (`radial_overlay/vanilla.rs`).
 
-`HORIZON_MENU_STYLE=vanilla` starts the official game with no style given, so it draws in `NEUTRAL`.
+`DUSK_MENU_STYLE=vanilla` starts the official game with no style given, so it draws in `NEUTRAL`.
 Use it to see and test the vanilla look; `pad_menu_e2e.py` passes the variable on to the game.
 
 ### Moving a screen onto the shell

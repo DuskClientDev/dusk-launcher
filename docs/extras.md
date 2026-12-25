@@ -101,7 +101,7 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
 ### Moved to native mods
 
 The **FPS counter**, **Keystrokes**, **Zoom** and the **Minimap** are official native mods now (in
-horizon-rust/horizon-mods under `native/<name>/`, [installing.md](modding/src/start/installing.md#horizons-own-mods)), with the same look and
+DuskClientDev/dusk-launcher-mods under `native/<name>/`, [installing.md](modding/src/start/installing.md#horizons-own-mods)), with the same look and
 options. Players install them from the launcher's Mods page, and the launcher builds them into the game
 ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)). The game keeps
 the hook points they use (`crates/horizon-client/src/game/native_hooks/`), and `horizon-extras.txt` keeps the old
@@ -263,7 +263,7 @@ connect with their own sessions, skins and secure-chat keys. An account whose se
 unavailable appears as **(Offline)**: sign in again in the launcher and restart the game to
 use it on an online-mode server. Launcher accounts cannot be forgotten from this page.
 
-`HORIZON_SPLIT=N` remains a testing shortcut to enable it and add N-1 players.
+`DUSK_SPLIT=N` remains a testing shortcut to enable it and add N-1 players.
 The Setup map previews the monitors, windows and player views. Click a player (its name turns
 yellow) and choose a window or monitor, or drag its tile onto a window, a place among another
 window's players, or a monitor; then **Apply** to move the actual views. **Revert** and
@@ -286,7 +286,7 @@ meanwhile, it is offered again if it comes back before the offer runs out, and d
 its id doesn't say it is that one, its first press does). With
 P1's controllers turned off, a press on P1's own offers it the same way. A player whose controller
 disconnected shows "(no controller)" on its tile; on Linux, when two of one model are away, neither
-is known back by itself: A on one takes the player waiting longest. Other players' pause menus say **Leave** for disconnecting. `HORIZON_SPLIT_STATS=1` logs every 5 s where a frame's time
+is known back by itself: A on one takes the player waiting longest. Other players' pause menus say **Leave** for disconnecting. `DUSK_SPLIT_STATS=1` logs every 5 s where a frame's time
 goes (each player's turn and render, the presents, the GPU wait) and each player's frame rate.
 On a server P1 joined on this computer or its local network (a dedicated server, another
 computer's LAN world: a loopback, private or link-local address, after the SRV redirect) the
@@ -327,7 +327,7 @@ of P1: the others follow P1's answer.
 ### Shader pack key (`shaderPackKey`, default `K`; `lastShaderPack`)
 - Turns the currently picked shader pack off during play, or restores the last non-empty pick when pressed again.
 - Rebound click-then-press on the Extras page (Escape unbinds it), and stored in `horizon-extras.txt` beside `lastShaderPack` so the toggled-off state and remembered pack survive restarting.
-- Shared with the Shader Packs screen via `Settings::set_shader_pick`; `HORIZON_SHADER_PACK` overrides the pick and leaves the key a no-op.
+- Shared with the Shader Packs screen via `Settings::set_shader_pick`; `DUSK_SHADER_PACK` overrides the pick and leaves the key a no-op.
 
 ### Finer far terrain while zoomed (`lodZoomDetail`, default off)
 - No Extras page entry yet: set `lodZoomDetail:true` in `horizon-extras.txt` with

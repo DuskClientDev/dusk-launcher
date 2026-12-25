@@ -434,9 +434,9 @@ def run_scene(binary, resources, out, ticks):
     prepare_dir(horizon_dir)
     home = out / 'home'
     horizon_dump = (out / 'horizon.jsonl').resolve()
-    env = lab.game_env(HORIZON_HOME=home / 'horizon-home', HORIZON_LAUNCHER_HOME=home / 'launcher-home',
+    env = lab.game_env(DUSK_HOME=home / 'horizon-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
                        XDG_DATA_HOME=home / 'xdg-data', XDG_CONFIG_HOME=home / 'xdg-config',
-                       HORIZON_TEST_SEEDS='1', HORIZON_STATE_DUMP=str(horizon_dump), DISPLAY=':99')
+                       DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(horizon_dump), DISPLAY=':99')
     horizon = Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'], horizon_dir, env)
     try:
         horizon.wait_for('Done (')

@@ -5,11 +5,11 @@
 
 - off (the default): a client that sends no brand joins, as on vanilla.
 - on (`horizon-clients-only=true`): a client with no brand, or with vanilla's "vanilla", is disconnected during
-  configuration with "This server is for the Horizon client: playhorizon.dev", and the console says why; a
+  configuration with "This server is for the Horizon client: duskclientdev.github.io/dusk-launcher", and the console says why; a
   client whose `minecraft:brand` is "horizon" joins. (Any client can send that brand: the gate keeps out
   players who didn't install Horizon, not cheaters.)
 
-horizon-bots stand in for the clients (`--brand`). Each server runs in a fresh folder with fresh HORIZON_HOME
+horizon-bots stand in for the clients (`--brand`). Each server runs in a fresh folder with fresh DUSK_HOME
 and XDG folders (lab.game_env), on a free port. Build first:
     cargo build --profile fast -p horizon-game --bin horizon-client
     cargo build --profile fast -p horizon-bots
@@ -27,7 +27,7 @@ import lab  # noqa: E402
 from server_bench import DONE, Server  # noqa: E402
 
 EXE = '.exe' if os.name == 'nt' else ''
-REASON = 'This server is for the Horizon client: playhorizon.dev'
+REASON = 'This server is for the Horizon client: duskclientdev.github.io/dusk-launcher'
 PROPERTIES = {
     'online-mode': 'false',
     'white-list': 'false',

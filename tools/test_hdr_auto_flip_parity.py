@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """HDR Auto follows the display without meshing the world again (#12989): Auto on -> off -> on.
 
-One game runs offscreen on the float frame (HORIZON_HDR_OUTPUT=pq) with HDR on Auto, under
-HORIZON_STILL=1. No HDR display is needed: HORIZON_HDR_DISPLAY names a file that says what the system reports for the
+One game runs offscreen on the float frame (DUSK_HDR_OUTPUT=pq) with HDR on Auto, under
+DUSK_STILL=1. No HDR display is needed: DUSK_HDR_DISPLAY names a file that says what the system reports for the
 display, `on` or `off`, which the game reads every two seconds as it reads the system. The file starts at `on`, turns
 `off`, then `on` again, and the scenes are shot in each state. A second game starts with the file at `off`. A third
-flips as the first under the example pack (golden_hour) with flat draws on (HORIZON_FLAT_DRAWS=1).
+flips as the first under the example pack (golden_hour) with flat draws on (DUSK_FLAT_DRAWS=1).
 
 It fails unless:
 - HDR output follows the file: the shots have their -hdr.png while it says `on`, and none while it says `off`;
@@ -37,7 +37,7 @@ except ImportError:
 
 RUN = lab.LOCAL / 'hdr-auto-flip'
 SCENES = ['day_water', 'night_lights']
-ENV = {'HORIZON_HDR_OUTPUT': 'pq'}
+ENV = {'DUSK_HDR_OUTPUT': 'pq'}
 MADE_AGAIN = 'the renderer was made again for the frame'
 PACK = 'golden_hour'
 
@@ -80,8 +80,8 @@ def session(name, bin_dir, out, env_base, args, flips, pack=None):
     extra = {}
     if pack:
         shutil.copytree(lab.ROOT / 'crates/horizon-shader-api/packs' / pack, folder / 'shaderpacks' / pack)
-        extra = {'HORIZON_SHADER_PACK': pack, 'HORIZON_FLAT_DRAWS': '1'}
-    env = lab.game_env(env_base, HORIZON_STILL='1', HORIZON_HDR_DISPLAY=display, **ENV, **extra)
+        extra = {'DUSK_SHADER_PACK': pack, 'DUSK_FLAT_DRAWS': '1'}
+    env = lab.game_env(env_base, DUSK_STILL='1', DUSK_HDR_DISPLAY=display, **ENV, **extra)
     game = identity.Game(bin_dir, folder, env, args)
     counts = []
     try:

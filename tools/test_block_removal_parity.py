@@ -13,7 +13,7 @@ contents still spill) and no statistic is awarded. Vanilla runs over the headles
 dispenser oracle
 (`VanillaDispenserOracle`, "remove" cases), which replays `LevelChunk.setBlockState`'s
 `BlockEntity.preRemoveSideEffects`; Horizon runs its game glue in a headless game
-(`HORIZON_DISPENSE_FIXTURE`). Both print the block changes, the contents left,
+(`DUSK_DISPENSE_FIXTURE`). Both print the block changes, the contents left,
 every item entity (position, motion, stack), level events, sounds, game events
 and the level random. Motions from an item's own unseeded random ("~") are
 compared within their spread. Deterministic ore, spawner and sculk mining cases
@@ -225,7 +225,7 @@ def main():
     d.run([*fast_bins.command('horizon-client'), '-q'], cwd=lab.ROOT,
           env={**os.environ, 'CARGO_BUILD_JOBS': os.environ.get('CARGO_BUILD_JOBS', '3')})
     d.run([str(lab.cargo_target() / 'fast/horizon-client'), '--resources', str(resources)], cwd=work,
-          env=lab.game_env(HORIZON_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
+          env=lab.game_env(DUSK_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
     # Loot table names (D) are vanilla's bookkeeping; the drops themselves are compared.
     ignore = tuple(prefix + ' ' for prefix in args.ignore.split(',') if prefix) + ('D ',)
     native = h.split_cases((work / 'native.txt').read_text(), ignore)

@@ -31,8 +31,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="homes-", dir=target) as home:
         homes = {}
-        for name in ("HORIZON_HOME", "HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR",
-                     "HORIZON_LAUNCHER_TRASH", "HORIZON_LAUNCHER_CLIPBOARD", "HORIZON_LAUNCHER_DESKTOP"):
+        for name in ("DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR",
+                     "DUSK_LAUNCHER_TRASH", "DUSK_LAUNCHER_CLIPBOARD", "DUSK_LAUNCHER_DESKTOP"):
             path = Path(home) / name
             path.mkdir(mode=0o700)
             homes[name] = str(path)

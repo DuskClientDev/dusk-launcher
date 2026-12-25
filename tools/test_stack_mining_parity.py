@@ -61,7 +61,7 @@ def main():
     harness.run_logged(['cargo', 'build', '--locked', '-p', 'horizon-client-lib', '--example', 'client_probe'], build, 'rust-build', env=dict(os.environ, CARGO_BUILD_JOBS='2'))
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))
     binary = Path(metadata['target_directory']) / 'debug/examples' / ('client_probe.exe' if os.name == 'nt' else 'client_probe')
-    resources = Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES))
+    resources = Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES))
     harness.run_logged([binary, 'stack_mining_probe', inputs, build / 'rust.txt', resources], build, 'rust', env=lab.game_env())
     harness.compare(build / 'vanilla.txt', build / 'rust.txt', len(rows))
     base.ensure_sources_unchanged(sources, tested)

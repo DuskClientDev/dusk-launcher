@@ -433,7 +433,7 @@ class UpstreamLayerRestorationTests(unittest.TestCase):
         self.git("commit", "-q", "-m", "fork")
         self.git("merge", "-q", "--no-edit", "upstream")
         for patch in (mock.patch.object(merge_base, "ROOT", self.root),
-                      patched_environment({"HORIZON_UPSTREAM_URL": str(remote)})):
+                      patched_environment({"DUSK_UPSTREAM_URL": str(remote)})):
             self.enterContext(patch)
 
     def git(self, *args):

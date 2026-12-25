@@ -22,7 +22,7 @@ harness's own step: its harness runs it with the environment it needs, and the j
 that needs a graphics adapter: it runs, and must pass, only where the runner has a Vulkan driver. `needs` marks a
 test that reads an input only its harness provides: refused by name when the variable is unset, run and required
 to pass when it is set. `ignored_tests.py --needs VARIABLE --one-process-each` runs one variable's tests, each
-alone in its own process; supply the built fixtures and `HORIZON_WASM_STD` explicitly for `HORIZON_WASM_FIXTURE`.
+alone in its own process; supply the built fixtures and `DUSK_WASM_STD` explicitly for `DUSK_WASM_FIXTURE`.
 
 `needs-plain` has the same variable and refusal policy as `needs`, but is not an ignored test or a known
 failure. The one-process runner selects it with `--exact` without `--ignored`; ordinary data shards skip it
@@ -55,7 +55,7 @@ must not be indiscriminately selected as prepared-resource daily tests. Ordinary
 use `daily` and one `resources` or `child-process` row here.
 
 `python3 tools/ci/ignored_inventory.py` emits the machine-readable inventory with canonical identities and ignore
-reasons. It accepts `HORIZON_GAME_DISCOVERY=/absolute/path/to/horizon-game-discovery` to reuse a built helper;
+reasons. It accepts `DUSK_GAME_DISCOVERY=/absolute/path/to/horizon-game-discovery` to reuse a built helper;
 otherwise it builds/runs only that lightweight package. Comments, examples in strings and unreferenced source
 copies are not treated as runnable tests.
 
@@ -63,7 +63,7 @@ The arismoko/horizon#4451 source inventory found 3,996 actual Rust ignore attrib
 descriptive attributes in 853 files (not string/comment examples). Of those, 3,021 have runnable canonical
 identities: 2,896 become daily rows (2,872 `resources`, 24 `child-process`), and 125 retain exact documented
 exceptions: 77 manual/measurement cases, 22 parity-harness steps, 23 separately supplied inputs, and three
-adapter-gated GPU cases. Ordinary `needs HORIZON_TEST_RESOURCES`/`HORIZON_RESOURCES` rows are migrated, not treated
+adapter-gated GPU cases. Ordinary `needs DUSK_TEST_RESOURCES`/`DUSK_RESOURCES` rows are migrated, not treated
 as external-fixture exceptions. The fishing RNG step specifically needs the independent oracle supplied by
 `tools/test_fishing_rng_parity.py`, not just prepared resources; every parity assertion stays in that harness step.
 

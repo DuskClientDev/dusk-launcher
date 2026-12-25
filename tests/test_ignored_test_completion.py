@@ -177,20 +177,20 @@ class IgnoredTests(unittest.TestCase):
         self.assertIn(f"{names[0]}: failed, and isn't a known failure", log.getvalue())
 
     def test_a_test_needing_a_harness_input_is_refused_by_name_without_it(self):
-        inputs = {("example", "needs_input"): "HORIZON_EXAMPLE_INPUT"}
+        inputs = {("example", "needs_input"): "DUSK_EXAMPLE_INPUT"}
         with patched_environment(), patch.object(ignored_tests, "known_failures", return_value={}), \
                 patch.object(ignored_tests, "harness_inputs", return_value=inputs), \
                 patch.object(ignored_tests, "run", return_value={"other": True}) as execute, \
                 contextlib.redirect_stdout(io.StringIO()) as log:
-            os.environ.pop("HORIZON_EXAMPLE_INPUT", None)
+            os.environ.pop("DUSK_EXAMPLE_INPUT", None)
             self.assertEqual(ignored_tests.main(["example"]), 0)
         self.assertEqual(execute.call_args.args, ("example", ["needs_input"]))
-        self.assertIn("example needs_input: refused, needs HORIZON_EXAMPLE_INPUT; run by the parity harness\n",
+        self.assertIn("example needs_input: refused, needs DUSK_EXAMPLE_INPUT; run by the parity harness\n",
                       log.getvalue())
 
     def test_a_test_needing_a_harness_input_runs_and_must_pass_with_it(self):
-        inputs = {("example", "needs_input"): "HORIZON_EXAMPLE_INPUT"}
-        with patched_environment({"HORIZON_EXAMPLE_INPUT": "/input"}), \
+        inputs = {("example", "needs_input"): "DUSK_EXAMPLE_INPUT"}
+        with patched_environment({"DUSK_EXAMPLE_INPUT": "/input"}), \
                 patch.object(ignored_tests, "known_failures", return_value={}), \
                 patch.object(ignored_tests, "harness_inputs", return_value=inputs), \
                 patch.object(ignored_tests, "run", return_value={"needs_input": False}) as execute, \
@@ -212,7 +212,7 @@ class IgnoredTests(unittest.TestCase):
             return ignored_tests.Row("example", name, "lib", "daily", "daily-example.txt", reason)
         rows = [row("slow_one", "slow"), row("needs_files", "resources"), row("boots", "game-boot")]
         known = {("example", "harness_step"): "harness", ("example", "gpu_draw"): "gpu"}
-        inputs = {("example", "needs_input"): "HORIZON_EXAMPLE_INPUT"}
+        inputs = {("example", "needs_input"): "DUSK_EXAMPLE_INPUT"}
         with patch.object(ignored_tests, "known_failures", return_value=known), \
                 patch.object(ignored_tests, "harness_inputs", return_value=inputs), \
                 patch.object(ignored_tests, "daily_rows", return_value=rows), \

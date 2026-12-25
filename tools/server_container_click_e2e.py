@@ -9,7 +9,7 @@ throws (click type 4, button 1: the whole stack) from slot 63, past the menu: no
 stone in the player's first inventory row (slot 9) stays. Before the fix, slot 63 reached that stone and
 threw it.
 
-horizon-bots stand in for the client (`--click`). The server runs in a fresh folder with fresh HORIZON_HOME
+horizon-bots stand in for the client (`--click`). The server runs in a fresh folder with fresh DUSK_HOME
 and XDG folders (lab.game_env), on a free port. Build first:
     cargo build --profile fast -p horizon-game --bin horizon-client
     cargo build --profile fast -p horizon-bots

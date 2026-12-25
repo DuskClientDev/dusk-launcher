@@ -14,7 +14,7 @@ cargo build --release -p horizon-game --no-default-features --features audio,con
 
 Best effort: CI builds and tests the default only. The server build (`--no-default-features`,
 docs/server.md) compiles the same gates, so the code keeps compiling, but nobody plays it as a
-client before a release. [horizon-rust/horizon-plain](https://github.com/horizon-rust/horizon-plain)
+client before a release. [DuskClientDev/dusk-launcher-plain](https://github.com/DuskClientDev/dusk-launcher-plain)
 builds it, unsigned, from the newest dated Nightly that is at least a week old.
 
 What changes in that build:
@@ -23,7 +23,7 @@ What changes in that build:
 |---|---|---|
 | Cosmetics, emotes and the emote wheel, "Show me as a Horizon player" | `game/cosmetics.rs` (+ `cosmetics/fx.rs`, `cosmetics/emotes.rs`, `cosmetics/emote_wheel.rs`), crate `horizon-cosmetics` | `game::cosmetics::enabled()`: the service is never asked, nothing is drawn, B opens no wheel |
 | The official server added to the server list, the withdrawn partner server taken out; the "Start Horizon from the launcher" screen of a game without its prepared files, with its Download button (`get_the_game` hook) | crate `horizon-official-servers` | registered only by the official executable (`horizon-official`); horizon-client's own executable has none |
-| Horizon Settings (Extras, PvP & HUD, Splitscreen, Studio, AI Agent) and Mods (with the registry browser) | `options_ui.rs` (`Page::Horizon` and below), `extras_ui.rs`, `extras.rs`, `pvp.rs`, `game/extras.rs` and `game/extras/`, `extras_hud.rs` | the Options screen shows vanilla's greyed Telemetry Data instead (`options_ui::HORIZON_EXTRAS`, set in `entry.rs`) |
+| Horizon Settings (Extras, PvP & HUD, Splitscreen, Studio, AI Agent) and Mods (with the registry browser) | `options_ui.rs` (`Page::Horizon` and below), `extras_ui.rs`, `extras.rs`, `pvp.rs`, `game/extras.rs` and `game/extras/`, `extras_hud.rs` | the Options screen shows vanilla's greyed Telemetry Data instead (`options_ui::DUSK_EXTRAS`, set in `entry.rs`) |
 | Discord Rich Presence and its switch | crate `horizon-discord` | registered only by the official executable (`horizon-official`); horizon-client's own executable has none |
 | Play with Friends | hosting: `game/friends.rs`, `game/friends/screen.rs`; joining: crate `horizon-friends` (`game`) | hosting: the `friends` feature (`game/friends_off.rs` stands in); joining: only the official executable registers it ([layers.md](layers.md#how-a-horizon-crate-plugs-in)) |
 | The anonymous "I'm playing" ping | crate `horizon-heartbeat` | not in horizon-client at all: only the official executable (`horizon-official`) registers it ([layers.md](layers.md#how-a-horizon-crate-plugs-in)) |
@@ -50,14 +50,14 @@ gate guards.
 ## Microsoft sign-in in a fork
 
 Horizon's Microsoft sign-in runs under one Azure app registration, whose client ID release builds
-read from the repository variable `HORIZON_MSA_CLIENT_ID` (docs/microsoft-account.md). That
+read from the repository variable `DUSK_MSA_CLIENT_ID` (docs/microsoft-account.md). That
 registration, and Mojang's approval of it for the Minecraft services, are for Horizon's own builds
 only. They do not pass to forks, ports or derived launchers, whatever their licence.
 
 - A fork, port or derived launcher that signs players in registers its own Azure app and applies for
   its own approval from Mojang/Microsoft (the App ID review in docs/microsoft-account.md).
 - Its builds must not ship, embed, download or otherwise fetch Horizon's client ID, and must not tell
-  players to set `HORIZON_MSA_CLIENT_ID` to it. Sign-ins made with it would appear to Microsoft and
+  players to set `DUSK_MSA_CLIENT_ID` to it. Sign-ins made with it would appear to Microsoft and
   Mojang as Horizon's, which the project does not accept.
 - Horizon's licence ([GNU LGPL-3.0-or-later](../LICENSE), and [MIT](../LICENSES/MIT.txt) for earlier code) covers the code, not the app registration: copying the code gives no right to use
   Horizon's client ID.

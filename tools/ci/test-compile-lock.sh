@@ -22,8 +22,8 @@ for arg in "${classify_args[@]}"; do
   previous=$arg
 done
 command=("$@")
-if [ -n "${HORIZON_TEST_RUSTC_WRAPPER:-}" ]; then
-  command=("$HORIZON_TEST_RUSTC_WRAPPER" "$@")
+if [ -n "${DUSK_TEST_RUSTC_WRAPPER:-}" ]; then
+  command=("$DUSK_TEST_RUSTC_WRAPPER" "$@")
 fi
 if $test_unit && { [ "$crate_name" = horizon_client ] || [ "$crate_name" = horizon_client_lib ]; }; then
   # Keep the lock in this shell, not in compiler/cache daemon descendants: the compiler runs with the

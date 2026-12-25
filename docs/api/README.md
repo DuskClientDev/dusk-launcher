@@ -40,10 +40,10 @@ A reference page is written by code from the source it describes, and a test fai
 
 | Page | Generated from | Update it with |
 | --- | --- | --- |
-| [server-reference.md](server-reference.md) | `horizon-server`'s help, `config::TEMPLATE`, `api::ROUTES` | `HORIZON_WRITE_DOCS=1 cargo test -p horizon-server reference` |
+| [server-reference.md](server-reference.md) | `horizon-server`'s help, `config::TEMPLATE`, `api::ROUTES` | `DUSK_WRITE_DOCS=1 cargo test -p horizon-server reference` |
 | [horizon-ctl-commands.md](../horizon-ctl-commands.md) | the command table in `crates/horizon-ctl/src/commands.rs` | `horizon-ctl help --markdown > docs/horizon-ctl-commands.md` |
-| [launcher-commands.md](../launcher-commands.md) | `launcher/src/cli.rs` | `HORIZON_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference` |
-| [launch-reference.md](launch-reference.md) | `crates/horizon-client/src/game/runtime/launch_api.rs` | `HORIZON_WRITE_DOCS=1 cargo test -p horizon-client --lib launch_api` |
+| [launcher-commands.md](../launcher-commands.md) | `launcher/src/cli.rs` | `DUSK_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference` |
+| [launch-reference.md](launch-reference.md) | `crates/horizon-client/src/game/runtime/launch_api.rs` | `DUSK_WRITE_DOCS=1 cargo test -p horizon-client --lib launch_api` |
 
 So a pull request that changes an API also changes its reference, and the reviewer sees the API's diff in the
 reference's diff. The guides (overview, how-to, examples) are written by hand.
@@ -54,6 +54,6 @@ Every page has the same parts: **Overview** (what you can build), **Guide** (whe
 **Examples**, **Stability** (the level of each part, per [stability.md](stability.md)), **Changelog** and
 **Not there yet** (what is planned, so nobody builds on a guess).
 
-The website shows these pages at [playhorizon.dev/docs/api](https://playhorizon.dev/docs/api), built from this
-folder, and a summary for players and authors at [playhorizon.dev/docs/apis](https://playhorizon.dev/docs/apis)
-(in the website's repository, horizon-rust/horizon-site).
+The website shows these pages at [duskclientdev.github.io/dusk-launcher/docs/api](https://duskclientdev.github.io/dusk-launcher/docs/api), built from this
+folder, and a summary for players and authors at [duskclientdev.github.io/dusk-launcher/docs/apis](https://duskclientdev.github.io/dusk-launcher/docs/apis)
+(in the website's repository, DuskClientDev/dusk-launcher-site).

@@ -13,8 +13,8 @@ copy of Minecraft 26.4.1, as everywhere else ([hosting.md](hosting.md), step 2).
 | `horizon-launcher` | The launcher in an FHS environment (it builds native mods with Cargo) | Linux |
 
 ```sh
-nix run github:horizon-rust/horizon#horizon-server -- --version
-nix profile install github:horizon-rust/horizon#horizon-server
+nix run github:DuskClientDev/dusk-launcher#horizon-server -- --version
+nix profile install github:DuskClientDev/dusk-launcher#horizon-server
 ```
 
 `overlays.default` adds them to `pkgs`; on Linux, `nix develop` gives the build environment of the workspace.
@@ -22,7 +22,7 @@ nix profile install github:horizon-rust/horizon#horizon-server
 ## Preparing the game files
 
 `horizon-prepare` works in a writable folder (its pinned hashes, the exporters' sources, scratch files). The
-Nix wrapper copies one to `$HORIZON_PREPARE_ROOT`, by default `~/.local/share/horizon-nix/prepare`, unless you
+Nix wrapper copies one to `$DUSK_PREPARE_ROOT`, by default `~/.local/share/horizon-nix/prepare`, unless you
 pass `--root`. Write the files where you want them with `--output`:
 
 ```sh
@@ -33,7 +33,7 @@ horizon-prepare --prepare --server-jar ~/Downloads/server.jar --output ~/horizon
 
 ```nix
 {
-  inputs.horizon.url = "github:horizon-rust/horizon";
+  inputs.horizon.url = "github:DuskClientDev/dusk-launcher";
 
   outputs = { nixpkgs, horizon, ... }: {
     nixosConfigurations.box = nixpkgs.lib.nixosSystem {
@@ -64,7 +64,7 @@ horizon-prepare --prepare --server-jar ~/Downloads/server.jar --output ~/horizon
 - The service runs `horizon-server run` and stops it with SIGTERM, which saves the world first. Manage it as
   that user: `sudo -u horizon-server horizon-server --dir /var/lib/horizon-server status` (or `cmd`, `logs`,
   `backup`...).
-- Nix decides the release: the update check is off (`HORIZON_NO_UPDATE_CHECK=1`) and `horizon-server update`
+- Nix decides the release: the update check is off (`DUSK_NO_UPDATE_CHECK=1`) and `horizon-server update`
   refuses, since this isn't an install.sh install.
 - The unit is hardened (read-only system, no home folders, no capabilities, its own `/tmp` and devices). A
   `resources` folder under `/home` isn't visible to it: keep it elsewhere, such as `/srv`.

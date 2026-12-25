@@ -45,7 +45,7 @@ To play, use [the launcher](../launcher/README.md); the project site is [github.
 - [The anti-dupe ledger](antidupe.md): the dedicated server's opt-in item identity tracking (`[antidupe]`): what it notices, its settings, `/antidupe`, its files and checkpoints, and going back to an older engine.
 - [Velocity forwarding](velocity-forwarding.md): the player-information exchange behind a Velocity proxy and how it was checked.
 - [Pregeneration](pregeneration.md): `/pregen`, generating, lighting and saving an area ahead of the players.
-- [Natural spawning on the parallel tick](parallel-natural-spawning.md): how `HORIZON_PARALLEL_TICK` proposes chunk spawns in parallel and commits them serially.
+- [Natural spawning on the parallel tick](parallel-natural-spawning.md): how `DUSK_PARALLEL_TICK` proposes chunk spawns in parallel and commits them serially.
 - [Parallel mob tick](mob-islands.md): reach and acceptance requirements for the opt-in `upstream-parallel-mobs` mob-island loop.
 - [Survival multiplayer](smp.md): the official server's `smp` native mod (economy, market, auction house, trades, games of chance, spawn, homes, warps, claims): what it is, how it's built, its permission nodes and data; commands are in its README in horizon-mods.
 - [Hosting a server: design](server.md): `horizon-server`, the design and the plan: install, `server.toml`, the CLI, the web panel, backups, services, Docker, and the bot benchmark against vanilla.

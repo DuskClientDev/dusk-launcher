@@ -53,7 +53,7 @@ def main():
                     "dev.horizonlab.parity.VanillaWorldOracle", mode, base], base / f"{side}-{mode}.log")
 
     print("Generating vanilla world-data fixtures...", flush=True)
-    print(java("server", "generate").split("HORIZON_WORLD_GENERATED")[-1].strip(), flush=True)
+    print(java("server", "generate").split("DUSK_WORLD_GENERATED")[-1].strip(), flush=True)
     run(["cargo", "build", "--profile", "fast", "-p", "horizon-world", "--bin", "horizon-world", "--example", "world_probe"], base / "compile-rust.log")
     metadata = json.loads(run(["cargo", "metadata", "--no-deps", "--format-version", "1"]))
     target = Path(metadata["target_directory"]) / "fast"
@@ -90,7 +90,7 @@ def main():
     for side in ["server", "client"]:
         print(f"Checking Rust-written world data in vanilla {side}...", flush=True)
         output = java(side, "verify")
-        marker = "HORIZON_WORLD_RESULT "
+        marker = "DUSK_WORLD_RESULT "
         results = [json.loads(line.split(marker, 1)[1]) for line in output.splitlines() if marker in line]
         expected = {"nbt_pairs": 32, "palettes": 44, "palette_values": 123776,
                     "region_chunks": 48, "registry_states": 37840, "resident_values": 8192}

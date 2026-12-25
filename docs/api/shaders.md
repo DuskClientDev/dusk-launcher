@@ -184,7 +184,7 @@ Native selections are saved as `horizon:<id>`; option values live in
 selections and sidecars are imported without deleting the originals; after an update has removed
 the old file, migration recognizes the launcher's `<id>-<version>.hshader` names. An arbitrary
 removed filename cannot be mapped back to an ID. If several installed packs share an ID, the first
-filename in lexical order is used and listed. The `HORIZON_SHADER_PACK` development override still
+filename in lexical order is used and listed. The `DUSK_SHADER_PACK` development override still
 names an exact filesystem path; `shaders/` packs still use filenames.
 
 <a id="shader-api-02-experimental"></a>
@@ -307,7 +307,7 @@ load again when the pack starts and terrain take a third again its memory.
 
 ## Testing a pack frame by frame
 
-`horizon-ctl screenshot-sequence FRAMES STEP_MS PATH`, under `HORIZON_STILL`, starts the running pack over and draws
+`horizon-ctl screenshot-sequence FRAMES STEP_MS PATH`, under `DUSK_STILL`, starts the running pack over and draws
 its first FRAMES frames on a set clock: frame n has `frame_index` n, `time` (n - 1) × STEP_MS / 1000 and `delta_time`
 STEP_MS / 1000 (0 on frame 1; STEP_MS may be a decimal, `16.666667` for 60 fps), and the eased values start as in
 a pack just loaded. The last frame is written as a PNG, the same bytes every run on the same build, GPU
@@ -695,7 +695,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   (both run in vertex shaders) reaches `trace` or `trace_any`.
 - 2026-11-12: API 0.2 (additions, experimental): `[ray_tracing]`: the post stage of a pack that sets it gets
   `fn trace(origin, direction, max_distance) -> RayHit` and `fn trace_any(...) -> bool`, which read the terrain around
-  the camera where the game traces rays (`HORIZON_RAY_TRACING=1` on a GPU with ray queries) and miss where it doesn't,
+  the camera where the game traces rays (`DUSK_RAY_TRACING=1` on a GPU with ray queries) and miss where it doesn't,
   and its `Frame` gets `has_ray_tracing` and `ray_distance`, in what was a gap before `luminance`. `horizon-shader
   check` builds such a post stage both ways and refuses a pack that names a ray query itself. `[[tags]]` and
   `[[materials]]` need no `[material]` stage in such a pack: `RayHit.tags` and `RayHit.material` read them. A pack
@@ -711,13 +711,13 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   names: a later release adds a name to a stage's prelude only under a manifest key the pack sets or in a new stage,
   and a test holds each prelude to its list of names. API 0.1 is unchanged: the uploaded `Frame` buffer grows by 16
   bytes after the fields 0.1 declares.
-- 2026-11-13: API 0.2 (change, experimental): the game draws 0.2 packs without `HORIZON_HDR_FRAME=float`; the
+- 2026-11-13: API 0.2 (change, experimental): the game draws 0.2 packs without `DUSK_HDR_FRAME=float`; the
   switch is gone, and setting it does nothing. HDR is offered only where the device draws the float frame and keeps
   the HUD on a layer of its own. API 0.1 is unchanged: with HDR on, a 0.1 pack keeps the frame it had.
 - 2026-11-09: API 0.2 (change, experimental): the game draws `[frame] blend = "linear"` packs instead of refusing
   them: the frame holds linear light, so see-through draws blend as light does, and a stage sees the same values
   as under `"gamma"`. API 0.1 is unchanged.
-- 2026-11-08: API 0.2 (change, experimental): with `HORIZON_HDR_FRAME=float` and HDR on, where the device keeps the
+- 2026-11-08: API 0.2 (change, experimental): with `DUSK_HDR_FRAME=float` and HDR on, where the device keeps the
   HUD on a layer of its own, a 0.2 pack is shown in HDR: `Frame`'s display fields are the display's, its `[tonemap]`
   or else Horizon's no-pack curve maps the light once, the HUD is laid over it as without a pack, and F2 writes the
   same SDR screenshot and `-hdr.png` as without one. With HDR off or no HUD layer the fields stay SDR's and the
@@ -729,9 +729,9 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   0.1 is unchanged.
 - 2026-11-08: API 0.2 (fix, experimental): the world a post pass reads holds coverage in its alpha, as the
   reference says, instead of Horizon's light-source marks. API 0.1 is unchanged.
-- 2026-11-07: API 0.2 (change, experimental): with `HORIZON_HDR_FRAME=float`, a 0.2 pack picked or dropped gets its
+- 2026-11-07: API 0.2 (change, experimental): with `DUSK_HDR_FRAME=float`, a 0.2 pack picked or dropped gets its
   frame at once instead of at the next start. API 0.1 is unchanged.
-- 2026-11-05: API 0.2 (change, experimental): the game draws 0.2 packs with `HORIZON_HDR_FRAME=float` set, on a
+- 2026-11-05: API 0.2 (change, experimental): the game draws 0.2 packs with `DUSK_HDR_FRAME=float` set, on a
   float frame where the device can; `[frame] blend = "linear"` is still refused. API 0.1 is unchanged.
 - 2026-11-05: API 0.2 (new line, experimental): linear light, `Frame`'s display fields, `[tonemap]` and
   `[frame] blend`, with its own reference. `horizon-shader` checks and packs it; the game and the registry refuse it
@@ -795,7 +795,7 @@ An overlay showing what each pass draws (F3 already shows what each costs).
   water and glass can see what lies behind them (depth under water, refraction).
 - 2026-10-26: the material stage in the game: terrain's surfaces through the pack's `material`.
 - 2026-10-26: the sky stage in the game: the pack's `sky` gets vanilla's colour along each ray.
-- 2026-10-26: the post stage in the game (`HORIZON_SHADER_PACK`, hot reload with the last good pack kept).
+- 2026-10-26: the post stage in the game (`DUSK_SHADER_PACK`, hot reload with the last good pack kept).
 - 2026-10-25: `horizon-shader` (`new`, `check`, `pack`), three templates, the example pack and the guide.
 - 2026-10-25: the check (naga validation, signatures, options, budgets, SPIR-V/Metal/HLSL translation).
 - 2026-10-25: the stages of API 0.1 (sky, material, post), their inputs and the generated reference.

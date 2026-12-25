@@ -32,7 +32,7 @@ def main():
                 assert changed.count(before) == 1, before
                 changed = changed.replace(before, after)
             SOURCE.write_text(changed)
-            env = dict(os.environ, HORIZON_CONTROLLED_RAW_CASE=case)
+            env = dict(os.environ, DUSK_CONTROLLED_RAW_CASE=case)
             run = subprocess.run(
                 ["cargo", "test", "-p", "horizon-mod-wasm", "--lib",
                  "raw::controlled_exports::controlled_load_and_registration", "--", "--nocapture"],

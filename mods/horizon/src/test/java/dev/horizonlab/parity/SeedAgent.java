@@ -13,7 +13,7 @@ import java.security.ProtectionDomain;
  * Test-only Java agent for vanilla oracles (docs/parity-workflow.md, "Randoms that repeat"); tools/seed_agent.py
  * builds it. It rewrites RandomSupport.generateUniqueSeed, the seed of every RandomSource.create(), to step the
  * calling thread's own uniquifier, as vanilla steps its shared one, and to leave out the System.nanoTime term. A
- * harness sets the server thread's uniquifier at its sync step; Horizon's HORIZON_TEST_SEEDS does the same.
+ * harness sets the server thread's uniquifier at its sync step; Horizon's DUSK_TEST_SEEDS does the same.
  */
 public final class SeedAgent {
     private static final String TARGET = "net/minecraft/world/level/levelgen/RandomSupport";

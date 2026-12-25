@@ -168,10 +168,10 @@ def check_ctl(bins, resources, official=False):
 
 
 def check_env(bins, resources):
-    """HORIZON_PROFILE=DIR: a capture of the run is in DIR once the game has quit."""
+    """DUSK_PROFILE=DIR: a capture of the run is in DIR once the game has quit."""
     work, env = ac.scratch('profile-env', resources)
     target = work / 'captures'
-    env['HORIZON_PROFILE'] = str(target)
+    env['DUSK_PROFILE'] = str(target)
     ctl, _, _ = commands(bins, work, env)
     try:
         ctl('launch', '--world', 'ProfEnv', '--creative', '--offscreen', '--wait')
@@ -181,11 +181,11 @@ def check_env(bins, resources):
         deadline = time.time() + 120
         files = []
         while not files or not whole(bins, files[0], work, env):
-            assert time.time() < deadline, 'HORIZON_PROFILE wrote no whole capture'
+            assert time.time() < deadline, 'DUSK_PROFILE wrote no whole capture'
             time.sleep(0.5)
             files = sorted(target.glob(PATTERN))
         assert not list((work / 'reports').glob(PATTERN)), 'the capture went to reports/ too'
-        print(f'PASS: HORIZON_PROFILE wrote {files[0].name}')
+        print(f'PASS: DUSK_PROFILE wrote {files[0].name}')
         return True
     except (ac.Failed, AssertionError) as e:
         print(f'FAIL: {e!r}')
@@ -230,9 +230,9 @@ def check_gpu(bins, resources):
 
 
 def check_gpu_env(bins, resources):
-    """HORIZON_SHADER_PACK_TIMING starts a capture with the passes timed, written to reports/."""
+    """DUSK_SHADER_PACK_TIMING starts a capture with the passes timed, written to reports/."""
     work, env = ac.scratch('profile-gpu-env', resources)
-    env['HORIZON_SHADER_PACK_TIMING'] = '1'
+    env['DUSK_SHADER_PACK_TIMING'] = '1'
     ctl, perf, _ = commands(bins, work, env)
     try:
         ctl('launch', '--world', 'ProfGpuEnv', '--creative', '--offscreen', '--wait')
@@ -241,7 +241,7 @@ def check_gpu_env(bins, resources):
         stopped = ctl('profile', 'stop')
         options = perf('query', 'meta', work / stopped['path'], '--side', 'client')['rows'][0]['options']
         assert options['gpu'] == 'passes' and options['window_s'] is None, options
-        print('PASS: HORIZON_SHADER_PACK_TIMING started a --gpu capture')
+        print('PASS: DUSK_SHADER_PACK_TIMING started a --gpu capture')
         return True
     except (ac.Failed, AssertionError) as e:
         print(f'FAIL: {e!r}')

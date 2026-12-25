@@ -297,7 +297,7 @@ in
       type = types.attrsOf types.str;
       default = { };
       example = {
-        HORIZON_SPIKES = "100";
+        DUSK_SPIKES = "100";
       };
       description = "More environment variables for the server.";
     };
@@ -352,7 +352,7 @@ in
         ++ lib.optional (cfg.prepare.minecraftDir != null) cfg.prepare.minecraftDir;
         environment = {
           HOME = cfg.dataDir;
-          HORIZON_PREPARE_ROOT = "${cfg.dataDir}/.prepare";
+          DUSK_PREPARE_ROOT = "${cfg.dataDir}/.prepare";
         };
         serviceConfig = hardening // {
           Type = "oneshot";
@@ -385,8 +385,8 @@ in
         environment = {
           HOME = cfg.dataDir;
           # Nix decides the release: no "a newer release is out" in the log, and no audio device.
-          HORIZON_NO_UPDATE_CHECK = "1";
-          HORIZON_NO_AUDIO = "1";
+          DUSK_NO_UPDATE_CHECK = "1";
+          DUSK_NO_AUDIO = "1";
         }
         // cfg.environment;
         serviceConfig = hardening // {

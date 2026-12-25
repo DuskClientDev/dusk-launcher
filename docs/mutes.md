@@ -1,7 +1,7 @@
 # Mutes and temporary bans
 
 Horizon has no mutes and no `/tempban`: vanilla has neither, and on a dedicated server they come from the
-`punishments` server mod in [horizon-mods](https://github.com/horizon-rust/horizon-mods), a native mod built
+`punishments` server mod in [horizon-mods](https://github.com/DuskClientDev/dusk-launcher-mods), a native mod built
 into the server ([native server export](hosting.md#native-server-export)). LAN worlds and single player have
 neither.
 
@@ -26,7 +26,7 @@ id. The event stream (`GET /api/v1/events`) gets a `ban` event with `reason`, `b
 ## Filtering chat
 
 Horizon filters no text itself. The `chat_guard` server mod (`native/chat-guard` in
-[horizon-mods](https://github.com/horizon-rust/horizon-mods)), a native mod built into the server
+[horizon-mods](https://github.com/DuskClientDev/dusk-launcher-mods)), a native mod built into the server
 ([native server export](hosting.md#native-server-export)), filters:
 
 - slurs and your own word lists in chat, message commands (`/msg`, `/tell`, `/w`, `/me`, `/say`, `/teammsg`,

@@ -295,7 +295,7 @@ class StackTests(unittest.TestCase):
         stub = ('import json, os, sys\n'
                 'args = sys.argv[1:]\n'
                 'seed, work = args[args.index("--seed") + 1], args[args.index("--work-dir") + 1]\n'
-                'print("home", os.path.basename(os.path.dirname(os.environ["HORIZON_HOME"])), "args", " ".join(args[:7]))\n'
+                'print("home", os.path.basename(os.path.dirname(os.environ["DUSK_HOME"])), "args", " ".join(args[:7]))\n'
                 'if seed != "30":\n'
                 '    json.dump({"scenarios": int(args[args.index("--count") + 1]), "invalid": [], "refused": [],\n'
                 '               "groups": []}, open(os.path.join(work, "found.json"), "w"))\n')
@@ -419,7 +419,7 @@ class StackTests(unittest.TestCase):
             for name in [name for name in os.environ if name.startswith('GITHUB_')]:
                 del os.environ[name]
             os.environ.update({name: str(folder / name.lower()) for name in probe.STEP_FILES},
-                              GITHUB_OUTPUT=str(output), GITHUB_ACTIONS='true', GITHUB_REPOSITORY='horizon-rust/horizon')
+                              GITHUB_OUTPUT=str(output), GITHUB_ACTIONS='true', GITHUB_REPOSITORY='DuskClientDev/dusk-launcher')
             self.assertEqual(sorted(probe.STEP_FILES), ['GITHUB_ENV', 'GITHUB_OUTPUT', 'GITHUB_PATH', 'GITHUB_STATE',
                                                         'GITHUB_STEP_SUMMARY'])
             arguments = argparse.Namespace(family='commands', seed=1, count=1, slices=1, seeds=[71, 72], shrink_rounds=0,

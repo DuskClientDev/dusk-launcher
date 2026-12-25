@@ -5,7 +5,7 @@ A mock of the Minecraft services stands in for Mojang's: its key set (the
 `authentication` / `getPublicKeys` endpoint) holds a key pair the harness
 makes, so the profile keys it signs are as good as Mojang's to both servers.
 Vanilla finds the mock through authlib's `-Dminecraft.api.discovery.host`,
-Horizon through `HORIZON_API_DISCOVERY`. SecureChatClient (vanilla's own
+Horizon through `DUSK_API_DISCOVERY`. SecureChatClient (vanilla's own
 codecs and chat classes) plays several players at once: each signs its chat
 with a profile key the mock signed, acknowledges what it saw, and checks the
 signature of every chat it receives against the sender's session from the
@@ -192,13 +192,13 @@ def status(port):
 CHAT_LINE = re.compile(r'^\[\d\d:\d\d:\d\d\] \[([^\]]+)\]: (.*(?:<\w+>|\[Not Secure\]|\[\w+\] |\* \w+ |secure chat|'
                        r'signable|Signed command|acknowledgement|profile key|chat session|expired chat|lost connection|'
                        r'Disconnecting).*)$')
-HORIZON_ONLY_CHAT_GUARD_WARNING = "Horizon's own filter moved to the chat_guard server mod"
+DUSK_ONLY_CHAT_GUARD_WARNING = "Horizon's own filter moved to the chat_guard server mod"
 
 
 def chat_lines(lines):
     out = []
     for line in lines:
-        if HORIZON_ONLY_CHAT_GUARD_WARNING in line:
+        if DUSK_ONLY_CHAT_GUARD_WARNING in line:
             continue
         if m := CHAT_LINE.match(line):
             # Horizon's startup notice that no chat_guard mod is installed matches CHAT_LINE
@@ -305,7 +305,7 @@ def main():
     oh.run_logged([*java, 'keys', build], build, 'keys')
     services = Services(json.loads((build / 'publickeys.json').read_text()))
     discovery = services.url + '/minecraft/client'
-    os.environ.update(lab.game_env(HORIZON_API_DISCOVERY=discovery))
+    os.environ.update(lab.game_env(DUSK_API_DISCOVERY=discovery))
     servers = {
         'vanilla': ['java', '-Xmx2g', '-Duser.timezone=UTC', f'-Dminecraft.api.discovery.host={discovery}',
                     '-cp', dependencies, 'net.minecraft.server.Main', 'nogui'],

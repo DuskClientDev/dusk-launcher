@@ -302,10 +302,10 @@ def run_scene(binary, resources, out, ticks, max_steps, strict):
     home = out / 'home'
     horizon_dump = (out / 'horizon.jsonl').resolve()
     report_path = (out / 'rng-tape-report.txt').resolve()
-    env = lab.game_env(HORIZON_HOME=home / 'horizon-home', HORIZON_LAUNCHER_HOME=home / 'launcher-home',
+    env = lab.game_env(DUSK_HOME=home / 'horizon-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
                        XDG_DATA_HOME=home / 'xdg-data', XDG_CONFIG_HOME=home / 'xdg-config',
-                       HORIZON_TEST_SEEDS='1', HORIZON_STATE_DUMP=str(horizon_dump),
-                       HORIZON_RNG_TAPE=str(tape_path), HORIZON_RNG_TAPE_REPORT=str(report_path),
+                       DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(horizon_dump),
+                       DUSK_RNG_TAPE=str(tape_path), DUSK_RNG_TAPE_REPORT=str(report_path),
                        DISPLAY=':99')
     horizon = state_dump.Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'],
                                 horizon_dir, env)

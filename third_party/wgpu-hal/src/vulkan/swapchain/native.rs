@@ -1045,7 +1045,7 @@ impl<'a> SwapchainSubmissionSemaphoreGuard for NativeSwapchainSubmissionSemaphor
     }
 }
 
-/// Default policy for [`acquire_on_cpu`] when `HORIZON_ACQUIRE_FENCE` is not set.
+/// Default policy for [`acquire_on_cpu`] when `DUSK_ACQUIRE_FENCE` is not set.
 fn acquire_on_cpu_default(vendor_id: u32, wayland: bool, mode: wgt::PresentMode) -> bool {
     wayland && vendor_id == crate::auxil::db::nvidia::VENDOR && mode != wgt::PresentMode::Immediate
 }
@@ -1058,9 +1058,9 @@ fn acquire_on_cpu_default(vendor_id: u32, wayland: bool, mode: wgt::PresentMode)
 /// (#4604) for nothing. Not in Immediate either, where each frame then waited on the CPU for the
 /// compositor: it lost frames and stuttered with VSync off (#20616), and the hang was seen in
 /// Mailbox. Windows keeps wgpu's own rule (a fence in FIFO only).
-/// `HORIZON_ACQUIRE_FENCE=0` or `=1` overrides the choice on any surface and in any mode.
+/// `DUSK_ACQUIRE_FENCE=0` or `=1` overrides the choice on any surface and in any mode.
 fn acquire_on_cpu(vendor_id: u32, wayland: bool, mode: wgt::PresentMode) -> bool {
-    match std::env::var("HORIZON_ACQUIRE_FENCE").as_deref() {
+    match std::env::var("DUSK_ACQUIRE_FENCE").as_deref() {
         Ok("0") => false,
         Ok("1") => true,
         _ => acquire_on_cpu_default(vendor_id, wayland, mode),

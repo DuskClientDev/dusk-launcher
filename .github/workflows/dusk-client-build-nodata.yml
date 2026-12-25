@@ -36,7 +36,7 @@ jobs:
         env:
           CARGO_PROFILE_RELEASE_LTO: "false"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-          HORIZON_VERSION: ${{ github.ref_name }}
+          DUSK_VERSION: ${{ github.ref_name }}
         run: cargo build --release -p dusk-game --bin dusk-client
       - name: Package
         run: |

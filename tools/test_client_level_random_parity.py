@@ -45,8 +45,8 @@ def main():
     classes, deps, _ = h.compile_oracle(build, ORACLE, {'client': client}, baking.client_libraries(),
                                         lock['minecraft']['java_major'])
     h.java_run(build, classes, deps, ORACLE, [java], 'java')
-    env = lab.game_env(HORIZON_TEST_RESOURCES=os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES),
-                       HORIZON_CLIENT_LEVEL_RANDOM_TRACE=rust)
+    env = lab.game_env(DUSK_TEST_RESOURCES=os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES),
+                       DUSK_CLIENT_LEVEL_RANDOM_TRACE=rust)
     h.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', TEST,
                   '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     matched = h.compare(java, rust, 8)

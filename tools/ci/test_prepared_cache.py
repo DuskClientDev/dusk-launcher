@@ -1,4 +1,4 @@
-"""The persistent preparation cache (HORIZON_PERSISTENT_CACHE) reuses keys and recovers its lock after a killed job."""
+"""The persistent preparation cache (DUSK_PERSISTENT_CACHE) reuses keys and recovers its lock after a killed job."""
 import os
 import hashlib
 import json
@@ -82,9 +82,9 @@ fi
             cargo = binary / "cargo"
             cargo.write_text('#!/bin/sh\nexit 0\n')
             cargo.chmod(0o755)
-            env = dict(os.environ, PATH=f"{binary}:{os.environ['PATH']}", HORIZON_PERSISTENT_CACHE="true",
-                       HORIZON_PREPARED_CACHE=str(cache), HORIZON_SHARED_SOURCE=str(source),
-                       HORIZON_PREPARE_KEY="fixture", HORIZON_PREPARE_EXPORT_DIGEST=str(tmp / "export.digest"),
+            env = dict(os.environ, PATH=f"{binary}:{os.environ['PATH']}", DUSK_PERSISTENT_CACHE="true",
+                       DUSK_PREPARED_CACHE=str(cache), DUSK_SHARED_SOURCE=str(source),
+                       DUSK_PREPARE_KEY="fixture", DUSK_PREPARE_EXPORT_DIGEST=str(tmp / "export.digest"),
                        RUNNER_TEMP=str(tmp), CARGO_TARGET_DIR=str(work / "target"))
             def run():
                 return subprocess.run(["bash", SCRIPT], cwd=work, env=env, text=True,
@@ -113,7 +113,7 @@ fi
             self.assertEqual(waiter.returncode, 0, err)
             self.assertTrue(out.startswith("prepared key fixture fresh (manifest "))
             # A job dying during seed leaves no completion marker; the next job rebuilds.
-            other = dict(env, HORIZON_PREPARE_KEY="interrupted", SEED_STARTED=str(root / "seed-started"),
+            other = dict(env, DUSK_PREPARE_KEY="interrupted", SEED_STARTED=str(root / "seed-started"),
                          REAL_PYTHON=sys.executable)
             python = binary / "python3"
             python.write_text('#!/bin/sh\nif [ "$1" = -m ]; then touch "$SEED_STARTED"; exec sleep 60; fi\nexec "$REAL_PYTHON" "$@"\n')

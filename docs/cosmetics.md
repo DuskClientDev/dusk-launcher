@@ -185,7 +185,7 @@ props; `Playing` is an emote someone plays (its start, its cancel) and gives its
   Escape or the key again closes it. The wheel lists the emotes the account owns: when it opens,
   at most every 10 minutes, the game asks the service (`GET /v1/me`'s `emotes`: id, file hash
   and names, signed in with the session `account::Kept` keeps) and reads the files it lacks
-  (`/v1/items`); `HORIZON_COSMETICS_LOCAL`: the folder's. An offline account has none.
+  (`/v1/items`); `DUSK_COSMETICS_LOCAL`: the folder's. An offline account has none.
 - **Cancelled** by moving more than a hundredth of a block, attacking or mining, using an item,
   being hurt, riding, sleeping, gliding, sneaking, swimming or dying: it fades out over its blend.
   Only a standing player starts one. A loop plays until cancelled.
@@ -273,10 +273,10 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
 
 ## In the game
 
-- **The flag**: `horizon_cosmetics::ON_BY_DEFAULT` is `true`. `HORIZON_COSMETICS=0` turns
+- **The flag**: `horizon_cosmetics::ON_BY_DEFAULT` is `true`. `DUSK_COSMETICS=0` turns
   everything off for one run (no thread, no request, no setting, no drawing), `=1` on;
-  `HORIZON_COSMETICS_API=<url>` points the game and launcher's Wardrobe at another service, and
-  `HORIZON_COSMETICS_LOCAL=<folder>` reads items from a folder instead: every player and every
+  `DUSK_COSMETICS_API=<url>` points the game and launcher's Wardrobe at another service, and
+  `DUSK_COSMETICS_LOCAL=<folder>` reads items from a folder instead: every player and every
   mannequin wears its first item of each slot, and every mannequin plays the folder's first
   emote over and over (the art and the bench, without the network).
 - **Settings** (Extras, under "Cosmetics", shown only with the flag on), the same three as the
@@ -300,7 +300,7 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
     Not known yet, failed (retried after 15 s, doubling to 10 minutes) or offline: not owning. An
     answer that says owns shows others' at once, without a restart. Only one of the sign-ins (this,
     *My cosmetics*, *Show me as Horizon*) runs at a time (Mojang keeps one joined server id per
-    account). `HORIZON_COSMETICS_LOCAL` counts as owning.
+    account). `DUSK_COSMETICS_LOCAL` counts as owning.
   - *Hide other players' trails and auras*, off by default (`cosmeticsHideFx`): their trails
     and auras stay hidden, their other cosmetics (companions included) still show.
   - *In single player*, off by default, the game's only (`cosmeticsSolo`). The
@@ -357,12 +357,12 @@ same cached `/v1/worn` answers as what they wear (no request of its own, nothing
   densest trail; release build on an i7-7500U) is 3.6 µs for 1 wearer in view, 58 µs for 16 and
   189 µs for 64 (trails stop growing at the 512-particle budget). The game spends more: posing,
   the aura's vertices built on the CPU and their copy into the frame. On that laptop (Intel HD 620,
-  `HORIZON_COSMETICS_LOCAL` mannequins wearing all three and walking in view), the frame's
+  `DUSK_COSMETICS_LOCAL` mannequins wearing all three and walking in view), the frame's
   `prepare` phase grows by about 0.6 ms with 16 wearers and 1 to 2.4 ms with 64, mostly the auras.
   None in view: nothing.
 - **Cost**: a player with nothing to wear adds one cache lookup; with no cosmetic in view the frame
   does no cosmetics work beyond that. The bench scene `stress_avatars` (300 mannequins, 20×15)
-  measures the cost with `HORIZON_COSMETICS=1 HORIZON_COSMETICS_LOCAL=…` against the same run off.
+  measures the cost with `DUSK_COSMETICS=1 DUSK_COSMETICS_LOCAL=…` against the same run off.
 
 ## The live view (`horizon_cosmetics::preview`, `horizon_cosmetics::viewer`)
 
@@ -375,7 +375,7 @@ entity cutout draws them, seen from a `preview::Camera` (turn, tilt, zoom).
   60°), the wheel comes up to 3 times closer (×1.15 a step), closing in on the head; *Reset view*
   goes back to `Camera::HOME` (30° turned, 10° from above, the whole player).
 - **Animations** play on the game's clock (20 ticks a second, the same `Item::animate` as the
-  game), only while the window is in front and not under reduced motion (`HORIZON_LAUNCHER_MOTION`,
+  game), only while the window is in front and not under reduced motion (`DUSK_LAUNCHER_MOTION`,
   the system's setting); in the background the clock stops and they go on from there.
 - **Cost**: `viewer::Stage` says when to draw again. Nothing changed (camera, outfit, scale, the
   clock), nothing is drawn and no timer runs: an unchanged page, an idle view or a window in the
@@ -393,7 +393,7 @@ entity cutout draws them, seen from a `preview::Camera` (turn, tilt, zoom).
 
 The launcher talks to the same service for the player's own items: the catalogue, what the account
 owns, its purchase history, what each slot wears and whether other players see it. Paying happens
-on the website: the launcher's Shop tab starts the checkout and opens https://playhorizon.dev/shop/pay
+on the website: the launcher's Shop tab starts the checkout and opens https://duskclientdev.github.io/dusk-launcher/shop/pay
 in the browser; no card is ever typed into the launcher.
 
 - **Who the player is**: the service hands out a one-time challenge (`POST /v1/auth/start`), the
@@ -421,7 +421,7 @@ in the browser; no card is ever typed into the launcher.
 
 A top-bar page between Servers and Versions, for the selected Microsoft account (signed out, it asks
 you to sign in). It shows only when the service has a founder set to show (or with
-`HORIZON_COSMETICS=1`, for development), whatever cosmetics in the game do (`horizon_launcher::shop`): the launcher asks `GET /v1/shop` at start and every
+`DUSK_COSMETICS=1`, for development), whatever cosmetics in the game do (`horizon_launcher::shop`): the launcher asks `GET /v1/shop` at start and every
 half hour, with no session and nothing about the player. The page shows when the set can be claimed
 now (`open`), when the public window has dates, or when the selected account's own answer, kept from
 its last visit, does (a claim, or a preview the service grants that account). With no window set, the
@@ -450,8 +450,8 @@ page stays hidden.
 - **States**: offline, the page keeps working from what's kept on disk and says how many changes
   wait to sync; a service failure says what you wear still shows in the game, with *Try again* and
   *Copy details* (host, status, time).
-- `HORIZON_LAUNCHER_PAGE=wardrobe` in a development build shows the page for a made-up account
-  wearing `HORIZON_COSMETICS_LOCAL`'s items; `HORIZON_WARDROBE_STATE=offline|failed|empty`
+- `DUSK_LAUNCHER_PAGE=wardrobe` in a development build shows the page for a made-up account
+  wearing `DUSK_COSMETICS_LOCAL`'s items; `DUSK_WARDROBE_STATE=offline|failed|empty`
   shows that state.
 
 ## The Shop page (`launcher/src/wardrobe_page/shop.rs`, `launcher/src/shop.rs`)
@@ -488,6 +488,6 @@ for it. No countdowns, scarcity, buyer counts, "limited" wording or loot boxes.
 - **The founder set**: *Claim for free* where Paddle doesn't sell (`Claim::here`), else Paddle's free
   checkout in the browser (`POST /v1/web/checkout` with `founder_set`).
 - **A catalogue that doesn't load** shows "The shop didn't load." with *Retry*; nothing else changes.
-- `HORIZON_LAUNCHER_PAGE=shop` in a development build shows it for the made-up account of the
-  Wardrobe's preview; `HORIZON_COSMETICS_CATALOGUE=<file>` gives it a saved `GET /v1/catalogue`
-  (prices, sets), `HORIZON_COSMETICS_SKIN=<png>` a skin, `HORIZON_SHOP_OPEN=<id>` an offer open.
+- `DUSK_LAUNCHER_PAGE=shop` in a development build shows it for the made-up account of the
+  Wardrobe's preview; `DUSK_COSMETICS_CATALOGUE=<file>` gives it a saved `GET /v1/catalogue`
+  (prices, sets), `DUSK_COSMETICS_SKIN=<png>` a skin, `DUSK_SHOP_OPEN=<id>` an offer open.

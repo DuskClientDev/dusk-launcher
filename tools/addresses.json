@@ -37,7 +37,7 @@
   },
   "allowed": [
     "crates/horizon-client-render/src/pack_browser.rs api.modrinth.com",
-    "crates/horizon-client/src/mod_registry.rs playhorizon.dev",
+    "crates/horizon-client/src/mod_registry.rs duskclientdev.github.io/dusk-launcher",
     "crates/horizon-mod-registry/src/github.rs api.github.com",
     "crates/horizon-mod-registry/src/github.rs github.com",
     "crates/horizon-mod-registry/src/github.rs uploads.github.com",
@@ -50,7 +50,7 @@
     "crates/horizon-port-pack/src/worldgen.rs maven.neoforged.net",
     "crates/horizon-server/src/service.rs github.com",
     "launcher/src/backend.rs api.github.com",
-    "launcher/src/backend.rs playhorizon.dev",
+    "launcher/src/backend.rs duskclientdev.github.io/dusk-launcher",
     "launcher/src/browser.rs modrinth.com",
     "launcher/src/browser/curseforge.rs api.curseforge.com",
     "launcher/src/browser/download.rs cdn.modrinth.com",
@@ -58,7 +58,7 @@
     "launcher/src/browser/download.rs github.com",
     "launcher/src/browser/download.rs mediafilez.forgecdn.net",
     "launcher/src/browser/horizon.rs github.com",
-    "launcher/src/browser/horizon.rs playhorizon.dev",
+    "launcher/src/browser/horizon.rs duskclientdev.github.io/dusk-launcher",
     "launcher/src/browser/images.rs cdn.modrinth.com",
     "launcher/src/browser/images.rs edge.forgecdn.net",
     "launcher/src/browser/images.rs files.minecraftforge.net",
@@ -82,7 +82,7 @@
     "launcher/src/loaders/forge.rs maven.neoforged.net",
     "launcher/src/rust_toolchain.rs github.com",
     "launcher/src/rust_toolchain.rs static.rust-lang.org",
-    "launcher/src/shop.rs playhorizon.dev",
+    "launcher/src/shop.rs duskclientdev.github.io/dusk-launcher",
     "launcher/src/tailscale.rs api.tailscale.com",
     "launcher/src/tailscale.rs login.tailscale.com",
     "launcher/src/tailscale.rs tailscale.com",
@@ -90,6 +90,6 @@
     "crates/horizon-mod-package/src/index/registry.rs github.com",
     "crates/horizon-telemetry-server/src/github.rs api.github.com",
     "crates/horizon-telemetry-server/src/github.rs github.com",
-    "crates/horizon-telemetry-server/src/lib.rs playhorizon.dev"
+    "crates/horizon-telemetry-server/src/lib.rs duskclientdev.github.io/dusk-launcher"
   ]
 }

@@ -154,7 +154,7 @@ def slices(args):
         # A session of its own: a slice stopped at the limit takes its harness, game and oracle with it.
         process = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                                    env={**{name: value for name, value in os.environ.items() if name not in STEP_FILES},
-                                        'HORIZON_HOME': str(work / 'home')})
+                                        'DUSK_HOME': str(work / 'home')})
         running.append((first, work, log, process))
     deadline, lost, ended = time.monotonic() + args.limit, [], {}
     for first, work, log, process in running:

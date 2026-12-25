@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.local' / 'neoforge-oracle'
 SOURCE = ROOT / 'mods' / 'horizon' / 'src' / 'neoforge-oracle'
 # ATM10 8.x: Minecraft 1.21.1 on NeoForge 21.1.259 (docs/modpacks.md).
-NEOFORGE = os.environ.get('HORIZON_NEOFORGE', '21.1.259')
+NEOFORGE = os.environ.get('DUSK_NEOFORGE', '21.1.259')
 MAVEN = 'https://maven.neoforged.net/releases/net/neoforged/neoforge'
 WINDOWS = os.name == 'nt'
 

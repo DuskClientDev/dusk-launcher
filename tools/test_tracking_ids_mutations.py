@@ -1,4 +1,4 @@
-"""Exclusive-checkout runtime mutation proof; set HORIZON_TEST_RESOURCES first.
+"""Exclusive-checkout runtime mutation proof; set DUSK_TEST_RESOURCES first.
 
 Each case omits one production call (not a test/model). Compile failures do not
 count as kills. Originals are restored even on interruption. Logs stay in target.
@@ -15,8 +15,8 @@ def terminate(signum, _frame):
 
 
 signal.signal(signal.SIGTERM, terminate)
-if not os.environ.get('HORIZON_TEST_RESOURCES'):
-    raise SystemExit('Set HORIZON_TEST_RESOURCES')
+if not os.environ.get('DUSK_TEST_RESOURCES'):
+    raise SystemExit('Set DUSK_TEST_RESOURCES')
 lan = Path('crates/horizon-client/src/game/network/lan_entities.rs')
 dragon = Path('crates/horizon-client/src/game/mobs/dragon.rs')
 originals = {p: p.read_text() for p in (lan, dragon)}

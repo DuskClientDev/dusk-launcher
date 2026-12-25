@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The dedicated server's start, step by step: starts `horizon-client --dedicated --nogui` in a fresh folder
-(`eula.txt`, `server.properties` with offline mode, a seed and a free port) with `HORIZON_STARTUP_TRACE` set,
+(`eula.txt`, `server.properties` with offline mode, a seed and a free port) with `DUSK_STARTUP_TRACE` set,
 waits for the log's `Done (`, sends `stop`, and prints the timeline the server wrote
 (`tools/startup_trace.py`'s format) and the time from launch to `Done`.
 
@@ -52,8 +52,8 @@ def run_once(args, binary, folder, label):
     trace = folder / f"trace-{label}.jsonl"
     trace.unlink(missing_ok=True)
     env = scratch_env(folder / "scratch")
-    env["HORIZON_STARTUP_TRACE"] = str(trace)
-    env["HORIZON_TELEMETRY_URL"] = "off"
+    env["DUSK_STARTUP_TRACE"] = str(trace)
+    env["DUSK_TELEMETRY_URL"] = "off"
     log_path = folder / f"server-{label}.log"
     log = open(log_path, "w")
     started = time.monotonic()

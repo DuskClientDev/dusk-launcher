@@ -115,7 +115,7 @@ def target_roots(root=ROOT):
 def tests(root=ROOT):
     """Canonical full identities and original ignore reasons, in one batched source-only invocation."""
     root = Path(root).resolve()
-    binary = os.environ.get("HORIZON_GAME_DISCOVERY")
+    binary = os.environ.get("DUSK_GAME_DISCOVERY")
     command = [binary] if binary else ["cargo", "run", "--quiet", "--locked", "-p", "horizon-game-discovery",
                                       "--bin", "horizon-game-discovery", "--"]
     inputs = "".join("\t".join(row) + "\n" for row in target_roots(root))

@@ -59,7 +59,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     with tempfile.TemporaryDirectory(prefix='horizon-shulker-space-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_SHULKER_SPACE_INPUT=str(inputs), HORIZON_SHULKER_SPACE_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_SHULKER_SPACE_INPUT=str(inputs), DUSK_SHULKER_SPACE_OUTPUT=str(build / 'rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client-lib', '--lib',
                             'mobs::shulker::space_tests::shulker_space_parity_fixture',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)

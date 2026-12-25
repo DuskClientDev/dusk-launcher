@@ -86,7 +86,7 @@ def main():
         with (build/(side+'-promotion.log')).open('w') as log:
             subprocess.run(['cargo','test','-p','horizon-client-lib','--lib','a_generators_block_entity_data_becomes_the_chests_when_the_chunk_is_full'],
                            cwd=lab.ROOT,check=True,stdout=log,stderr=subprocess.STDOUT,
-                           env={**os.environ,'HORIZON_PROMOTION_ORACLE':metadata_file.read_text()})
+                           env={**os.environ,'DUSK_PROMOTION_ORACLE':metadata_file.read_text()})
         matched=base.compare(build/(side+'.txt'),build/'rust.txt')
         references.append({'side':side,'jar_sha256':lab.digest(jar,'sha256'),'output_sha256':lab.digest(build/(side+'.txt'),'sha256'),'matched_output_lines':matched})
         print(f'{side}: {matched:,} block-entity storage lines match Rust',flush=True)

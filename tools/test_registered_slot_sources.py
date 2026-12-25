@@ -33,7 +33,7 @@ def main():
     fixture = root / 'tools/fixtures/registered_slot_sources'
     env = game_environment(os.environ, work)
     # The test reads its pack and program from the repository's fixture folder.
-    env.update(HORIZON_TEST_RESOURCES=str(resources))
+    env.update(DUSK_TEST_RESOURCES=str(resources))
     # A name filter that matches no test still exits 0: find the one test first, run it by its
     # exact path, and require that it ran and passed.
     listed = subprocess.run([str(binary), '--list', '--include-ignored'], capture_output=True,

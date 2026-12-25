@@ -73,7 +73,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     with tempfile.TemporaryDirectory(prefix='horizon-client-arrow-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_CLIENT_ARROW_INPUT=str(inputs), HORIZON_CLIENT_ARROW_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_CLIENT_ARROW_INPUT=str(inputs), DUSK_CLIENT_ARROW_OUTPUT=str(build / 'rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client-lib', '--lib',
                             'arrows::client_tests::client_arrow_parity_fixture',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)

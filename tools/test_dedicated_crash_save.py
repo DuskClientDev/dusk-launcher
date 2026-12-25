@@ -5,10 +5,10 @@
 `stop_after_crash` does the same, but a panic can interrupt a guest's turn (the turn's state is
 half done, and is written back into the player's record as the panic leaves the turn) or a
 network tick that has the hub out (which puts it back as the panic leaves).
-`HORIZON_CRASH_FIXTURE` makes the tick panic at one of those points. Each run below joins a real
+`DUSK_CRASH_FIXTURE` makes the tick panic at one of those points. Each run below joins a real
 Horizon client, who carries five diamonds, beside a chest of seven and a dropped stack of three.
 Once joined, the player is given more diamonds, a different number each run, and only then is the
-fixture armed (`HORIZON_CRASH_FIXTURE_AFTER`): the file the crash's stop writes is told apart from
+fixture armed (`DUSK_CRASH_FIXTURE_AFTER`): the file the crash's stop writes is told apart from
 the one before it. The server panics, and the run checks, from the files the server leaves:
 
 - Connected player: save-all writes five diamonds while the player stays joined;
@@ -60,14 +60,14 @@ def binary():
 
 def start(directory, fixture=None, armed_by=None):
     if fixture:
-        os.environ['HORIZON_CRASH_FIXTURE'] = fixture
+        os.environ['DUSK_CRASH_FIXTURE'] = fixture
     if armed_by:
-        os.environ['HORIZON_CRASH_FIXTURE_AFTER'] = str(armed_by)
+        os.environ['DUSK_CRASH_FIXTURE_AFTER'] = str(armed_by)
     try:
         server = Server([binary(), '--resources', lab.RESOURCES, '--dedicated', '--nogui'], directory, f'server-{(fixture or "clean").replace("*", "-x")}')
     finally:
-        os.environ.pop('HORIZON_CRASH_FIXTURE', None)
-        os.environ.pop('HORIZON_CRASH_FIXTURE_AFTER', None)
+        os.environ.pop('DUSK_CRASH_FIXTURE', None)
+        os.environ.pop('DUSK_CRASH_FIXTURE_AFTER', None)
     server.wait_for(r'Done \(', timeout=600)
     return server
 
@@ -83,7 +83,7 @@ def join(port, out):
             with client_log.open('w') as log:
                 run_game([str(c) for c in [binary(), '--headless', '--resources', lab.RESOURCES, '--render-distance', 2, '--server',
                                            f'127.0.0.1:{port}', '--name', PLAYER]],
-                         cwd=out, env=lab.game_env(HORIZON_NET_REPORT=report), stdout=log,
+                         cwd=out, env=lab.game_env(DUSK_NET_REPORT=report), stdout=log,
                          stderr=subprocess.STDOUT, timeout=120)
         except subprocess.TimeoutExpired:
             pass

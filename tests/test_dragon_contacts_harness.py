@@ -21,7 +21,7 @@ class RustTimeLimitTests(unittest.TestCase):
             if "dev.horizonlab.parity.VanillaCommandExecOracle" in command:
                 Path(command[-2]).write_text(json.dumps(cases))
             elif command[:2] == ["cargo", "test"] and "--no-run" not in command:
-                Path(kwargs["env"]["HORIZON_DRAGON_CONTACT_OUTPUT"]).write_text(json.dumps(cases))
+                Path(kwargs["env"]["DUSK_DRAGON_CONTACT_OUTPUT"]).write_text(json.dumps(cases))
             return subprocess.CompletedProcess(command, 0)
 
         with tempfile.TemporaryDirectory() as directory, \

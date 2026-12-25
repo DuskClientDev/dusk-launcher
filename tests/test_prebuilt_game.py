@@ -182,7 +182,7 @@ class SyncUnchangedTests(unittest.TestCase):
             self.assertEqual((dest / "target" / "stale.o").read_bytes(), b"object")
 
     # A timing comparison, so it is a measurement rather than a check: a busy runner can reorder it.
-    @unittest.skipUnless(os.environ.get("HORIZON_MEASURE_STAGE") == "1", "set HORIZON_MEASURE_STAGE=1 to measure")
+    @unittest.skipUnless(os.environ.get("DUSK_MEASURE_STAGE") == "1", "set DUSK_MEASURE_STAGE=1 to measure")
     def test_measure_syncing_unchanged_files_against_rewriting_them(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -602,7 +602,7 @@ class AllocatorSelectionTests(unittest.TestCase):
             if command[:2] == ["cargo", "metadata"]:
                 return json.dumps({"packages": [], "resolve": {"nodes": []}})
             self.assertEqual(command[command.index("--target") + 1], "fixture-host")
-            self.assertEqual(kwargs["env"]["HORIZON_GAME_BUILD_ID"], "fixture-commit")
+            self.assertEqual(kwargs["env"]["DUSK_GAME_BUILD_ID"], "fixture-commit")
             self.assertIn("-C prefer-dynamic", kwargs["env"]["RUSTFLAGS"])
             # Single keys only: a failure must never print the caller's whole environment.
             self.assertFalse("CARGO_ENCODED_RUSTFLAGS" in kwargs["env"], "encoded flags would override RUSTFLAGS")
@@ -620,9 +620,9 @@ class AllocatorSelectionTests(unittest.TestCase):
                  patch.object(prebuilt_game.sys, "platform", "win32"), \
                  sdk_environment(CARGO_ENCODED_RUSTFLAGS="-Cprefer-dynamic=no",
                                  CARGO_PROFILE_RELEASE_LTO="fat-sentinel"):
-                prebuilt_game.os.environ.pop("HORIZON_SDK_TIMINGS", None)
+                prebuilt_game.os.environ.pop("DUSK_SDK_TIMINGS", None)
                 if timings:
-                    prebuilt_game.os.environ["HORIZON_SDK_TIMINGS"] = timings
+                    prebuilt_game.os.environ["DUSK_SDK_TIMINGS"] = timings
                 with self.assertRaises(Captured):
                     prebuilt_game.build(Path("unused-sdk"), server)
         self.assertEqual(["--timings" in command for command in commands], [False, True, False])
@@ -1074,7 +1074,7 @@ class SmokeStartTests(unittest.TestCase):
                 (root / "out" / prebuilt_game.IDENTITY).write_text(json.dumps({"side": "client"}))
                 result = subprocess.CompletedProcess(
                     [], code, stdout=f"{prebuilt_game.NO_RESOURCES}\n{prebuilt_game.OFFICIAL_PARTS}: download it")
-                with patch.dict(sys.modules, {"lab": SimpleNamespace(game_env=lambda **_: {"HORIZON_HOME": "/inherited"})}), \
+                with patch.dict(sys.modules, {"lab": SimpleNamespace(game_env=lambda **_: {"DUSK_HOME": "/inherited"})}), \
                      patch.object(prebuilt_game.subprocess, "run", return_value=result) as run, \
                      contextlib.redirect_stdout(io.StringIO()):
                     if code == 1:
@@ -1083,7 +1083,7 @@ class SmokeStartTests(unittest.TestCase):
                         with self.assertRaises(SystemExit):
                             prebuilt_game.start(root / "out")
                 environment = run.call_args.kwargs["env"]
-                for key in ("HORIZON_HOME", "HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+                for key in ("DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
                     self.assertTrue(Path(environment[key]).is_relative_to(root))
 
     def test_a_client_without_the_official_parts_or_a_server_with_them_fails(self):

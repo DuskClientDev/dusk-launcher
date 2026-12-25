@@ -36,7 +36,7 @@ class MedianTests(unittest.TestCase):
 
 def perf_binary():
     """horizon-perf as built by `cargo build -p horizon-perf`, or None."""
-    named = os.environ.get("HORIZON_PERF_BIN")
+    named = os.environ.get("DUSK_PERF_BIN")
     if named:
         return Path(named)
     for profile in ("fast", "debug", "release"):
@@ -87,7 +87,7 @@ class SlowFrameTests(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertEqual(lines, ["slow frame 40.0 ms, cpu 1.0 ms: load 40.0"])
 
-    @unittest.skipUnless(perf_binary(), "build horizon-perf (cargo build -p horizon-perf) or set HORIZON_PERF_BIN")
+    @unittest.skipUnless(perf_binary(), "build horizon-perf (cargo build -p horizon-perf) or set DUSK_PERF_BIN")
     def test_a_fixture_capture_gives_its_slowest_frames_with_their_spans(self):
         reply = capture_frames(perf_binary(), FIXTURE)
         lines, count = slowest_frames(reply, 3, 20.0)

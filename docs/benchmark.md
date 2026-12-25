@@ -20,7 +20,7 @@ One game is started per window size (1280x720 and 1920x1080 by default) and rend
 - **Same world and path.** Same seed and world type; same paths, yaw and pitch, same flight speed; the same steps in the same order. Vanilla is driven by a small dev-only Fabric mod (`mods/horizon/src/bench`), which only calls the game's own code: it creates the world with `WorldOpenFlows.createFreshLevel` as the Create World screen does, teleports with `/tp`, sets the time with `/time set`, and places the player on the path each frame as Horizon's `horizon-ctl fly` does.
 - **Warm-up excluded.** Each scene's flight starts only after its chunks are loaded and drawn and 2 seconds have passed; the load itself is reported separately. JIT warm-up of the JVM during the first scene is part of vanilla's real behaviour and is not removed.
 - **The same statistics code.** Horizon returns its raw frame times (`horizon-ctl fly ... raw`) and the vanilla mod writes its own; `stats()` in the driver computes every figure for both.
-- **Vanilla as players run it.** Your own 26.3 client jar and libraries (as the official launcher installs them for your OS), the official launcher's default JVM arguments (`-Xmx2G` and its G1 options) and the version manifest's JVM flags (`-XX:StackShadowPages=32`, without which vanilla crashes on about half its starts on Windows), Java 25. The game's assets index is not used, so neither game plays sound (Horizon runs with `HORIZON_NO_AUDIO=1`, vanilla with OpenAL's null device); textures, models and shaders come from the client jar as usual.
+- **Vanilla as players run it.** Your own 26.3 client jar and libraries (as the official launcher installs them for your OS), the official launcher's default JVM arguments (`-Xmx2G` and its G1 options) and the version manifest's JVM flags (`-XX:StackShadowPages=32`, without which vanilla crashes on about half its starts on Windows), Java 25. The game's assets index is not used, so neither game plays sound (Horizon runs with `DUSK_NO_AUDIO=1`, vanilla with OpenAL's null device); textures, models and shaders come from the client jar as usual.
 - **Performance mods.** `--game vanilla-mods` adds the Fabric builds for 26.3 of Sodium, Lithium, FerriteCore and ImmediatelyFast, the versions pinned with their hashes in `tools/benchmark-deps/mods.lock.json` (downloaded from Modrinth, never committed), plus Fabric API if one of them needs it.
 
 ## Known caveats
@@ -142,7 +142,7 @@ test binary. The latter drives scheduled fluid ticks plus lava random ticks;
 it isn't another isolated measurement of `Behaviours::tag`.
 
 ```sh
-export HORIZON_BENCH_JSON=1 HORIZON_BENCH_REPEATS=7
+export DUSK_BENCH_JSON=1 DUSK_BENCH_REPEATS=7
 cargo test --locked --release -p horizon-world --lib chunk::tests::benchmark_paletted_container_baseline -- --ignored --exact --nocapture
 cargo test --locked --release -p horizon-world --lib level::fluids::tests::benchmark_lava_flood -- --ignored --exact --nocapture
 ```
@@ -190,7 +190,7 @@ valgrind --tool=callgrind ./target/release/examples/structures_reach_bench --sma
 `tools/pacing_bench.py` measures smoothness rather than throughput: every frame of the sessions where players see
 hitches, a fast flight (64 blocks a second over new terrain), eight long teleports, trips to the Nether and back, and
 the inventory and pause menu opened and closed twenty times. For each it reports the median, p99 and p99.9 frame
-times, the slowest frame, the 1% and 0.1% lows and the frames over 33 ms. The game runs with `HORIZON_SPIKES`, so
+times, the slowest frame, the 1% and 0.1% lows and the frames over 33 ms. The game runs with `DUSK_SPIKES`, so
 its slow ring keeps every slow frame's timed spans (wall and thread CPU time), and a client capture (`profile client start`) records each scenario: the report keeps the 12
 slowest frames' spans, read with `horizon-perf query ticks`, next to the figures, which says whether a hitch was work (a
 span's CPU time) or waiting (the GPU, a lock, a file). Build `horizon-perf` beside the game first

@@ -56,7 +56,7 @@ when the mod unloads; the world's close is the end of them.
 
 ## Tasks with regions on
 
-With [regions](https://github.com/horizon-rust/horizon/blob/main/docs/hosting.md#region-ticking-regions) on, a level is ticked by several games at once, one on each
+With [regions](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/hosting.md#region-ticking-regions) on, a level is ticked by several games at once, one on each
 region's thread, and the server's thread runs the global tick and the ground no region owns. A
 mod's hooks for a player or a chunk run in the game that holds it, as Folia's schedulers run
 them, and a task runs by where it was scheduled:

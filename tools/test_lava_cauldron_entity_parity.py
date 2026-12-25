@@ -58,7 +58,7 @@ def main():
     classes, cp, _ = harness.compile_oracle(work, ORACLE, jars, libraries, lock['minecraft']['java_major'])
     with tempfile.TemporaryDirectory(prefix='horizon-cauldron-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_TEST_RESOURCES=str(lab.RESOURCES.resolve()), HORIZON_CAULDRON_OUTPUT=str(actual))
+        env.update(DUSK_TEST_RESOURCES=str(lab.RESOURCES.resolve()), DUSK_CAULDRON_OUTPUT=str(actual))
         with (work / 'java.log').open('w') as log:
             subprocess.run(['java', '-Xmx1g', '-Djava.awt.headless=true', '-Duser.home=' + scratch,
                             '-cp', str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.' + ORACLE,

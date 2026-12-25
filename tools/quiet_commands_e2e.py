@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Mods' quiet commands on Horizon's dedicated server, end to end (horizon_protocol::quiet).
 
-Horizon's dedicated server (a flat world) and Horizon's headless client (`HORIZON_NET_REPORT`, the net
-harness), which joins, then sends a batch of quiet commands as a mod would (`HORIZON_NET_QUIET`):
+Horizon's dedicated server (a flat world) and Horizon's headless client (`DUSK_NET_REPORT`, the net
+harness), which joins, then sends a batch of quiet commands as a mod would (`DUSK_NET_QUIET`):
 
 - as a player who isn't an operator: `setblock` is refused (the block stays air), as it would be typed;
 - as an operator: `setblock` runs, a `fill` that changes nothing fails, and `say` is refused (a chat
@@ -12,7 +12,7 @@ harness), which joins, then sends a batch of quiet commands as a mod would (`HOR
 
     python3 tools/quiet_commands_e2e.py --bin-dir target/fast
 
-The client runs with fresh HORIZON_HOME, launcher and XDG folders and without audio; the logs go to --out.
+The client runs with fresh DUSK_HOME, launcher and XDG folders and without audio; the logs go to --out.
 """
 import argparse
 import json
@@ -53,7 +53,7 @@ def join(binary, port, out, label, lines):
     home = Path(tempfile.mkdtemp(prefix=f'quiet-{label}-'))
     report = out / f'{label}-report.json'
     # run_game gives the game fresh home, launcher and XDG folders.
-    env = dict(HORIZON_NET_REPORT=str(report), HORIZON_NET_QUIET=';'.join(lines))
+    env = dict(DUSK_NET_REPORT=str(report), DUSK_NET_QUIET=';'.join(lines))
     with (out / f'{label}-client.log').open('w') as log:
         run_game([str(binary), '--resources', str(lab.RESOURCES), '--render-distance', '2',
                   '--server', f'127.0.0.1:{port}', '--name', PLAYER],

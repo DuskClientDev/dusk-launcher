@@ -6,7 +6,7 @@ stream, also after ViaVersion translated it for an older server, so Horizon's mu
 A vanilla 26.3 dedicated server (flat world, offline) runs behind tools/net_capture.py. Each client joins it in
 turn as Steve and plays every scenario below: the harness resets the place and the player from the server's
 console, then hands the client the scenario, which it plays tick by tick from its own tick loop (Horizon:
-HORIZON_TICK_SCRIPT, game/world/tick_script.rs; vanilla: VanillaTickScript.java, the unchanged client with its
+DUSK_TICK_SCRIPT, game/world/tick_script.rs; vanilla: VanillaTickScript.java, the unchanged client with its
 keys pressed through KeyMapping). Both send /wire-mark on the scenario's first tick. tools/wire_stream.py
 cuts each scenario's stream into client ticks (ClientTickEnd ends one) and decodes the packets; every tick
 must hold the same packets, in the same order, with the same fields (doubles and floats exactly). Packets
@@ -23,8 +23,8 @@ changes what the player sees and hears, never what the client sends, and the 1.8
 never reach a server that isn't the player's own.
 
 Horizon runs `--headless` (no window or GPU: the ticks are what it sends from); the vanilla client runs on the
-virtual screen (`vscreen`) on Linux, from the logged-in session on macOS. Every game and server here runs in fresh temporary folders (HORIZON_HOME,
-HORIZON_LAUNCHER_HOME, XDG_*), with no audio and no self-update. Needs .local (the vanilla jars and prepared
+virtual screen (`vscreen`) on Linux, from the logged-in session on macOS. Every game and server here runs in fresh temporary folders (DUSK_HOME,
+DUSK_LAUNCHER_HOME, XDG_*), with no audio and no self-update. Needs .local (the vanilla jars and prepared
 resources) and a built horizon-client and horizon-ctl (--bin DIR, default the parity target's fast build).
 """
 import argparse
@@ -339,9 +339,9 @@ class HeadlessGame(Game):
         if extras:
             # The game folder is the home here (Game runs horizon-ctl there): extras sit next to options.txt.
             (self.home / 'horizon-extras.txt').write_text(extras)
-        self.env = lab.game_env(HORIZON_HOME=self.home, HORIZON_LAUNCHER_HOME=work / 'launcher',
+        self.env = lab.game_env(DUSK_HOME=self.home, DUSK_LAUNCHER_HOME=work / 'launcher',
                                 XDG_DATA_HOME=work / 'data', XDG_CONFIG_HOME=work / 'config',
-                                HORIZON_TELEMETRY_URL='off', HORIZON_TICK_SCRIPT=scripts / 'scenario.json')
+                                DUSK_TELEMETRY_URL='off', DUSK_TICK_SCRIPT=scripts / 'scenario.json')
         self.base = [str(lab.binary(bins, 'horizon-ctl')), '--socket', str(work / 'c.sock')]
         self.log = self.home / 'logs' / 'latest.log'
         reply = self('launch', '--game', lab.binary(bins, 'horizon-client'), '--headless', '--resources', resources)
@@ -433,11 +433,11 @@ def run(args, out):
     resources = lab.RESOURCES
     work = Path(tempfile.mkdtemp(prefix='hz-wire-stream-'))
     print(f'scratch: {work}')
-    for var, sub in (('HORIZON_HOME', 'home'), ('HORIZON_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
+    for var, sub in (('DUSK_HOME', 'home'), ('DUSK_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
                      ('XDG_CONFIG_HOME', 'config')):
         (work / 'env' / sub).mkdir(parents=True)
         os.environ[var] = str(work / 'env' / sub)
-    os.environ.update(lab.game_env(HORIZON_TELEMETRY_URL='off'))
+    os.environ.update(lab.game_env(DUSK_TELEMETRY_URL='off'))
     directory = work / 'server'
     directory.mkdir()
     port = free_port()

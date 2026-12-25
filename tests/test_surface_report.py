@@ -395,7 +395,7 @@ class MainTests(unittest.TestCase):
     def run_main(self, event="pull_request", pr="", **patches):
         with tempfile.TemporaryDirectory() as directory:
             summary_file = Path(directory) / "summary.md"
-            env = {"HORIZON_STAGE_TOOL": "/no/tool", "EVENT": event, "PR": pr,
+            env = {"DUSK_STAGE_TOOL": "/no/tool", "EVENT": event, "PR": pr,
                    "GITHUB_STEP_SUMMARY": str(summary_file), "RUNNER_TEMP": directory}
             with patched_environment(env), contextlib.redirect_stdout(io.StringIO()) as out, \
                     contextlib.ExitStack() as stack:

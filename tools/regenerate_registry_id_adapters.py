@@ -3,7 +3,7 @@
 
 Each VERSION directory needs jars/client.jar and datagen/reports/{registries,
 blocks}.json from the same official release (docs/native-client.md). --versions
-defaults to version_port.py's HORIZON_VERSIONS store; --new accepts a separately
+defaults to version_port.py's DUSK_VERSIONS store; --new accepts a separately
 prepared pin. Without --new the pin comes from the repository's .local/.
 Nothing is downloaded. --check compares rustfmt output without changing the tree.
 """

@@ -85,7 +85,7 @@ jobs:
         env:
           CARGO_PROFILE_RELEASE_LTO: "false"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-          HORIZON_VERSION: 26.4.1
+          DUSK_VERSION: 26.4.1
         run: cargo build --release -p dusk-game --bin dusk-client --target ${{ matrix.target }}
       - name: Package
         shell: bash

@@ -21,7 +21,7 @@ Only a second recipient, or a resend of an unchanged section, ever reads the fir
 admitted by "more than one player" and evicted by entry count, so players who never share a view paid for the
 cache, and entries of unloaded sections stayed until the count was reached.
 
-## What it was worth (instrumented, original policy, `HORIZON_CHUNK_CACHE=legacy`)
+## What it was worth (instrumented, original policy, `DUSK_CHUNK_CACHE=legacy`)
 
 4 dispersed exploring players (`--spread 20000`, 60 s window): kept 81 MiB at the end (the report of ~71 MiB:
 32 MiB frames, 37 MiB sections, the rest heightmaps). Hit rates: sections 6 %, frames 6 %, heightmaps 51 %.
@@ -57,7 +57,7 @@ Diagnostic baselines (RSS, MB, one run each, MSPT identical to ±0.1 ms in all):
 - **Frames kept only for shared bodies.** A body is `Body::Shared` when several batches take it or its column is in a zone; only those go through the compressed-frame cache. A body for one connection is compressed on its own: nothing hashed, nothing kept.
 - **One byte budget** for sections, heightmaps and frames together: 32 MiB plus 8 MiB per player whose view overlaps another's (up to 256 MiB), enforced oldest-read first.
 - **Aging.** Kept sections and heightmaps leave when their section is gone (before, at 32 768 entries), after 120 s unread inside a zone and 10 s outside one; frames after 60 s, or 2 s while no views overlap. A batch that was never ended releases after 10 s.
-- **Instrumentation** (`HORIZON_CHUNK_STATS=<seconds>` logs one JSON line): lookups, hits, bytes, make time and time saved, drops by reason (gone, old, budget), wasted entries, reuse distances, compression work, queued bytes, overlapping players. `HORIZON_CHUNK_CACHE=legacy` runs the original policy; other tokens are in `chunk_cache.rs`.
+- **Instrumentation** (`DUSK_CHUNK_STATS=<seconds>` logs one JSON line): lookups, hits, bytes, make time and time saved, drops by reason (gone, old, budget), wasted entries, reuse distances, compression work, queued bytes, overlapping players. `DUSK_CHUNK_CACHE=legacy` runs the original policy; other tokens are in `chunk_cache.rs`.
 
 Unchanged by design: protocol, chunk order, compression settings and thresholds, the bytes sent. A section moves to a new address when edited (`Arc::make_mut`), so a changed block, biome or light never finds its old wire; a kept column's heightmaps are valid only for the same section addresses.
 

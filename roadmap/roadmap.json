@@ -461,7 +461,7 @@
    "dev": "Partly done: an opt-in 60 FPS cap with fewer workers on battery, Far Detail Reduced for integrated GPUs and animated textures on the GPU (both shipped). Left: measured targets and fixes per class of machine (memory use, worker counts, startup) on a Steam Deck, old Intel and Apple Silicon Macs and 8 GB computers, reported on the Benchmarks page.",
    "links": [
     "docs/benchmark.md",
-    "https://playhorizon.dev/docs/performance"
+    "https://duskclientdev.github.io/dusk-launcher/docs/performance"
    ]
   },
   {
@@ -522,7 +522,7 @@
    "status": "next",
    "area": "gameplay",
    "plain": "Single player has one way to run, the server thread, so every fix works everywhere and there are fewer bugs. The older in-frame mode is removed.",
-   "dev": "`--in-frame` (also `--no-server-thread` and `HORIZON_SERVER_THREAD=0`) ticked the world inside the window's `Game`. #6473 removes it with the code only it reached (the window's world loader and player tick, its portal travel and loading screen, the in-frame LAN host); the harnesses run on the server thread. See also 'Single player as a server' and docs/server-levels.md.",
+   "dev": "`--in-frame` (also `--no-server-thread` and `DUSK_SERVER_THREAD=0`) ticked the world inside the window's `Game`. #6473 removes it with the code only it reached (the window's world loader and player tick, its portal travel and loading screen, the in-frame LAN host); the harnesses run on the server thread. See also 'Single player as a server' and docs/server-levels.md.",
    "links": [
     "#6473",
     "docs/server-levels.md"
@@ -1077,7 +1077,7 @@
    "status": "later",
    "area": "servers",
    "plain": "An official image to run a Horizon dedicated server in Docker with one command, your own copy of the game files mounted in.",
-   "dev": "The repository has the Dockerfile (`packaging/server/Dockerfile`: a multi-stage build on Debian bookworm-slim, user `horizon`, volume `/data`, port 25565, game files mounted read-only, `HORIZON_EULA` and friends answering the first-start questions), and anyone can build it (docs/hosting.md, section 9). Left: publish the image to a public registry from the release workflow, tagged per release, so it follows the same checks, and update the docs and the launcher. The image never holds Mojang's files.",
+   "dev": "The repository has the Dockerfile (`packaging/server/Dockerfile`: a multi-stage build on Debian bookworm-slim, user `horizon`, volume `/data`, port 25565, game files mounted read-only, `DUSK_EULA` and friends answering the first-start questions), and anyone can build it (docs/hosting.md, section 9). Left: publish the image to a public registry from the release workflow, tagged per release, so it follows the same checks, and update the docs and the launcher. The image never holds Mojang's files.",
    "links": [
     "docs/hosting.md",
     "docs/server.md"
@@ -1159,9 +1159,9 @@
    "status": "later",
    "area": "ai",
    "plain": "You can port a mod to Horizon with your own AI agent on your own computer. Horizon documents how and gives you the tools, but provides no hosted agents.",
-   "dev": "A player runs their own agent locally with `horizon-ctl` and the MCP servers (docs/agent-control.md), `cargo horizon-mod`, `horizon-port-pack` and the parity harnesses as the check. Horizon writes the guide (playhorizon.dev/docs/agents, docs/modpacks.md) and runs no agents, accounts or keys for players. The No AI switch turns all of it off.",
+   "dev": "A player runs their own agent locally with `horizon-ctl` and the MCP servers (docs/agent-control.md), `cargo horizon-mod`, `horizon-port-pack` and the parity harnesses as the check. Horizon writes the guide (duskclientdev.github.io/dusk-launcher/docs/agents, docs/modpacks.md) and runs no agents, accounts or keys for players. The No AI switch turns all of it off.",
    "links": [
-    "https://playhorizon.dev/docs/agents",
+    "https://duskclientdev.github.io/dusk-launcher/",
     "docs/modpacks.md",
     "docs/agent-control.md"
    ]
@@ -1228,9 +1228,9 @@
    "status": "help-wanted",
    "area": "performance",
    "plain": "Run Horizon's built-in benchmark and share the report: every new computer makes the performance work more accurate. No coding needed.",
-   "dev": "`horizon-launcher play --arg=--benchmark --arg=standard` writes a JSON report; `horizon-launcher data benchmark <report>` shows what would be sent and uploads it (playhorizon.dev/docs/performance). Results from three installs with the same hardware appear on the Benchmarks page. Example: #1711.",
+   "dev": "`horizon-launcher play --arg=--benchmark --arg=standard` writes a JSON report; `horizon-launcher data benchmark <report>` shows what would be sent and uploads it (duskclientdev.github.io/dusk-launcher/docs/performance). Results from three installs with the same hardware appear on the Benchmarks page. Example: #1711.",
    "links": [
-    "https://playhorizon.dev/docs/performance"
+    "https://duskclientdev.github.io/dusk-launcher/docs/performance"
    ]
   },
   {

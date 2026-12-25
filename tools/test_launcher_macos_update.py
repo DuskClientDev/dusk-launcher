@@ -241,8 +241,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix='horizon-macos-update-') as tmp:
         work = Path(tmp)
         env = dict(os.environ, CARGO_BUILD_JOBS='1', CARGO_TARGET_DIR=str(work / 'target'))
-        for key in ['HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME',
-                    'HORIZON_LAUNCHER_TRASH', 'HORIZON_LAUNCHER_CLIPBOARD', 'HORIZON_LAUNCHER_DESKTOP']:
+        for key in ['DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME',
+                    'DUSK_LAUNCHER_TRASH', 'DUSK_LAUNCHER_CLIPBOARD', 'DUSK_LAUNCHER_DESKTOP']:
             env[key] = str(work / key.lower())
             Path(env[key]).mkdir()
         # Force fresh homes before the official helper preserves caller-provided folders.

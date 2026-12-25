@@ -1,6 +1,6 @@
 # Parallel mob tick: reach and acceptance requirements
 
-Design: [#14457](https://github.com/horizon-rust/horizon/issues/14457).
+Design: [#14457](https://github.com/DuskClientDev/dusk-launcher/issues/14457).
 Implementation: `crates/horizon-client/src/game/creatures/mob_islands.rs`.
 The parallel mob loop (`mob_group.rs`, `mob_islands.rs`, `prep.rs`) is currently compiled only with the nondefault
 `upstream-parallel-mobs` feature (`game/mobs/creatures/mod.rs`), so `parallel_tick` does not run mob islands in the
@@ -137,7 +137,7 @@ The ordered level random (above) makes a mob's first draw wait for every mob bef
 list, on every group. A villager's brain draws on nearly every turn (behaviour durations in
 `Timed::begin`, one-in-N rolls such as `nextInt(20) != 0`), and the result of most rolls decides
 what the villager does in the same turn, so those draws cannot be put off. With
-`HORIZON_PARALLEL_TICK` on, the brain therefore draws from a `LegacyRandom` seeded from a hash of
+`DUSK_PARALLEL_TICK` on, the brain therefore draws from a `LegacyRandom` seeded from a hash of
 the mob's id and the game time (`parallel::villagers_own_random`, `villager::tick_brain`), not
 from the level random. The seed takes no draw, so the villager's own random (movement, looks,
 sounds) keeps vanilla's sequence. No villager waits for another mob's draws, and a measured world whose
@@ -161,7 +161,7 @@ the mob waits until every lane has passed its place in the list. The official se
 76 µs a turn and two parrots 540 µs, against 5 µs for a zombie, nearly all of it waiting, the
 process used 1.4 cores, and the loop took as long as the serial one.
 
-With `HORIZON_PARALLEL_TICK` on, a turn's level-random draws therefore come from a `LegacyRandom`
+With `DUSK_PARALLEL_TICK` on, a turn's level-random draws therefore come from a `LegacyRandom`
 seeded from the mob's id and the game time (`parallel::mobs_own_random`, `mob_turn_random`,
 `Group::tick`), as the villagers' brains already did, and the mob loop no longer advances the
 level random. The same reasoning holds: vanilla's odds, not its values, which no player can rely
@@ -237,8 +237,8 @@ Acceptance command (not validation of the default build, which keeps the loop se
 cargo test -p horizon-client --lib game::creatures::mob_islands:: -- --include-ignored --test-threads=1
 ```
 
-Set `HORIZON_TEST_RESOURCES` to prepared resources and isolate game homes as `CLAUDE.md`
-requires. Do not set `HORIZON_TEST_SEEDS` when proving grouped execution: it forces fallback.
+Set `DUSK_TEST_RESOURCES` to prepared resources and isolate game homes as `CLAUDE.md`
+requires. Do not set `DUSK_TEST_SEEDS` when proving grouped execution: it forces fallback.
 
 ## Other ways a turn moves a mob
 

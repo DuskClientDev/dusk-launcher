@@ -102,8 +102,8 @@ jobs:
           rustflags = ["-C", "linker-features=-lld", "-C", "link-arg=-fuse-ld=mold", "-Zthreads=8"]
 
           [env]
-          HORIZON_NO_AUDIO = "1"
-          HORIZON_TELEMETRY_URL = "off"
+          DUSK_NO_AUDIO = "1"
+          DUSK_TELEMETRY_URL = "off"
           EOF
       # The CLI copies the session's changed and untracked files with their laptop dates (rsync -a). A file edited
       # before main last built its crate would then look older than main's build, and Cargo would keep main's build of

@@ -15,7 +15,7 @@ A survival dedicated server in a flat world, a world border 20 blocks wide aroun
   (multiplayer.disconnect.generic) and warns "Player <name> tried to set invalid beacon effects".
 
 horizon-bots stand in for the clients (`--attack`, `--raw`). The server runs in a fresh folder with fresh
-HORIZON_HOME and XDG folders (lab.game_env), on a free port. Build first:
+DUSK_HOME and XDG folders (lab.game_env), on a free port. Build first:
     cargo build --profile fast -p horizon-game --bin horizon-client
     cargo build --profile fast -p horizon-bots
 """

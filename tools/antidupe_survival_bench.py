@@ -98,8 +98,8 @@ def server(args, game, log):
     control = root / "control.json"
     scratch = {}
     for key in (
-        "HORIZON_HOME", "HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
-        "HORIZON_LAUNCHER_TRASH", "HORIZON_LAUNCHER_CLIPBOARD", "HORIZON_LAUNCHER_DESKTOP",
+        "DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
+        "DUSK_LAUNCHER_TRASH", "DUSK_LAUNCHER_CLIPBOARD", "DUSK_LAUNCHER_DESKTOP",
     ):
         child = root / key.lower()
         child.mkdir()

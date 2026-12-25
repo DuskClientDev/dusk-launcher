@@ -24,10 +24,10 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    resources = Path(os.environ.get('HORIZON_TEST_RESOURCES',
+    resources = Path(os.environ.get('DUSK_TEST_RESOURCES',
         lab.LOCAL / 'horizon-client' / lock['minecraft']['version'])).resolve()
     if not (resources / 'movement-properties.nbt').is_file():
-        raise RuntimeError('Prepared resources required: set HORIZON_TEST_RESOURCES')
+        raise RuntimeError('Prepared resources required: set DUSK_TEST_RESOURCES')
     sources = [Path(__file__).resolve(),
         lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSourceSilenceOracle.java',
         *[lab.ROOT / 'crates/horizon-client/src' / p for p in (
@@ -39,8 +39,8 @@ def main():
         jars, baking.client_libraries(), lock['minecraft']['java_major'])
     with tempfile.TemporaryDirectory(prefix='source-silence-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_TEST_RESOURCES=str(resources),
-            HORIZON_SOURCE_SILENCE_OUTPUT=scratch,
+        env.update(DUSK_TEST_RESOURCES=str(resources),
+            DUSK_SOURCE_SILENCE_OUTPUT=scratch,
             CARGO_BUILD_JOBS=os.environ.get('CARGO_BUILD_JOBS', '2'),
             RUST_TEST_THREADS='2')
         # The limit covers the build, and other harnesses' builds holding the shared target directory's lock.

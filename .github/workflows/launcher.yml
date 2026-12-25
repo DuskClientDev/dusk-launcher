@@ -5,7 +5,7 @@ name: launcher
 # for the game.
 # A release is launcher@X.Y.Z on the release line in .github/release-line.txt (docs/versioning.md); without it
 # launcher-vX.Y.Z, the patch after the last launcher tag or the next minor when a merged pull request is labelled
-# feature. The version and the tag are given to the build (HORIZON_LAUNCHER_VERSION, HORIZON_LAUNCHER_TAG): no bump
+# feature. The version and the tag are given to the build (DUSK_LAUNCHER_VERSION, DUSK_LAUNCHER_TAG): no bump
 # commits.
 # Never marked latest. Pushes to launcher branches only build. RELEASES_PAUSED=1 stops releases.
 # Branch builds (any ref but main, a dispatch on a tag too) run on GitHub-hosted runners, unsigned, and save no cache;
@@ -108,7 +108,7 @@ concurrency:
 
 env:
   # Test runs never reach the telemetry server: no live-count ping, no uploads (docs/telemetry.md).
-  HORIZON_TELEMETRY_URL: "off"
+  DUSK_TELEMETRY_URL: "off"
 
 jobs:
   decide:
@@ -233,14 +233,14 @@ jobs:
       ARM64_ON_INTEL: ${{ matrix.name == 'macos' && needs.decide.outputs.macos_on_intel == 'true' && 'yes' || '' }}
       # Horizon's Azure app for Microsoft sign-in (docs/microsoft-account.md): a repository
       # variable, not a secret. Unset, the launcher says sign-in is not configured.
-      HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}
+      DUSK_MSA_CLIENT_ID: ${{ vars.DUSK_MSA_CLIENT_ID }}
       # The mod browser's CurseForge source (docs/mod-browser.md#curseforge): a repository secret. Unset, the
       # launcher searches Modrinth only.
-      HORIZON_CURSEFORGE_API_KEY: ${{ secrets.HORIZON_CURSEFORGE_API_KEY }}
+      DUSK_CURSEFORGE_API_KEY: ${{ secrets.DUSK_CURSEFORGE_API_KEY }}
       # The release's version and tag, built in (launcher/src/backend.rs VERSION and own_tag: the tag says which
       # line it is on, docs/versioning.md); a launcher branch's build keeps Cargo.toml's.
-      HORIZON_LAUNCHER_VERSION: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main') && needs.decide.outputs.version || '' }}
-      HORIZON_LAUNCHER_TAG: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main') && needs.decide.outputs.tag || '' }}
+      DUSK_LAUNCHER_VERSION: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main') && needs.decide.outputs.version || '' }}
+      DUSK_LAUNCHER_TAG: ${{ (github.event_name != 'push' || github.ref == 'refs/heads/main') && needs.decide.outputs.tag || '' }}
     defaults:
       run:
         working-directory: launcher
@@ -305,15 +305,15 @@ jobs:
           PY
           )
           trap 'rm -rf "$scratch"' EXIT
-          export HORIZON_LAUNCHER_HOME="$scratch/launcher"
-          export HORIZON_HOME="$scratch/game"
-          export HORIZON_LAUNCHER_LOCATION_FILE="$scratch/location.json"
+          export DUSK_LAUNCHER_HOME="$scratch/launcher"
+          export DUSK_HOME="$scratch/game"
+          export DUSK_LAUNCHER_LOCATION_FILE="$scratch/location.json"
           export XDG_DATA_HOME="$scratch/data"
           export XDG_CONFIG_HOME="$scratch/config"
-          export HORIZON_LAUNCHER_TRASH="$scratch/trash"
-          export HORIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
-          export HORIZON_LAUNCHER_DESKTOP="$scratch/desktop"
-          export HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_AUDIO=1
+          export DUSK_LAUNCHER_TRASH="$scratch/trash"
+          export DUSK_LAUNCHER_CLIPBOARD="$scratch/clipboard"
+          export DUSK_LAUNCHER_DESKTOP="$scratch/desktop"
+          export DUSK_LAUNCHER_NO_SELF_UPDATE=1 DUSK_NO_AUDIO=1
           cargo test --release --locked ${{ matrix.target && format('--target {0}', matrix.target) || '' }} ${LAUNCHER_FEATURES:+--features "$LAUNCHER_FEATURES"} \
             ${ARM64_ON_INTEL:+--target aarch64-apple-darwin --no-run}
       - run: cargo build --release --locked ${{ matrix.target && format('--target {0}', matrix.target) || '' }} ${LAUNCHER_FEATURES:+--features "$LAUNCHER_FEATURES"} ${ARM64_ON_INTEL:+--target aarch64-apple-darwin}
@@ -328,7 +328,7 @@ jobs:
         run: |
           out=$("$BIN/${{ matrix.binary }}" --version)
           echo "$out"
-          expected="${HORIZON_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}"
+          expected="${DUSK_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}"
           [[ "$out" == "horizon-launcher $expected" ]] || { echo "::error::expected horizon-launcher $expected"; exit 1; }
       - name: Only system libraries
         run: |
@@ -341,13 +341,13 @@ jobs:
       - name: Smoke test
         if: matrix.name != 'macos' || needs.decide.outputs.macos_on_intel != 'true'
         env:
-          HORIZON_LAUNCHER_NO_SELF_UPDATE: '1'
-          HORIZON_GITHUB_TOKEN: ${{ github.token }}
+          DUSK_LAUNCHER_NO_SELF_UPDATE: '1'
+          DUSK_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          export HORIZON_LAUNCHER_HOME="${RUNNER_TEMP//\\//}/horizon-launcher-smoke"
-          export HORIZON_HOME="$HORIZON_LAUNCHER_HOME/game"
-          rm -rf "$HORIZON_LAUNCHER_HOME"
+          export DUSK_LAUNCHER_HOME="${RUNNER_TEMP//\\//}/horizon-launcher-smoke"
+          export DUSK_HOME="$DUSK_LAUNCHER_HOME/game"
+          rm -rf "$DUSK_LAUNCHER_HOME"
           launcher="$PWD/$BIN/${{ matrix.binary }}"
           # GitHub's API rate-limits shared runner addresses now and then: try a few times.
           retry() { for i in 1 2 3 4; do "$@" && return 0; sleep $((i * 15)); done; return 1; }
@@ -366,7 +366,7 @@ jobs:
             python3 -c "$no_build" <<<"$versions" || status=$?
             if [[ $status == 3 ]]; then
               echo "::warning::No game build has an asset for ${{ matrix.name }} yet: install not tested"
-              rm -rf "$HORIZON_LAUNCHER_HOME"
+              rm -rf "$DUSK_LAUNCHER_HOME"
               exit 0
             fi
             [[ $status == 0 ]] || exit $status
@@ -374,7 +374,7 @@ jobs:
           retry "$launcher" install latest
           "$launcher" versions --installed
           # `install latest` is the Nightly since #3342 (versions/nightly-<date>-<commit>), a vX.Y.Z before.
-          clients=("$HORIZON_LAUNCHER_HOME"/versions/*/horizon-client*)
+          clients=("$DUSK_LAUNCHER_HOME"/versions/*/horizon-client*)
           client="${clients[0]}"
           echo "installed client: $client"
           [[ -f "$client" ]] || { echo "::error::no game installed under versions/"; exit 1; }
@@ -406,7 +406,7 @@ jobs:
             [[ ! -f "$installed" ]] || { echo "::error::uninstall left the launcher"; exit 1; }
             rm -rf "$setup"
           fi
-          rm -rf "$HORIZON_LAUNCHER_HOME"
+          rm -rf "$DUSK_LAUNCHER_HOME"
       - name: The signing keychain, unlocked
         if: >-
           needs.decide.outputs.main == 'true' && needs.decide.outputs.hosted_macos != 'true'
@@ -425,11 +425,11 @@ jobs:
             # Horizon.app, zipped (self-update) and in a .dmg (installer), signed (and notarized with
             # Developer ID): packaging/macos.
             python3 -m venv "$RUNNER_TEMP/dmg" && "$RUNNER_TEMP/dmg/bin/pip" install --quiet dmgbuild==1.6.5
-            version=${HORIZON_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}
+            version=${DUSK_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}
             DMGBUILD="$RUNNER_TEMP/dmg/bin/dmgbuild" ../packaging/macos/package.sh "$BIN/${{ matrix.binary }}" "$version" out ${{ matrix.mac_arch }}
             rm -rf out/Horizon.app
           else
-            version=${HORIZON_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}
+            version=${DUSK_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}
             if [[ "$RUNNER_OS" == "Linux" ]]; then
               # The .tar.gz below is what the launcher updates itself from; the AppImage is what a
               # player downloads and double-clicks, and it replaces itself instead

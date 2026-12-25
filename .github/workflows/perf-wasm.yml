@@ -1,5 +1,5 @@
 name: perf-wasm
-# The site consumes this reader bundle from horizon-rust/horizon-site.
+# The site consumes this reader bundle from DuskClientDev/dusk-launcher-site.
 on:
   push:
     branches: [main]
@@ -35,7 +35,7 @@ jobs:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      HORIZON_TELEMETRY_URL: "off"
+      DUSK_TELEMETRY_URL: "off"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-11

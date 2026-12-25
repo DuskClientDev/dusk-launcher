@@ -106,7 +106,7 @@ def launcher_tree(store, manifest):
 
 def prepare_local(root, version, found, store):
     """The candidate's .local: tools from the shared one, the version's prepared jars and its reports."""
-    shared = Path(os.environ.get("HORIZON_SHARED_LOCAL", Path.home() / "code/horizon-parity/shared-local"))
+    shared = Path(os.environ.get("DUSK_SHARED_LOCAL", Path.home() / "code/horizon-parity/shared-local"))
     local = root / ".local"
     if local.is_symlink():
         raise SystemExit(f"{local} links to a shared directory; a candidate needs its own")

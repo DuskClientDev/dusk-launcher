@@ -42,7 +42,7 @@ and be read-only to the job: they are opened as they are, and made only where mi
 The `holder` file is display only: who holds the turn and since when, for the waiters' log lines. Nothing is
 decided from it. Its reader caps it at INFO_MAX bytes and passes it through an allow-list of characters.
 
-Slots (env HORIZON_COMPILE_LOCK_SLOTS, default 1): with more than one slot the turn files are `turn`, `turn1`..
+Slots (env DUSK_COMPILE_LOCK_SLOTS, default 1): with more than one slot the turn files are `turn`, `turn1`..
 `turnN-1`, and a job takes whichever slot is free, so N compiles run side by side on one machine. The first slot
 stays plain `turn` at every slot count, so a job from an older checkout (which locks only `turn`) always shares a
 file with a multi-slot job: the compiles running at once never exceed the largest configured slot count.
@@ -60,7 +60,7 @@ make, deliberately, not this file's to assume.
 If a lock file is replaced while held, two compiles can overlap, as before this change.
 
 Active only where RUNNER_ENVIRONMENT is self-hosted on macOS (the runner sets it for every job), or where
-HORIZON_COMPILE_LOCK_DIR names a folder (tests). The role `off` leaves a job out.
+DUSK_COMPILE_LOCK_DIR names a folder (tests). The role `off` leaves a job out.
 
 Usage as a wrapper (game-build.yml and tools/ci/vanilla-data.sh, through tools/ci/compile-lock.sh): this process
 holds the turn and runs the command as a child in its own process group, which never inherits the lock's
@@ -177,7 +177,7 @@ class Turn:
         self.role = role
         temp = environ.get("RUNNER_TEMP")
         self.budget_file = os.path.join(temp, BUDGET_FILE) if temp and role in PRIORITY else None
-        folder = folder or environ.get("HORIZON_COMPILE_LOCK_DIR")
+        folder = folder or environ.get("DUSK_COMPILE_LOCK_DIR")
         self.on = role != "off" and bool(folder or active(environ, platform or sys.platform))
         self.path = folder or LOCK_DIR
         self.clock, self.sleep = clock, sleep
@@ -190,7 +190,7 @@ class Turn:
         self.turns = []  # one descriptor per slot; `turn` is the first, kept for readers of the old shape
         self.slot = None  # which slot this job took, while it holds one
         try:
-            slot_count = int(environ.get("HORIZON_COMPILE_LOCK_SLOTS") or 1)
+            slot_count = int(environ.get("DUSK_COMPILE_LOCK_SLOTS") or 1)
         except ValueError:
             slot_count = 1
         self.slots = max(1, min(16, slot_count))

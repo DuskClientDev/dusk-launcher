@@ -2,7 +2,7 @@
 
 **Stage 1 of [arismoko/horizon#784](https://github.com/arismoko/horizon/issues/784): evidence and inventory only.**
 This stage adds no runtime code, tokens or admissions. References below identify the existing owners in this worktree
-(`feat/decide-fire-apply`, from `horizon-rust/horizon` main `f84b4be037`); the older numbers in
+(`feat/decide-fire-apply`, from `DuskClientDev/dusk-launcher` main `f84b4be037`); the older numbers in
 [decide, fire, apply](decide-fire-apply.md) are corrected here. Vanilla 26.3 was queried with
 `python tools/rea_vanilla.py method <class> <method>`; its decompiled text is not reproduced, only
 described. NeoForge could not be checked (see [NeoForge](#neoforge)), so no counterpart contract is
@@ -133,7 +133,7 @@ cargo test -p horizon-client-lib --lib dfa_baseline_ -- --include-ignored
 ```
 
 The sources live under horizon-client, but `client_lib.rs` owns the `menu` module and its unit tests.
-The recipe test reads `HORIZON_TEST_RESOURCES`, or `.local/horizon-client/26.3` in the checkout when
+The recipe test reads `DUSK_TEST_RESOURCES`, or `.local/horizon-client/26.3` in the checkout when
 that is unset, and fails rather than passing silently when neither has the prepared data.
 
 ## Vanilla evidence
@@ -144,7 +144,7 @@ For overloaded methods select each `--overload-index`. Inventory classes use
 `net.minecraft.world.inventory`; `ServerPlaceRecipe` uses `net.minecraft.recipebook`, the packet
 listener uses `net.minecraft.server.network`, and `LivingEntity` uses `net.minecraft.world.entity`.
 The supplied data was read from the sibling horizon-pp `.local` via a process-local `lab.LOCAL`
-override, with scratch `HORIZON_HOME` and JDK 25. No game files are included here.
+override, with scratch `DUSK_HOME` and JDK 25. No game files are included here.
 REA's Java output for `moveItemStackTo` contains contradictory branches despite its `complete`
 status; the matching/empty-slot branches were cross-checked with JDK `javap -c -p` on the same jar.
 

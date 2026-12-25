@@ -49,7 +49,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     with tempfile.TemporaryDirectory(prefix='horizon-breeze-hook-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_BREEZE_HOOK_INPUT=str(inputs), HORIZON_BREEZE_HOOK_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_BREEZE_HOOK_INPUT=str(inputs), DUSK_BREEZE_HOOK_OUTPUT=str(build / 'rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                             'game::fishing::tests::breeze_hook_parity_fixture', '--', '--exact', '--ignored'],
                            build, 'rust', env=env)

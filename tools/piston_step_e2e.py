@@ -40,7 +40,7 @@ def main():
     port = server_dir(output / 'server')
     server = Server(command, output / 'server', 'vanilla')
     env = game_environment(os.environ, output)
-    for key in ('HORIZON_LAUNCHER_TRASH', 'HORIZON_LAUNCHER_CLIPBOARD', 'HORIZON_LAUNCHER_DESKTOP'):
+    for key in ('DUSK_LAUNCHER_TRASH', 'DUSK_LAUNCHER_CLIPBOARD', 'DUSK_LAUNCHER_DESKTOP'):
         env[key] = str(output / key)
     results = []
     # Keep AF_UNIX paths short even in nested worktrees.

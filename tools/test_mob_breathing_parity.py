@@ -21,7 +21,7 @@ except ImportError:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
     resources = args.resources.resolve()
     if not (resources / 'entity-types.json').is_file():
@@ -56,8 +56,8 @@ def main():
                        build, 'server')
     with tempfile.TemporaryDirectory(prefix='horizon-mob-breathing-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_TEST_RESOURCES=str(resources),
-                   HORIZON_MOB_BREATHING_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_TEST_RESOURCES=str(resources),
+                   DUSK_MOB_BREATHING_OUTPUT=str(build / 'rust.txt'))
         env.setdefault('CARGO_BUILD_JOBS', '1')
         env.setdefault('RUST_TEST_THREADS', '2')
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client-lib', '--lib',

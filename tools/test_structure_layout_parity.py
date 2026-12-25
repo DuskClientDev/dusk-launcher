@@ -5,7 +5,7 @@ Expected side: the clean-room structure oracle (horizon-parity `cleanroom/struct
 vanilla 1.21.1 servers and kept every saved start. Its `base_pieces` are the no-mod world's start of each
 located structure (villages, outposts, trial chambers, shipwrecks, ruined portals, desert pyramids): the
 vanilla layout. Its results live outside the repository; put them (or link them) under
-`.local/structure-oracle/<profile>/seed-<seed>.json.gz`, or point HORIZON_STRUCTURE_ORACLE at that folder.
+`.local/structure-oracle/<profile>/seed-<seed>.json.gz`, or point DUSK_STRUCTURE_ORACLE at that folder.
 
 Horizon side: the structure_pieces probe generates the same seed and lists the starts each chunk owns.
 Jigsaw pieces must match exactly: element (template location), rotation, position, ground level delta and
@@ -14,11 +14,11 @@ horizontal box: their height is settled when they are placed, after the start is
 saved them placed.
 
 The oracle's game is 1.21.1 and Horizon's 26.3. KNOWN lists the starts where 26.3 itself differs from
-1.21.1, each checked against 26.3 vanilla (VanillaChunkGenerationOracle's `scan`, HORIZON_PIECES=1), whose
+1.21.1, each checked against 26.3 vanilla (VanillaChunkGenerationOracle's `scan`, DUSK_PIECES=1), whose
 pieces equal Horizon's there; they are reported, not failed.
 
 Mod profiles compare the mod world's `pieces` instead, through the path players' packs take: the mod jars
-(`.local/structure-oracle/jars/`, or HORIZON_STRUCTURE_JARS) are carried by `horizon-port-pack carry` into
+(`.local/structure-oracle/jars/`, or DUSK_STRUCTURE_JARS) are carried by `horizon-port-pack carry` into
 a fresh work folder, and an overlay of the 26.3 resources adds the carried structures, sets, pools,
 processor lists, biome tags and templates. The jars are the player's; nothing of them enters the
 repository. A profile whose oracle run added a data pack of the spec team's own (`lithostitched-probe`)
@@ -56,10 +56,10 @@ try:
 except ImportError:
     import lab
 
-ORACLE = Path(os.environ.get('HORIZON_STRUCTURE_ORACLE', lab.LOCAL / 'structure-oracle'))
-JARS = Path(os.environ.get('HORIZON_STRUCTURE_JARS', ORACLE / 'jars'))
+ORACLE = Path(os.environ.get('DUSK_STRUCTURE_ORACLE', lab.LOCAL / 'structure-oracle'))
+JARS = Path(os.environ.get('DUSK_STRUCTURE_JARS', ORACLE / 'jars'))
 # Jars of a modpack's mods the oracle cache does not hold (Lithostitched, CTOV): a pack's jar folder.
-PACK_JARS = Path(os.environ.get('HORIZON_STRUCTURE_PACK_JARS', ORACLE / 'pack-jars'))
+PACK_JARS = Path(os.environ.get('DUSK_STRUCTURE_PACK_JARS', ORACLE / 'pack-jars'))
 
 
 def jar_path(jar):

@@ -51,7 +51,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     with tempfile.TemporaryDirectory(prefix='horizon-raider-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_RAIDER_SYNC_INPUT=str(inputs), HORIZON_RAIDER_SYNC_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_RAIDER_SYNC_INPUT=str(inputs), DUSK_RAIDER_SYNC_OUTPUT=str(build / 'rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                             'game::remote_mob_data::tests::raider_celebration_parity_fixture',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)

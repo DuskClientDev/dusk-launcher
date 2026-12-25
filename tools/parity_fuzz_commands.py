@@ -71,7 +71,7 @@ REGISTRIES = {'minecraft:attribute': 'attributes', 'minecraft:mob_effect': 'effe
 
 
 def load_tree():
-    root = Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES))
+    root = Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES))
     data.load_prototypes()
     TREE.update(json.loads((root / 'commands.json').read_text(encoding='utf-8')))
     lists = json.loads((root / 'command-registries.json').read_text(encoding='utf-8'))

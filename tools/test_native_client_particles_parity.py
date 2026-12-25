@@ -58,7 +58,7 @@ def main():
         with (work / 'client.log').open('w', encoding='utf-8') as log:
             run_game([str(binary.resolve()), '--headless', '--resources', str(args.resources.resolve()),
                       '--game-dir', scratch, '--dev-mod', str(fixture_mod)], cwd=scratch,
-                     env=lab.game_env(HORIZON_NATIVE_CLIENT_PARTICLES_FIXTURE=str(work)),
+                     env=lab.game_env(DUSK_NATIVE_CLIENT_PARTICLES_FIXTURE=str(work)),
                      stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
     result = json.loads(report.read_text(encoding='utf-8'))
     for name in ('client_spawn', 'encoded_slots_unchanged', 'menu_and_servers_refused',

@@ -98,7 +98,7 @@ def main():
         binary = frozen
         results = []
         times = []
-        # (name, HORIZON_PREPARE_JOBS, exporter/data-generator JVMs): with 6 jobs or more, block
+        # (name, DUSK_PREPARE_JOBS, exporter/data-generator JVMs): with 6 jobs or more, block
         # behaviour gets a second server JVM; below, most machines' path, it stays on the first.
         runs = [('isolated-1', None, None), ('isolated-2', None, None),
                 ('batched', '6', 6), ('batched-2-jobs', '2', 5)]
@@ -111,9 +111,9 @@ def main():
             (folder / '.local').mkdir()
             (folder / '.local/minecraft').symlink_to((ROOT / '.local/minecraft').resolve(), target_is_directory=True)
             env = dict(os.environ)
-            env.pop('HORIZON_PREPARE_ISOLATED', None)
+            env.pop('DUSK_PREPARE_ISOLATED', None)
             if name.startswith('isolated'):
-                env['HORIZON_PREPARE_ISOLATED'] = '1'
+                env['DUSK_PREPARE_ISOLATED'] = '1'
             else:
                 # An actual runtime-only home: no javac in bin. Java resolves its own libraries.
                 java = Path(shutil.which('java')).resolve()
@@ -127,7 +127,7 @@ def main():
                 wrapper.chmod(0o755)
                 env['JAVA_HOME'] = str(runtime)
                 env['PATH'] = str(runtime / 'bin')
-                env['HORIZON_PREPARE_JOBS'] = jobs
+                env['DUSK_PREPARE_JOBS'] = jobs
             started = time.monotonic()
             with (work / f'{name}.log').open('w') as log:
                 subprocess.run([str(binary), '--root', str(folder)], cwd=folder, env=env,

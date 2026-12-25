@@ -29,7 +29,7 @@ removed (#19576), and a base that still writes them compares without them. The m
     python3 tools/check_mod_api_unchanged.py --store-snapshot DIR # CI, main's pushes and the merge queue: keep HEAD's
 
 `--store-snapshot` builds and runs the generator on HEAD and keeps its output in DIR/<commit>, beside a marker that
-records the key (STORE_FORMAT, the commit, the checkout's `rustc -vV`, HORIZON_POINT_NAMES, RUSTC, RUSTUP_TOOLCHAIN),
+records the key (STORE_FORMAT, the commit, the checkout's `rustc -vV`, DUSK_POINT_NAMES, RUSTC, RUSTUP_TOOLCHAIN),
 the checkout's path and every file's SHA-256, with a digest over all of it; it writes under a temporary name and
 renames, and keeps the newest KEEP_SNAPSHOTS. A staged copy (`.horizon-source-staged`) stores nothing. CI passes DIR on
 the build folder's sticky disk, which only main's pushes and the merge queue save, so a pull request (whose own copy of
@@ -1180,7 +1180,7 @@ def selects_base_toolchain(base, root=ROOT):
 def snapshot_key(commit, rustc, env=None):
     """Everything that decides a snapshot besides the commit's tree: the stored and the looked-up key must be equal."""
     env = os.environ if env is None else env
-    return {"format": STORE_FORMAT, "commit": commit, "rustc": rustc, "point_names": env.get("HORIZON_POINT_NAMES"),
+    return {"format": STORE_FORMAT, "commit": commit, "rustc": rustc, "point_names": env.get("DUSK_POINT_NAMES"),
             "rustc_env": env.get("RUSTC"), "rustup_toolchain": env.get("RUSTUP_TOOLCHAIN")}
 
 

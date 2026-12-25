@@ -1128,7 +1128,7 @@ or posted; `.local/` remains untracked; all tagged numbers are either
   it reproduces identical chunk state in all six runs (checksum
   `8d759dfac1bf4f28` every time, including the two noisy 4-worker runs).
   Bench: `gen_light_bench <resources> --radius 5 --threads {1,4,8} [--mesh]`,
-  113 columns lit, real shared worker pool (`HORIZON_JOB_THREADS`, pinned per
+  113 columns lit, real shared worker pool (`DUSK_JOB_THREADS`, pinned per
   child run), seed 1234, center (-60, 10). `mesh` job count is per finished
   column (~14: the column is remeshed for each of its neighbours finishing).
 - **[VERIFIED]** Meshing OFF (numbers per lit column; shares use the
@@ -1274,7 +1274,7 @@ or posted; `.local/` remains untracked; all tagged numbers are either
      LRU/shard): cuts the duplicated climate samples. Impact: ~0.1–0.2 ms/chunk
      CPU (~2–4 % of structures stage at 1 t, less at high t). Complexity: low.
   5. **Leave one core for the main thread / reserve SMT siblings**
-     (`HORIZON_JOB_THREADS` policy): the ~x1.3 SMT inflation on all stages at
+     (`DUSK_JOB_THREADS` policy): the ~x1.3 SMT inflation on all stages at
      8 threads on 6 cores; no effect on the convoy itself. Complexity: trivial
      (pool sizing policy), benefit everywhere except the structures stage's
      wait component.
@@ -1588,11 +1588,11 @@ algorithms and pool policy, not kernels.
   decided by (in order): `options.txt` `horizon.workers` (graphics setting,
   UI "Auto (N)", 0 = Auto, capped at 64) → `horizon_client_render::graphics::
   Settings::horizon.workers`; Auto computes `horizon_threads::worker_count()
-  - 1` = `HORIZON_WORKER_THREADS`-or-`available_parallelism()` minus one
+  - 1` = `DUSK_WORKER_THREADS`-or-`available_parallelism()` minus one
   (11 on this 6c/12T box); on battery halves it (ceil 11/2 = 6).
   `horizon_threads::jobs::default_threads()` repeats the same rule for the
   shared `jobs` pool; `Pool::new` spawns `horizon-worker-N`, niced on Linux
-  (`behind_server`). `HORIZON_JOB_THREADS` additionally overrides at pool
+  (`behind_server`). `DUSK_JOB_THREADS` additionally overrides at pool
   init (benches only). The streaming/far pools all derive from the same
   count (far pool a third of it).
 - **[VERIFIED]** A/B on this 6c/12T machine, `chunkgen_bench --size 16
@@ -1614,7 +1614,7 @@ algorithms and pool policy, not kernels.
   bench (`tools/graphics_bench.py`), not proto-bench throughput. #1778's
   framing ("leave one core free as vanilla does") is already the behaviour.
 - **Recommendation (no code change)**:
-  1. Keep `HORIZON_WORKER_THREADS` (documented as the escape hatch in this
+  1. Keep `DUSK_WORKER_THREADS` (documented as the escape hatch in this
      phase) and `horizon.workers` in options.txt.
   2. Do NOT add SMT detection to `worker_count()` now; rebaser/pkg regression
      risk on non-x86 and on machines where SMT helps; measure with
@@ -2125,7 +2125,7 @@ claimed as a passed gate unless it says VERIFIED.
 
 - Base commit `eaa7da4fb`. Upstream `origin/main` had advanced by 31,478
   commits when this was written; a rebase or a fresh port will be needed.
-- No push permission on `horizon-rust/horizon` for the account used here; the
+- No push permission on `DuskClientDev/dusk-launcher` for the account used here; the
   work is published through the fork in #19144 (code) and #19148 (docs), with
   #19146 tracking the rung-2 port.
 - Resume from `docs/session-handoff.md`; the next concrete step is to finish the

@@ -61,7 +61,7 @@ RUN = LOCAL / 'save-roundtrip' / 'run'
 
 # Game rules Horizon's player changes before saving: rule -> (vanilla's value, Horizon's).
 # The new value must be in Horizon's save, and nothing else may differ (#74).
-HORIZON_RULES = {'max_entity_cramming': (24, 30)}
+DUSK_RULES = {'max_entity_cramming': (24, 30)}
 
 # Differences that do not change what vanilla reads: path pattern (list indices as [])
 # -> reason. Anything else is a failure.
@@ -380,7 +380,7 @@ def horizon_resave(source, destination, bin_dir):
     if launch.returncode:
         sys.exit('horizon failed to launch: ' + launch.stdout + launch.stderr)
     steps = [['wait-ready', '240']]
-    steps += [['command', f'gamerule {rule} {new}'] for rule, (_, new) in HORIZON_RULES.items()]
+    steps += [['command', f'gamerule {rule} {new}'] for rule, (_, new) in DUSK_RULES.items()]
     steps += [['save-all'], ['quit']]
     for step in steps:
         result = subprocess.run(ctl + step, cwd=destination, env=env, capture_output=True, text=True)
@@ -711,7 +711,7 @@ def compare_worlds(vanilla, horizon, *, exact_entity_bytes=False):
             if rel.endswith('scoreboard.dat'):
                 va, hb = normalize_scoreboard(va), normalize_scoreboard(hb)
             compare_dat(rel, va, hb, report)
-    for rule, (old, new) in HORIZON_RULES.items():
+    for rule, (old, new) in DUSK_RULES.items():
         changed = (f'data/minecraft/game_rules.dat.data.minecraft:{rule}', old, new)
         if changed in report:
             report.remove(changed)

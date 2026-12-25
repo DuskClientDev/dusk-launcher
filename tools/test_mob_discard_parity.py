@@ -41,7 +41,7 @@ def main():
     javac = str(args.java_home / 'bin/javac') if args.java_home else 'javac'
     rust = build / 'rust.json'
     rust.unlink(missing_ok=True)
-    env = lab.game_env(HORIZON_TEST_RESOURCES=args.resources.resolve(), HORIZON_DISCARD_REPORT=rust)
+    env = lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve(), DUSK_DISCARD_REPORT=rust)
     def run(name, command):
         with (build / (name + '.log')).open('w') as log:
             subprocess.run(list(map(str, command)), cwd=lab.ROOT, env=env,

@@ -31,13 +31,13 @@ python3 tools/shader_scenes/compare.py tools/shader_scenes/out/bsl --out tools/s
 
 `run` uses `target/fast/{horizon-client,horizon-ctl}` (or `--game`, `--ctl`,
 `$HZ_GAME`, `$HZ_CTL`), horizon-ctl's own resources (or `--resources`,
-`$HORIZON_TEST_RESOURCES`). It always renders
+`$DUSK_TEST_RESOURCES`). It always renders
 offscreen; `--visible` shows the window. On Linux without `DISPLAY` it starts an
 Xvfb of its own (`--displays 96-99` picks its range, for lanes running in
 parallel); with no display and no Xvfb it stops with a message saying what to
 install. Every run gets throwaway game folders under `$HZ_SCRATCH` (or the
 system temporary folder), removed afterwards; only the pictures and the report
-are kept. A pack can also come from `$HORIZON_SCENE_SHADER_PACK`.
+are kept. A pack can also come from `$DUSK_SCENE_SHADER_PACK`.
 
 ## Scene files
 

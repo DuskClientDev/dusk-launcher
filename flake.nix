@@ -110,8 +110,8 @@
             runScript = "${unwrapped}/bin/horizon-launcher";
 
             profile = ''
-              export HORIZON_LAUNCHER_NO_SELF_UPDATE=1
-              export HORIZON_LAUNCHER_DESKTOP_EXEC="''${HORIZON_LAUNCHER_DESKTOP_EXEC:-${pname}}"
+              export DUSK_LAUNCHER_NO_SELF_UPDATE=1
+              export DUSK_LAUNCHER_DESKTOP_EXEC="''${DUSK_LAUNCHER_DESKTOP_EXEC:-${pname}}"
               export PKG_CONFIG_PATH="/usr/lib/pkgconfig:/usr/share/pkgconfig:''${PKG_CONFIG_PATH:-}"
             '';
 
@@ -127,7 +127,7 @@
 
             meta = with pkgs.lib; {
               description = "Launcher for Horizon, Minecraft: Java Edition rewritten in Rust";
-              homepage = "https://playhorizon.dev";
+              homepage = "https://duskclientdev.github.io/dusk-launcher";
               license = licenses.lgpl3Plus;
               platforms = [ "x86_64-linux" "aarch64-linux" ];
               mainProgram = pname;

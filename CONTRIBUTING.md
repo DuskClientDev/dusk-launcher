@@ -6,10 +6,10 @@ everything is that **it plays like vanilla**: first exactly like it, then better
 welcome on [Discord](https://discord.gg/playhorizon).
 
 This repository holds the game and the launcher, plus the tools, tests and docs that build, check and release them.
-The website (playhorizon.dev) is built in a separate repository from this one's README, `docs/api/` and roadmap. Anything
+The website (duskclientdev.github.io/dusk-launcher) is built in a separate repository from this one's README, `docs/api/` and roadmap. Anything
 else (videos, Discord and other community material) lives elsewhere.
 
-**Where to start: [playhorizon.dev/hub](https://playhorizon.dev/hub).** It shows what is being done now and next
+**Where to start: [duskclientdev.github.io/dusk-launcher/hub](https://duskclientdev.github.io/dusk-launcher/hub).** It shows what is being done now and next
 ([ROADMAP.md](ROADMAP.md) in the repository), the work board, good first tasks, and the forms to report a bug or
 suggest something. A pull request for a roadmap item carries its `roadmap:<id>` label.
 
@@ -101,7 +101,7 @@ exact random calls. It has to work together with normal Minecraft:
   repository.
 - **The JVM bridge** (running Java mods) is only ever a separate, optional download, never installed or on by
   default. The game may offer to turn it on when it finds a Java mod; the player decides. It is promoted out of beta
-  only after MSPT and RAM benchmarks against the Java client with the same mods ([#13914](https://github.com/horizon-rust/horizon/issues/13914)).
+  only after MSPT and RAM benchmarks against the Java client with the same mods ([#13914](https://github.com/DuskClientDev/dusk-launcher/issues/13914)).
 
 ## Licence
 
@@ -205,7 +205,7 @@ above, and risky ones (saves, network, world generation, the launcher's updates)
 ([merging](docs/release-flow.md#merging)).
 Prefer `COMMENT` reviews for routine suggestions so fixed PRs are not stuck waiting on one person; reserve
 `REQUEST_CHANGES` for hard blockers. If a `CHANGES_REQUESTED` review predates the fixing commits and every point
-is verified fixed on the current head, another `@horizon-rust/horizon-team` reviewer may dismiss that stale review
+is verified fixed on the current head, another `@DuskClientDev/dusk-launcher-team` reviewer may dismiss that stale review
 (citing the fixing commit SHA) after approving. When registering new `#[ignore = "daily"]` tests, prefer a focused
 `tools/ci/ignored-tests/<area>.txt` file over appending to a shared `daily-horizon-client*.txt` list so concurrent
 PRs do not collide.
@@ -240,7 +240,7 @@ new pushes, we add it again.
 
 ## Talk to us
 
-[Discord](https://discord.gg/playhorizon) for questions and ideas, [issues](https://github.com/horizon-rust/horizon/issues)
+[Discord](https://discord.gg/playhorizon) for questions and ideas, [issues](https://github.com/DuskClientDev/dusk-launcher/issues)
 for bugs, mod API gaps and suggestions. To take something on, `/claim` its issue ([above](#claim-before-you-start)).
 
 How Horizon is run, and how people join the Team or lead a group: [GOVERNANCE.md](GOVERNANCE.md).

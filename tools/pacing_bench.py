@@ -38,7 +38,7 @@ shader compiler: the frame's wall time grows, its CPU time hardly. The driver's 
 after the first run on a machine: give the game a resources folder whose shaders differ to see them cold.
 
 One game per render distance, from a fresh world (seed 1234, creative), driven over horizon-ctl.
-The game runs with HORIZON_SPIKES, the slow ring's threshold, and a client capture records each scenario; the
+The game runs with DUSK_SPIKES, the slow ring's threshold, and a client capture records each scenario; the
 report keeps the slowest frames' spans, read with `horizon-perf query ticks` (build it beside the game:
 `cargo build --profile fast -p horizon-perf`), next to each scenario's figures.
 
@@ -471,7 +471,7 @@ def launch(args, distance, tag):
         command += ["--width", width, "--height", height]
     if args.offscreen:
         command.append("--offscreen")
-    env = lab.game_env(HORIZON_SPIKES=str(args.spike_ms))
+    env = lab.game_env(DUSK_SPIKES=str(args.spike_ms))
     for kv in args.env:
         k, _, v = kv.partition("=")
         env[k] = v
@@ -480,7 +480,7 @@ def launch(args, distance, tag):
     proc = subprocess.Popen(command, cwd=game_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
     control = pb.Control(sock)
     pb.poll(control, lambda s: s.get("screen") == "title" and s.get("renderer"), 300)
-    return proc, control, log_path, log, game_dir, sock, Path(env["HORIZON_HOME"])
+    return proc, control, log_path, log, game_dir, sock, Path(env["DUSK_HOME"])
 
 
 def dedicated_server(args, distance, directory):
@@ -605,7 +605,7 @@ def main():
     parser.add_argument("--scenarios", default=",".join(SCENARIOS))
     parser.add_argument("--timeout", type=float, default=600)
     parser.add_argument("--perf", help="horizon-perf (default: beside the game, in --build)")
-    parser.add_argument("--spike-ms", type=float, default=20.0, help="HORIZON_SPIKES: the slow ring's threshold (frame ms)")
+    parser.add_argument("--spike-ms", type=float, default=20.0, help="DUSK_SPIKES: the slow ring's threshold (frame ms)")
     parser.add_argument("--offscreen", action="store_true")
     parser.add_argument("--max-fps", type=int, help="frame cap (options.txt maxFps; default 260 = none): measures "
                         "the frame limiter's pacing, and at a player's 60 each frame takes in more streamed work")

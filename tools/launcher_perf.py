@@ -354,11 +354,11 @@ def box_run(box, command, timeout=120):
 
 def scratch_env(scratch):
     # Launcher isolation per AGENTS.md: nothing touches real user dirs.
-    return (f"HORIZON_HOME={scratch}/horizon HORIZON_LAUNCHER_HOME={scratch}/launcher "
+    return (f"DUSK_HOME={scratch}/horizon DUSK_LAUNCHER_HOME={scratch}/launcher "
             f"XDG_DATA_HOME={scratch}/data XDG_CONFIG_HOME={scratch}/config "
-            f"HORIZON_LAUNCHER_TRASH={scratch}/trash HORIZON_LAUNCHER_CLIPBOARD={scratch}/clipboard "
-            f"HORIZON_LAUNCHER_DESKTOP={scratch}/desktop "
-            "HORIZON_LAUNCHER_NO_SELF_UPDATE=1 HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off")
+            f"DUSK_LAUNCHER_TRASH={scratch}/trash DUSK_LAUNCHER_CLIPBOARD={scratch}/clipboard "
+            f"DUSK_LAUNCHER_DESKTOP={scratch}/desktop "
+            "DUSK_LAUNCHER_NO_SELF_UPDATE=1 DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off")
 
 
 def remote_script(args, tag, base_sha):

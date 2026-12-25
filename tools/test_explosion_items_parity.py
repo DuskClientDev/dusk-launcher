@@ -101,8 +101,8 @@ def main():
             if binary is None:
                 raise RuntimeError('Cargo did not report a gameplay test executable')
         with (work / 'rust.log').open('w') as log, tempfile.TemporaryDirectory(prefix='explosion-items-') as game_dir:
-            env = lab.game_env(HORIZON_EXPLOSION_ITEMS_FIXTURE=work,
-                               HORIZON_TEST_RESOURCES=args.resources.resolve())
+            env = lab.game_env(DUSK_EXPLOSION_ITEMS_FIXTURE=work,
+                               DUSK_TEST_RESOURCES=args.resources.resolve())
             command = [str(binary.resolve()), FIXTURE, '--exact', '--ignored', '--nocapture']
             subprocess.run(command, cwd=game_dir, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=900)
         assert 'test result: ok. 1 passed; 0 failed;' in (work / 'rust.log').read_text(encoding='utf-8'), 'gameplay fixture did not run exactly once'

@@ -6,9 +6,9 @@ set -euo pipefail
 case "${1##*/}" in
   clippy-driver | clippy-driver.exe) exec "$@" ;;
 esac
-# Releases and game builds set HORIZON_NO_SCCACHE=1 (tools/ci/install_rust.sh
+# Releases and game builds set DUSK_NO_SCCACHE=1 (tools/ci/install_rust.sh
 # honours it too): never cache there, even if a wrapper was configured first.
-if [ -n "${HORIZON_NO_SCCACHE:-}" ]; then
+if [ -n "${DUSK_NO_SCCACHE:-}" ]; then
   exec "$@"
 fi
 # The GHA backend requested (SCCACHE_GHA_ENABLED, or SCCACHE_GHA_VERSION which

@@ -599,7 +599,7 @@ def gen_detached_script(args, bench_home, example, bench_tokens):
     lines = [
         "#!/usr/bin/env bash",
         "set -uo pipefail",
-        "export HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off",
+        "export DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off",
         "ulimit -s unlimited 2>/dev/null || true",
         f"export BENCH_HOME={q(bench_home)}",
         f"BENCH_TIMEOUT={int(args.bench_timeout)}",
@@ -1173,7 +1173,7 @@ def default_resources_src():
     # then this checkout's prepared resources, then a shared checkout under
     # the current user's home. Falling back to the local path keeps the
     # not-found error pointing at where resources are expected here.
-    env_src = os.environ.get("HORIZON_TEST_RESOURCES")
+    env_src = os.environ.get("DUSK_TEST_RESOURCES")
     if env_src and Path(env_src).exists():
         return env_src
     local = lab.RESOURCES
@@ -1311,7 +1311,7 @@ def cmd_run(args):
             if not Path(src).exists():
                 raise SystemExit(
                     f"--with-resources: resources not found at {src}; "
-                    "prepare them in this checkout (.local/horizon-client) or pass --resources-src / set HORIZON_TEST_RESOURCES"
+                    "prepare them in this checkout (.local/horizon-client) or pass --resources-src / set DUSK_TEST_RESOURCES"
                 )
             ver = lab.VERSION
             remote_resources = f"~/.local/horizon-client/{ver}"

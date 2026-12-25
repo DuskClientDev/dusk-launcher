@@ -2,7 +2,7 @@
 
 One canonical JSONL format that vanilla (through the test agent
 `mods/horizon/src/test/java/dev/horizonlab/parity/StateDumpAgent.java`) and a
-`state-digest` Horizon server (`HORIZON_STATE_DUMP=<file>`, see
+`state-digest` Horizon server (`DUSK_STATE_DUMP=<file>`, see
 [`crates/horizon-client/src/game/world/state_digest.rs`](../crates/horizon-client/src/game/world/state_digest.rs))
 both write, one line per level tick. `tools/state_dump.py` runs the same small
 scene on both engines and diffs the dumps; `tools/state_dump.py diff A B`
@@ -62,7 +62,7 @@ any other vanilla implementation is `{"impl": "<simple class name>"}`: vanilla
 exposes no portable state for it. Both engines seed sync the same way the
 command harness does (docs/parity-workflow.md, "Randoms that repeat"):
 `tools/state_dump.py` gives vanilla the seed agent plus the dump agent's
-first-tick sync, and Horizon `digest-sync` under `HORIZON_TEST_SEEDS=1`.
+first-tick sync, and Horizon `digest-sync` under `DUSK_TEST_SEEDS=1`.
 
 ### NBT in JSON
 

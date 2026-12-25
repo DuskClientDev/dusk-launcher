@@ -70,7 +70,7 @@ class CompilerCacheTests(unittest.TestCase):
                 env = dict(os.environ, PATH=directory + os.pathsep + os.environ["PATH"],
                            CALLS=str(calls))
                 # Isolate each case from any GHA/sccache vars the test runner inherited.
-                for key in keys + ["HORIZON_NO_SCCACHE"]:
+                for key in keys + ["DUSK_NO_SCCACHE"]:
                     env.pop(key, None)
                 env.update(extra)
                 result = subprocess.run([WRAPPER, compiler], env=env, capture_output=True, text=True, timeout=5)
@@ -78,7 +78,7 @@ class CompilerCacheTests(unittest.TestCase):
                 return json.loads(result.stdout), calls.read_text().splitlines()
 
             for name, extra, expected_calls, gha_version in [
-                ("no_sccache", {"HORIZON_NO_SCCACHE": "1", "SCCACHE_GHA_VERSION": "horizon-sccache-v1"},
+                ("no_sccache", {"DUSK_NO_SCCACHE": "1", "SCCACHE_GHA_VERSION": "horizon-sccache-v1"},
                  ["compiler"], "horizon-sccache-v1"),
                 ("gha_version_without_url_or_token", {"SCCACHE_GHA_VERSION": "horizon-sccache-v1"},
                  ["cache", "compiler"], None),

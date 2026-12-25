@@ -28,7 +28,7 @@ def main():
     harness.run_logged(
         ['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
          'game::dragon::tests::', '--', '--include-ignored'],
-        build, 'rust', env=dict(os.environ, HORIZON_DRAGON_RENDER_OUTPUT=str(build / 'rust.json')))
+        build, 'rust', env=dict(os.environ, DUSK_DRAGON_RENDER_OUTPUT=str(build / 'rust.json')))
     expected = json.loads((build / 'client.json').read_text())
     actual = json.loads((build / 'rust.json').read_text())
     assert len(actual) == len(expected) == 8

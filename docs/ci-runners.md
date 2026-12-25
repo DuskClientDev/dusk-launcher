@@ -158,7 +158,7 @@ git push origin --delete try/<name>                           # when done
 runner and runs commands there over SSH, so the job runs code nobody reviewed. It therefore runs only on `testbox/*`
 branches and fails on any other ref: on main or a tag it could write Actions cache entries that release builds
 restore, and on a branch another workflow builds (`launcher-*`) entries that a build holding a secret restores.
-Cargo's settings (the build folder, mold, no incremental compilation, `HORIZON_NO_AUDIO`, `HORIZON_TELEMETRY_URL=off`)
+Cargo's settings (the build folder, mold, no incremental compilation, `DUSK_NO_AUDIO`, `DUSK_TELEMETRY_URL=off`)
 are in the runner's `~/.cargo/config.toml`, so they reach only processes Cargo starts. The build folder is verify-test's
 sticky disk (`-verify-test-own`), mounted without saving: a session starts from what main's pushes and the merge queue
 last built, and nothing it builds reaches that disk or the next session (`commit: false` is the action's request at
@@ -348,7 +348,7 @@ shrunk). It takes the data by the rules above and adds none:
   secret could be one the same run's build job wrote. Each fuzz job therefore downloads the dataset and prepares
   the resources itself; the sealed entries stay hosted parity's.
 - **No Cargo beside the data.** The game and the preparer (`horizon-prepare`) are built once, in a job with no
-  secret, no data and no cache. The fuzz jobs run those two programs (`HORIZON_PREPARE_BINARY` tells
+  secret, no data and no cache. The fuzz jobs run those two programs (`DUSK_PREPARE_BINARY` tells
   `tools/ci/vanilla-data.sh` to use the built preparer), so no build script of the tested commit runs on a runner
   that holds the data. The tested commit's game, preparer and Python tools do run there, as in hosted parity.
 - **What leaves the runner.** Each fuzz job uploads a folder made new after its slices ended: each slice's output,
@@ -372,8 +372,8 @@ for):
 | `off` | Blacksmith's | Blacksmith's |
 
 ```sh
-gh variable set SELF_HOSTED_CI --body light --repo horizon-rust/horizon   # or all, off
-gh variable delete SELF_HOSTED_CI --repo horizon-rust/horizon             # the default
+gh variable set SELF_HOSTED_CI --body light --repo DuskClientDev/dusk-launcher   # or all, off
+gh variable delete SELF_HOSTED_CI --repo DuskClientDev/dusk-launcher             # the default
 ```
 
 It is `light` since 2026-11-17, when the desktop's runners were removed. Set `light` when the CI VPS is down, `off`
@@ -388,8 +388,8 @@ main, and hand-started nightly/JFR runs still queue where such a runner exists. 
 and set the variable to restore automatic pull-request parity:
 
 ```sh
-gh variable set SELF_HOSTED_PARITY --body true --repo horizon-rust/horizon
-gh variable delete SELF_HOSTED_PARITY --repo horizon-rust/horizon   # back to skipping automatic parity
+gh variable set SELF_HOSTED_PARITY --body true --repo DuskClientDev/dusk-launcher
+gh variable delete SELF_HOSTED_PARITY --repo DuskClientDev/dusk-launcher   # back to skipping automatic parity
 ```
 
 ## Forks
@@ -416,7 +416,7 @@ checks runners may take it:
 3. A fork's pull request runs its *own* copy of the workflows, so it could name the light labels anyway. Before
    every job, the runners' `job-started.sh` (`ACTIONS_RUNNER_HOOK_JOB_STARTED`) fails any pull request event whose
    head repository isn't this one, before a line of it is on disk, unless the runner's `.env` sets
-   `HORIZON_RUNNER_POOL=checks` (only the checks runners do, the light ones never).
+   `DUSK_RUNNER_POOL=checks` (only the checks runners do, the light ones never).
 4. The repository asks a maintainer to approve the runs of every outside contributor's pull request (Settings →
    Actions → "Require approval for all external contributors").
 
@@ -435,7 +435,7 @@ Installed by `tools/ci/checks-runners.sh` (run it there; it reads the registrati
 touches the disk or the screen):
 
 ```sh
-gh api -X POST repos/horizon-rust/horizon/actions/runners/registration-token --jq .token |
+gh api -X POST repos/DuskClientDev/dusk-launcher/actions/runners/registration-token --jq .token |
   ssh ludovic@playhorizon 'bash ~/horizon-install/checks-runners.sh install'
 ssh ludovic@playhorizon 'bash ~/horizon-install/checks-runners.sh status'
 ```
@@ -446,7 +446,7 @@ ssh ludovic@playhorizon 'bash ~/horizon-install/checks-runners.sh status'
 - All of them run nice and pinned to CPUs 4–7, inside `horizon-ci.slice` (the CPU quota and memory cap of all CI on
   the machine, `linux-runner.sh`). The checks runners have their own `horizon-ci-checks.slice` (memory ≤ 16 GB).
   CPUs 0–3 stay for `tools/remote.sh` runs, benchmarks and the servers.
-- `job-started.sh`, before every job: refuses a fork's pull request unless `HORIZON_RUNNER_POOL=checks`; empties a cargo build folder over 40 GB
+- `job-started.sh`, before every job: refuses a fork's pull request unless `DUSK_RUNNER_POOL=checks`; empties a cargo build folder over 40 GB
   (`MAX_TARGET_GB`); collects a checkout's `.git` over 1.5 GB with `git-slim.sh` (`git gc --prune=now`, installed beside
   the hook; it also folds many packs and removes the `tmp_pack_*` of cut-short fetches) and drops one still over 4 GB
   (`MAX_GIT_GB`), which the checkout then clones again; removes the runner's diagnostic logs older than a day.

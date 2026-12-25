@@ -15,7 +15,7 @@ static CONFIG: OnceLock<serde_json::Value> = OnceLock::new();
 fn config() -> &'static serde_json::Value {
     CONFIG.get_or_init(|| {
         serde_json::from_slice(
-            &std::fs::read(std::env::var_os("HORIZON_PAPER_TRACE_CONFIG").expect("trace config"))
+            &std::fs::read(std::env::var_os("DUSK_PAPER_TRACE_CONFIG").expect("trace config"))
                 .expect("read config"),
         )
         .expect("parse config")
@@ -31,7 +31,7 @@ fn emit(name: &str, fields: serde_json::Value) {
 fn record(name: &str, fields: serde_json::Value, cancelled: bool) {
     let output = OUTPUT.get_or_init(|| {
         Mutex::new(
-            File::create(std::env::var_os("HORIZON_PAPER_TRACE").expect("HORIZON_PAPER_TRACE"))
+            File::create(std::env::var_os("DUSK_PAPER_TRACE").expect("DUSK_PAPER_TRACE"))
                 .expect("create trace"),
         )
     });

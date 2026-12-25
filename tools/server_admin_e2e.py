@@ -16,7 +16,7 @@ chat packet), then Lou0's death, the kick and the leaves, typed, with the same e
 `horizon-server mcp` bans and pardons, reads events and refuses an unconfirmed stop, and `horizon-server
 console` attaches through a pipe, runs two commands and shows what they log.
 
-Everything runs in a fresh temporary folder with fresh HORIZON_HOME and XDG folders and no audio. Logs go
+Everything runs in a fresh temporary folder with fresh DUSK_HOME and XDG folders and no audio. Logs go
 to --out. Build first:
     cargo build --profile fast -p horizon-game -p horizon-ctl --bins -p horizon-bots -p horizon-server
 """

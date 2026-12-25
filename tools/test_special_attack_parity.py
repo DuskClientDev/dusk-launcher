@@ -161,7 +161,7 @@ def build_test_binary(log_path, package='horizon-client', target_name='horizon_c
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--test-binary', type=Path,
                         help='Previously built horizon-client --lib test artifact; otherwise built automatically')
     parser.add_argument('--reach-binary', type=Path,
@@ -226,14 +226,14 @@ def main():
         subprocess.run(
             [str(binary), 'game::special_attack_fixture::tests::special_attack_cases_without_world_startup',
              '--exact', '--ignored', '--test-threads=1'], cwd=scratch,
-            env=lab.game_env(HORIZON_TEST_RESOURCES=str(args.resources.resolve()),
-                             HORIZON_SPECIAL_ATTACK_CASES=f'{input_path},{work / "rust.txt"}'),
+            env=lab.game_env(DUSK_TEST_RESOURCES=str(args.resources.resolve()),
+                             DUSK_SPECIAL_ATTACK_CASES=f'{input_path},{work / "rust.txt"}'),
             check=True, timeout=180)
         subprocess.run(
             [str(reach_binary), 'lan::guest::tests::reach_cases_without_world_startup',
              '--exact', '--ignored', '--test-threads=1'], cwd=scratch,
-            env=lab.game_env(HORIZON_TEST_RESOURCES=str(args.resources.resolve()),
-                             HORIZON_REACH_CASES=f'{input_path},{work / "reach-rust.txt"}'),
+            env=lab.game_env(DUSK_TEST_RESOURCES=str(args.resources.resolve()),
+                             DUSK_REACH_CASES=f'{input_path},{work / "reach-rust.txt"}'),
             check=True, timeout=180)
     def scoped(path, prefix='special '):
         rows = path.read_text(encoding='utf-8').splitlines()

@@ -5,7 +5,7 @@ without a restart wherever one can be avoided. This note says what can change li
 restart, how the in-game browser installs, and which native-mod path gets a code change from "minutes, then
 restart" to seconds. It builds on the registry v2 ([registry-v2.md](registry-v2.md)), the content mods of
 [mods.md](../mods.md), the native mods of [native-mods.md](../native-mods.md) and the plan in
-[#7386](https://github.com/horizon-rust/horizon/issues/7386).
+[#7386](https://github.com/DuskClientDev/dusk-launcher/issues/7386).
 
 ## Where things stand
 
@@ -122,7 +122,7 @@ with the options screen's widgets (`options_ui`), every string through `Text::tr
   game can't link the signature verifier, `docs/layers.md`), and without a record it asks the player to open the
   launcher. The launcher writes that copy into every game folder it starts and removes it when its own list fails
   closed, so the in-game index is as fresh as the launcher's last verified read; an install reads the record again
-  first. `HORIZON_MOD_INDEX` still reads a test registry directly. Parsed with
+  first. `DUSK_MOD_INDEX` still reads a test registry directly. Parsed with
   `horizon_mod_package::index::Index::parse`, which refuses an index with a bad entry as the launcher does.
 - **The list.** A search box and the projects this game can install, sorted by downloads: name, author, summary,
   its categories, and **Installed**, **Update** or nothing. A search matches the name, id, summary, tags and

@@ -263,9 +263,9 @@ def run_session_on_horizon(session, base_dir, binary, resources):
     state_dump.prepare_dir(directory)
     home = base_dir / 'home'
     dump = (base_dir / 'horizon.jsonl').resolve()
-    env = lab.game_env(HORIZON_HOME=home / 'horizon-home', HORIZON_LAUNCHER_HOME=home / 'launcher-home',
+    env = lab.game_env(DUSK_HOME=home / 'horizon-home', DUSK_LAUNCHER_HOME=home / 'launcher-home',
                        XDG_DATA_HOME=home / 'xdg-data', XDG_CONFIG_HOME=home / 'xdg-config',
-                       HORIZON_TEST_SEEDS='1', HORIZON_STATE_DUMP=str(dump), DISPLAY=':99')
+                       DUSK_TEST_SEEDS='1', DUSK_STATE_DUMP=str(dump), DISPLAY=':99')
     server = state_dump.Server([str(binary), '--resources', str(resources), '--dedicated', '--nogui'],
                                directory, env)
     prefix = [f'digest-sync {state_dump.SYNC[0]} {state_dump.SYNC[1]} {state_dump.SYNC[2]}']

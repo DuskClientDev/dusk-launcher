@@ -43,8 +43,8 @@ def main():
     classes, dependencies, _ = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, ORACLE, [java], 'java')
-    env = lab.game_env(HORIZON_TEST_RESOURCES=os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES),
-                       HORIZON_PLAYER_PISTON_TRACE=rust)
+    env = lab.game_env(DUSK_TEST_RESOURCES=os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES),
+                       DUSK_PLAYER_PISTON_TRACE=rust)
     harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                         TEST, '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     expected, actual = json.loads(java.read_text()), json.loads(rust.read_text())

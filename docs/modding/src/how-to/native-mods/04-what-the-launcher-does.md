@@ -83,7 +83,7 @@ fails stops the build with nothing changed.
 
 ## Where SDKs come from
 
-SDK releases are read from this repository's releases. `HORIZON_SDK_BASE` replaces that base with
+SDK releases are read from this repository's releases. `DUSK_SDK_BASE` replaces that base with
 a mirror URL or a folder holding `sdk-<build id>/` folders (and the game releases' folders, for
 their build ids), for example a copy for building offline. Every base is checked the same way,
 against the release signature. Offline, a build whose SDK files are already kept works; one whose

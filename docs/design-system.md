@@ -141,7 +141,7 @@ Geist (400, 500, 600) and Geist Mono (400), bundled under the SIL Open Font Lice
   landscape banner with the hero, the version picker and Play; Mods holds the mod, resource pack
   and modpack tabs; Versions and Patch notes are lists of panels; Settings is
   grouped panels of rows. Dark by default, Light or System in Settings (Appearance).
-- **Website** (horizon-rust/horizon-site): the Blocks look below. The same page structure as before (what it
+- **Website** (DuskClientDev/dusk-launcher-site): the Blocks look below. The same page structure as before (what it
   is, screenshots, parity, launcher, patch notes, community), headings in Pixelify Sans, lists as
   stacks of panels, the stone texture behind the page and Horizon's pixel landscape (a dawn or a
   sunset) behind the hero. Light and dark follow the system, with a toggle. A giant wordmark in
@@ -254,9 +254,9 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
   unfocused; the interface moves only to show cause and effect (a row arrives where it was added,
   progress fills). Reduced motion: nothing moves. The launcher's sky (`launcher/scenery/src/sky.rs`) moves
   in whole texels on a half-second beat, so it asks for two frames a second at most;
-  `HORIZON_LAUNCHER_MOTION=off` stills it, `always` keeps it moving unfocused (for recordings).
+  `DUSK_LAUNCHER_MOTION=off` stills it, `always` keeps it moving unfocused (for recordings).
 - **Copy says what happens** ("Downloads 26.3 and Java 21, about 600 MB"), never praises.
-- The specimen (`HORIZON_LAUNCHER_PAGE=specimen horizon-launcher`) draws the type and colours in the
+- The specimen (`DUSK_LAUNCHER_PAGE=specimen horizon-launcher`) draws the type and colours in the
   launcher itself.
 - **The frame** (`launcher/src/shell.rs`): the sidebar is one plate from the window's top to its
   bottom (the wordmark, instances by group, servers, the launcher's version); the top bar over the
@@ -271,7 +271,7 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
   While it gets ready, Play names it ("Getting ready… 34%") beside Cancel, and below sit the
   bar, what is happening with the time left, and the steps (game files, Java, sounds, prepare,
   play), the current one lit, those done ticked: steps, never the log
-  (`HORIZON_LAUNCHER_PAGE=getting-ready` shows it for screenshots, nothing runs).
+  (`DUSK_LAUNCHER_PAGE=getting-ready` shows it for screenshots, nothing runs).
 - **Instance icons** (`launcher/src/instance_icons.rs`): the sidebar's rows, Home's hero (beside
   the name) and the instance dialog show the same icon. Its own picture first (`icon.png` in its
   game folder: one the player chose with Choose image…, scaled to 128 pixels, or its modpack's
@@ -284,14 +284,14 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
   instead of one long page: Overview (what Play needs: the instance, the game or its resources,
   the account), Worlds, Multiplayer, Packs, then Screenshots and Console once they have something.
   A tab names how many it holds ("Worlds 3"); its own buttons (Add server, Open folder) sit at the
-  strip's end, where a list's header would put them (`HORIZON_LAUNCHER_PAGE=worlds`, `packs`...
+  strip's end, where a list's header would put them (`DUSK_LAUNCHER_PAGE=worlds`, `packs`...
   opens one for screenshots).
 - **The Mods tab** (`launcher/src/instance_mods.rs`): the instance's mods on one nearly opaque
   card, its loader in the header ("Fabric mods", "Horizon mods") beside a filter. A row is the
   mod's own icon (Modrinth's, else its jar's, else a glyph), its name and version, where it comes from (Modrinth,
   "needed by another mod", or a local file by name), an update as an amber pill when the browser
   found one, and a switch (a Java jar turned off is renamed `.disabled`). Update all and Add mods
-  sit at the strip's end (`HORIZON_LAUNCHER_PAGE=instance-mods`).
+  sit at the strip's end (`DUSK_LAUNCHER_PAGE=instance-mods`).
 - **Sign in with Microsoft** (`launcher/src/microsoft.rs`): every button that signs in is
   Microsoft's own, drawn as Microsoft publishes it: 41 pixels tall, its four-square symbol, the text
   semibold at 15 pixels, `#2F2F2F` with white text at night, white with `#5E5E5E` text and a
@@ -300,7 +300,7 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
 - **The sign-in sheet** (`launcher/src/owner_page.rs`, the owner gate): an opaque plate over the
   dimmed launcher, never instead of it. It says why (the account that owns Java Edition, no install
   needed), the code in mono on a raised box with Copy, and Open link as the main action; the window
-  goes on by itself once Microsoft answers (`HORIZON_LAUNCHER_PAGE=sign-in` shows it with a made-up
+  goes on by itself once Microsoft answers (`DUSK_LAUNCHER_PAGE=sign-in` shows it with a made-up
   code for screenshots).
 - **New instance** (`launcher/src/new_instance.rs`): an opaque plate over the dimmed launcher,
   tabs for the kind (Horizon, Vanilla, Modded). A Java kind lists Mojang's versions (search,
@@ -310,7 +310,7 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
 
 ## Glass
 
-The launcher's next look, designed by Anthony S. (dezer-x) as a web mockup: playhorizon.dev/launcher,
+The launcher's next look, designed by Anthony S. (dezer-x) as a web mockup: duskclientdev.github.io/dusk-launcher/launcher,
 source in horizon-site `app/launcher/` and `components/launcher/`. The launcher ports it one to one,
 screen by screen, replacing Night where they differ; the mockup is the reference for every size,
 colour, state and motion. Its tokens are `horizon_theme::glass`; `tokens.css` carries the colours
@@ -320,7 +320,7 @@ as `--glass-*`.
   meteor now and then and fireflies (`launcher/scenery/src/scene.rs`), a port of the website's
   `HorizonScene` with its seeds and sums, so a window shows the picture the mockup shows at the
   same size. It eases with the pointer and stops 10 s after the window loses focus;
-  `HORIZON_LAUNCHER_MOTION` works as for Night. Dark appearance only so far; Light keeps the dawn.
+  `DUSK_LAUNCHER_MOTION` works as for Night. Dark appearance only so far; Light keeps the dawn.
 - **Frosted plates, round corners, no borders.** A plate is the scene behind it blurred 24 px and
   saturated 140 %, under white at 6 % and the accent's dark violet (`base`) at 22 %. Menus and
   popovers take the same glass with a shadow (the mockup's darker `hzl-float` read as another
@@ -347,7 +347,7 @@ as `--glass-*`.
   `font-variant-numeric: tabular-nums` (CSS) to live numbers — percentages, timers, download
   counts and telemetry — so adjacent words and progress bars stay still as digits change, without
   switching to monospace when a font lacks `tnum`. Theme and font authors can check custom UI
-  fonts in `HORIZON_LAUNCHER_PAGE=specimen` to see whether digits stay aligned, and use GPUI's
+  fonts in `DUSK_LAUNCHER_PAGE=specimen` to see whether digits stay aligned, and use GPUI's
   `.font_features(...)` for other OpenType features (`case`, `liga`, `frac`) in bundled TrueType
   fonts.
 - **Proxy field** (Settings → Network): the address uses the full padded width of the

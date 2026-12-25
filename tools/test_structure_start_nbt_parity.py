@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the structure starts Horizon saves with the tags vanilla's StructureStart.createTag writes.
 
-The oracle (VanillaStructureStartOracle with HORIZON_START_NBT) generates the start of each case's chunk with the
+The oracle (VanillaStructureStartOracle with DUSK_START_NBT) generates the start of each case's chunk with the
 pinned server's own classes and prints its tag; the probe (world_probe structure_start_nbt) prints the tag
 Horizon saves for the same chunk. Both print sorted keys and typed numbers, and the lines must be identical.
 The cases are the start chunks of one site of every structure kind (seed 12345, and a badlands mineshaft of seed
@@ -75,8 +75,8 @@ def main():
     for (seed, dimension), chunks in sorted(groups.items()):
         name = f'{seed}-{dimension}'
         out = build / f'client-{name}.txt'
-        env = dict(os.environ, HORIZON_START_NBT='1', HORIZON_DIMENSION=dimension,
-                   HORIZON_CHUNKS=';'.join(f'{x},{z}' for x, z in chunks))
+        env = dict(os.environ, DUSK_START_NBT='1', DUSK_DIMENSION=dimension,
+                   DUSK_CHUNKS=';'.join(f'{x},{z}' for x, z in chunks))
         run(['java', '-Xmx2g', '-cp', str(classes) + os.pathsep + dependencies,
              'dev.horizonlab.parity.VanillaStructureStartOracle', out, seed, 0, 0, 0, 0], 'client-' + name, env)
         vanilla += sorted(l for l in out.read_text(encoding='utf-8').splitlines() if l.startswith('nbt '))

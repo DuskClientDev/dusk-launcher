@@ -60,7 +60,7 @@ def main():
         assert len(matches) == 1, (case, matches)
         with tempfile.TemporaryDirectory(prefix='horizon-mob-item-teleports-') as scratch:
             env = integration_env.game_environment(os.environ, scratch)
-            env['HORIZON_TEST_RESOURCES'] = str(lab.RESOURCES)
+            env['DUSK_TEST_RESOURCES'] = str(lab.RESOURCES)
             with (build / (case + '.log')).open('w') as output:
                 subprocess.run([executable, matches[0], '--exact', '--ignored',
                                 '--test-threads=1', '--nocapture'], cwd=scratch, env=env,

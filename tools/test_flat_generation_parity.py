@@ -7,7 +7,7 @@ on (but those of the two structure steps, and its own lakes step when `lakes` is
 `FillLayerFeature` per layer that is not opaque to MOTION_BLOCKING. Its structures come from its
 `structure_overrides`.
 
-Vanilla side: VanillaChunkGenerationOracle with HORIZON_FLAT=<preset>, which builds a real
+Vanilla side: VanillaChunkGenerationOracle with DUSK_FLAT=<preset>, which builds a real
 FlatLevelSource from the `flat_level_generator_preset` registry and runs every generation stage
 through WorldGenRegion instances. Horizon side: chunk_dump with the same variable, generating with
 OverworldGenerator::flat. Every block state, quart biome and block entity of each target chunk is
@@ -100,7 +100,7 @@ def main():
     parser.add_argument('--sites', type=int, default=2, help='sites per seed besides 0,0')
     parser.add_argument('--radius', type=int, default=1, help='chunk radius around each site')
     args = parser.parse_args()
-    os.environ['HORIZON_PHASE'] = 'full'
+    os.environ['DUSK_PHASE'] = 'full'
     oracle = Oracle()
     binary = chunks.rust_binary()
     names = chunks.state_names()
@@ -110,7 +110,7 @@ def main():
     for preset in args.preset or PRESETS:
         settings = preset_settings(preset)
         decorates = settings.get('features') or settings.get('lakes')
-        os.environ['HORIZON_FLAT'] = preset
+        os.environ['DUSK_FLAT'] = preset
         for seed in args.seed or SEEDS:
             rng = random.Random(seed)
             r = args.radius
@@ -130,7 +130,7 @@ def main():
                 undecorated.append(tag)
             print(f'{tag}: {len(vanilla)} chunks, {extra} decorated blocks in vanilla, differing chunks {counts[0]} '
                   f'(blocks {counts[1]}, biome cells {counts[2]}, block entities {counts[3]})', flush=True)
-    del os.environ['HORIZON_FLAT']
+    del os.environ['DUSK_FLAT']
     if undecorated:
         sys.exit('vanilla placed nothing beyond the layers, so the decoration went unchecked: ' + ', '.join(undecorated))
     if differing:

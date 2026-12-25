@@ -40,13 +40,13 @@ class Game:
     def __init__(self, args, name, controller=''):
         self.args = args
         self.home = Path(tempfile.mkdtemp(prefix=f'pad-parity-{name}-'))
-        homes = {key: self.home / key for key in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME',
+        homes = {key: self.home / key for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME',
                                                     'XDG_CONFIG_HOME')}
         for folder in homes.values():
             folder.mkdir()
         if controller:
-            (homes['HORIZON_HOME'] / 'horizon-controller.txt').write_text(controller)
-        self.game_home = homes['HORIZON_HOME']
+            (homes['DUSK_HOME'] / 'horizon-controller.txt').write_text(controller)
+        self.game_home = homes['DUSK_HOME']
         self.env = lab.game_env(**homes)
         self.socket = self.home / 'ctl.json'
         self.ctl('launch', '--game', args.game, '--world', 'Parity', '--creative', '--offscreen', '--no-pause',

@@ -195,7 +195,7 @@ def surface_tool() -> tuple[list[str], dict | None]:
 
 # Set (to anything) for `cargo rustc --timings` on the SDK build: dry runs only (prebuilt-game-build.yml). Cargo fails
 # the build when it can't write the report, so a release build never asks for one.
-TIMINGS = "HORIZON_SDK_TIMINGS"
+TIMINGS = "DUSK_SDK_TIMINGS"
 
 
 def stage(target_dir: Path, stage_tool: Path | None = None, prepare=None) -> Path:
@@ -597,7 +597,7 @@ def build(out: Path, server: bool) -> None:
     messages = run(
         command,
         cwd=staged,
-        env={**environment, "HORIZON_GAME_BUILD_ID": head(), "RUSTFLAGS": flags + " -D warnings", "CARGO_TARGET_DIR": str(target_dir)},
+        env={**environment, "DUSK_GAME_BUILD_ID": head(), "RUSTFLAGS": flags + " -D warnings", "CARGO_TARGET_DIR": str(target_dir)},
     )
     artifacts = list(map(json.loads, messages.splitlines()))
     compiled_once(artifacts, target_dir / host)
@@ -917,7 +917,7 @@ def start(out: Path) -> None:
             scratch = Path(scratch)
             # Never a real player's folders, even ones this process inherited: every home is a folder of the scratch.
             homes = {key: scratch / key.lower() for key in
-                     ("HORIZON_HOME", "HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
+                     ("DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
             for home in homes.values():
                 home.mkdir()
             environment = lab.game_env(RUST_BACKTRACE="1")

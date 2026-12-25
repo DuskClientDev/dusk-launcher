@@ -4,7 +4,7 @@
 Java (VanillaCommandExecOracle) starts a stand-in integrated server: a real
 MinecraftServer with a generated world, Commands.CommandSelection.INTEGRATED
 and one single-player owner named Player. Rust runs the same script through
-Horizon's integrated server with a connected headless client (HORIZON_COMMAND_SCRIPT). Both run each command as
+Horizon's integrated server with a connected headless client (DUSK_COMMAND_SCRIPT). Both run each command as
 the player through Commands.performPrefixedCommand and record every system or
 chat message the player receives (text and resolved style: colour, bold,
 italic, underlined, strikethrough, obfuscated) together with the results the
@@ -49,7 +49,7 @@ SEED = 1
 # vanilla::session_dispatcher adds this documented platform command outside the
 # reference vanilla dispatcher. Do not infer exclusions from unexpected output:
 # any new extension must be declared here explicitly.
-HORIZON_ONLY_COMMAND_ROOTS = frozenset({'modprofile'})
+DUSK_ONLY_COMMAND_ROOTS = frozenset({'modprofile'})
 
 
 def install_datapack_fixtures(world, predicates, functions, jar, advancements=None, loot_tables=None, recipes=None):
@@ -552,7 +552,7 @@ def main():
     advancements = corpus_module.advancement_reward_fixtures([name for name, _ in groups])
     loot_advancements, loot_tables = corpus_module.advancement_loot_fixtures([name for name, _ in groups])
     advancements.update(loot_advancements)
-    if os.environ.get('HORIZON_FISHING_FALLBACK_FIXTURE') == '1':
+    if os.environ.get('DUSK_FISHING_FALLBACK_FIXTURE') == '1':
         # No random_sequence: FishingHook.retrieve must use the level stream.
         loot_tables['minecraft:gameplay/fishing'] = {
             'type': 'minecraft:fishing', 'pools': [{'rolls': 1, 'entries': [
@@ -651,20 +651,20 @@ def main():
         shutil.copyfile(source, target)
     # The oracle's Services resolve no profile (/fetchprofile fails on the next tick): the game gets no services
     # either, a discovery address that refuses at once, rather than Mojang's over the network.
-    env = lab.game_env(HORIZON_PLAYER_NAME="Player", HORIZON_COMMAND_SCRIPT=script_path,
-                       HORIZON_COMMAND_OUTPUT=build / 'rust.jsonl', HORIZON_API_DISCOVERY='http://127.0.0.1:9/')
+    env = lab.game_env(DUSK_PLAYER_NAME="Player", DUSK_COMMAND_SCRIPT=script_path,
+                       DUSK_COMMAND_OUTPUT=build / 'rust.jsonl', DUSK_API_DISCOVERY='http://127.0.0.1:9/')
     # Match the vanilla oracle's temporary 5x5 DRAGON ticket area without changing
     # the simulation distance of other command-script harnesses.
-    env['HORIZON_COMMAND_SIMULATION_DISTANCE'] = '2'
+    env['DUSK_COMMAND_SIMULATION_DISTANCE'] = '2'
     if synced:
         env.update(seed_agent.ENV)
     if args.raid_village_fixture and not args.raid_release_command_diagnostic:
-        env['HORIZON_DEV_COMMANDS'] = '1'
+        env['DUSK_DEV_COMMANDS'] = '1'
     elif args.raid_release_command_diagnostic:
-        env.pop('HORIZON_DEV_COMMANDS', None)
+        env.pop('DUSK_DEV_COMMANDS', None)
     if args.loaded_fixture:
-        env['HORIZON_HARNESS_CLIENT_CONFIG'] = str(build / 'rust-client-config.json')
-    run([binary, '--resources', Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)), '--world', 'harness', '--seed', SEED, '--radius', 2 if args.loaded_fixture else 4], 'rust', game=True, cwd=rust_dir, env=env)
+        env['DUSK_HARNESS_CLIENT_CONFIG'] = str(build / 'rust-client-config.json')
+    run([binary, '--resources', Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)), '--world', 'harness', '--seed', SEED, '--radius', 2 if args.loaded_fixture else 4], 'rust', game=True, cwd=rust_dir, env=env)
 
     if any(op['op'] == 'raid_state' for op in script):
         from raid_village_corpus import validate_native_inputs
@@ -752,7 +752,7 @@ def main():
                    'vanilla_results': v['results'], 'rust_results': r['results']}
                   for op, v, r in zip(recorded_ops, vanilla, rust) if op.get('comparison')],
               'vanilla_help_projection': {
-                  'excluded_native_roots': sorted(HORIZON_ONLY_COMMAND_ROOTS),
+                  'excluded_native_roots': sorted(DUSK_ONLY_COMMAND_ROOTS),
                   'native_count_guard': 'One successful integer callback must equal the complete raw usage-line count before subtracting excluded lines.',
                   'raw_records': ['vanilla.jsonl', 'rust.jsonl']},
               'scope': 'Feedback and failure messages (text and resolved style), chat lines, and CommandResultCallback results of commands run by the single-player owner of an integrated server; world, entity and item effects through probe commands. Explicit positive_result operations compare presence only; vanilla_help projects only declared Horizon-only native root usage after validating the complete raw callback count. Vanilla expected records are unchanged; unmodified raw counts remain in the records and comparison_overrides.'}
@@ -978,7 +978,7 @@ def vanilla_help(record):
                 not isinstance(line[0][0], str) or not line[0][0].startswith('/')):
             return None
         root = line[0][0][1:].split(' ', 1)[0]
-        if root in HORIZON_ONLY_COMMAND_ROOTS:
+        if root in DUSK_ONLY_COMMAND_ROOTS:
             if root in excluded:
                 return None
             excluded.add(root)

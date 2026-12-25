@@ -16,6 +16,6 @@
   <key>EnvironmentVariables</key><dict>
     <key>HOME</key><string>@HOME@</string>
     <key>PATH</key><string>@HOME@/.local/bin:@HOME@/.cargo/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
-    <key>HORIZON_PORT_KIRA_CARD</key><string>28</string>
+    <key>DUSK_PORT_KIRA_CARD</key><string>28</string>
   </dict>
 </dict></plist>

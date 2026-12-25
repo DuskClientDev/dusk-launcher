@@ -72,7 +72,7 @@ command above to inspect the selection rather than relying on historical counts.
 | 40 | Explosions and TNT (31) | `G/entities/explosion.rs`, `G/entities/tnt.rs`, `G/blocks/nether_portal.rs`, `G/entities/vehicle_teleport.rs` | sulfur_portal_blast (calculator oracle; actual portal, `/tp` and mod cross-level arrivals, immediate item merges, transient TNT portal protection and disk reset); lan_e2e blast |
 
 Portal arrival regressions run with `python3 tools/test_sulfur_portal_blast_parity.py`
-and prepared 26.4 resources in `HORIZON_TEST_RESOURCES`. The harness supplies private
+and prepared 26.4 resources in `DUSK_TEST_RESOURCES`. The harness supplies private
 game/XDG/launcher homes and serializes the gameplay tests. To use an already built
 gameplay test binary in an equivalently isolated directory, select
 `portal_arrival_effects_ --include-ignored --test-threads 1` (seven tests).
@@ -111,7 +111,7 @@ Game workspace (root `Cargo.toml`); `launcher/` and `crates/horizon-telemetry-se
 | `horizon-chunk-codec` | Native chunk records for opt-in world storage (delta/native frames); format in the crate's `format.md` |
 | `horizon-chunk-native` | Opt-in native `SaveDir` backend for Horizon dimensions, over chunk-codec and chunk-store |
 | `horizon-core` | Simulation primitives: Java `Random`s, `jmath` (HotSpot-exact `Math`), positions, noise, density, paletted storage, `version.rs` (the pinned version) |
-| `horizon-simd` | Zero-dependency, Google Highway-inspired portable SIMD (`AVX-512F`, `AVX2`, `SSE4.1`, `SSE2`, `ARM64 NEON`, `WASM SIMD128`, `Scalar`) and FFTW3-style CPU wisdom dispatcher (`HORIZON_SIMD` env override), isolating `core::arch` intrinsics so engine crates keep `#![forbid(unsafe_code)]` |
+| `horizon-simd` | Zero-dependency, Google Highway-inspired portable SIMD (`AVX-512F`, `AVX2`, `SSE4.1`, `SSE2`, `ARM64 NEON`, `WASM SIMD128`, `Scalar`) and FFTW3-style CPU wisdom dispatcher (`DUSK_SIMD` env override), isolating `core::arch` intrinsics so engine crates keep `#![forbid(unsafe_code)]` |
 | `horizon-guest-stack` | Guest thread-stack reservations and executable startup, with no allocator dependency |
 | `horizon-protocol` | Network protocol 779: codecs, framing, encryption, `packets/{handshake,status,login,configuration,play}.rs`, `entity_data.rs` |
 | `horizon-assets` | Resource decoding: block-state and item models, baking, atlases |
@@ -170,7 +170,7 @@ Game workspace (root `Cargo.toml`); `launcher/` and `crates/horizon-telemetry-se
 | `horizon-mod-wasm-wire-loopback` | Loopback tests of the generated wasm wire proxies and service without wasm; one module per `tests/wire_loopback/` file |
 | `launcher/` | GPUI launcher: `main.rs` (UI), `backend.rs` (installs, updates), `cli.rs`, `mcp.rs`, `*_page.rs` |
 
-Other top-level folders: `tools/` (harnesses and dev scripts), `tests/` (Python unit tests: `python3 -m unittest discover -s tests`), `mods/horizon/src/test/java/dev/horizonlab/parity/` (Java oracles), `docs/`, `.github/workflows/`. The website (playhorizon.dev) is the private `horizon-rust/horizon-site`: its build reads `README.md`, `launcher/links.json`, `docs/api/`, `roadmap/roadmap.json` and `crates/horizon-theme/tokens.css` from main.
+Other top-level folders: `tools/` (harnesses and dev scripts), `tests/` (Python unit tests: `python3 -m unittest discover -s tests`), `mods/horizon/src/test/java/dev/horizonlab/parity/` (Java oracles), `docs/`, `.github/workflows/`. The website (duskclientdev.github.io/dusk-launcher) is the private `DuskClientDev/dusk-launcher-site`: its build reads `README.md`, `launcher/links.json`, `docs/api/`, `roadmap/roadmap.json` and `crates/horizon-theme/tokens.css` from main.
 
 ## `horizon-client`: where things live
 
@@ -209,7 +209,7 @@ Other top-level folders: `tools/` (harnesses and dev scripts), `tests/` (Python 
 
 ## Single player runs on a server thread
 
-`game/world/integrated.rs` runs a second `Game` (`serving`) on a "Server thread" with one level per dimension; the window joins it as a client through memory (`remote`), exactly as a LAN guest or a dedicated server's player does. A window's `Game` never ticks a world itself: the old in-frame path is gone (`--in-frame` and `--no-server-thread` only print a notice; `HORIZON_SERVER_THREAD` is ignored). Open `[server-thread]` issues list the gaps left.
+`game/world/integrated.rs` runs a second `Game` (`serving`) on a "Server thread" with one level per dimension; the window joins it as a client through memory (`remote`), exactly as a LAN guest or a dedicated server's player does. A window's `Game` never ticks a world itself: the old in-frame path is gone (`--in-frame` and `--no-server-thread` only print a notice; `DUSK_SERVER_THREAD` is ignored). Open `[server-thread]` issues list the gaps left.
 
 Single player, LAN guests and dedicated servers all run the server code, so a fix there serves all three. When you change how the server and its clients talk (packets, tracking, guests, the server thread itself), check it there:
 

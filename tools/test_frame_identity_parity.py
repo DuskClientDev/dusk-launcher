@@ -3,7 +3,7 @@
 
 Pictures of the game hold Minecraft's textures and can't be committed, so this test is differential: it builds the base
 (BASE_SHA on the parity runner, else the merge-base with origin/main) and the change, draws the same fixed scenes with
-each offscreen under HORIZON_STILL=1 (a frozen scene draws the same frame every run, docs/agent-control.md), and
+each offscreen under DUSK_STILL=1 (a frozen scene draws the same frame every run, docs/agent-control.md), and
 requires the decoded pixels to be identical. The oracle is the base build, not vanilla. It fails any change that moves
 the picture on purpose, so no automatic selection runs it (named_only in tools/parity_hosts.json): a pull request that
 must leave the picture alone carries the frame-identity label (docs/release-flow.md).
@@ -16,10 +16,10 @@ Sessions, each a fresh game and world (seed 7) with its own log directory per bu
   and the HUD over light: chat over the sun, chat and the crosshair over lava, the pause
   menu over it.
 - golden_hour: the Golden Hour example pack in SDR, the same scenes.
-- golden_hour_hdr: Golden Hour with offscreen HDR output on (HORIZON_HDR_OUTPUT=pq), on the float frame: each
+- golden_hour_hdr: Golden Hour with offscreen HDR output on (DUSK_HDR_OUTPUT=pq), on the float frame: each
   screenshot and its -hdr.png.
 - hdr_toggle: vanilla started with HDR on (the float frame), shot, HDR turned off from its settings page, shot.
-- oit, visbuffer: Improved Transparency, and the visibility buffer (HORIZON_VISBUFFER=1), with HDR off.
+- oit, visbuffer: Improved Transparency, and the visibility buffer (DUSK_VISBUFFER=1), with HDR off.
 - float_hdr, float_oit, float_visbuffer: HDR on, which draws the float frame: forward, with Improved Transparency
   and with the visibility buffer, the last on a 300-nit display with the HUD at half brightness.
 - float_unlit: HDR on and the Vanilla look, on that display.
@@ -273,9 +273,9 @@ class Game:
         self.ctl_path = bin_dir / f'horizon-ctl{EXE}'
         self.client = bin_dir / f'horizon-client{EXE}'
         self.folder = folder
-        # Note: The parity runner supplies one HORIZON_HOME for the harness, but quit can return before a game's
+        # Note: The parity runner supplies one DUSK_HOME for the harness, but quit can return before a game's
         # process releases its log lock. A new game sharing that home would log to stderr while ctl reads the old log.
-        self.env = dict(env, HORIZON_HOME=str(folder / 'home'))
+        self.env = dict(env, DUSK_HOME=str(folder / 'home'))
         # Note: Sockets need short paths.
         self.socket = Path(tempfile.mkdtemp(prefix='hzfi')) / 'control.sock'
         self.args = args
@@ -378,7 +378,7 @@ def prepare(game):
         if where != 'the_end':
             game.command(f'execute in minecraft:{where} run setblock {int(x // 1)} {y - 1} {int(z // 1)} minecraft:stone')
     game.command('kill @e[type=!player]')
-    # Note: Entities, after the sweep: the world is frozen (HORIZON_STILL), so they stay as summoned. A cow
+    # Note: Entities, after the sweep: the world is frozen (DUSK_STILL), so they stay as summoned. A cow
     # (shoot hurts it), a cutout texture with full-bright eyes (the spider), enchanted armour and a held enchanted
     # item, an arrow and an End crystal (drawn apart from the mobs), block entities (a chest, a bell, a banner) and a
     # framed item. No dropped item: it spins from an angle that differs from run to run.
@@ -537,53 +537,53 @@ SESSIONS = {
     # Note: name: (horizon-graphics.txt, extra environment, scenes, HDR turned off after the first shots)
     'vanilla': ('', {}, WORLD + list(HUD) + ['sun'], False),
     # Note: An offered HDR output without a system report must leave Auto in SDR.
-    'auto_unknown': ('hdr:auto\n', {'HORIZON_HDR_OUTPUT': 'pq'}, ['day_water', 'night_lights'], False),
-    'golden_hour': ('', {'HORIZON_SHADER_PACK': 'golden_hour'}, WORLD, False),
-    'golden_hour_hdr': ('hdr:true\n', {'HORIZON_SHADER_PACK': 'golden_hour', 'HORIZON_HDR_OUTPUT': 'pq'},
+    'auto_unknown': ('hdr:auto\n', {'DUSK_HDR_OUTPUT': 'pq'}, ['day_water', 'night_lights'], False),
+    'golden_hour': ('', {'DUSK_SHADER_PACK': 'golden_hour'}, WORLD, False),
+    'golden_hour_hdr': ('hdr:true\n', {'DUSK_SHADER_PACK': 'golden_hour', 'DUSK_HDR_OUTPUT': 'pq'},
                         ['day_water', 'night_lights', 'entities'], False),
-    'hdr_toggle': ('hdr:true\n', {'HORIZON_HDR_OUTPUT': 'pq'}, ['day_water', 'night_lights', 'entities'], True),
+    'hdr_toggle': ('hdr:true\n', {'DUSK_HDR_OUTPUT': 'pq'}, ['day_water', 'night_lights', 'entities'], True),
     'oit': ('', {}, ['day_water', 'night_lights'], False),
     # Note: The visibility buffer draws only frames drawn flat, which frames without a pack are by default only on
     # Metal and some Intel drivers.
-    'visbuffer': ('', {'HORIZON_VISBUFFER': '1', 'HORIZON_FLAT_DRAWS': '1'}, ['day_water', 'night_lights'], False),
-    'float_hdr': ('hdr:true\n', {'HORIZON_HDR_OUTPUT': 'pq'}, WORLD + list(HUD), False),
-    'float_oit': ('hdr:true\n', {'HORIZON_HDR_OUTPUT': 'pq'}, WORLD, False),
+    'visbuffer': ('', {'DUSK_VISBUFFER': '1', 'DUSK_FLAT_DRAWS': '1'}, ['day_water', 'night_lights'], False),
+    'float_hdr': ('hdr:true\n', {'DUSK_HDR_OUTPUT': 'pq'}, WORLD + list(HUD), False),
+    'float_oit': ('hdr:true\n', {'DUSK_HDR_OUTPUT': 'pq'}, WORLD, False),
     # Note: On a display with little headroom (300 nits), the HUD at half brightness: the tone curve and the HUD's
     # composite have the least room there (hdr_gates). An older file's 50% of a 200-nit paper white: it reads as 100
     # nits, so builds from before UI Brightness was in nits draw the same.
     'float_visbuffer': ('hdr:true\nhdrPeak:300\nhdrPaperWhite:200\nhdrUiBrightness:50\n',
-                        {'HORIZON_HDR_OUTPUT': 'pq', 'HORIZON_VISBUFFER': '1', 'HORIZON_FLAT_DRAWS': '1'},
+                        {'DUSK_HDR_OUTPUT': 'pq', 'DUSK_VISBUFFER': '1', 'DUSK_FLAT_DRAWS': '1'},
                         WORLD + list(HUD), False),
     # Note: The Vanilla look, at that headroom too, where the tone curve's knee is at white: the picture is SDR's
     # (hdr_gates). hdrLighting:false is the same look to a base from before hdrLook, which then draws the same.
-    'float_unlit': ('hdr:true\nhdrLighting:false\nhdrLook:vanilla\nhdrPeak:300\n', {'HORIZON_HDR_OUTPUT': 'pq'},
+    'float_unlit': ('hdr:true\nhdrLighting:false\nhdrLook:vanilla\nhdrPeak:300\n', {'DUSK_HDR_OUTPUT': 'pq'},
                     WORLD + list(HUD) + ['sun'], False),
-    'terrain_pack': ('', {'HORIZON_SHADER_PACK': 'frame_identity_terrain'},
+    'terrain_pack': ('', {'DUSK_SHADER_PACK': 'frame_identity_terrain'},
                      ['day_water', 'night_lights', 'relief', 'entities', 'night_sky', 'rain_day'], False),
-    'terrain_pack_hdr': ('hdr:true\n', {'HORIZON_SHADER_PACK': 'frame_identity_terrain', 'HORIZON_HDR_OUTPUT': 'pq'},
+    'terrain_pack_hdr': ('hdr:true\n', {'DUSK_SHADER_PACK': 'frame_identity_terrain', 'DUSK_HDR_OUTPUT': 'pq'},
                          ['day_water', 'night_lights', 'relief'], False),
     'world_plain': ('', {}, ['night_sky', 'end_sky', 'rain_day', 'rain_night'], False),
-    'world_pack': ('', {'HORIZON_SHADER_PACK': 'frame_identity_world'},
+    'world_pack': ('', {'DUSK_SHADER_PACK': 'frame_identity_world'},
                    ['day_water', 'sun', 'night_sky', 'end_sky', 'rain_day', 'rain_night'], False),
-    'world_pack_timed': ('', {'HORIZON_SHADER_PACK': 'frame_identity_world'}, ['sun', 'night_sky'], False),
+    'world_pack_timed': ('', {'DUSK_SHADER_PACK': 'frame_identity_world'}, ['sun', 'night_sky'], False),
     # Note: The entity stage's fixture without its stage and with it (entity_gates): in SDR with the block
     # entities drawn each frame, as by default, and with HDR on with them kept on the GPU (blockEntityCache), which
     # draws them with a pipeline of their own.
-    'entity_off': ('', {'HORIZON_SHADER_PACK': 'entity_off'}, ['entities', 'items'], False),
-    'entity_stage': ('', {'HORIZON_SHADER_PACK': 'entity_stage'}, ['entities', 'items'], False),
+    'entity_off': ('', {'DUSK_SHADER_PACK': 'entity_off'}, ['entities', 'items'], False),
+    'entity_stage': ('', {'DUSK_SHADER_PACK': 'entity_stage'}, ['entities', 'items'], False),
     'entity_off_hdr': ('hdr:true\nblockEntityCache:true\n',
-                       {'HORIZON_SHADER_PACK': 'entity_off', 'HORIZON_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
-    'entity_stage_hdr': ('hdr:true\nblockEntityCache:true\n', {'HORIZON_SHADER_PACK': 'entity_stage',
-                                                               'HORIZON_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
+                       {'DUSK_SHADER_PACK': 'entity_off', 'DUSK_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
+    'entity_stage_hdr': ('hdr:true\nblockEntityCache:true\n', {'DUSK_SHADER_PACK': 'entity_stage',
+                                                               'DUSK_HDR_OUTPUT': 'pq'}, ['entities', 'items'], False),
     # Note: Horizon's HDR look drawn by its pack, at float_hdr's settings (look_gates); and the look and the pack
     # on a display below the scene's peak, where the tone curve, the pack's [tonemap], bends what shines.
-    'horizon_hdr': ('hdr:true\n', {'HORIZON_SHADER_PACK': 'horizon_hdr', 'HORIZON_HDR_OUTPUT': 'pq'}, WORLD, False),
-    'float_dim': ('hdr:true\nhdrPeak:300\n', {'HORIZON_HDR_OUTPUT': 'pq'}, ['night_lights', 'nether'], False),
-    'horizon_hdr_dim': ('hdr:true\nhdrPeak:300\n', {'HORIZON_SHADER_PACK': 'horizon_hdr', 'HORIZON_HDR_OUTPUT': 'pq'},
+    'horizon_hdr': ('hdr:true\n', {'DUSK_SHADER_PACK': 'horizon_hdr', 'DUSK_HDR_OUTPUT': 'pq'}, WORLD, False),
+    'float_dim': ('hdr:true\nhdrPeak:300\n', {'DUSK_HDR_OUTPUT': 'pq'}, ['night_lights', 'nether'], False),
+    'horizon_hdr_dim': ('hdr:true\nhdrPeak:300\n', {'DUSK_SHADER_PACK': 'horizon_hdr', 'DUSK_HDR_OUTPUT': 'pq'},
                         ['night_lights', 'nether'], False),
     # Note: Flat frames on any GPU: drawn per section, translucent terrain gets a pass of its own, which binds the
     # material's group anyway.
-    'entity_traced': ('', {'HORIZON_SHADER_PACK': 'entity_traced', 'HORIZON_FLAT_DRAWS': '1'}, ['entities'], False),
+    'entity_traced': ('', {'DUSK_SHADER_PACK': 'entity_traced', 'DUSK_FLAT_DRAWS': '1'}, ['entities'], False),
 }
 # Note: The sessions whose entities stand over water, translucent terrain drawn after them.
 OVER_WATER = ('entity_traced',)
@@ -596,7 +596,7 @@ PACK_DIRS = (ROOT / 'tools/fixtures/shaderpacks', ROOT / 'crates/horizon-shader-
 # Note: The shader packs drawn over relief_pack, whose heights their [displacement] needs.
 RELIEF_PACKS = ('frame_identity_terrain',)
 # Note: Auto paper white and peak are 203 and 1000 offscreen; written out so a change of Auto doesn't move the
-# pictures. TAA and frame generation build on earlier frames, which HORIZON_STILL doesn't cover: off, as by default.
+# pictures. TAA and frame generation build on earlier frames, which DUSK_STILL doesn't cover: off, as by default.
 GRAPHICS = 'hdrPaperWhite:203\nhdrPeak:1000\ntaa:false\nfxaa:false\nframeGeneration:off\n'
 
 
@@ -667,7 +667,7 @@ def run_session(name, label, bin_dir, out, env_base, args):
     (folder / 'horizon-graphics.txt').write_text(GRAPHICS + graphics)
     # Note: No chat, no tutorial toasts, no pause when the offscreen window has no focus.
     options = 'chatVisibility:2\ntutorialStep:none\npauseOnLostFocus:false\n'
-    pack = extra.get('HORIZON_SHADER_PACK')
+    pack = extra.get('DUSK_SHADER_PACK')
     if pack in RELIEF_PACKS:
         relief_pack(folder / 'resourcepacks' / 'relief')
         options += 'resourcePacks:["vanilla","file/relief"]\n'
@@ -682,7 +682,7 @@ def run_session(name, label, bin_dir, out, env_base, args):
             manifest = folder / 'shaderpacks' / pack / 'horizon-shaders.toml'
             manifest.write_text(manifest.read_text(encoding='utf-8').split(cut)[0], encoding='utf-8')
             (folder / 'shaderpacks' / pack / unused).unlink()
-    env = lab.game_env(env_base, HORIZON_STILL='1', **extra)
+    env = lab.game_env(env_base, DUSK_STILL='1', **extra)
     out.mkdir(parents=True, exist_ok=True)
     game = Game(bin_dir, folder, env, args)
     started = time.monotonic()
@@ -749,7 +749,7 @@ def session_checks(shots, sessions, label='change'):
         without = 'float_hdr' if name == 'float_oit' else ('hdr_toggle' if hdr else 'vanilla')
         # Note: Not the look's pack, whose pictures are meant to be the ones without it (look_gates); the load
         # line below says it ran.
-        if 'HORIZON_SHADER_PACK' in extra and name not in LOOK_PAIRS:
+        if 'DUSK_SHADER_PACK' in extra and name not in LOOK_PAIRS:
             same = []
             for s in scenes:
                 plain = next((w for w in (without, PLAIN) if w in sessions and s in SESSIONS[w][2]), None)
@@ -762,13 +762,13 @@ def session_checks(shots, sessions, label='change'):
         stats = shots / f'{name}.stats.json'
         if name in TIMED and not (stats.exists() and json.loads(stats.read_text(encoding='utf-8')).get('gpu_passes')):
             problems.append(f'{name}: no GPU pass was timed')
-        # Note: the log says whether the visibility buffer was built; with HORIZON_FLAT_DRAWS=1 it draws every frame.
+        # Note: the log says whether the visibility buffer was built; with DUSK_FLAT_DRAWS=1 it draws every frame.
         log = shots / f'{name}.log'
         text = log.read_text(encoding='utf-8') if log.exists() else ''
         built = 'through a visibility buffer' in text
         # Note: and whether the pack loaded (scenes no session without it shoots have nothing to compare with),
         # and the LabPBR maps its displacement needs.
-        pack = extra.get('HORIZON_SHADER_PACK')
+        pack = extra.get('DUSK_SHADER_PACK')
         manifest = pack_dir(pack, label) / 'horizon-shaders.toml' if pack else None
         if manifest and manifest.exists():
             meta = tomllib.loads(manifest.read_text(encoding='utf-8'))
@@ -776,7 +776,7 @@ def session_checks(shots, sessions, label='change'):
                 problems.append(f'{name}: the log has no load line of shader pack {meta["id"]}')
         if pack in RELIEF_PACKS and 'Horizon: LabPBR maps at ' not in text:
             problems.append(f'{name}: no LabPBR maps were loaded')
-        if 'HORIZON_VISBUFFER' in extra and not built:
+        if 'DUSK_VISBUFFER' in extra and not built:
             problems.append(f'{name}: the visibility buffer didn\'t run')
         # Note: Improved Transparency needs blendable float targets; without them the option changes nothing.
         # A missing shot on either side is already reported above, so it doesn't count here.
@@ -1031,7 +1031,7 @@ def hdr_gates(shots, sessions):
     for name in sessions:
         graphics, extra = GRAPHICS + SESSIONS[name][0], SESSIONS[name][1]
         # Note: Without a pack: a pack's [tonemap] maps its own picture for each output.
-        if 'HORIZON_SHADER_PACK' in extra or 'hdr:true' not in graphics:
+        if 'DUSK_SHADER_PACK' in extra or 'hdr:true' not in graphics:
             continue
         paper, peak, ui = setting(name, 'hdrPaperWhite'), setting(name, 'hdrPeak'), setting(name, 'hdrUiBrightness', 100)
         lighting = 'hdrLook:vanilla' not in graphics

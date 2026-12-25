@@ -51,7 +51,7 @@ permissions:
 cache-mode: none
 env:
   # Test runs never reach the telemetry server: no live-count ping, no uploads (docs/telemetry.md).
-  HORIZON_TELEMETRY_URL: "off"
+  DUSK_TELEMETRY_URL: "off"
 
 jobs:
   # Which seeds, on how many runners: no secret and no game data here.
@@ -199,7 +199,7 @@ jobs:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 60
     env:
-      HORIZON_NO_SCCACHE: "1"
+      DUSK_NO_SCCACHE: "1"
       CARGO_BUILD_JOBS: "16"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -249,14 +249,14 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       # No compiler cache, should a tool of the runner offer one (tools/ci/runner-env.sh): this job compiles nothing.
-      HORIZON_NO_SCCACHE: "1"
+      DUSK_NO_SCCACHE: "1"
       DATASET: 26.4.1-linux-x64
     steps:
       - name: Folders for the data, outside the checkout
         run: |
           {
-            echo "HORIZON_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
-            echo "HORIZON_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
+            echo "DUSK_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
+            echo "DUSK_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
             echo "PARITY_SHARED=$RUNNER_TEMP/vanilla/parity-shared"
             echo "VANILLA_DATA_CACHE=$RUNNER_TEMP/vanilla-encrypted"
             echo "SEALED=$RUNNER_TEMP/sealed"
@@ -334,7 +334,7 @@ jobs:
             exit 1
           }
           isolated "VANILLA_DATA_DEPLOY_KEY VANILLA_DATA_PASSPHRASE" VANILLA_DATA_CACHE="$VANILLA_DATA_CACHE" -- \
-            "$private/fetch-vanilla-data.sh" "$HORIZON_SHARED_SOURCE" "$DATASET"
+            "$private/fetch-vanilla-data.sh" "$DUSK_SHARED_SOURCE" "$DATASET"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.plan.outputs.head }}
@@ -366,7 +366,7 @@ jobs:
       - name: Vanilla data, and resources prepared by the built preparer
         run: |
           chmod +x "$RUNNER_TEMP/built/horizon-client" "$RUNNER_TEMP/built/horizon-prepare"
-          HORIZON_PREPARE_BINARY="$RUNNER_TEMP/built/horizon-prepare" bash tools/ci/vanilla-data.sh
+          DUSK_PREPARE_BINARY="$RUNNER_TEMP/built/horizon-prepare" bash tools/ci/vanilla-data.sh
       # The fixed scenarios that must match, once per run: a fuzzer that cannot compare finds nothing and says so here.
       - name: The fuzzer works (smoke)
         if: matrix.runner == 1

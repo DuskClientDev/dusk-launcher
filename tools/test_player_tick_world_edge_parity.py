@@ -62,8 +62,8 @@ def main():
     counts.unlink(missing_ok=True)
     expected.unlink(missing_ok=True)
     harness.java_run(build, classes, dependencies, ORACLE, [build / 'java.json', expected], 'java')
-    env = lab.game_env(HORIZON_TEST_RESOURCES=args.resources.resolve(),
-                       HORIZON_PLAYER_TICK_TRACE=run)
+    env = lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve(),
+                       DUSK_PLAYER_TICK_TRACE=run)
     harness.run_logged(['cargo', 'test', '--locked', '--profile', 'fast', '-p', 'horizon-client', '--lib',
                         TEST, '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     if not run.is_file():
@@ -77,8 +77,8 @@ def main():
     counter_test = 'game::remote::tests::client_five_reads_window_tick_count_bar_facts_and_channel'
     harness.run_logged(['cargo', 'test', '--locked', '--profile', 'fast', '-p', 'horizon-client', '--lib',
                         counter_test, '--', '--ignored', '--exact'], build, 'counts', timeout=3600,
-                       env=lab.game_env(HORIZON_TEST_RESOURCES=args.resources.resolve(),
-                                        HORIZON_CLIENT_COUNT_TRACE=counts))
+                       env=lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve(),
+                                        DUSK_CLIENT_COUNT_TRACE=counts))
     if json.loads(counts.read_text()) != json.loads(expected.read_text()):
         raise AssertionError(f'client counts differ: vanilla {expected.read_text()}; Horizon {counts.read_text()}')
     base.ensure_sources_unchanged(sources, hashes)

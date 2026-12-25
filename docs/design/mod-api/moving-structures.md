@@ -1,13 +1,13 @@
 # Design: moving structures
 
-Proposed contract for horizon-rust/horizon issue arismoko/horizon#794; this document requests design
+Proposed contract for DuskClientDev/dusk-launcher issue arismoko/horizon#794; this document requests design
 agreement and does not claim an implemented feature. One game-owned carrier entity
 owns a sparse collection of local block cells, their block entities and attachments.
 Mods control it through typed handles and Parts, without depending on game internals.
 
 ## Proposal reviewed and representation chosen
 
-[horizon-rust/horizon#5313](https://github.com/horizon-rust/horizon/issues/5313)
+[DuskClientDev/dusk-launcher#5313](https://github.com/DuskClientDev/dusk-launcher/issues/5313)
 proposes ownership, collision, persistence, synchronization and rendering, and leaves
 carrier identity, residency and rotation undecided. Its maintainer comment places the
 work on the Later roadmap and explicitly calls for several pull requests.

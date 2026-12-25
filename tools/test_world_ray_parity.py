@@ -68,8 +68,8 @@ def main():
         java(side,side,build);reference=build/f'{side}.txt';matched=base.compare(reference,build/'rust.txt')
         pick=(build/f'{side}-pick.txt').read_text().splitlines()
         for package,case,key,expected in [
-            ('horizon-client-lib','fluid_clip_matrix_matches_vanilla_modes_shapes_and_ties','HORIZON_FLUID_HITS',','.join(pick[1:])),
-            ('horizon-client','a_pick_ray_ends_a_distance_along_the_look','HORIZON_PICK_VECTOR',pick[0]),
+            ('horizon-client-lib','fluid_clip_matrix_matches_vanilla_modes_shapes_and_ties','DUSK_FLUID_HITS',','.join(pick[1:])),
+            ('horizon-client','a_pick_ray_ends_a_distance_along_the_look','DUSK_PICK_VECTOR',pick[0]),
         ]:
             with (build/f'{side}-{case}.log').open('w') as log:
                 subprocess.run(['cargo','test','-p',package,'--lib',case],cwd=lab.ROOT,check=True,

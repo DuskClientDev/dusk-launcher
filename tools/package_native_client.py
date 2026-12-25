@@ -26,7 +26,7 @@ LOCAL = ROOT / '.local'
 SKIP = {'classes', 'client-classes', 'export.log', 'model-state-export.log'}
 
 LAUNCHER = r'''#!/bin/sh
-# Starts Horizon. Saves and options.txt live in $HORIZON_HOME
+# Starts Horizon. Saves and options.txt live in $DUSK_HOME
 # (default ~/.local/share/horizon), so unpacking an update keeps them.
 here=$(cd "$(dirname "$0")" && pwd)
 if [ "$1" = "--install" ]; then
@@ -45,7 +45,7 @@ EOF
     echo "Added Horizon to the application menu ($apps/horizon.desktop)"
     exit 0
 fi
-home="${HORIZON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/horizon}"
+home="${DUSK_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/horizon}"
 mkdir -p "$home"
 cd "$home" || exit 1
 exec "$here/horizon-client" "$@"
@@ -56,7 +56,7 @@ README = '''Horizon {version} ({commit}) for {platform}
 Run ./horizon.sh (add --help for options, e.g. --render-distance 24 or --creative).
 ./horizon.sh --install adds Horizon to the application menu.
 
-Saves and options.txt are kept in ~/.local/share/horizon (override with HORIZON_HOME).
+Saves and options.txt are kept in ~/.local/share/horizon (override with DUSK_HOME).
 Esc pauses and releases the mouse; F3 shows the debug screen.
 
 The resources folder contains Mojang's game assets for personal use only;

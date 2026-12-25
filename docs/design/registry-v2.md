@@ -71,7 +71,7 @@ and show the kind's list as filters.
 
 ## Submitting and editing
 
-- The form (playhorizon.dev/mods/submit) offers every kind, requires description, 1 to 3 categories and an icon (an
+- The form (duskclientdev.github.io/dusk-launcher/mods/submit) offers every kind, requires description, 1 to 3 categories and an icon (an
   upload: the service writes `icons/<id>.png` on the submission branch), and takes up to 8 screenshot uploads
   (`screenshots/<id>/<n>.<ext>`). The service checks sizes, types and dimensions before anything reaches GitHub; the
   registry's CI checks them again.
@@ -93,18 +93,18 @@ and show the kind's list as filters.
 
 ## Rollout
 
-The `cargo horizon-mod` pinned by horizon-mods (`HORIZON_REV`) refuses unknown entry fields (#9688), so:
+The `cargo horizon-mod` pinned by horizon-mods (`DUSK_REV`) refuses unknown entry fields (#9688), so:
 
 1. horizon: the new fields as optional (serde defaults), the two kinds, the checks of what is present, the category
    lists and docs/api/mod-index.md. Nothing is required yet.
-2. horizon-mods: `gh variable set HORIZON_REV` to that merge.
+2. horizon-mods: `gh variable set DUSK_REV` to that merge.
 3. In parallel: the service (uploads, Edit project), the site (form, pages, filters, screenshots), the launcher
    (kinds, filters, screenshots, auto-update), and the backfill of every existing entry (description, categories,
    tags, icon) in batches of horizon-mods PRs. The service deploys from horizon main on merge, so its PR merges after
    step 2.
-4. horizon: description, categories and icon required in `check_fields`; bump `HORIZON_REV` again; the form
+4. horizon: description, categories and icon required in `check_fields`; bump `DUSK_REV` again; the form
    requires them. One issue in horizon-mods tells each owner what was filled in for them and how to change it.
 
 Progress: `agent-state/registry-v2.md` in the orchestration repo.
 
-[MOD-POLICY.md]: https://github.com/horizon-rust/horizon-mods/blob/main/MOD-POLICY.md
+[MOD-POLICY.md]: https://github.com/DuskClientDev/dusk-launcher-mods/blob/main/MOD-POLICY.md

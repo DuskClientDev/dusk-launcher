@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Compare Horizon scene pictures with reference pictures (README.md).
 
-  compare.py HORIZON_DIR [REFERENCE_DIR] --out REPORT_DIR [--spec SCENES.json]
+  compare.py DUSK_DIR [REFERENCE_DIR] --out REPORT_DIR [--spec SCENES.json]
              [--threshold N] [--size 64x36] [--sheets]
 
-Both folders hold one `<scene>.png` per scene: HORIZON_DIR is what
+Both folders hold one `<scene>.png` per scene: DUSK_DIR is what
 `scenes.py run` wrote, REFERENCE_DIR (default: `reference/` beside this tool)
 is where pictures from another renderer were dropped in. Pictures are
 downscaled (64x36 by default) before they are compared, so animated water and

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the terrain next to chunks an older version generated with vanilla.
 
-Vanilla side: VanillaChunkGenerationOracle with HORIZON_OLD_CHUNKS: the chunks
+Vanilla side: VanillaChunkGenerationOracle with DUSK_OLD_CHUNKS: the chunks
 of a second seed count as saved by an older version (blending data, no
 worldgen heightmap), and the target chunks around them are generated with
 `Blender.of(region)`: biomes, noise terrain, surface and carvers. Horizon side:
@@ -39,7 +39,7 @@ def main():
                         help='full: with the features, trees and the rest spilling into the old chunks')
     args = parser.parse_args()
     import re
-    os.environ['HORIZON_PHASE'] = args.phase
+    os.environ['DUSK_PHASE'] = args.phase
     oracle = base.Oracle()
     binary = base.rust_binary()
     names = base.state_names()
@@ -49,7 +49,7 @@ def main():
     for seed, old_seed, old, rect, label in CASES:
         if args.filter and not re.search(args.filter, label):
             continue
-        os.environ['HORIZON_OLD_CHUNKS'] = f'{old_seed}:{old}'
+        os.environ['DUSK_OLD_CHUNKS'] = f'{old_seed}:{old}'
         tag = f'blending-{args.phase}-{seed}-{old_seed}-{old.replace(",", "_")}'
         vanilla_path, rust_path = base.build_dir() / f'vanilla-{tag}.txt', base.build_dir() / f'rust-{tag}.txt'
         with ThreadPoolExecutor(2) as pool:

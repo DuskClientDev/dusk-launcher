@@ -9,7 +9,7 @@ A real Horizon client (horizon-ctl, offscreen) with LOD Distance 32 joins a dedi
 - no `horizon-lod-distance` (off by default): the server offers none, so the client draws only the chunks it was
   sent (source "server-terrain", `server_terrain.rs`), nothing the server sampled.
 
-Each server and game runs in fresh folders with fresh HORIZON_HOME and XDG folders (lab.game_env), on a free
+Each server and game runs in fresh folders with fresh DUSK_HOME and XDG folders (lab.game_env), on a free
 port. Build first:
     cargo build --profile fast -p horizon-game -p horizon-client-lib --bin horizon-client -p horizon-ctl --bin horizon-ctl
 """

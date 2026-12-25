@@ -50,12 +50,12 @@ def vanilla():
 
 
 def engine():
-    resources = os.environ.get('HORIZON_TEST_RESOURCES') or str(lab.RESOURCES)
+    resources = os.environ.get('DUSK_TEST_RESOURCES') or str(lab.RESOURCES)
     return subprocess.check_output([
         'cargo', 'test', '-p', 'horizon-client', '--lib', TEST,
         '--', '--ignored', '--exact', f'game::persist::lookup_order_tests::{TEST}',
         '--nocapture'],
-        cwd=lab.ROOT, text=True, env={**os.environ, 'HORIZON_TEST_RESOURCES': resources})
+        cwd=lab.ROOT, text=True, env={**os.environ, 'DUSK_TEST_RESOURCES': resources})
 
 
 def main():

@@ -14,24 +14,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PatchedEnvironmentTests(unittest.TestCase):
     def test_overlays_the_environment_and_restores_it(self):
-        original = os.environ.get("HORIZON_TEST_ENVIRONMENT")
-        with patched_environment({"HORIZON_TEST_ENVIRONMENT": "inside"}) as environment:
-            self.assertEqual(environment["HORIZON_TEST_ENVIRONMENT"], "inside")
+        original = os.environ.get("DUSK_TEST_ENVIRONMENT")
+        with patched_environment({"DUSK_TEST_ENVIRONMENT": "inside"}) as environment:
+            self.assertEqual(environment["DUSK_TEST_ENVIRONMENT"], "inside")
             self.assertIs(os.environ, environment)
-        self.assertEqual(os.environ.get("HORIZON_TEST_ENVIRONMENT"), original)
+        self.assertEqual(os.environ.get("DUSK_TEST_ENVIRONMENT"), original)
 
         with patched_environment({"ONLY": "kept"}, clear=True):
             self.assertEqual(os.environ, {"ONLY": "kept"})
-        self.assertEqual(os.environ.get("HORIZON_TEST_ENVIRONMENT"), original)
+        self.assertEqual(os.environ.get("DUSK_TEST_ENVIRONMENT"), original)
 
     def test_environment_overrides_reach_child_processes_and_restore(self):
-        original = os.environ.get("HORIZON_TEST_ENVIRONMENT")
-        with patched_environment({"HORIZON_TEST_ENVIRONMENT": "inside"}):
+        original = os.environ.get("DUSK_TEST_ENVIRONMENT")
+        with patched_environment({"DUSK_TEST_ENVIRONMENT": "inside"}):
             self.assertEqual(self.child_environment(), "inside")
-        self.assertEqual(os.environ.get("HORIZON_TEST_ENVIRONMENT"), original)
+        self.assertEqual(os.environ.get("DUSK_TEST_ENVIRONMENT"), original)
         self.assertEqual(self.child_environment(), str(original))
 
-        key = "HORIZON_REMOVED_BY_CLEAR"
+        key = "DUSK_REMOVED_BY_CLEAR"
         previous = os.environ.get(key)
         os.environ[key] = "present"
         try:
@@ -46,7 +46,7 @@ class PatchedEnvironmentTests(unittest.TestCase):
                 os.environ[key] = previous
 
     def test_clear_hides_and_restores_an_empty_variable_in_children(self):
-        key = "HORIZON_EMPTY_FOR_CLEAR"
+        key = "DUSK_EMPTY_FOR_CLEAR"
         with patched_environment({key: ""}):
             self.assertEqual(self.child_environment(key), "")
             with patched_environment(clear=True):
@@ -54,11 +54,11 @@ class PatchedEnvironmentTests(unittest.TestCase):
             self.assertEqual(self.child_environment(key), "")
 
     def test_nested_edits_reach_children_and_unwind_on_error(self):
-        with patched_environment(HORIZON_TEST_ENVIRONMENT="outer"):
+        with patched_environment(DUSK_TEST_ENVIRONMENT="outer"):
             with self.assertRaisesRegex(ValueError, "inside"):
-                with patched_environment(HORIZON_TEST_ENVIRONMENT="nested"):
+                with patched_environment(DUSK_TEST_ENVIRONMENT="nested"):
                     self.assertEqual(self.child_environment(), "nested")
-                    os.environ.pop("HORIZON_TEST_ENVIRONMENT")
+                    os.environ.pop("DUSK_TEST_ENVIRONMENT")
                     self.assertEqual(self.child_environment(), "None")
                     raise ValueError("inside")
             self.assertEqual(self.child_environment(), "outer")
@@ -83,10 +83,10 @@ class PatchedEnvironmentTests(unittest.TestCase):
             from tests.environment import patched_environment
 
             for clear, values in ((False, {}), (True, os.environ.copy()), (True, {})):
-                with patched_environment(values, clear=clear, HORIZON_TEST_ENVIRONMENT="inside"):
-                    assert os.environ["HORIZON_TEST_ENVIRONMENT"] == "inside"
+                with patched_environment(values, clear=clear, DUSK_TEST_ENVIRONMENT="inside"):
+                    assert os.environ["DUSK_TEST_ENVIRONMENT"] == "inside"
                     assert subprocess.run(
-                        [sys.executable, "-c", "import os; print(os.environ.get('HORIZON_TEST_ENVIRONMENT'))"],
+                        [sys.executable, "-c", "import os; print(os.environ.get('DUSK_TEST_ENVIRONMENT'))"],
                         capture_output=True, text=True, check=True).stdout.strip() == "inside"
                 with tempfile.TemporaryDirectory() as folder:
                     subprocess.run(["git", "init", "-q"], cwd=folder, check=True)
@@ -98,7 +98,7 @@ class PatchedEnvironmentTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     @staticmethod
-    def child_environment(name="HORIZON_TEST_ENVIRONMENT"):
+    def child_environment(name="DUSK_TEST_ENVIRONMENT"):
         return subprocess.run(
             [sys.executable, "-c", f"import os; print(os.environ.get({name!r}))"],
             capture_output=True, text=True, check=True).stdout.strip()

@@ -13,7 +13,7 @@ on:
         type: string
         required: true
       version:
-        description: Version built in (HORIZON_VERSION); empty to derive from ref
+        description: Version built in (DUSK_VERSION); empty to derive from ref
         type: string
         default: ''
 permissions:

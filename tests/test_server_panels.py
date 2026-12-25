@@ -1,5 +1,5 @@
 """The hosting panel setups for horizon-server (docs/hosting.md, "Hosting panels"), the Pterodactyl egg and the AMP
-template, name only things the server has: its HORIZON_* variables, its start script, its ready line and the `port`
+template, name only things the server has: its DUSK_* variables, its start script, its ready line and the `port`
 key of server.toml."""
 import json
 import os
@@ -29,16 +29,16 @@ LAN_RS = (ROOT / "crates/horizon-client/src/game/network/lan/mod.rs").read_text(
 ).read_text(encoding="utf-8")
 
 # Read at install only, so init.rs does not know them.
-INSTALL_ONLY = {"HORIZON_VERSION"}
+INSTALL_ONLY = {"DUSK_VERSION"}
 # The panel allocates the port: the start script passes SERVER_PORT, so no variable for it.
-PANEL_OWNED = {"HORIZON_PORT"}
+PANEL_OWNED = {"DUSK_PORT"}
 
 
 def init_variables():
-    """The HORIZON_* names the answers read from the environment: every `var("HORIZON_X")` or `flag("HORIZON_X")` in
+    """The DUSK_* names the answers read from the environment: every `var("DUSK_X")` or `flag("DUSK_X")` in
     `impl Answers`, whatever the functions there are called."""
     body = INIT_RS.split("impl Answers {", 1)[1].split("\n}\n", 1)[0]
-    return set(re.findall(r'(?:var|flag)\("(HORIZON_[A-Z]+)"\)', body))
+    return set(re.findall(r'(?:var|flag)\("(DUSK_[A-Z]+)"\)', body))
 
 
 class EggTests(unittest.TestCase):
@@ -84,7 +84,7 @@ class EggTests(unittest.TestCase):
         self.assertEqual({v["env_variable"] for v in self.egg["variables"]} - INSTALL_ONLY, init_variables() - PANEL_OWNED)
 
     def test_the_eula_is_never_assumed(self):
-        eula = next(v for v in self.egg["variables"] if v["env_variable"] == "HORIZON_EULA")
+        eula = next(v for v in self.egg["variables"] if v["env_variable"] == "DUSK_EULA")
         self.assertEqual(eula["default_value"], "false")
 
     def test_the_start_script_is_the_one_in_the_repository(self):
@@ -128,7 +128,7 @@ class EggTests(unittest.TestCase):
         # keep mktemp in the fixture and refuse to call the real curl or openssl.
         setup = (
             'export PATH="$PWD/bin:/usr/bin:/bin" TMPDIR="$PWD"\n'
-            'export HORIZON_INSTALL_DIR="$PWD/srv" CURL_LOG="$PWD/curl.log" SERVED="$PWD/served.sh"\n'
+            'export DUSK_INSTALL_DIR="$PWD/srv" CURL_LOG="$PWD/curl.log" SERVED="$PWD/served.sh"\n'
             'for tool in curl openssl; do\n'
             '  [[ $(command -v "$tool") == "$PWD/bin/$tool" ]] || { echo "missing fake $tool" >&2; exit 1; }\n'
             'done\n'
@@ -148,7 +148,7 @@ class EggTests(unittest.TestCase):
             def run(version):
                 log = tmp / "curl.log"
                 log.unlink(missing_ok=True)
-                done = self.run_install(bash, tmp, curl, HORIZON_VERSION=version)
+                done = self.run_install(bash, tmp, curl, DUSK_VERSION=version)
                 return done, log.read_text() if log.exists() else ""
 
             for bad in ("v1';touch pwned;'", "../latest", "-x", "v1/../nightly", "a" * 65, "v 1"):
@@ -182,7 +182,7 @@ class EggTests(unittest.TestCase):
             (server / "horizon").mkdir(parents=True)
             (server / "horizon" / "stale").write_text("old program")
             (server / "server.toml").write_text("port = 1\n")
-            done = self.run_install(bash, tmp, curl, HORIZON_VERSION="nightly-2026-12-06-89abcde")
+            done = self.run_install(bash, tmp, curl, DUSK_VERSION="nightly-2026-12-06-89abcde")
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             command = [str(server / "horizon" / "horizon-server")]
             if os.name == "nt":
@@ -196,7 +196,7 @@ class EggTests(unittest.TestCase):
             self.assertTrue((server / "horizon-start.sh").is_file())
 
     def test_the_install_script_falls_back_to_a_second_host_for_the_installer(self):
-        """When dl.playhorizon.dev can't serve install.sh, the egg fetches it from GitHub and still installs."""
+        """When dl.duskclientdev.github.io/dusk-launcher can't serve install.sh, the egg fetches it from GitHub and still installs."""
         bash = workflow_bash()
         if not bash:
             self.skipTest("no bash")
@@ -207,10 +207,10 @@ class EggTests(unittest.TestCase):
                 'mkdir -p "$d/releases/x"\nln -s "$d/releases/x" "$d/current"\n',
                 newline="\n",
             )
-            # dl.playhorizon.dev answers an error; any other host serves the installer. Every address asked is logged.
+            # dl.duskclientdev.github.io/dusk-launcher answers an error; any other host serves the installer. Every address asked is logged.
             curl = (
                 '#!/bin/sh\nfor a; do url=$a; done\necho "$url" >> "$CURL_LOG"\n'
-                'case "$url" in https://dl.playhorizon.dev/*) exit 22 ;; esac\n'
+                'case "$url" in https://dl.duskclientdev.github.io/dusk-launcher/*) exit 22 ;; esac\n'
                 'while [ $# -gt 1 ]; do [ "$1" = -o ] && out=$2; shift; done\ncp "$SERVED" "$out"\n'
             )
             log = tmp / "curl.log"
@@ -218,7 +218,7 @@ class EggTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             asked = log.read_text().split()
             self.assertEqual(len(asked), 2, asked)
-            self.assertTrue(asked[0].startswith("https://dl.playhorizon.dev/"), asked)
+            self.assertTrue(asked[0].startswith("https://dl.duskclientdev.github.io/dusk-launcher/"), asked)
             self.assertTrue(asked[1].startswith("https://raw.githubusercontent.com/"), asked)
             self.assertTrue((tmp / "srv" / "horizon").is_dir())
 
@@ -257,13 +257,13 @@ class AmpTests(unittest.TestCase):
         # Same names, defaults and kinds, so both panels set a server up the same way.
         settings = {s["FieldName"]: s for s in self.config}
         env = json.loads(self.kvp["App.EnvironmentVariables"])
-        passed = {name: re.fullmatch(r"\{\{(\w+)\}\}", value).group(1) for name, value in env.items() if name.startswith("HORIZON_")}
+        passed = {name: re.fullmatch(r"\{\{(\w+)\}\}", value).group(1) for name, value in env.items() if name.startswith("DUSK_")}
         for name, field in passed.items():
             self.assertIn(field, settings, name)
-        # HORIZON_VERSION is read at install only: the install stage passes it.
+        # DUSK_VERSION is read at install only: the install stage passes it.
         install = [f for f in settings if "{{%s}}" % f in json.dumps(self.updates)]
         self.assertEqual(len(install), 1)
-        fields = dict(passed, HORIZON_VERSION=install[0])
+        fields = dict(passed, DUSK_VERSION=install[0])
         self.assertEqual(len(self.config), len(fields))
         for var in self.egg["variables"]:
             name = var["env_variable"]
@@ -284,7 +284,7 @@ class AmpTests(unittest.TestCase):
         script = created["UpdateSourceArgs"].rsplit("}", 1)[1]
         run = next(u for u in self.updates if u["UpdateSource"] == "Executable")
         self.assertIn(script, run["UpdateSourceArgs"])
-        self.assertIn("HORIZON_INSTALL_DIR='{{$FullBaseDir}}'", run["UpdateSourceArgs"])
+        self.assertIn("DUSK_INSTALL_DIR='{{$FullBaseDir}}'", run["UpdateSourceArgs"])
         # The install script writes horizon-start.sh (panel-start.sh) beside the program; AMP runs it.
         self.assertIn('cat > "$DIR/horizon-start.sh"', created["UpdateSourceData"])
         self.assertTrue(self.kvp["App.CommandLineArgs"].endswith("horizon-start.sh"))

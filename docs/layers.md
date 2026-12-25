@@ -110,7 +110,7 @@ public API that mods, desktop-class ports and the Horizon layer build on.
   `horizon-theme`. Still in engine crates today: `game/mod_api_host.rs`, `game/native_*.rs`, `shader_ui.rs`,
   `hdr_calibration.rs`.
 - **Never:** a built-in address (every address comes from the player, a file or a setting), anything that names
-  a Horizon crate, cosmetics, the shop, official or partner servers, uploads to playhorizon.dev.
+  a Horizon crate, cosmetics, the shop, official or partner servers, uploads to duskclientdev.github.io/dusk-launcher.
 - **Network:** allowed, but never to a built-in address.
 
 ### Controllers, splitscreen, replays and UI pages
@@ -179,7 +179,7 @@ Horizon's own extras and its product, and every built-in address of an outside s
 - **Rules:**
   - It uses the platform's public API only, never the engine.
   - Until it moves, every Horizon feature in the game sits behind the `horizon-extras` feature
-    ([forking.md](forking.md)), so [horizon-plain](https://github.com/horizon-rust/horizon-plain) builds without it.
+    ([forking.md](forking.md)), so [horizon-plain](https://github.com/DuskClientDev/dusk-launcher-plain) builds without it.
 
 ## Tools
 
@@ -229,7 +229,7 @@ and Parts registration state; it is not yet a stateless or unsafe-free interface
 | A UI page others can add to, a HUD widget framework, replay recording and playback | platform | the page API, `hud_kit.rs` and `hud_kit/`, `studio/recorder.rs`, `mcpr.rs`, `replay.rs` |
 | A finished feature built on those (PvP presets, the replay editor) | Horizon, or a native mod | behind `horizon-extras` |
 | A Horizon extra (a setting, screen or HUD element vanilla doesn't have) | Horizon | its own module behind `horizon-extras`, built on platform API; or an optional native mod that players add themselves |
-| Anything that talks to playhorizon.dev, a partner or a third-party service by itself | Horizon | a Horizon crate, its address in `horizon-addresses` |
+| Anything that talks to duskclientdev.github.io/dusk-launcher, a partner or a third-party service by itself | Horizon | a Horizon crate, its address in `horizon-addresses` |
 | Cosmetics, emotes, the shop, sponsors, Discord, telemetry, official servers | Horizon | `horizon-cosmetics`, `horizon-telemetry`..., behind `horizon-extras` |
 | A launcher page | Horizon | `launcher/src/` |
 | A harness, script or dev tool | tool | `tools/`, `xtask/` |
@@ -274,7 +274,7 @@ it. Mods loaded as WebAssembly run as separate modules, not linked into the exec
 |---|---|
 | The launcher's release builds, every platform and format: Linux `.tar.gz` and AppImage, macOS `.zip` and signed `.dmg`, Windows `.zip` and `horizon-launcher-setup*.exe` | `.github/workflows/launcher.yml` |
 | GitHub releases (`launcher@X.Y.Z`) | `launcher.yml`'s release job, `tools/release_train.py` |
-| playhorizon.dev's download page | horizon-rust/horizon-site, reading `launcher/links.json` and the releases |
+| duskclientdev.github.io/dusk-launcher's download page | DuskClientDev/dusk-launcher-site, reading `launcher/links.json` and the releases |
 | The launcher's self-update | `launcher/src/backend.rs` (`stage_update`), `launcher/src/update_handoff.rs`, `launcher/src/nightly.rs` |
 | The game builds the launcher installs, so the in-game part reaches every player | `.github/workflows/nightly-build.yml`, `release.yml`, `game-build.yml` |
 | The links the launcher and the site read (Discord, sponsors, website, official server) | `launcher/links.json` |
@@ -645,7 +645,7 @@ Each failure names the section of this page that applies. An `allowed` or `optio
 left is only reported: take it out when you like. `--list` prints every crate's layer and the upward dependencies
 left.
 
-`python3 tools/check_addresses.py` (horizon-rust/horizon#12990) checks the built-in addresses
+`python3 tools/check_addresses.py` (DuskClientDev/dusk-launcher#12990) checks the built-in addresses
 ([below](#built-in-addresses)); it runs in CI's verify job and in `tools/pr_ready.py` too.
 
 ### The mod API stays put
@@ -747,19 +747,19 @@ Horizon's own and third-party addresses (Horizon layer):
 
 | Address | For | Where today |
 |---|---|---|
-| `play.playhorizon.dev` (status `:24454`), previously `horizon.bunchy7s.dev` | the official server in the list, its status | `horizon-addresses` (#12993), `launcher/links.json` |
-| `cosmetics2.playhorizon.dev` | cosmetics, emotes, presence | `horizon-addresses` (#12993) |
-| `playhorizon.dev/perf`, `playhorizon.dev/api/perf/captures` | the performance viewer Open shows a saved capture in, and the upload behind Share (`HORIZON_PERF_VIEWER`, `HORIZON_PERF_CAPTURES` override them) | `horizon-addresses`, used by `horizon-perf-share` |
-| `telemetry.playhorizon.dev` | opt-in telemetry, the "I'm playing" ping, benchmark uploads | `horizon-addresses` (#12993) |
+| `play.duskclientdev.github.io/dusk-launcher` (status `:24454`), previously `horizon.bunchy7s.dev` | the official server in the list, its status | `horizon-addresses` (#12993), `launcher/links.json` |
+| `cosmetics2.duskclientdev.github.io/dusk-launcher` | cosmetics, emotes, presence | `horizon-addresses` (#12993) |
+| `duskclientdev.github.io/dusk-launcher/perf`, `duskclientdev.github.io/dusk-launcher/api/perf/captures` | the performance viewer Open shows a saved capture in, and the upload behind Share (`DUSK_PERF_VIEWER`, `DUSK_PERF_CAPTURES` override them) | `horizon-addresses`, used by `horizon-perf-share` |
+| `telemetry.duskclientdev.github.io/dusk-launcher` | opt-in telemetry, the "I'm playing" ping, benchmark uploads | `horizon-addresses` (#12993) |
 | `stun.cloudflare.com`, `stun.l.google.com` | Play with Friends NAT discovery | `horizon-addresses` (#12993) |
 | `afri-network.co.za` | the withdrawn partner server, so the game can remove the entry it added | `horizon-addresses` |
-| `horizon-rust.github.io/horizon-mods`, `github.com/horizon-rust/horizon-mods` | the mod registry index and files: a build of this repository alone asks the player for a registry | `horizon-mods/src/index*.rs`, `cargo-horizon-mod` |
+| `horizon-rust.github.io/horizon-mods`, `github.com/DuskClientDev/dusk-launcher-mods` | the mod registry index and files: a build of this repository alone asks the player for a registry | `horizon-mods/src/index*.rs`, `cargo-horizon-mod` |
 | `api.modrinth.com`, `cdn.modrinth.com` | the in-game resource pack browser, modpack porting | `pack_browser.rs`, `horizon-port-pack` |
 | `github.com`, `raw.githubusercontent.com`, `gitlab.com`, `maven.neoforged.net` | modpack porting's sources | `horizon-port-pack` |
-| `playhorizon.dev` | the download link shown with no resources | `no_resources.rs` |
-| `playhorizon.dev/download` | the newest launcher, named when the game refuses a folder its launcher never registered | `horizon-addresses`, given by `horizon-official` |
-| `dl.playhorizon.dev`, `discord.com` | hosting: updates, Discord webhooks | `horizon-server` |
-| `api.github.com`, `uploads.github.com`, `playhorizon.dev` | the registry's submission service | `horizon-mod-registry` |
+| `duskclientdev.github.io/dusk-launcher` | the download link shown with no resources | `no_resources.rs` |
+| `duskclientdev.github.io/dusk-launcher/download` | the newest launcher, named when the game refuses a folder its launcher never registered | `horizon-addresses`, given by `horizon-official` |
+| `dl.duskclientdev.github.io/dusk-launcher`, `discord.com` | hosting: updates, Discord webhooks | `horizon-server` |
+| `api.github.com`, `uploads.github.com`, `duskclientdev.github.io/dusk-launcher` | the registry's submission service | `horizon-mod-registry` |
 | Modrinth, CurseForge, Fabric, Quilt, Forge, NeoForge, GitHub, Microsoft and Xbox sign-in, Tailscale, `discord.gg`, `mclo.gs`, Sculk Hosting, `static.rust-lang.org`, GitHub Sponsors | the launcher's browsers, loaders, sign-in, logs, hosting, partner and sponsor pages | `launcher/src/`, `launcher/links.json` |
 
 These are not addresses:

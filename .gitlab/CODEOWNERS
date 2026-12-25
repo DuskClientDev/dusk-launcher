@@ -5,7 +5,7 @@
 /.gitlab-ci.yml                          @horizon-rust/council
 /.github/                                @horizon-rust/council
 /tools/ci/                               @horizon-rust/council
-/tools/ci/ignored-tests/                 @horizon-rust/horizon-team
+/tools/ci/ignored-tests/                 @DuskClientDev/dusk-launcher-team
 /tools/release_train.py                  @horizon-rust/council
 /crates/horizon-release-sign/            @horizon-rust/council
 /crates/horizon-server/src/update.rs     @horizon-rust/council

@@ -4,10 +4,10 @@
 #
 #   tools/chunk_cache_matrix.sh ROUNDS OUT SIDES SCENARIO...
 #
-# SIDES are folders of horizon-client, horizon-server and horizon-bots (`HORIZON_BENCH_BIN` of
+# SIDES are folders of horizon-client, horizon-server and horizon-bots (`DUSK_BENCH_BIN` of
 # tools/server_bench.py), as `name=folder` pairs, e.g. "base=$HOME/bench/base branch=$HOME/bench/branch".
 # Each round runs every scenario once on every side, in that order, so that no side always runs warm.
-# `HORIZON_CHUNK_CACHE` (the policy to measure; the base build ignores it) and the run lengths come from
+# `DUSK_CHUNK_CACHE` (the policy to measure; the base build ignores it) and the run lengths come from
 # the environment. Run it where the servers run, with the stack limit raised (`prlimit --stack`).
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -43,7 +43,7 @@ for round in $(seq 1 "$rounds"); do
     for side in $sides; do
       name=${side%%=*} dir=${side#*=}
       echo "== round $round $scenario $name"
-      HORIZON_BENCH_BIN=$dir HORIZON_CHUNK_STATS=${STATS:-10} HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off \
+      DUSK_BENCH_BIN=$dir DUSK_CHUNK_STATS=${STATS:-10} DUSK_NO_AUDIO=1 DUSK_TELEMETRY_URL=off \
         python3 tools/server_bench.py --servers horizon $(args_for "$scenario") \
         --warmup "$warmup" --seconds "$seconds" --out "$out/$scenario.$name.r$round.json" 2>&1 | tail -4
     done

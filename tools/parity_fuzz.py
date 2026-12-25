@@ -392,7 +392,7 @@ class Runner:
             command += ['--binary', str(self.binary)]
         result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding='utf-8', errors='replace',
                                 # The game's script deadline (600 s by default) is for the fixed corpus.
-                                env={**os.environ, 'HORIZON_HARNESS_TIMEOUT': str(30 * len(scenarios) + 600)})
+                                env={**os.environ, 'DUSK_HARNESS_TIMEOUT': str(30 * len(scenarios) + 600)})
         (batch / 'harness.log').write_text(result.stdout + result.stderr, encoding='utf-8')
         if result.returncode:
             if len(scenarios) == 1:

@@ -77,9 +77,9 @@ def lab_module():
 
 
 def default_resources():
-    """Prepared game files: $HORIZON_TEST_RESOURCES, else lab.RESOURCES when
+    """Prepared game files: $DUSK_TEST_RESOURCES, else lab.RESOURCES when
     it exists in this checkout (a bare worktree may not have .local/)."""
-    env = os.environ.get("HORIZON_TEST_RESOURCES")
+    env = os.environ.get("DUSK_TEST_RESOURCES")
     if env:
         return env
     res = lab_module().RESOURCES
@@ -792,7 +792,7 @@ def main(argv=None):
     ap.add_argument("--bench-arg", action="append", default=[], dest="bench_arg")
     ap.add_argument("--cargo-extra", default="")
     ap.add_argument("--resources", default=None,
-                    help="prepared game files (default: $HORIZON_TEST_RESOURCES or lab.RESOURCES)")
+                    help="prepared game files (default: $DUSK_TEST_RESOURCES or lab.RESOURCES)")
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--box-id", default=None)
     ap.add_argument("--keep-box", action="store_true")

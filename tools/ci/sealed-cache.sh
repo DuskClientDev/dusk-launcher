@@ -81,7 +81,7 @@ if mode == "unseal":
         sys.exit(3)
     key = stored
 with open(passphrase, "rb") as file:
-    secret = hashlib.pbkdf2_hmac("sha256", file.read(), b"horizon-rust/horizon sealed-cache MAC key v1", 600000)
+    secret = hashlib.pbkdf2_hmac("sha256", file.read(), b"DuskClientDev/dusk-launcher sealed-cache MAC key v1", 600000)
 mac = hmac.new(secret, b"horizon sealed-cache v2\0" + label.encode() + b"\0" + key.encode() + b"\0", "sha256")
 with open(path, "rb") as file:
     for block in iter(lambda: file.read(1 << 20), b""):

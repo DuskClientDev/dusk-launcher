@@ -47,7 +47,7 @@ class CommandTests(unittest.TestCase):
 
     def run_command(self, body, author=ns.OWNER):
         answers = []
-        env = {"GITHUB_REPOSITORY": "horizon-rust/horizon", "ISSUE": "1", "AUTHOR": author,
+        env = {"GITHUB_REPOSITORY": "DuskClientDev/dusk-launcher", "ISSUE": "1", "AUTHOR": author,
                "AUTHOR_ID": str(IDS.get(author.lower(), 9999)), "BODY": body, "COMMENT_URL": "", "GH_TOKEN": "token"}
         with patched_environment(env), \
                 mock.patch.object(ns, "load_state", return_value=({"prs": [], "blocked": []}, "", None)), \

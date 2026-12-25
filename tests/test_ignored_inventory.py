@@ -9,8 +9,8 @@ from tools.ci import ignored_inventory, ignored_tests
 
 
 class IgnoredInventory(unittest.TestCase):
-    @unittest.skipUnless(shutil.which("cargo") or os.environ.get("HORIZON_GAME_DISCOVERY"),
-                         "needs cargo, or HORIZON_GAME_DISCOVERY set to a built horizon-game-discovery")
+    @unittest.skipUnless(shutil.which("cargo") or os.environ.get("DUSK_GAME_DISCOVERY"),
+                         "needs cargo, or DUSK_GAME_DISCOVERY set to a built horizon-game-discovery")
     def test_unselected_descriptive_ignore_and_flattened_daily_selection(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)

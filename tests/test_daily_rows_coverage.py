@@ -81,8 +81,8 @@ class DailyRowsCoverage(unittest.TestCase):
             in_leg = entry.test in groups.get((entry.package, entry.reference), ())
             self.assertNotEqual(in_shard, in_leg, entry)
 
-    @unittest.skipUnless(shutil.which("cargo") or os.environ.get("HORIZON_GAME_DISCOVERY"),
-                         "needs cargo, or HORIZON_GAME_DISCOVERY set to a built horizon-game-discovery")
+    @unittest.skipUnless(shutil.which("cargo") or os.environ.get("DUSK_GAME_DISCOVERY"),
+                         "needs cargo, or DUSK_GAME_DISCOVERY set to a built horizon-game-discovery")
     def test_the_command_passes_on_the_committed_rows(self):
         result = subprocess.run([sys.executable, str(ROOT / "tools/ci/check_ignored_test_rows.py")],
                                 capture_output=True, text=True)

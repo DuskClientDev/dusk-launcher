@@ -315,14 +315,14 @@ def harness_environment(shim_dir, agent, real_path, out, java=None):
     our wrapper replaces parity_shim's, so a replay could not be instrumented)."""
     environment = dict(os.environ)
     environment.update(
-        CARGO_TARGET_DIR=str(parity_tool.TARGET), PYTHONDONTWRITEBYTECODE="1", HORIZON_NO_AUDIO="1",
+        CARGO_TARGET_DIR=str(parity_tool.TARGET), PYTHONDONTWRITEBYTECODE="1", DUSK_NO_AUDIO="1",
         PARITY_JAVA_CACHE="0", TMPDIR=str(out / "tmp"),
         PATH=f"{shim_dir}{os.pathsep}{real_path}",
         VANILLA_COVERAGE_REAL_PATH=real_path, VANILLA_COVERAGE_AGENT=str(Path(agent).resolve()),
         **parity_tool.PROFILE)
     if java:
         environment["VANILLA_COVERAGE_JAVA"] = str(Path(java).resolve())
-    environment.setdefault("HORIZON_TEST_RESOURCES", str(Path(os.environ.get("HORIZON_TEST_RESOURCES", lab.RESOURCES))))
+    environment.setdefault("DUSK_TEST_RESOURCES", str(Path(os.environ.get("DUSK_TEST_RESOURCES", lab.RESOURCES))))
     for variable in JVM_OPTION_VARIABLES + ("PARITY_SHARD",) + REUSE_VARIABLES:
         environment.pop(variable, None)
     # A stale value from an outer coverage run must never redirect this one's data.
@@ -345,7 +345,7 @@ def run_one(label, script, shard, base_environment, out, timeout, wiped):
     home = out / "harness-home" / folder
     shutil.rmtree(home, ignore_errors=True)
     home.mkdir(parents=True)
-    environment = dict(base_environment, VANILLA_COVERAGE_EXEC_DIR=str(exec_dir), HORIZON_HOME=str(home))
+    environment = dict(base_environment, VANILLA_COVERAGE_EXEC_DIR=str(exec_dir), DUSK_HOME=str(home))
     if shard:
         environment["PARITY_SHARD"] = shard
     log_path = out / "logs" / f"{folder}.log"

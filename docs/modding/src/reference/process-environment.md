@@ -32,7 +32,7 @@ this build's own protocol and None for any other: this build carries no names of
 ## Game tests
 
 Game tests are off by default. Turn them on with `--game-tests` on the game's command line (before or after
-`--dedicated`), or with `HORIZON_GAME_TESTS=1` or `HORIZON_GAME_TESTS=true` in the environment; other values
+`--dedicated`), or with `DUSK_GAME_TESTS=1` or `DUSK_GAME_TESTS=true` in the environment; other values
 leave them off. With the mode on, a mod may declare content meant only for tests. `register_game_tests` runs on
 every world open whatever the mode, and `/test` is always available.
 

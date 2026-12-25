@@ -23,16 +23,16 @@ RUST_SOURCES = sorted((lab.ROOT / "crates/horizon-client/src").rglob("*.rs"))
 def child_env(scratch, resources=None):
     """Fresh data roots; the test process's cwd is its isolated game directory."""
     env = dict(os.environ)
-    env.pop("HORIZON_TEST_RESOURCES", None)
-    for key, name in [("HORIZON_HOME", "home"), ("HORIZON_LAUNCHER_HOME", "launcher"),
+    env.pop("DUSK_TEST_RESOURCES", None)
+    for key, name in [("DUSK_HOME", "home"), ("DUSK_LAUNCHER_HOME", "launcher"),
                       ("XDG_DATA_HOME", "xdg-data"), ("XDG_CONFIG_HOME", "xdg-config"),
-                      ("HORIZON_LAUNCHER_TRASH", "trash"),
-                      ("HORIZON_LAUNCHER_CLIPBOARD", "clipboard"),
-                      ("HORIZON_LAUNCHER_DESKTOP", "desktop")]:
+                      ("DUSK_LAUNCHER_TRASH", "trash"),
+                      ("DUSK_LAUNCHER_CLIPBOARD", "clipboard"),
+                      ("DUSK_LAUNCHER_DESKTOP", "desktop")]:
         env[key] = str(scratch / name)
     env = lab.game_env(env)
     if resources is not None:
-        env["HORIZON_TEST_RESOURCES"] = str(resources)
+        env["DUSK_TEST_RESOURCES"] = str(resources)
     return env
 
 
@@ -60,9 +60,9 @@ def compile_tests(build, scratch):
 
 def main(rust_filter="portal_blast_", rust_tests=3):
     lock, jars, libraries = base.verify_artifacts()
-    resources = Path(os.environ.get("HORIZON_TEST_RESOURCES", lab.RESOURCES)).resolve()
+    resources = Path(os.environ.get("DUSK_TEST_RESOURCES", lab.RESOURCES)).resolve()
     if not (resources / "movement-properties.nbt").exists():
-        raise RuntimeError("Set HORIZON_TEST_RESOURCES to the prepared pinned resources")
+        raise RuntimeError("Set DUSK_TEST_RESOURCES to the prepared pinned resources")
     build = lab.LOCAL / "portal-blast-parity"
     build.mkdir(parents=True, exist_ok=True)
     report = build / "report.json"

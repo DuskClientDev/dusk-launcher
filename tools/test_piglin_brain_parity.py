@@ -83,13 +83,13 @@ def check_dab(build, binary):
             ops.append(cmd(HUNT))
     script, output = build / 'dab-script.jsonl', build / 'dab.jsonl'
     script.write_text(''.join(json.dumps(op) + '\n' for op in ops))
-    env = driver.lab.game_env(HORIZON_COMMAND_SCRIPT=script, HORIZON_COMMAND_OUTPUT=output,
-                              HORIZON_COMMAND_SIMULATION_DISTANCE='2', HORIZON_PLAYER_NAME='Player',
-                              HORIZON_API_DISCOVERY='http://127.0.0.1:9/', HORIZON_DAB='1',
-                              HORIZON_DAB_START_DISTANCE='0', HORIZON_DAB_MAX_TICK_FREQ='2',
-                              HORIZON_DAB_ACTIVATION_DIST_MOD='0', **driver.seed_agent.ENV)
+    env = driver.lab.game_env(DUSK_COMMAND_SCRIPT=script, DUSK_COMMAND_OUTPUT=output,
+                              DUSK_COMMAND_SIMULATION_DISTANCE='2', DUSK_PLAYER_NAME='Player',
+                              DUSK_API_DISCOVERY='http://127.0.0.1:9/', DUSK_DAB='1',
+                              DUSK_DAB_START_DISTANCE='0', DUSK_DAB_MAX_TICK_FREQ='2',
+                              DUSK_DAB_ACTIVATION_DIST_MOD='0', **driver.seed_agent.ENV)
     with tempfile.TemporaryDirectory(dir=build) as world, (build / 'dab.log').open('w') as log:
-        driver.run_game([binary, '--resources', os.environ.get('HORIZON_TEST_RESOURCES', driver.lab.RESOURCES),
+        driver.run_game([binary, '--resources', os.environ.get('DUSK_TEST_RESOURCES', driver.lab.RESOURCES),
                          '--world', 'harness', '--seed', str(driver.SEED), '--radius', '4'],
                         cwd=world, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
     rows = [json.loads(line) for line in output.read_text().splitlines()]
@@ -106,7 +106,7 @@ if __name__ == '__main__':
     if '--work-dir' not in sys.argv:
         sys.argv += ['--work-dir', str(driver.lab.LOCAL / 'piglin-brain-parity')]
     build = Path(sys.argv[sys.argv.index('--work-dir') + 1]).resolve()
-    os.environ['HORIZON_DAB'] = '0'
+    os.environ['DUSK_DAB'] = '0'
     driver.corpus_module.groups = lambda: [('piglin and hoglin brain turns', standard())]
     driver.main()
     check_reference(build)

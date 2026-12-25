@@ -68,7 +68,7 @@ better on the simulation track, for 10 seconds, has its sections' block words pa
 
 The sweep runs on the server thread within 0.5 ms a tick: a pass over every column for ones to pack
 at most every 5 seconds, and a look at the packed ones for any back within reach every second.
-`HORIZON_TERRAIN_TIERS=0` turns it off.
+`DUSK_TERRAIN_TIERS=0` turns it off.
 
 ## Results
 

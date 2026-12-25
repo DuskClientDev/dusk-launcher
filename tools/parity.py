@@ -718,7 +718,7 @@ def java_sources(arguments):
 
 
 def run_environment(reuse_oracles=False):
-    environment = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYTHONDONTWRITEBYTECODE="1", HORIZON_NO_AUDIO="1", **PROFILE)
+    environment = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYTHONDONTWRITEBYTECODE="1", DUSK_NO_AUDIO="1", **PROFILE)
     environment.pop("CARGO_BUILD_JOBS", None)
     # tools/parity_shim.py stands in for java and javac and replays unchanged oracle runs. Not on Windows: a
     # program started without a shell is found there only as an .exe, and the shim's execv returns before the program.
@@ -899,14 +899,14 @@ def prebuild(artifacts, jobs, tests=()):
     serialise on Cargo's lock or compile within their own time limits.
 
     On the self-hosted Mac the Cargo runs wait for a turn on the machine (tools/compile_lock.py), as the job's
-    HORIZON_COMPILE_LOCK_ROLE says: `main` for parity-main, else `pr`. A `pr` job gives the turn back between its runs
+    DUSK_COMPILE_LOCK_ROLE says: `main` for parity-main, else `pr`. A `pr` job gives the turn back between its runs
     while a priority job waits."""
     environment = run_environment()
     environment["CARGO_BUILD_JOBS"] = str(jobs)
     errors = ""
     packages = target_packages()
     commands = prebuild_commands(artifacts, packages, tests)
-    role = os.environ.get("HORIZON_COMPILE_LOCK_ROLE") or "pr"
+    role = os.environ.get("DUSK_COMPILE_LOCK_ROLE") or "pr"
     timings = PrebuildTimings(environment) if os.environ.get(PREBUILD_TIMINGS) == "1" else None
     try:
         with compile_lock.Turn(role) as turn:
@@ -1115,7 +1115,7 @@ def describe_sccache(before, after):
 
 # parity-main.yml sets this to 1, nothing else does: its prebuild then keeps Cargo's timing report of each run
 # (--timings) and the run's compiler-cache counts, which the job uploads, to tell which crates take its minutes.
-PREBUILD_TIMINGS = "HORIZON_PARITY_PREBUILD_TIMINGS"
+PREBUILD_TIMINGS = "DUSK_PARITY_PREBUILD_TIMINGS"
 PREBUILD_TIMINGS_CAP = 20 << 20
 
 
@@ -1550,12 +1550,12 @@ class LocalExecutor:
         trace.unlink(missing_ok=True)
         log = (STATE_DIR / "logs" / f"{name}.log").open("w")
         environment = run_environment(reuse)
-        # A game the harness starts logs into HORIZON_HOME, which is a real player's folder when it is unset
+        # A game the harness starts logs into DUSK_HOME, which is a real player's folder when it is unset
         # (lab.game_env keeps this one).
         game_home = STATE_DIR / "game-home" / name
         shutil.rmtree(game_home, ignore_errors=True)
         game_home.mkdir(parents=True)
-        environment.setdefault("HORIZON_HOME", str(game_home))
+        environment.setdefault("DUSK_HOME", str(game_home))
         environment["PARITY_SHIM_OUTPUTS"] = str(outputs_listing(name, fresh=True))
         if self.decisions:
             environment.update(PARITY_SHIM_DECISIONS=str(self.decisions), PARITY_SHIM_HARNESS=name,

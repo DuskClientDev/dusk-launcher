@@ -6,7 +6,7 @@ The isolated measurements below support a conservative 400 / 400 cutoff instead.
 The ignored `lan::entity::send_bench::tracker_send_benchmark` compares the serial
 and parallel send strategies in the same optimized binary. The production
 thresholds are 400 viewers and 400 active entities. Normal tests skip it, and `--ignored` alone returns
-without measuring: `HORIZON_SEND_BENCH=1` is also required.
+without measuring: `DUSK_SEND_BENCH=1` is also required.
 
 ## Prepare without running
 
@@ -18,12 +18,12 @@ cargo test --locked --profile fast -p horizon-client-lib --lib \
 Finish compilation, correctness tests and other workloads before measuring.
 Record the commit, Rust version, CPU, allowed CPU set, worker count and system
 load with the results. Use an otherwise idle machine and the same CPU affinity
-for both paths; `HORIZON_SERIAL_TICK=all` must be unset.
+for both paths; `DUSK_SERIAL_TICK=all` must be unset.
 
 ## Run only when the machine is available
 
 ```sh
-HORIZON_WORKER_THREADS=4 HORIZON_SEND_BENCH=1 \
+DUSK_WORKER_THREADS=4 DUSK_SEND_BENCH=1 \
   cargo test --locked --profile fast -p horizon-client-lib --lib \
   --features tracker-send-bench \
   lan::entity::send_bench::tracker_send_benchmark \

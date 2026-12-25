@@ -211,8 +211,8 @@ public final class VanillaChunkGenerationOracle {
         Path out = Path.of(args[1]);
         long seed = Long.parseLong(args[2]);
         String dimension = args[3];
-        // HORIZON_DATAPACKS: a world's datapacks folder, every pack in it enabled after vanilla in name order.
-        String datapacks = System.getenv("HORIZON_DATAPACKS");
+        // DUSK_DATAPACKS: a world's datapacks folder, every pack in it enabled after vanilla in name order.
+        String datapacks = System.getenv("DUSK_DATAPACKS");
         var repo = datapacks == null ? ServerPacksSource.createVanillaTrustedRepository()
             : ServerPacksSource.createPackRepository(Path.of(datapacks), new net.minecraft.world.level.validation.DirectoryValidator(path -> true));
         repo.reload();
@@ -258,9 +258,9 @@ public final class VanillaChunkGenerationOracle {
             case "the_end" -> Level.END;
             default -> Level.OVERWORLD;
         };
-        // HORIZON_FLAT: a flat_level_generator_preset id. The overworld is then that superflat world
+        // DUSK_FLAT: a flat_level_generator_preset id. The overworld is then that superflat world
         // (FlatLevelSource), with the random state ChunkMap makes for a generator without noise.
-        String flatPreset = System.getenv("HORIZON_FLAT");
+        String flatPreset = System.getenv("DUSK_FLAT");
         var flat = flatPreset == null ? null : world.lookupOrThrow(Registries.FLAT_LEVEL_GENERATOR_PRESET)
             .getOrThrow(ResourceKey.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, net.minecraft.resources.Identifier.parse(flatPreset)))
             .value().settings();
@@ -269,7 +269,7 @@ public final class VanillaChunkGenerationOracle {
         ChunkGenerator generator = flat == null ? new NoiseBasedChunkGenerator(biomeSource, settings)
             : new FlatLevelSource(flat);
         if (flat != null) biomeSource = generator.getBiomeSource();
-        String phase = System.getenv().getOrDefault("HORIZON_PHASE", "full");
+        String phase = System.getenv().getOrDefault("DUSK_PHASE", "full");
         if (phase.equals("structures")) {
             // Structure pieces only: every biome keeps its carvers but loses its placed features.
             java.util.function.Function<Holder<Biome>, BiomeGenerationSettings> noFeatures = biome -> {
@@ -337,12 +337,12 @@ public final class VanillaChunkGenerationOracle {
         };
         var check = new StructureCheck((pos, visitor) -> CompletableFuture.completedFuture(null), access, templates, levelKey, generator, randomState, height, biomeSource, seed, DataFixers.getDataFixer());
         var level = (ServerLevel) allocate.invoke(unsafe, OracleLevel.class);
-        OracleLevel.structures = new StructureManager(level, new WorldOptions(seed, System.getenv("HORIZON_NO_STRUCTURES") == null, false), check);
+        OracleLevel.structures = new StructureManager(level, new WorldOptions(seed, System.getenv("DUSK_NO_STRUCTURES") == null, false), check);
         var pyramid = ChunkPyramid.GENERATION_PYRAMID;
-        // HORIZON_OLD_CHUNKS=SEED:x0,z0,x1,z1: chunks another seed generated, which count as saved by an older
+        // DUSK_OLD_CHUNKS=SEED:x0,z0,x1,z1: chunks another seed generated, which count as saved by an older
         // version (blending data, no worldgen heightmap) and which the target chunks blend with.
         List<Long> oldChunks = new ArrayList<>();
-        String oldSpec = System.getenv("HORIZON_OLD_CHUNKS");
+        String oldSpec = System.getenv("DUSK_OLD_CHUNKS");
         long oldSeed = 0;
         if (oldSpec != null) {
             oldSeed = Long.parseLong(oldSpec.substring(0, oldSpec.indexOf(':')));
@@ -392,7 +392,7 @@ public final class VanillaChunkGenerationOracle {
                         if (start.getPieces().isEmpty()) continue;
                         var box = start.getBoundingBox();
                         var id = access.lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
-                        if (System.getenv("HORIZON_PIECES") != null) for (var piece : start.getPieces()) {
+                        if (System.getenv("DUSK_PIECES") != null) for (var piece : start.getPieces()) {
                             var pb = piece.getBoundingBox();
                             w.println("piece " + x + " " + z + " " + net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_PIECE.getKey(piece.getType()) + " " + pb.minX() + " " + pb.minY() + " " + pb.minZ() + " " + pb.maxX() + " " + pb.maxY() + " " + pb.maxZ() + (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pool ? " " + pool.getElement() + " rot=" + pool.getRotation() : ""));
                         }
@@ -453,7 +453,7 @@ public final class VanillaChunkGenerationOracle {
             String[] corners = args[rect].split(",");
             int x0 = Integer.parseInt(corners[0]), z0 = Integer.parseInt(corners[1]), x1 = Integer.parseInt(corners[2]), z1 = Integer.parseInt(corners[3]);
             // Margins: FEATURES need TERRAIN at 1, which needs BIOMES at 1 more; STRUCTURE_STARTS reach 8 further.
-            int m = System.getenv("HORIZON_ISOLATED") != null ? 0 : 1; // diagnostics: decorate the targets only
+            int m = System.getenv("DUSK_ISOLATED") != null ? 0 : 1; // diagnostics: decorate the targets only
             int fx0 = x0 - m, fz0 = z0 - m, fx1 = x1 + m, fz1 = z1 + m;
             int tx0 = fx0 - 1, tz0 = fz0 - 1, tx1 = fx1 + 1, tz1 = fz1 + 1;
             int bx0 = tx0 - 1, bz0 = tz0 - 1, bx1 = tx1 + 1, bz1 = tz1 + 1;
@@ -464,7 +464,7 @@ public final class VanillaChunkGenerationOracle {
             for (int z = sz0; z <= sz1; z++) for (int x = sx0; x <= sx1; x++) {
                 if (oldChunks.contains(ChunkPos.pack(x, z))) continue;
                 var chunk = chunkAt.apply(x, z);
-                if (System.getenv("HORIZON_NO_STRUCTURES") == null) structureTasks.add(generator.createStructures(access, state, OracleLevel.structures, chunk, templates, levelKey));
+                if (System.getenv("DUSK_NO_STRUCTURES") == null) structureTasks.add(generator.createStructures(access, state, OracleLevel.structures, chunk, templates, levelKey));
                 chunk.setPersistedStatus(ChunkStatus.STRUCTURE_STARTS);
             }
             for (var task : structureTasks) task.join();
@@ -511,10 +511,10 @@ public final class VanillaChunkGenerationOracle {
                 Heightmap.copyHeightmap(chunk, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.OCEAN_FLOOR_WG);
                 chunk.setPersistedStatus(ChunkStatus.TERRAIN);
             }
-            // HORIZON_ORDER: a file of "x z" lines, the chunks to decorate in that order (default: row-major).
+            // DUSK_ORDER: a file of "x z" lines, the chunks to decorate in that order (default: row-major).
             List<int[]> order = new ArrayList<>();
-            if (System.getenv("HORIZON_ORDER") != null) {
-                for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(System.getenv("HORIZON_ORDER")))) {
+            if (System.getenv("DUSK_ORDER") != null) {
+                for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(System.getenv("DUSK_ORDER")))) {
                     String[] t = line.trim().split("\\s+");
                     if (t.length == 2) order.add(new int[]{Integer.parseInt(t[0]), Integer.parseInt(t[1])});
                 }

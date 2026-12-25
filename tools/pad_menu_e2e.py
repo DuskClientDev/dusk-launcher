@@ -82,7 +82,7 @@ Cases:
   end, a fresh press steps onto it, a drag doesn't; A and X there destroy the carried stack and no other, and Y
   empties the inventory.
 - osk_labels: the on-screen keyboard over chat draws its keys' labels, in Horizon's look and with no menu style given
-  (`HORIZON_MENU_STYLE=vanilla`, where the overlays have no fonts of their own and use the pack's).
+  (`DUSK_MENU_STYLE=vanilla`, where the overlays have no fonts of their own and use the pack's).
 Needs built fast binaries (`cargo build --profile fast -p horizon-game -p horizon-ctl --bins`)
 and prepared resources in .local/horizon-client/26.3. Exit status 0 when every case passes.
 - radial_commit: holding the opener shows the overlay and pauses nothing; the stick selects; releasing runs the action once.
@@ -156,11 +156,11 @@ class Game:
     def __init__(self, args, name, world=False, seed=None, env=None, extra=()):
         self.args = args
         self.home = Path(tempfile.mkdtemp(prefix=f'pad-menu-{name}-'))
-        homes = {key: self.home / key for key in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME',
+        homes = {key: self.home / key for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME',
                                                     'XDG_CONFIG_HOME')}
         for folder in homes.values():
             folder.mkdir()
-        self.game_home = homes['HORIZON_HOME']
+        self.game_home = homes['DUSK_HOME']
         # A first launch shows the accessibility onboarding before the title. The checks click
         # widget ids, slugs of the drawn (translated) label: pin English.
         (self.game_home / 'options.txt').write_text('onboardAccessibility:false\nlang:en_us\n')
@@ -2421,7 +2421,7 @@ def label_pixels(rows, width, channels, row, left, units):
 
 def osk_labels(args, name):
     failures = []
-    for look, env in (('horizon', None), ('vanilla', {'HORIZON_MENU_STYLE': 'vanilla'})):
+    for look, env in (('horizon', None), ('vanilla', {'DUSK_MENU_STYLE': 'vanilla'})):
         game = Game(args, f'{name}-{look}', world=True, env=env)
         check = Check()
         try:
@@ -4427,7 +4427,7 @@ def radial_unavailable(args, name):
         # One page: Emote up, Commands right.
         (home / 'horizon-controller.txt').write_text(
             'bindLayout:2\nradial_0_name:horizon.radial.page.general\nradial_0_slots:key.emote,,key.command,,,,,\n')
-    game = Game(args, name, world=True, seed=seed, env={'HORIZON_COSMETICS': '0'})
+    game = Game(args, name, world=True, seed=seed, env={'DUSK_COSMETICS': '0'})
     check = Check()
     try:
         game.ctl('pad', 'focus', 'true')

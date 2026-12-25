@@ -360,8 +360,8 @@ class Session:
             for sub in ("home", "launcher", "data", "config"):
                 (self.home_root / sub).mkdir(parents=True, exist_ok=True)
             self.env = lab.game_env(
-                HORIZON_HOME=self.home,
-                HORIZON_LAUNCHER_HOME=self.home_root / "launcher",
+                DUSK_HOME=self.home,
+                DUSK_LAUNCHER_HOME=self.home_root / "launcher",
                 XDG_DATA_HOME=self.home_root / "data",
                 XDG_CONFIG_HOME=self.home_root / "config",
             )
@@ -371,7 +371,7 @@ class Session:
                     shutil.copytree(pack, self.home / "shaderpacks" / pack.name)
                 else:
                     shutil.copy(pack, self.home / "shaderpacks")
-                self.env["HORIZON_SHADER_PACK"] = pack.name
+                self.env["DUSK_SHADER_PACK"] = pack.name
             if world:
                 shutil.copytree(world, self.home / "saves" / "T")
 
@@ -400,7 +400,7 @@ class Session:
                                  f"{reply.get('error') or reply}{tail}")
             if not self.wait_loaded():
                 raise SystemExit("the world did not finish loading in 180 s: is the GPU busy or the "
-                                 "world very large? The game's log is in HORIZON_HOME/logs.")
+                                 "world very large? The game's log is in DUSK_HOME/logs.")
         except BaseException:
             self.close()
             raise
@@ -778,7 +778,7 @@ def main():
     run_parser = sub.add_parser("run", parents=[common], help="photograph every scene")
     run_parser.add_argument("spec")
     run_parser.add_argument("out")
-    run_parser.add_argument("pack", nargs="?", help="shader pack zip or folder (default: $HORIZON_SCENE_SHADER_PACK)")
+    run_parser.add_argument("pack", nargs="?", help="shader pack zip or folder (default: $DUSK_SCENE_SHADER_PACK)")
     run_parser.add_argument("--visible", action="store_true", help="show the game window")
     run_parser.add_argument("--only", help="comma-separated scene names")
     shell_parser = sub.add_parser("shell", parents=[common], help="type horizon-ctl commands")
@@ -787,14 +787,14 @@ def main():
     args = parser.parse_args()
 
     displays = parse_displays(args.displays) if args.displays else None
-    # Harnesses have their prepared files at $HORIZON_TEST_RESOURCES; use them when no --resources.
-    resources = args.resources or os.environ.get("HORIZON_TEST_RESOURCES")
+    # Harnesses have their prepared files at $DUSK_TEST_RESOURCES; use them when no --resources.
+    resources = args.resources or os.environ.get("DUSK_TEST_RESOURCES")
     if args.cmd == "check":
         return check(args.spec, displays, resources, args.game, args.ctl)
     if args.cmd == "pregen":
         pregen(args.spec, displays, resources, args.game, args.ctl)
     elif args.cmd == "run":
-        pack = args.pack or os.environ.get("HORIZON_SCENE_SHADER_PACK")
+        pack = args.pack or os.environ.get("DUSK_SCENE_SHADER_PACK")
         only = ({name.strip() for name in args.only.split(",") if name.strip()}
                 if args.only is not None else None)
         timing = run(args.spec, args.out, pack, args.visible, only, displays,

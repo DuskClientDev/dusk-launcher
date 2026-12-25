@@ -17,7 +17,7 @@ only the exact recipe pairs.
 
 One case pair is a synthetic datapack recipe outside `recipe/brewing/`:
 `make_cases` writes a one-recipe pack under the build folder and points
-`HORIZON_DATAPACKS` at it, so the vanilla oracle loads it through its pack
+`DUSK_DATAPACKS` at it, so the vanilla oracle loads it through its pack
 repository and the Rust probe as a `PackOverlay` over the vanilla recipes.
 The `type` field decides the recipe class on both sides, so the
 outside-directory recipe loads, matches and brews identically, and its
@@ -139,7 +139,7 @@ def make_cases(build):
     # The outside-directory recipe's datapack: one brewing recipe at
     # data/minecraft/recipe/outside_brewing_parity.json (not under
     # recipe/brewing/), in a pack both sides select after vanilla via
-    # HORIZON_DATAPACKS. Glass bottle + sugar matches no bundled recipe, so
+    # DUSK_DATAPACKS. Glass bottle + sugar matches no bundled recipe, so
     # the pair is decided by this recipe alone on both sides.
     pack = build / 'outside-datapacks' / 'horizon_brewing_test'
     (pack / 'data/minecraft/recipe').mkdir(parents=True, exist_ok=True)
@@ -151,7 +151,7 @@ def make_cases(build):
         'input': {'item': 'minecraft:glass_bottle'},
         'reagent': {'item': 'minecraft:sugar'},
         'output': {'id': 'minecraft:emerald'}}))
-    os.environ['HORIZON_DATAPACKS'] = str(build / 'outside-datapacks')
+    os.environ['DUSK_DATAPACKS'] = str(build / 'outside-datapacks')
     catalog = json.loads((resources / 'items.json').read_text())
     all_recipes = recipes(resources)
     potions = sorted({p for r in all_recipes

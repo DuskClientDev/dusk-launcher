@@ -117,12 +117,12 @@ def run(command, client_command, build, world, side, route, tap=False):
     tap_dir = directory / 'outgoing'
     if tap:
         tap_dir.mkdir()
-        os.environ['HORIZON_WIRE_FIXTURE'] = str(tap_dir)
+        os.environ['DUSK_WIRE_FIXTURE'] = str(tap_dir)
     try:
         server = net.Server(command, directory, label)
     finally:
         if tap:
-            del os.environ['HORIZON_WIRE_FIXTURE']
+            del os.environ['DUSK_WIRE_FIXTURE']
     won, landed, loading = threading.Event(), threading.Event(), threading.Event()
     disconnected = threading.Event()
     transitions = []

@@ -171,7 +171,7 @@ def main():
     args = ap.parse_args()
 
     home = Path(tempfile.mkdtemp(prefix="horizon-mod-browser-"))
-    env = lab.game_env(HORIZON_HOME=home, HORIZON_CONTROL=home / "ctl.sock")
+    env = lab.game_env(DUSK_HOME=home, DUSK_CONTROL=home / "ctl.sock")
     launcher = [args.launcher]
     game = Game(str(lab.binary(Path(args.bin), "horizon-ctl")), str(lab.binary(Path(args.bin), "horizon-client")),
                 args.resources, home, env)
@@ -182,7 +182,7 @@ def main():
         base_home = home / "vanilla"
         base_home.mkdir()
         base = Game(game.ctl, game.client, args.resources, base_home,
-                    dict(env, HORIZON_HOME=str(base_home), HORIZON_CONTROL=str(base_home / "ctl.sock")))
+                    dict(env, DUSK_HOME=str(base_home), DUSK_CONTROL=str(base_home / "ctl.sock")))
         base.socket = str(base_home / "ctl.sock")
         os.chdir(base_home)
         took, _ = base.launch("browser")

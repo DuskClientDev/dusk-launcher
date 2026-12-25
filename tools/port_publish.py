@@ -34,7 +34,7 @@ except ImportError:
 
 LABEL = "version-port"
 START, END = "<!-- version-port: generated -->", "<!-- /version-port -->"
-KIRA = Path(os.environ.get("HORIZON_KIRA", Path.home() / "code/horizon-parity/tools/kira.mjs"))
+KIRA = Path(os.environ.get("DUSK_KIRA", Path.home() / "code/horizon-parity/tools/kira.mjs"))
 RANKS = {1: "blocks the switch", 2: "proved by a harness", 3: "ported, no harness", 4: "new content",
          5: "not ported"}
 # A line of Java source: a declaration, a statement, an import (what decompiled code looks like).

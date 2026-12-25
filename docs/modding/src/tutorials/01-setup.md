@@ -6,7 +6,7 @@ and you map out the places on your computer where mods live. Every later lesson 
 ## 1. Install the tool
 
 ```sh
-cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+cargo install --locked --git https://github.com/DuskClientDev/dusk-launcher cargo-horizon-mod
 ```
 
 If you have a Horizon checkout on your machine, you can install from its root instead:

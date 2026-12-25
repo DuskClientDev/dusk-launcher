@@ -10,7 +10,7 @@ grid and disabled slots, sometimes nearly full), a solid block, water or air.
 Vanilla `CrafterBlock.dispenseFrom` runs over the headless level of the block
 update oracle (`VanillaDispenserOracle`), followed by a few
 `CrafterBlockEntity.serverTick`s; Horizon runs its game glue in a headless
-game (`HORIZON_DISPENSE_FIXTURE`). Both print block changes (the crafting
+game (`DUSK_DISPENSE_FIXTURE`). Both print block changes (the crafting
 flag set and cleared), every container's contents, each crafter's animation
 ticks, triggered flag, comparator signal and disabled slots, the items shot
 out with their motion, level events, sounds and the level random.
@@ -250,7 +250,7 @@ def main():
     d.run([*fast_bins.command('horizon-client'), '-q'], cwd=lab.ROOT,
           env={**os.environ, 'CARGO_BUILD_JOBS': os.environ.get('CARGO_BUILD_JOBS', '3')})
     d.run([str(lab.cargo_target() / 'fast/horizon-client'), '--resources', str(resources)], cwd=work,
-          env=lab.game_env(HORIZON_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
+          env=lab.game_env(DUSK_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
     ignore = tuple(prefix + ' ' for prefix in args.ignore.split(',') if prefix) + ('D ',)
     native = h.split_cases((work / 'native.txt').read_text(), ignore)
     rust = h.split_cases((work / 'rust.txt').read_text(), ignore)

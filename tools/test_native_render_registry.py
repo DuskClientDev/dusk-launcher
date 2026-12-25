@@ -284,11 +284,11 @@ def play(engine, work, resources):
            "--world", "RenderRegistry", "--seed", "5", "--creative",
            "--render-distance", "4", "--timeout-seconds", "720"]
     env = agent_control_e2e.game_env(os.environ.get("VSCREEN", "native-render-registry"), home=work)
-    env.update(HORIZON_LAUNCHER_HOME=str(work / "launcher"), XDG_DATA_HOME=str(work / "data"),
-               XDG_CONFIG_HOME=str(work / "config"), HORIZON_TEST_LOOPBACK="1",
-               HORIZON_LAUNCHER_TRASH=str(work / "trash"),
-               HORIZON_LAUNCHER_CLIPBOARD=str(work / "clipboard"),
-               HORIZON_LAUNCHER_DESKTOP=str(work / "desktop"), HORIZON_TELEMETRY_URL="off")
+    env.update(DUSK_LAUNCHER_HOME=str(work / "launcher"), XDG_DATA_HOME=str(work / "data"),
+               XDG_CONFIG_HOME=str(work / "config"), DUSK_TEST_LOOPBACK="1",
+               DUSK_LAUNCHER_TRASH=str(work / "trash"),
+               DUSK_LAUNCHER_CLIPBOARD=str(work / "clipboard"),
+               DUSK_LAUNCHER_DESKTOP=str(work / "desktop"), DUSK_TELEMETRY_URL="off")
     log = work / "client.log"
     print(f"Client log: {log}", flush=True)
     with log.open("wb") as output, subprocess.Popen(
@@ -316,7 +316,7 @@ def main():
     build = args.scratch / "install"
     stage_mod(source)
     env = dict(os.environ, FNR_SIDE="client", FNR_MODS="render_registry", FNR_ROUTE="prebuilt",
-               FNR_MOD_ROOT=source.as_posix(), FNR_TARGET=args.target, HORIZON_TELEMETRY_URL="off")
+               FNR_MOD_ROOT=source.as_posix(), FNR_TARGET=args.target, DUSK_TELEMETRY_URL="off")
     subprocess.run([
         "bash", "tools/ci/fn_replace_check.sh", args.launcher.as_posix(),
         args.sdk_base.as_posix(), build.as_posix(),

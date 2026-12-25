@@ -33,8 +33,8 @@ def main():
         if ['sound' in row for row in rows] != [True] * 4 + [False] * 5:
             raise AssertionError('Expected custom, override, known pack, missing audio and five refusals')
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_TEST_RESOURCES=os.environ.get('HORIZON_TEST_RESOURCES', str(lab.RESOURCES)),
-                   HORIZON_JUKEBOX_REFERENCE=str(reference))
+        env.update(DUSK_TEST_RESOURCES=os.environ.get('DUSK_TEST_RESOURCES', str(lab.RESOURCES)),
+                   DUSK_JUKEBOX_REFERENCE=str(reference))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                             TEST, '--', '--exact', '--ignored', '--nocapture'], build, 'rust', env=env)
         if f'Matched {len(rows)} synced jukebox reference cases' not in (build / 'rust.log').read_text():

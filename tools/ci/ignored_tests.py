@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run every library test, ignored or not, with the prepared vanilla data, against a list of known failures.
 
-Usage: ignored_tests.py [--without-data] SHARD...  (HORIZON_TEST_RESOURCES points at the prepared 26.3 data)
+Usage: ignored_tests.py [--without-data] SHARD...  (DUSK_TEST_RESOURCES points at the prepared 26.3 data)
        ignored_tests.py --needs VARIABLE (--one-process-each | --list) [--jobs N]
 
 A SHARD is a package, or one leg of it written `PACKAGE#NofM` (tools/ci/ignored_shards.py splits the biggest
@@ -336,11 +336,11 @@ def scratch_env():
     the runner already set it (a bare `game_env` would keep those)."""
     with tempfile.TemporaryDirectory(prefix="horizon-ignored-") as scratch:
         homes = {}
-        for key in ("HORIZON_HOME", "HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+        for key in ("DUSK_HOME", "DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
             home = Path(scratch) / key.lower()
             home.mkdir()
             homes[key] = home
-        for key in ("HORIZON_LAUNCHER_TRASH", "HORIZON_LAUNCHER_CLIPBOARD", "HORIZON_LAUNCHER_DESKTOP"):
+        for key in ("DUSK_LAUNCHER_TRASH", "DUSK_LAUNCHER_CLIPBOARD", "DUSK_LAUNCHER_DESKTOP"):
             homes[key] = Path(scratch) / key.lower()
         yield lab.game_env(**homes)
 
@@ -782,7 +782,7 @@ def run(package, skip, number=None, count=None, only=None):
                 compile_diagnostics(built.stdout)
                 return stopped("what the tests need could not be built", started, kills_before)
         expected = set()
-        timing = os.environ.get("HORIZON_DATA_LEG_TIMING") == "1"
+        timing = os.environ.get("DUSK_DATA_LEG_TIMING") == "1"
         phase = f"{package}#{number}of{count}" if number is not None else package
         if timing:
             print(f"data-leg phase={phase} compile-list-start utc={time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", flush=True)

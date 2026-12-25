@@ -15,7 +15,7 @@ except ImportError:
     import lab
 
 SOURCE = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/SeedAgent.java'
-ENV = {'HORIZON_TEST_SEEDS': '1'}
+ENV = {'DUSK_TEST_SEEDS': '1'}
 MANIFEST = 'Manifest-Version: 1.0\r\nPremain-Class: dev.horizonlab.parity.SeedAgent\r\n\r\n'
 # A fixed date: the same classes make the same jar, which tools/parity_shim.py hashes as an oracle input.
 STAMP = (1980, 1, 1, 0, 0, 0)

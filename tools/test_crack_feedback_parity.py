@@ -56,8 +56,8 @@ def main():
         lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaCrackFeedbackOracle',
                      [build / 'java.json', build / 'above-java.txt'], 'java')
-    env = lab.game_env(HORIZON_TEST_RESOURCES=args.resources.resolve(),
-                       HORIZON_CRACK_TRACE=build / 'rust.json')
+    env = lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve(),
+                       DUSK_CRACK_TRACE=build / 'rust.json')
     with (build / 'rust.log').open('w') as log:
         subprocess.run(
             ['cargo', 'test', '-p', 'horizon-client', '--lib',
@@ -65,7 +65,7 @@ def main():
              '--', '--ignored', '--nocapture'],
             cwd=lab.ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
             check=True, timeout=1800)
-    above_env = dict(env, HORIZON_ABOVE_LIMIT_TRACE=str(build / 'above-rust.txt'))
+    above_env = dict(env, DUSK_ABOVE_LIMIT_TRACE=str(build / 'above-rust.txt'))
     (build / 'above-rust.txt').unlink(missing_ok=True)
     with (build / 'above-rust.log').open('w') as log:
         for test in ('a_dig_above_the_build_limit_is_sent_back',

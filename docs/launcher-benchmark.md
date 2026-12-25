@@ -46,7 +46,7 @@ python3 tools/launcher_perf.py --example my_bench --package horizon-launcher \
   (expected when a PR touches no code the example links).
 - Runs are detached (`nohup`, log at `~/lbench-results/<tag>.log` on the
   box), interleaved base/branch in alternating order, ≥4 pairs by default,
-  each in a fresh scratch home (`HORIZON_HOME` etc. pointed at a temp dir,
+  each in a fresh scratch home (`DUSK_HOME` etc. pointed at a temp dir,
   self-update and audio off). Results are downloaded to
   `~/lbench-results/<tag>/` immediately when done.
 - `--from-results DIR` re-compares already-downloaded results without a box.
@@ -135,7 +135,7 @@ Gaps, as of this helper landing:
   by design.
 - The ignored download-pipeline test bench
   (`launcher/src/downloads/tests.rs::benchmark_download_pipeline`, env
-  `HORIZON_DOWNLOAD_BENCH_MODE`) is the closest existing launcher workload
+  `DUSK_DOWNLOAD_BENCH_MODE`) is the closest existing launcher workload
   (2000 artifacts × 1 KiB through a local test server): a candidate to port
   to an `--example` bench, but as a `#[test]` it needs a ~40 min release test
   build and is not callgrind-sized.

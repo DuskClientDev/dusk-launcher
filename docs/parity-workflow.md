@@ -5,7 +5,7 @@ How parity work is run, checked and merged. What is ported and where it is check
 ## Datafix downloads and author self-checks
 
 Datafix generation owns a private writable root, defaulting to checkout `.local/datafix`.
-`HORIZON_DATAFIX_ROOT` overrides it (relative values resolve from the invoking working directory).
+`DUSK_DATAFIX_ROOT` overrides it (relative values resolve from the invoking working directory).
 Minecraft input symlinks never select this output root. The tool refuses shared vanilla
 roots and their ancestors, escaping default symlinks, escaping descendant symlinks, file roots and unwritable
 ancestors before downloads, world generation or `generate.lock` creation. Choose a new private
@@ -17,7 +17,7 @@ root conservatively even when affected dependencies are unknown, and passes its 
 absolute path into subprocesses so a working-directory change cannot reinterpret it:
 
 ```sh
-HORIZON_DATAFIX_ROOT="$PWD/.local/datafix-private" python3 tools/pr_ready.py --datafix
+DUSK_DATAFIX_ROOT="$PWD/.local/datafix-private" python3 tools/pr_ready.py --datafix
 ```
 
 Direct `tools/parity.py datafix` is also an explicit harness run and may download jars and
@@ -29,9 +29,9 @@ Fork issue arismoko/horizon#3027 tracks whether CI runs datafix.
 
 ## Running the vanilla harnesses
 
-Same-machine fixtures created with `lab.game_env` use `HORIZON_TEST_LOOPBACK=1`: Horizon
+Same-machine fixtures created with `lab.game_env` use `DUSK_TEST_LOOPBACK=1`: Horizon
 listens on loopback and does not scan or announce LAN worlds. This avoids Windows Firewall
-permission prompts for newly compiled fixture executables. Set `HORIZON_TEST_LOOPBACK=0`
+permission prompts for newly compiled fixture executables. Set `DUSK_TEST_LOOPBACK=0`
 explicitly when testing real network interfaces or multicast discovery. Local vanilla server
 fixtures also set `server-ip=127.0.0.1`; use one installed JDK via `JAVA_HOME` and its `bin`
 on `PATH`, rather than copying Java to each fixture directory. Keep the firewall enabled.
@@ -60,8 +60,8 @@ Vanilla oracle runs are reused as well. `tools/parity_shim.py` stands in for `ja
 
 The `chunk_preset_corpus` harness checks fixed block and quart-biome digests across
 noise presets, seeds and datapack selections. It runs without Java or a game jar once
-the 26.3 resources are prepared. `chunk_dump` accepts `HORIZON_PRESET` (default
-`minecraft:normal`); the separate `HORIZON_FLAT` selector still takes precedence.
+the 26.3 resources are prepared. `chunk_dump` accepts `DUSK_PRESET` (default
+`minecraft:normal`); the separate `DUSK_FLAT` selector still takes precedence.
 Use `python3 tools/test_chunk_preset_corpus_parity.py --record` to print the
 replacement corpus when an intentional generator change moves those digests.
 
@@ -89,9 +89,9 @@ python3 tools/vanilla_coverage.py --nightly     # everything not skipped on this
 
 ### Harnesses that start the game
 
-The game logs into `HORIZON_HOME` and falls back to the player's own game folder when it is unset, so a harness that starts the game, `horizon-ctl`, the launcher or the dedicated server builds the environment with `lab.game_env(**extra)`: no audio, and fresh scratch folders for `HORIZON_HOME`, `HORIZON_LAUNCHER_HOME`, `XDG_DATA_HOME` and `XDG_CONFIG_HOME`, removed when the harness exits (a folder you pass, or that the environment already has, is kept). The runner also gives each harness its own `HORIZON_HOME` under `.local/parity-runner/game-home/`. `tests/test_game_home.py` fails for a script in `tools/` that starts the game without it.
+The game logs into `DUSK_HOME` and falls back to the player's own game folder when it is unset, so a harness that starts the game, `horizon-ctl`, the launcher or the dedicated server builds the environment with `lab.game_env(**extra)`: no audio, and fresh scratch folders for `DUSK_HOME`, `DUSK_LAUNCHER_HOME`, `XDG_DATA_HOME` and `XDG_CONFIG_HOME`, removed when the harness exits (a folder you pass, or that the environment already has, is kept). The runner also gives each harness its own `DUSK_HOME` under `.local/parity-runner/game-home/`. `tests/test_game_home.py` fails for a script in `tools/` that starts the game without it.
 
-`frame_identity` (`tools/test_frame_identity_parity.py`) holds the picture where a change shouldn't move it, as the HDR design note's first tests ask ([design/hdr-linear-light.md](design/hdr-linear-light.md#tests)). Its oracle is the base build, not vanilla: pictures of the game hold Minecraft's textures and can't be committed. It builds `BASE_SHA` (else the merge-base with `origin/main`) in a worktree and target folder of its own under `.local/frame-identity/`, kept between runs so a later base rebuilds incrementally, draws fixed scenes offscreen with each build under `HORIZON_STILL=1` (HDR off; the Golden Hour pack in SDR and with offscreen HDR output; HDR turned off in a running game), and requires identical pixels, writing `diff-<scene>.png` where they aren't. Both builds draw on lavapipe where Mesa's Vulkan driver is installed, else on the machine's default adapter. When the change touches only `tools/`, `tests/`, `.github/` or Markdown outside `crates/`, the base reuses the change's binaries (`--build-base` builds it anyway), so the run checks that two runs of one build agree. It is `named_only` in `tools/parity_hosts.json`, since it fails any change that moves the picture on purpose: a pull request that must leave it alone carries the `frame-identity` label (docs/release-flow.md), and `python3 tools/parity.py frame_identity` runs it by name.
+`frame_identity` (`tools/test_frame_identity_parity.py`) holds the picture where a change shouldn't move it, as the HDR design note's first tests ask ([design/hdr-linear-light.md](design/hdr-linear-light.md#tests)). Its oracle is the base build, not vanilla: pictures of the game hold Minecraft's textures and can't be committed. It builds `BASE_SHA` (else the merge-base with `origin/main`) in a worktree and target folder of its own under `.local/frame-identity/`, kept between runs so a later base rebuilds incrementally, draws fixed scenes offscreen with each build under `DUSK_STILL=1` (HDR off; the Golden Hour pack in SDR and with offscreen HDR output; HDR turned off in a running game), and requires identical pixels, writing `diff-<scene>.png` where they aren't. Both builds draw on lavapipe where Mesa's Vulkan driver is installed, else on the machine's default adapter. When the change touches only `tools/`, `tests/`, `.github/` or Markdown outside `crates/`, the base reuses the change's binaries (`--build-base` builds it anyway), so the run checks that two runs of one build agree. It is `named_only` in `tools/parity_hosts.json`, since it fails any change that moves the picture on purpose: a pull request that must leave it alone carries the `frame-identity` label (docs/release-flow.md), and `python3 tools/parity.py frame_identity` runs it by name.
 
 ### Other machines
 
@@ -164,7 +164,7 @@ Debug builds carry line tables only (`[profile.dev]` in `Cargo.toml`), which kee
 
 ## Server execution in game fixtures
 
-`HORIZON_COMMAND_SCRIPT` runs on the integrated server's `Server thread`, with the
+`DUSK_COMMAND_SCRIPT` runs on the integrated server's `Server thread`, with the
 headless client joined through the normal memory connection. Commands use the connected
 owner's body and dimension. The script owns the clock: each `tick` calls `tick_server`,
 while login and portal arrival pump connection-only passes. The client acknowledges
@@ -172,7 +172,7 @@ terrain and teleports without predicting movement, matching the command oracle's
 player. Script and save errors return through server shutdown; output keeps the existing
 styled messages and `CommandResultCallback` schema.
 
-`HORIZON_DISPENSE_FIXTURE` and `HORIZON_SCULK_FIXTURE` are component probes. They construct
+`DUSK_DISPENSE_FIXTURE` and `DUSK_SCULK_FIXTURE` are component probes. They construct
 a server `Game` on a server thread and retain the oracles' synthetic levels, seeded random
 streams and explicit entity/block phases. A synthetic sculk player controls warning levels,
 not client input; dispenser probes call one activation without running unrelated world ticks.
@@ -200,20 +200,20 @@ still functions in `tools/command_exec_corpus.py`.
 Vanilla seeds every unseeded random (`RandomSource.create()`: each entity's own, the level's, a raid's...) from `RandomSupport.generateUniqueSeed`, a shared uniquifier XORed with `System.nanoTime()`, and numbers entities from `ServerLevel.ENTITY_COUNTER`; Horizon ports both (`random_source::unique_seed`, `Game.next_entity`). A command script can make what they decide comparable exactly: a dropped item's position, primed TNT's kick, a dispensed item's motion, which tick of four a resting item moves on.
 
 - `{"op": "sync_randoms", "uniquifier": U, "entity_id": E, "level_seed": S}`, run on the server thread of both engines, sets that thread's uniquifier to `U`, the entity-id counter to `E` (the next entity is `E + 1`) and the random of the player's level to seed `S`. Startup creates a different number of randoms in each engine, so sync right before what you compare, and give each case its own values (Horizon keeps an entity's UUID by id).
-- A script with this step runs vanilla under `tools/seed_agent.py`'s agent (`SeedAgent.java`, built with the JDK's class-file API): `generateUniqueSeed` steps a uniquifier of the calling thread's own, from vanilla's start and by vanilla's factor, without the clock. Horizon runs with `HORIZON_TEST_SEEDS=1`, which does the same in `unique_seed`; the step fails without it. Per thread, so worker threads and Horizon's client don't shift the server thread's seeds. The agent jar is an oracle input (`tools/parity_shim.py`).
+- A script with this step runs vanilla under `tools/seed_agent.py`'s agent (`SeedAgent.java`, built with the JDK's class-file API): `generateUniqueSeed` steps a uniquifier of the calling thread's own, from vanilla's start and by vanilla's factor, without the clock. Horizon runs with `DUSK_TEST_SEEDS=1`, which does the same in `unique_seed`; the step fails without it. Per thread, so worker threads and Horizon's client don't shift the server thread's seeds. The agent jar is an oracle input (`tools/parity_shim.py`).
 - `tools/seed_sync_corpus.py` is the example and the proof, a harness of its own (`python3 tools/parity.py seed_sync`): a script that syncs runs on fixed seeds to its end, so the groups after a sync would draw from them, and a group that passes on most seeds could fail on those every time. `--unsynced-randoms` leaves the steps out, and the same fields then differ run to run.
 
 One draw too many or too few shifts every later value, so read the first field that differs. Not covered: randoms on other threads (worldgen and chunk loading: keep scenarios in loaded chunks), the levels other than the player's, randoms created before the step (the server's, the level's sound seeds) except the level's own, `Level.randValue` (random-tick positions) and other `ThreadLocalRandom` or `Math.random` draws, and anything a tick draws from the level's random before what you read (each tick shuffles the chunks near players with it, even with `spawn_mobs` off).
 
 ### State digest
 
-A build with `--features state-digest` and `HORIZON_STATE_DIGEST=<file>` appends one line per level tick: hashes of the entities (join order), their own randoms, the block entities (ticker order) and the scheduled ticks, plus the level random, `Level.randValue`, the entity-id counter and the join counter. Off by default and compiled out. `digest-sync U E S` is `sync_randoms` (needs `HORIZON_TEST_SEEDS=1`). It works on a dedicated server's console and, through `horizon-ctl command`, on an integrated server (a LAN host), where it syncs the owner's level on the server thread, and `HORIZON_STATE_DIGEST_DETAIL=1` adds a raw line per entity and block entity. The join numbers are hashed relative to the sync, and the join field under `counters` is the upcoming join number. After the integrated `digest-sync` they are ranks instead: each entity's place in the join-order walk, and the number of entities visited. The window's client world shares the process-wide join counter there, so ranked digests match although the raw counters differ.
+A build with `--features state-digest` and `DUSK_STATE_DIGEST=<file>` appends one line per level tick: hashes of the entities (join order), their own randoms, the block entities (ticker order) and the scheduled ticks, plus the level random, `Level.randValue`, the entity-id counter and the join counter. Off by default and compiled out. `digest-sync U E S` is `sync_randoms` (needs `DUSK_TEST_SEEDS=1`). It works on a dedicated server's console and, through `horizon-ctl command`, on an integrated server (a LAN host), where it syncs the owner's level on the server thread, and `DUSK_STATE_DIGEST_DETAIL=1` adds a raw line per entity and block entity. The join numbers are hashed relative to the sync, and the join field under `counters` is the upcoming join number. After the integrated `digest-sync` they are ranks instead: each entity's place in the join-order walk, and the number of entities visited. The window's client world shares the process-wide join counter there, so ranked digests match although the raw counters differ.
 
-- `tools/state_digest_scene.py BINARY RESOURCES TEMPLATE OUT` runs a fixed dedicated-server scene (frozen before the first tick, `tick step N`) and writes `OUT/digest.txt`; `--generate` makes the forceloaded flat template once. Random ticks are off unless `--random-ticks`. `HORIZON_SCENE_GATE` names an optional script to wait on before each run.
+- `tools/state_digest_scene.py BINARY RESOURCES TEMPLATE OUT` runs a fixed dedicated-server scene (frozen before the first tick, `tick step N`) and writes `OUT/digest.txt`; `--generate` makes the forceloaded flat template once. Random ticks are off unless `--random-ticks`. `DUSK_SCENE_GATE` names an optional script to wait on before each run.
 - `--extended` adds subjects to that scene without changing the default one, so old baselines stay valid. Before the window: breeding pairs, primed TNT, skeletons beside an iron golem, zombies beside a villager, a zombie villager, a zombie, a piglin and a hoglin with conversion countdowns, creepers, a slime, a minecart, a boat with a rider, jockeys and a dispenser. Inside the window the script steps the frozen server in pieces and runs commands between them (`extended_plan` in the script): `/data merge` and `/data modify`, `/effect`, `/attribute`, `/item replace`, `/tp`, `/ride`, `/fill`, `/setblock`, `/damage`, `/kill`, `/execute ... run`, summoned arrows, snowballs, eggs and a fireball, lightning on a pig and a villager, and more TNT and creepers. Passes at ticks 0 to 100 need the default 200 ticks or more, and a pass at or after `--ticks` is skipped. It needs step mode, not `--sprint`. The script writes the console output to `OUT/commands.log` and counts lines that look like command errors in `timings.txt` (`command_errors`), so check that count is 0 before trusting a baseline. `/give` needs a player, so it stays in the players scene.
-- `tools/state_digest_players.py ... --integrated` now syncs the host's randoms with `digest-sync`, so its digest can be compared run to run like the dedicated one. The run writes a digest even when the sync failed, so use it as a baseline only when `timings.txt` has `'digest_sync': 'ok'` (a failed sync records `'digest_sync': 'failed, ...'`). The integrated run also starts frozen (`HORIZON_STATE_DIGEST_FREEZE=1`) and makes the host a spectator.
+- `tools/state_digest_players.py ... --integrated` now syncs the host's randoms with `digest-sync`, so its digest can be compared run to run like the dedicated one. The run writes a digest even when the sync failed, so use it as a baseline only when `timings.txt` has `'digest_sync': 'ok'` (a failed sync records `'digest_sync': 'failed, ...'`). The integrated run also starts frozen (`DUSK_STATE_DIGEST_FREEZE=1`) and makes the host a spectator.
 - `tools/state_digest_compare.py A/digest.txt B/digest.txt` names the first differing step per group. Compare runs from one toolchain: the hashes are not stable across Rust versions.
-- The cross-engine companion is the [shared state dump](shared-state-dump.md): vanilla's test agent and a `state-digest` Horizon server (`HORIZON_STATE_DUMP`) write the same per-tick JSONL, and `tools/state_dump.py diff A B` names the first differing tick and field against vanilla. `tools/state_dump.py run --binary …` runs one small synced scene on both dedicated servers and diffs it.
+- The cross-engine companion is the [shared state dump](shared-state-dump.md): vanilla's test agent and a `state-digest` Horizon server (`DUSK_STATE_DUMP`) write the same per-tick JSONL, and `tools/state_dump.py diff A B` names the first differing tick and field against vanilla. `tools/state_dump.py run --binary …` runs one small synced scene on both dedicated servers and diffs it.
 - When the first differing field is a random state, the [RNG tape](rng-tape.md) separates RNG drift from logic: `tools/rng_tape.py run --binary …` derives a tape from the vanilla dump (per-source primitive draw counts per tick) and replays it into Horizon (`rng-tape-load`), resyncing each source at every tick boundary and naming the first divergent draw index, source and tick. `tools/rng_tape.py check TAPE DUMP` verifies a dump against a tape offline.
 - Keep the measured window free of chunk loading, generation and lighting, and of trial spawners, ominous item spawners and `/item modify` (clock-seeded UUIDs and loot random).
 

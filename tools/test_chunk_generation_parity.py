@@ -90,7 +90,7 @@ def rust_binary():
 def run_rust(binary, out, seed, dimension, rects, scan=False):
     env = dict(os.environ)
     if scan:
-        env['HORIZON_SCAN'] = '1'
+        env['DUSK_SCAN'] = '1'
     with open(out, 'w') as handle:
         result = subprocess.run([str(binary), 'chunk_dump', str(RESOURCES), str(seed), dimension, *rects], stdout=handle, stderr=subprocess.PIPE, text=True, env=env, cwd=lab.ROOT)
     if result.returncode:
@@ -340,7 +340,7 @@ def main():
     parser.add_argument('--structures-only', action='store_true')
     parser.add_argument('--start-census', action='store_true', help='only compare the focused structure-start census')
     args = parser.parse_args()
-    os.environ['HORIZON_PHASE'] = args.phase
+    os.environ['DUSK_PHASE'] = args.phase
     dimensions = args.dimension or ['overworld', 'the_nether', 'the_end']
     oracle = Oracle()
     binary = rust_binary()
@@ -366,7 +366,7 @@ def main():
                 and args.phase == 'full'
                 and not args.rect
                 and not args.terrain_only
-                and os.environ.get('HORIZON_NO_STRUCTURES') is None
+                and os.environ.get('DUSK_NO_STRUCTURES') is None
             ):
                 check_start_census(oracle, binary, seed, dimension)
             rects, labels = [], []
@@ -394,7 +394,7 @@ def main():
                     structure_seen[kind] += 1
             if not rects:
                 continue
-            tag = f'{dimension}-{seed}-{args.phase}' + ('-iso' if os.environ.get('HORIZON_ISOLATED') else '') + ('-rect' if args.rect else '')
+            tag = f'{dimension}-{seed}-{args.phase}' + ('-iso' if os.environ.get('DUSK_ISOLATED') else '') + ('-rect' if args.rect else '')
             vanilla_path, rust_path = build / f'vanilla-{tag}.txt', build / f'rust-{tag}.txt'
             t0 = time.time()
             # Vanilla and Horizon generate the same chunks independently: run them side by side.

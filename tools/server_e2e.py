@@ -26,7 +26,7 @@ Checks:
 - dialog_text: custom click events inherited by message text and inline sprites send their id and
                optional payload, with the dialog's none/close/wait_for_response screen behaviour.
 
-The game runs offscreen with fresh HORIZON_HOME, launcher and XDG folders and without audio. Screenshots and both
+The game runs offscreen with fresh DUSK_HOME, launcher and XDG folders and without audio. Screenshots and both
 logs go to --out.
 """
 import argparse
@@ -473,9 +473,9 @@ def run(bins, out, checks):
                      'net.minecraft.server.Main', 'nogui'], directory, 'vanilla')
     proxy = PacketProxy(port) if 'book_menu' in checks or 'dialog_close' in checks else None
     game = Game('client', lab.binary(bins, 'horizon-ctl'), lab.RESOURCES.resolve())
-    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'HORIZON_LAUNCHER_HOME'):
+    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'DUSK_LAUNCHER_HOME'):
         game.d.env[key] = str(game.work / key.lower())
-    game.d.env['HORIZON_LAUNCHER_NO_SELF_UPDATE'] = '1'
+    game.d.env['DUSK_LAUNCHER_NO_SELF_UPDATE'] = '1'
     results = {}
     try:
         server.wait_for(r'Done \(')

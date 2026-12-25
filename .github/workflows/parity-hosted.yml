@@ -35,7 +35,7 @@ permissions:
   contents: read
 env:
   # Test runs never reach the telemetry server: no live-count ping, no uploads (docs/telemetry.md).
-  HORIZON_TELEMETRY_URL: "off"
+  DUSK_TELEMETRY_URL: "off"
 
 jobs:
   # A push runs in full only when main's last full push run started at least SPACING_HOURS ago (about 8 a day);
@@ -347,7 +347,7 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       # No compiler cache: sccache would keep what this job builds where nothing checks it.
-      HORIZON_NO_SCCACHE: "1"
+      DUSK_NO_SCCACHE: "1"
       CARGO_BUILD_JOBS: "16"
       # dtolnay/rust-toolchain sets 0 when it is unset, which turns off the profiles' incremental builds: a cached
       # build then recompiles a changed crate whole (a one-line gameplay change: 162 s instead of 19 s).
@@ -369,8 +369,8 @@ jobs:
       - name: Folders for the data, outside the checkout
         run: |
           {
-            echo "HORIZON_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
-            echo "HORIZON_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
+            echo "DUSK_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
+            echo "DUSK_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
             echo "PARITY_SHARED=$RUNNER_TEMP/vanilla/parity-shared"
             echo "VANILLA_DATA_CACHE=$RUNNER_TEMP/vanilla-encrypted"
             echo "SEALED=$RUNNER_TEMP/sealed"
@@ -479,7 +479,7 @@ jobs:
             exit 1
           }
           isolated "VANILLA_DATA_DEPLOY_KEY VANILLA_DATA_PASSPHRASE" VANILLA_DATA_CACHE="$VANILLA_DATA_CACHE" -- \
-            "$private/fetch-vanilla-data.sh" "$HORIZON_SHARED_SOURCE" "$DATASET"
+            "$private/fetch-vanilla-data.sh" "$DUSK_SHARED_SOURCE" "$DATASET"
       # The keys of this shard's sealed entries, from the parts above and the dataset's digest: the same strings name
       # an entry when it is restored, sealed (which authenticates it) and saved. A key names the UTC week, not the
       # commit: a key is never overwritten and the runners' cache has no delete a workflow can reach without a new
@@ -815,8 +815,8 @@ jobs:
             exit 0
           }
           seal() { isolated VANILLA_DATA_PASSPHRASE -- "$private/sealed-cache.sh" seal "$@"; }
-          if [ "$SEAL_PREPARED" = true ] && [ -d "$HORIZON_PREPARED_CACHE/prepared/$PREPARE" ]; then
-            seal prepared "$PREPARED" "$SEALED/prepared/archive" "$HORIZON_PREPARED_CACHE/prepared/$PREPARE"
+          if [ "$SEAL_PREPARED" = true ] && [ -d "$DUSK_PREPARED_CACHE/prepared/$PREPARE" ]; then
+            seal prepared "$PREPARED" "$SEALED/prepared/archive" "$DUSK_PREPARED_CACHE/prepared/$PREPARE"
             echo "prepared=true" >> "$GITHUB_OUTPUT"
           fi
           if [ "$SEAL_ORACLE" = true ]; then

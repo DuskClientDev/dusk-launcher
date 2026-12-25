@@ -20,11 +20,11 @@ on:
         type: string
         required: true
       version:
-        description: The version built in (HORIZON_VERSION), e.g. 0.2.81 or nightly-2026-10-28
+        description: The version built in (DUSK_VERSION), e.g. 0.2.81 or nightly-2026-10-28
         type: string
         required: true
       nightly:
-        description: A nightly's "<date> <short sha>" (HORIZON_NIGHTLY), shown by the game; empty for a release
+        description: A nightly's "<date> <short sha>" (DUSK_NIGHTLY), shown by the game; empty for a release
         type: string
         default: ''
       trusted:
@@ -200,8 +200,8 @@ jobs:
       - name: Folders for the data, outside the checkout
         run: |
           {
-            echo "HORIZON_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
-            echo "HORIZON_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
+            echo "DUSK_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
+            echo "DUSK_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
             echo "PARITY_SHARED=$RUNNER_TEMP/vanilla/parity-shared"
             echo "VANILLA_DATA_CACHE=$RUNNER_TEMP/vanilla-encrypted"
             echo "SEALED=$RUNNER_TEMP/sealed"
@@ -278,7 +278,7 @@ jobs:
             exit 1
           }
           isolated "VANILLA_DATA_DEPLOY_KEY VANILLA_DATA_PASSPHRASE" VANILLA_DATA_CACHE="$VANILLA_DATA_CACHE" -- \
-            "$private/fetch-vanilla-data.sh" "$HORIZON_SHARED_SOURCE" "$DATASET"
+            "$private/fetch-vanilla-data.sh" "$DUSK_SHARED_SOURCE" "$DATASET"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
@@ -295,7 +295,7 @@ jobs:
           # The data, linked from outside the checkout as tools/ci/vanilla-data.sh links it.
           mkdir -p .local
           for name in minecraft tools; do
-            [ ! -e "$HORIZON_SHARED_SOURCE/$name" ] || ln -sfn "$HORIZON_SHARED_SOURCE/$name" ".local/$name"
+            [ ! -e "$DUSK_SHARED_SOURCE/$name" ] || ln -sfn "$DUSK_SHARED_SOURCE/$name" ".local/$name"
           done
           bundle=$("$preparer" compile-exporters --root "$PWD" | tail -1)
           mkdir -p exporters
@@ -324,8 +324,8 @@ jobs:
     timeout-minutes: 90
     env:
       RUSTFLAGS: -C target-feature=+crt-static
-      HORIZON_VERSION: ${{ inputs.version }}
-      HORIZON_NIGHTLY: ${{ inputs.nightly }}
+      DUSK_VERSION: ${{ inputs.version }}
+      DUSK_NIGHTLY: ${{ inputs.nightly }}
       # The release profile's single codegen unit makes the whole test crate one LLVM module, which ran rustc out of
       # memory on windows-latest (run 48625868342, both attempts). The tests check how paths join, not codegen.
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
@@ -411,9 +411,9 @@ jobs:
       RUSTFLAGS: ${{ matrix.rustflags }}
       # The release's version, built in (dusk_core::release): --version, user agents, crash reports and
       # telemetry say it. No version-bump commits.
-      HORIZON_VERSION: ${{ inputs.version }}
+      DUSK_VERSION: ${{ inputs.version }}
       # A nightly's date and commit ("2026-10-28 0c02067"), which the game shows; empty for a release.
-      HORIZON_NIGHTLY: ${{ inputs.nightly }}
+      DUSK_NIGHTLY: ${{ inputs.nightly }}
       # Where cargo puts the programs: target/release, or target/<target>/release for another target.
       BIN: ${{ matrix.target && format('target/{0}/release', matrix.target) || 'target/release' }}
     defaults:
@@ -527,7 +527,7 @@ jobs:
           for binary in dusk-prepare dusk-server; do
             out=$("$bin/$binary${{ matrix.exe }}" --version | tr -d '\r')
             echo "$out"
-            [[ "$out" == "$binary $HORIZON_VERSION" ]] || { echo "::error::expected $binary $HORIZON_VERSION"; exit 1; }
+            [[ "$out" == "$binary $DUSK_VERSION" ]] || { echo "::error::expected $binary $DUSK_VERSION"; exit 1; }
           done
       - name: The newest glibc symbol each Linux program needs
         # Print only, never fails the leg: a dry run shows the glibc baseline the 22.04 image gives (2.35).
@@ -547,7 +547,7 @@ jobs:
         # Run Docker on the Ubuntu host: JavaScript actions themselves require glibc.
         run: |
           docker run --rm -v "$PWD:/work" -w /work \
-            -e HORIZON_VERSION -e HORIZON_NIGHTLY \
+            -e DUSK_VERSION -e DUSK_NIGHTLY \
             rust:alpine3.22 sh tools/ci/build-musl.sh
       - name: Package
         if: ${{ !matrix.musl }}
@@ -604,7 +604,7 @@ jobs:
           folder="dist/${{ matrix.server_dir }}"
           python3 tools/check_imports.py --server "$folder/dusk-engine" "$folder/dusk-server" "$folder/dusk-prepare"
           "$folder/dusk-engine" --help | grep -q -- '--resources'
-          [[ "$("$folder/dusk-server" --version)" == "dusk-server $HORIZON_VERSION" ]]
+          [[ "$("$folder/dusk-server" --version)" == "dusk-server $DUSK_VERSION" ]]
           cd dist
           rm -f "${{ matrix.server_asset }}"
           tar czf "${{ matrix.server_asset }}" "${{ matrix.server_dir }}"
@@ -642,13 +642,13 @@ jobs:
     env:
       DATASET: 26.4.1-linux-x64
       # Test runs never reach the telemetry server: no live-count ping, no uploads (docs/telemetry.md).
-      HORIZON_TELEMETRY_URL: "off"
+      DUSK_TELEMETRY_URL: "off"
     steps:
       - name: Folders for the data, outside the checkout
         run: |
           {
-            echo "HORIZON_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
-            echo "HORIZON_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
+            echo "DUSK_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
+            echo "DUSK_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
             echo "PARITY_SHARED=$RUNNER_TEMP/vanilla/parity-shared"
             echo "VANILLA_DATA_CACHE=$RUNNER_TEMP/vanilla-encrypted"
             echo "SEALED=$RUNNER_TEMP/sealed"
@@ -725,7 +725,7 @@ jobs:
             exit 1
           }
           isolated "VANILLA_DATA_DEPLOY_KEY VANILLA_DATA_PASSPHRASE" VANILLA_DATA_CACHE="$VANILLA_DATA_CACHE" -- \
-            "$private/fetch-vanilla-data.sh" "$HORIZON_SHARED_SOURCE" "$DATASET"
+            "$private/fetch-vanilla-data.sh" "$DUSK_SHARED_SOURCE" "$DATASET"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
@@ -747,7 +747,7 @@ jobs:
         run: tar xzf "$RUNNER_TEMP/linux/dusk-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/linux"
       # The resources, prepared here from the data by the build's own preparer: no Cargo build beside the data.
       - name: Vanilla data, and resources prepared by the build's preparer
-        run: HORIZON_PREPARE_BINARY="$RUNNER_TEMP/linux/dusk-linux-x86_64/dusk-prepare" bash tools/ci/vanilla-data.sh
+        run: DUSK_PREPARE_BINARY="$RUNNER_TEMP/linux/dusk-linux-x86_64/dusk-prepare" bash tools/ci/vanilla-data.sh
       - name: The game runs (offscreen, a new world, 1500 frames)
         env:
           BIN: ${{ runner.temp }}/linux/dusk-linux-x86_64

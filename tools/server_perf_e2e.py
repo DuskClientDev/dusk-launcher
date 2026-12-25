@@ -147,7 +147,7 @@ def main():
     out.mkdir(parents=True)
     os.environ.update(lab.game_env())
     # A 4 s capture of a small world allocates little that stays: sample often enough to hold some of it.
-    os.environ['HORIZON_HEAP_SAMPLE_KIB'] = '64'
+    os.environ['DUSK_HEAP_SAMPLE_KIB'] = '64'
     with lab.temp_folder('server-perf-e2e-') as scratch:
         try:
             check(bins, Path(scratch), out)

@@ -52,7 +52,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     with tempfile.TemporaryDirectory(prefix='horizon-opened-loot-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_OPENED_LOOT_INPUT=str(inputs), HORIZON_OPENED_LOOT_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_OPENED_LOOT_INPUT=str(inputs), DUSK_OPENED_LOOT_OUTPUT=str(build / 'rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client-lib', '--lib',
                             'save::loot_tests::opened_loot_parity_fixture',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)

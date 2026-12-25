@@ -102,7 +102,7 @@ world against it before players join, so that start takes longer.
 
 ## Updating and going back
 
-The snapshot format changed with horizon-rust/horizon#22143 (format 2: one copy of every item name and total
+The snapshot format changed with DuskClientDev/dusk-launcher#22143 (format 2: one copy of every item name and total
 instead of one per place, about a tenth of the size). A newer engine reads both formats and writes format 2 from
 its first checkpoint. An engine from before that change can't read format 2 and doesn't start while
 `[antidupe]` is on. To go back to such an engine, either set `enabled = false`, or put back the world's

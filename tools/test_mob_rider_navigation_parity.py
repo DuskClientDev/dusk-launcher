@@ -206,8 +206,8 @@ def main():
     config.mkdir(parents=True)
     # Transfer only generator configuration, never chunks, actors, RNG or AI state.
     shutil.copyfile(out/'world_gen_settings.dat', config/'world_gen_settings.dat')
-    env = lab.game_env(HORIZON_PLAYER_NAME='Player', HORIZON_COMMAND_SCRIPT=script,
-                       HORIZON_COMMAND_OUTPUT=out/'rust.jsonl', HORIZON_HARNESS_TERRAIN_ONLY='1', HORIZON_API_DISCOVERY='http://127.0.0.1:9/')
+    env = lab.game_env(DUSK_PLAYER_NAME='Player', DUSK_COMMAND_SCRIPT=script,
+                       DUSK_COMMAND_OUTPUT=out/'rust.jsonl', DUSK_HARNESS_TERRAIN_ONLY='1', DUSK_API_DISCOVERY='http://127.0.0.1:9/')
     run([binary, '--resources', lab.RESOURCES, '--world', 'harness', '--seed', 1, '--radius', 12],
         'rust', game=True, cwd=rust, env=env)
     native = [json.loads(line) for line in (out/'rust.jsonl').read_text().splitlines()]

@@ -18,8 +18,8 @@ else:
 DATA_RS = os.path.join(os.path.dirname(__file__), "..", "crates", "horizon-client", "src", "lan", "data.rs")
 OUT_RS = os.path.join(os.path.dirname(__file__), "..", "crates", "horizon-protocol", "src", "adapter", "client_session", "sync_registries.rs")
 # Vanilla server jars (or bundler jars), one per release: <dir>/<release>/server.jar, where <dir> is the
-# first argument or $HORIZON_SERVER_JARS.
-JARS = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("HORIZON_SERVER_JARS", "")
+# first argument or $DUSK_SERVER_JARS.
+JARS = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DUSK_SERVER_JARS", "")
 if not JARS:
     sys.exit("usage: generate_sync_registry_adapter.py <dir with <release>/server.jar>")
 

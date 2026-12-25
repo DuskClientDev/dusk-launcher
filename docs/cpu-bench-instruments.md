@@ -173,7 +173,7 @@ drive the real game and are not deterministic CPU instruments.
 | `random_tick_eligibility_bench` | horizon-client-lib | synthetic sections from resources facts | selection-cost timings |
 | `fx_bench` | horizon-cosmetics | companions/trails/auras at format limits, 0–64 wearers | CPU per frame by wearer count (cosmetics particles-adjacent, not the particle system) |
 | `audio_bench` | horizon-client-render | synthetic sounds, 1 s cache | occlusion/attenuation/mixing timings |
-| `perlin_volume_bench` | horizon-core | fixed-seed synthetic volumes; `HORIZON_SIMD` env picks ISA | per-op timings |
+| `perlin_volume_bench` | horizon-core | fixed-seed synthetic volumes; `DUSK_SIMD` env picks ISA | per-op timings |
 | `level_ticks_bench` | horizon-core | synthetic ticks | collection/dispatch timings |
 | `compression_bench`, `nbt_write_bench` | horizon-protocol | capture replay / synthetic packet bodies | `--json` samples; `--digest` oracle mode |
 | `entity_occlusion_bench.py` | tools (game-driven) | drives the game; not an `--example` | — |

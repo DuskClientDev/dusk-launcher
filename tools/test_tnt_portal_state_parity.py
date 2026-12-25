@@ -19,23 +19,23 @@ except ImportError:
 
 def child_env(scratch, resources=None):
     env = dict(os.environ)
-    env.pop("HORIZON_TEST_RESOURCES", None)
-    for key, child in [("HORIZON_HOME", "home"), ("HORIZON_LAUNCHER_HOME", "launcher"),
+    env.pop("DUSK_TEST_RESOURCES", None)
+    for key, child in [("DUSK_HOME", "home"), ("DUSK_LAUNCHER_HOME", "launcher"),
                        ("XDG_DATA_HOME", "xdg-data"), ("XDG_CONFIG_HOME", "xdg-config"),
-                       ("HORIZON_LAUNCHER_TRASH", "trash"),
-                       ("HORIZON_LAUNCHER_CLIPBOARD", "clipboard"),
-                       ("HORIZON_LAUNCHER_DESKTOP", "desktop")]:
+                       ("DUSK_LAUNCHER_TRASH", "trash"),
+                       ("DUSK_LAUNCHER_CLIPBOARD", "clipboard"),
+                       ("DUSK_LAUNCHER_DESKTOP", "desktop")]:
         env[key] = str(scratch / child)
     env = lab.game_env(env)
     if resources is not None:
-        env["HORIZON_TEST_RESOURCES"] = str(resources)
+        env["DUSK_TEST_RESOURCES"] = str(resources)
     return env
 
 
 def main():
-    resources = Path(os.environ.get("HORIZON_TEST_RESOURCES", lab.RESOURCES)).resolve()
+    resources = Path(os.environ.get("DUSK_TEST_RESOURCES", lab.RESOURCES)).resolve()
     if not (resources / "movement-properties.nbt").exists():
-        raise RuntimeError("Set HORIZON_TEST_RESOURCES to prepared pinned resources")
+        raise RuntimeError("Set DUSK_TEST_RESOURCES to prepared pinned resources")
     build = lab.LOCAL / "tnt-portal-state-parity"
     build.mkdir(parents=True, exist_ok=True)
     report = build / "report.json"

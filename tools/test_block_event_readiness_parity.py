@@ -22,7 +22,7 @@ TEST = 'fresh_chunk_'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('HORIZON_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('DUSK_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--lab-root', type=Path)
     parser.add_argument('--work-dir', type=Path, default=lab.LOCAL / 'block-event-readiness-parity')
     args = parser.parse_args()
@@ -59,7 +59,7 @@ def main():
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     with tempfile.TemporaryDirectory(prefix='horizon-block-event-') as tmp:
         scratch = Path(tmp)
-        homes = {key: scratch / key for key in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {key: scratch / key for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, CARGO_BUILD_JOBS='2', RUST_TEST_THREADS='2', RUST_MIN_STACK='16777216')
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp,
              '-d', classes, source], 'javac', cwd=scratch, env=env)
@@ -85,8 +85,8 @@ def main():
         assert len(binaries) == 1, 'expected one actual block-behaviour test binary'
         binary_hash = lab.digest(binaries[0], 'sha256')
         resources = str(args.resources.resolve())
-        env['HORIZON_RESOURCES'] = resources
-        env['HORIZON_TEST_RESOURCES'] = resources
+        env['DUSK_RESOURCES'] = resources
+        env['DUSK_TEST_RESOURCES'] = resources
         result = run([binaries[0], TEST, '--include-ignored', '--nocapture'], 'native', cwd=scratch, env=env)
         text = result.read_text(encoding='utf-8')
         assert 'running 2 tests' in text and '2 passed; 0 failed' in text, 'regression did not execute'

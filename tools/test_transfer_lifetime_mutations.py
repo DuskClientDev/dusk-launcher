@@ -1,4 +1,4 @@
-"""Runtime transfer proof in an exclusive checkout; set HORIZON_TEST_RESOURCES.
+"""Runtime transfer proof in an exclusive checkout; set DUSK_TEST_RESOURCES.
 
 Compile errors are not kills. Each mutant changes one production site; originals
 are restored even on interruption. Logs are private build output under target.
@@ -15,8 +15,8 @@ def terminate(signum, _frame):
 
 
 signal.signal(signal.SIGTERM, terminate)
-if not os.environ.get('HORIZON_TEST_RESOURCES'):
-    raise SystemExit('Set HORIZON_TEST_RESOURCES')
+if not os.environ.get('DUSK_TEST_RESOURCES'):
+    raise SystemExit('Set DUSK_TEST_RESOURCES')
 join = Path('crates/horizon-client/src/join_seq.rs')
 travel = Path('crates/horizon-client/src/game/world/server_travel.rs')
 levels = Path('crates/horizon-client/src/game/world/levels.rs')

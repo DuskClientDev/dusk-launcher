@@ -32,7 +32,7 @@ import org.lwjgl.sdl.SDLVideo;
 
 /**
  * The vanilla 26.3 client playing a tick-indexed script, for tools/test_wire_stream_parity.py: the same
- * script Horizon plays under HORIZON_TICK_SCRIPT, so the two clients' serverbound streams can be compared
+ * script Horizon plays under DUSK_TICK_SCRIPT, so the two clients' serverbound streams can be compared
  * tick by tick. It runs net.minecraft.client.main.Main unchanged; the script's lines act at a fixed point of
  * Minecraft.tick, after MultiPlayerGameMode.tick and the pick, before handleKeybinds (the client's Tutorial
  * is replaced by one whose onLookAt, called there every tick, plays the lines first). Key and mouse lines go

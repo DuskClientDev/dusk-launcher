@@ -1,7 +1,7 @@
 # The roadmap
 
 `roadmap.toml` is the one source of the roadmap. `tools/roadmap.py build` turns it into
-[ROADMAP.md](../ROADMAP.md); the website's hub (playhorizon.dev/hub) and Kira read the same items. The work
+[ROADMAP.md](../ROADMAP.md); the website's hub (duskclientdev.github.io/dusk-launcher/hub) and Kira read the same items. The work
 board stays the task-level view (every issue and pull request); the roadmap is the overview, and each pull
 request carries the `roadmap:<id>` label of the item it moves.
 
@@ -70,8 +70,8 @@ or when the file breaks a rule; `python3 tools/roadmap.py check --offline` runs 
 
 ## The journal
 
-The hub's Journal tab and `https://playhorizon.dev/data/journal.json` are built with each deploy of the website
-(`src/hub.js` in horizon-rust/horizon-site). The tab shows every game and launcher release with its notes' changes, each placed under
+The hub's Journal tab and `https://duskclientdev.github.io/dusk-launcher/data/journal.json` are built with each deploy of the website
+(`src/hub.js` in DuskClientDev/dusk-launcher-site). The tab shows every game and launcher release with its notes' changes, each placed under
 the roadmap item it moves (the pull request's `roadmap:<id>` label, else the item that links it), the merged pull
 requests no release has yet, and the weekly summaries above.
 
@@ -79,7 +79,7 @@ requests no release has yet, and the weekly summaries above.
 merged pull request, release, shipped item and weekly summary, newest first, the latest 300.
 
 ```json
-{ "format": "horizon-journal", "version": 2, "generated": "…", "url": "https://playhorizon.dev/hub#journal",
+{ "format": "horizon-journal", "version": 2, "generated": "…", "url": "https://duskclientdev.github.io/dusk-launcher/hub#journal",
   "entries": [
     { "id": "pr-1234", "kind": "merge", "date": "…", "title": "the pull request's title", "url": "…",
       "number": 1234, "item": "example", "item_title": "Example",
@@ -87,10 +87,10 @@ merged pull request, release, shipped item and weekly summary, newest first, the
     { "id": "release-v0.2.57", "kind": "release", "date": "…", "title": "…", "plain": "one line", "url": "…",
       "tag": "v0.2.57" },
     { "id": "shipped-server-resource-packs", "kind": "shipped", "date": "the release's", "title": "…",
-      "plain": "…", "url": "https://playhorizon.dev/hub#server-resource-packs", "item": "…", "item_title": "…",
+      "plain": "…", "url": "https://duskclientdev.github.io/dusk-launcher/hub#server-resource-packs", "item": "…", "item_title": "…",
       "shipped_in": "v0.2.48", "post": "at most 240 characters", "announce": false },
     { "id": "weekly-2026-43", "kind": "weekly", "date": "the week's last second", "title": "…", "plain": "…",
-      "dev": "…", "url": "https://playhorizon.dev/hub#week-2026-43" } ] }
+      "dev": "…", "url": "https://duskclientdev.github.io/dusk-launcher/hub#week-2026-43" } ] }
 ```
 
 - An `id` never changes: readers post each one once. `merge` entries are the pull requests players see (no
@@ -98,8 +98,8 @@ merged pull request, release, shipped item and weekly summary, newest first, the
   `merged_by` are GitHub logins (`merged_by` can be `null`) and `labels` lists the pull request's label names. All
   three are optional: older entries do not have them, and readers must cope without.
 - `announce: true` (the item's `announce` key) asks Kira to post the shipped item on X too, with `post`.
-- `https://playhorizon.dev/data/roadmap.json` is `roadmap.toml` as JSON (`areas`, `items` with every key above,
-  `overview`, the weekly summaries); an item's page is `https://playhorizon.dev/hub#<id>`.
+- `https://duskclientdev.github.io/dusk-launcher/data/roadmap.json` is `roadmap.toml` as JSON (`areas`, `items` with every key above,
+  `overview`, the weekly summaries); an item's page is `https://duskclientdev.github.io/dusk-launcher/hub#<id>`.
 
 ## The intake: votes and bug reports
 

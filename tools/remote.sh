@@ -87,7 +87,7 @@ elif ! flock -s -n 8; then
   flock -s 8
 fi
 if [ ! -d "$name/.git" ]; then
-  git clone -q --filter=blob:none --no-checkout https://github.com/horizon-rust/horizon "$name" 8>&- 9>&-
+  git clone -q --filter=blob:none --no-checkout https://github.com/DuskClientDev/dusk-launcher "$name" 8>&- 9>&-
 fi
 cd "$name"
 # The lock's descriptor stays out of everything started here (8>&- 9>&-): a daemon one of them starts (sccache's server,
@@ -98,18 +98,18 @@ git clean -qfd -e /target -e /.local
 # The host's vanilla data, linked as CI's runner links it; for harnesses also .local/horizon-client, prepared by
 # this commit's own preparer (once per preparer version, kept beside the data and shared by every name).
 if [[ $command =~ parity|lan_e2e|horizon-prepare ]]; then
-  RUNNER_WORKSPACE=$(dirname "$HORIZON_SHARED_SOURCE") RUNNER_TEMP=$(mktemp -d) bash tools/ci/vanilla-data.sh >&2 8>&- 9>&-
+  RUNNER_WORKSPACE=$(dirname "$DUSK_SHARED_SOURCE") RUNNER_TEMP=$(mktemp -d) bash tools/ci/vanilla-data.sh >&2 8>&- 9>&-
 else
   mkdir -p .local
   for d in minecraft tools datagen; do
-    if [ -e "$HORIZON_SHARED_SOURCE/$d" ]; then ln -sfn "$HORIZON_SHARED_SOURCE/$d" ".local/$d"; fi
+    if [ -e "$DUSK_SHARED_SOURCE/$d" ]; then ln -sfn "$DUSK_SHARED_SOURCE/$d" ".local/$d"; fi
   done
 fi
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-export HORIZON_HOME=$scratch/game HORIZON_LAUNCHER_HOME=$scratch/launcher XDG_DATA_HOME=$scratch/data \
-  XDG_CONFIG_HOME=$scratch/config HORIZON_NO_AUDIO=1 HORIZON_LAUNCHER_NO_SELF_UPDATE=1
-mkdir -p "$HORIZON_HOME" "$HORIZON_LAUNCHER_HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" ../"$name.logs"
+export DUSK_HOME=$scratch/game DUSK_LAUNCHER_HOME=$scratch/launcher XDG_DATA_HOME=$scratch/data \
+  XDG_CONFIG_HOME=$scratch/config DUSK_NO_AUDIO=1 DUSK_LAUNCHER_NO_SELF_UPDATE=1
+mkdir -p "$DUSK_HOME" "$DUSK_LAUNCHER_HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" ../"$name.logs"
 log=../"$name.logs/$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:9}.log"
 echo "remote.sh: $(hostname) at ${sha:0:9} in ~/remote-work/$name, CPUs $cpus, -j $jobs; log ~/remote-work/${log#../}" >&2
 # The command runs in a scope of its own, stopped with everything in it once the command is done (a game or a

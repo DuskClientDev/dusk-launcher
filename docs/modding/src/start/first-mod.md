@@ -73,7 +73,7 @@ client files into your user cache and compiles a local library. Share the `.hmod
 The [player's launcher](../how-to/native-mods/04-what-the-launcher-does.md) builds the source for their instance.
 
 To play, you also need prepared game resources. `run` doesn't prepare them. If you haven't already,
-[run `horizon-prepare` from a matching checkout](https://github.com/horizon-rust/horizon/blob/main/docs/native-client.md#run-from-a-checkout)
+[run `horizon-prepare` from a matching checkout](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/native-client.md#run-from-a-checkout)
 with your own copy of Minecraft: Java Edition. Back in the mod project, replace `/path/to/resources`
 with the absolute path to the output folder containing `horizon-resources.json`:
 

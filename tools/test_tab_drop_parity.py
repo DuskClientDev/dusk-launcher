@@ -30,8 +30,8 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix='horizon-tab-drop-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.setdefault('HORIZON_TEST_RESOURCES', str(lab.RESOURCES))
-        env['HORIZON_TAB_DROP_OUTPUT'] = str(rust_out)
+        env.setdefault('DUSK_TEST_RESOURCES', str(lab.RESOURCES))
+        env['DUSK_TAB_DROP_OUTPUT'] = str(rust_out)
         flags = [TEST, '--exact', '--ignored', '--nocapture']
         command = (
             [args.fixture.resolve(), *flags] if args.fixture else

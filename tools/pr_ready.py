@@ -89,10 +89,10 @@ in_shell() { if [ "$(uname)" = Linux ] && ! pkg-config --exists xkbcommon 2>/dev
 # The launcher's tests write where the launcher keeps its data: the native build log, the build lease and the native
 # build cache it trims, versions. As every run (AGENTS.md), they get a scratch home, removed afterwards, never the
 # player's own (#16877). A step that can't make one stops: the tests would use the player's data.
-LAUNCHER_TEST_HOME = (("HORIZON_LAUNCHER_HOME", "launcher"), ("HORIZON_HOME", "game"),
-                      ("HORIZON_LAUNCHER_LOCATION_FILE", "location.json"), ("XDG_DATA_HOME", "data"),
-                      ("XDG_CONFIG_HOME", "config"), ("HORIZON_LAUNCHER_TRASH", "trash"),
-                      ("HORIZON_LAUNCHER_CLIPBOARD", "clipboard"), ("HORIZON_LAUNCHER_DESKTOP", "desktop"))
+LAUNCHER_TEST_HOME = (("DUSK_LAUNCHER_HOME", "launcher"), ("DUSK_HOME", "game"),
+                      ("DUSK_LAUNCHER_LOCATION_FILE", "location.json"), ("XDG_DATA_HOME", "data"),
+                      ("XDG_CONFIG_HOME", "config"), ("DUSK_LAUNCHER_TRASH", "trash"),
+                      ("DUSK_LAUNCHER_CLIPBOARD", "clipboard"), ("DUSK_LAUNCHER_DESKTOP", "desktop"))
 LAUNCHER_TEST_SCRATCH = ("scratch=$(mktemp -d) && trap 'rm -rf \"$scratch\"' EXIT && export "
                          + " ".join(f'{name}="$scratch/{path}"' for name, path in LAUNCHER_TEST_HOME)
                          + " || { echo 'pr_ready: no scratch home for the launcher tests' >&2; exit 1; }")
@@ -823,7 +823,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, review_base=No
         harness.where, harness.command = "here", f"PARITY_HOSTS= python3 tools/parity.py --changed {shlex.quote(base)} --timeout 1500"
     else:
         listing = "\n".join(sorted(changed))
-        harness.command = f"""export HORIZON_PREPARE_KEY={prepare_key()}
+        harness.command = f"""export DUSK_PREPARE_KEY={prepare_key()}
 {HARNESS_SETUP[args.host]}
 cat > "$RUNNER_TEMP/changed" <<'PR_READY_CHANGED'
 {listing}
@@ -832,7 +832,7 @@ PARITY_HOSTS= python3 tools/parity.py --changed-files "$RUNNER_TEMP/changed" --t
     datafix = getattr(args, 'datafix', False)
     harness.datafix_selected = datafix
     if not datafix:
-        print('datafix parity not run: opt in with --datafix and a private HORIZON_DATAFIX_ROOT (default checkout .local/datafix).', file=sys.stderr)
+        print('datafix parity not run: opt in with --datafix and a private DUSK_DATAFIX_ROOT (default checkout .local/datafix).', file=sys.stderr)
         if harness.command:
             harness.command += ' --exclude datafix'
     steps.append(harness)
@@ -1324,7 +1324,7 @@ def block(args, base, merge_base, changed, counts, steps, label, elapsed, revisi
         detail = f" {step.detail}" if step.detail else ""
         lines.append(f"| {step.name} | {MARK[step.status]}{detail}{took} |")
     content = next((step for step in steps if step.name == "content root tests"), None)
-    resource_override = os.environ.get("HORIZON_TEST_RESOURCES")
+    resource_override = os.environ.get("DUSK_TEST_RESOURCES")
     resources = lab.RESOURCES.relative_to(lab.ROOT)
     resource_roots = [Path(resource_override)] if resource_override is not None else [
         ROOT / resources, ROOT.parent.parent / resources]
@@ -1365,7 +1365,7 @@ def main():
     parser.add_argument("--verbose", action="store_true", help="show every check's output")
     parser.add_argument("--serial-python-tests", action="store_true",
                         help="run the Python tests in one unittest discover process instead of parallel workers")
-    parser.add_argument('--datafix', action='store_true', help='opt in to datafix parity downloads in a private HORIZON_DATAFIX_ROOT')
+    parser.add_argument('--datafix', action='store_true', help='opt in to datafix parity downloads in a private DUSK_DATAFIX_ROOT')
     parser.add_argument("--timings", action="store_true",
                         help="run cargo steps with --timings and add each step's slowest units to the printed block")
     args = parser.parse_args()

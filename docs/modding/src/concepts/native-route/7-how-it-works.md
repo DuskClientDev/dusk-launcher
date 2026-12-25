@@ -28,12 +28,12 @@ Rows of several mods on one function go into one copy, ordered by the tool (by `
 
 ## horizon-mixins
 
-[horizon-mixins](https://github.com/horizon-rust/horizon-mixins) is upstream's source-level mixin tool; the
+[horizon-mixins](https://github.com/DuskClientDev/dusk-launcher-mixins) is upstream's source-level mixin tool; the
 kinds and bindings are its vocabulary. `E_MIXINS_PATCH` means a carried tool patch (when any is pinned) does
 not apply to the tool's source.
 
 Beside the docs linked from [Mixins](2-mixins.md#fields), the tool documents bridges in
-[scopes and bridges](https://github.com/horizon-rust/horizon-mixins/blob/main/docs/scopes-and-bridges.md).
+[scopes and bridges](https://github.com/DuskClientDev/dusk-launcher-mixins/blob/main/docs/scopes-and-bridges.md).
 
 ## Published loops
 

@@ -47,7 +47,7 @@ rustup toolchain install stable --profile minimal --component rustfmt --componen
 trap - EXIT
 finish_apt
 # sccache for Blacksmith verify parts (HOSTED=true here; the release and game
-# builds never call this script, and HORIZON_NO_SCCACHE=1 says no wherever one
+# builds never call this script, and DUSK_NO_SCCACHE=1 says no wherever one
 # does). Each part is its own VM with its own sticky build disk, so a local
 # disk cache shares only within one job; the GitHub Actions cache backend --
 # used only when this step's env carries its URL and runtime token -- shares
@@ -60,7 +60,7 @@ finish_apt
 # 4.6 s; client-lib check 58 s vs 55 s, client-side 24 s vs 55 s). The testbox
 # workflow is skipped: its SSH sessions never see $GITHUB_ENV (testbox.yml),
 # so the exports below would do nothing there.
-if [ "${HOSTED:-false}" = true ] && [ -z "${HORIZON_NO_SCCACHE:-}" ] \
+if [ "${HOSTED:-false}" = true ] && [ -z "${DUSK_NO_SCCACHE:-}" ] \
    && [ -n "${GITHUB_ENV:-}" ] && [ "${GITHUB_WORKFLOW:-}" != testbox ] \
    && [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ]; then
   sccache_version=0.21.0

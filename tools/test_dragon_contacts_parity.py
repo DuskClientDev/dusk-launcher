@@ -60,7 +60,7 @@ def main():
         run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + cp,
              'dev.horizonlab.parity.VanillaCommandExecOracle',
              Path(scratch) / 'universe', script, expected_path, '1'], 'java', env=env)
-    rust_env = dict(os.environ, HORIZON_DRAGON_CONTACT_OUTPUT=str(actual_path))
+    rust_env = dict(os.environ, DUSK_DRAGON_CONTACT_OUTPUT=str(actual_path))
     # The test binary is built first with no limit of its own (parity.py's per-harness limit still applies): on a
     # runner without a warm build its compile alone took over 240 s, so the 240 s now cover only the cases' run.
     run(['cargo', 'test', '--locked', '-p', 'horizon-client-lib', '--lib', '--no-run'], 'rust-build',
@@ -98,8 +98,8 @@ def main():
         game_output = build / 'game.jsonl'
         with tempfile.TemporaryDirectory(prefix='hz-dragon-integration-') as scratch:
             env = game_environment(os.environ, scratch)
-            env.update(HORIZON_COMMAND_SCRIPT=str(game_script),
-                       HORIZON_COMMAND_OUTPUT=str(game_output), HORIZON_HARNESS_TIMEOUT='120')
+            env.update(DUSK_COMMAND_SCRIPT=str(game_script),
+                       DUSK_COMMAND_OUTPUT=str(game_output), DUSK_HARNESS_TIMEOUT='120')
             run([args.binary.resolve(), '--resources', args.resources.resolve(),
                  '--world', 'contacts', '--seed', '1', '--radius', '4'], 'game', env=env, cwd=scratch)
         observations = [json.loads(line) for line in game_output.read_text().splitlines()]

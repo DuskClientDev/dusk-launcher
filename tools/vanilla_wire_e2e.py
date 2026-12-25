@@ -24,7 +24,7 @@ Rules (vanilla's code in brackets):
   python3 tools/vanilla_wire_e2e.py
   python3 tools/vanilla_wire_e2e.py --rules no-play-before-login --login-delay 2
 
-Every game and server here runs in fresh temporary folders (HORIZON_HOME, HORIZON_LAUNCHER_HOME, XDG_*), with no
+Every game and server here runs in fresh temporary folders (DUSK_HOME, DUSK_LAUNCHER_HOME, XDG_*), with no
 audio and no self-update. Needs .local (the vanilla jars and prepared resources) and a built horizon-client and
 horizon-ctl (--bin DIR, default target/fast).
 """
@@ -150,7 +150,7 @@ def run(args, out):
     resources = lab.RESOURCES
     work = Path(tempfile.mkdtemp(prefix='hz-wire-'))
     print(f'scratch: {work}')
-    for var, sub in (('HORIZON_HOME', 'home'), ('HORIZON_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
+    for var, sub in (('DUSK_HOME', 'home'), ('DUSK_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
                      ('XDG_CONFIG_HOME', 'config')):
         (work / 'servers' / sub).mkdir(parents=True)
         os.environ[var] = str(work / 'servers' / sub)

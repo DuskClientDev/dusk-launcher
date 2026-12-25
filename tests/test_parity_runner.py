@@ -285,7 +285,7 @@ class ParityRunnerTests(unittest.TestCase):
                 mock.patch.object(parity, "sccache_stats", return_value=None), \
                 mock.patch.object(parity, "PREBUILD_LIMIT", {"main": 1}), \
                 mock.patch.object(parity.compile_lock, "active", return_value=False), \
-                patched_environment({"HORIZON_COMPILE_LOCK_ROLE": "main"}), \
+                patched_environment({"DUSK_COMPILE_LOCK_ROLE": "main"}), \
                 mock.patch("builtins.print") as printed:
             started = time.monotonic()
             with self.assertRaises(SystemExit) as stopped:
@@ -315,7 +315,7 @@ class ParityRunnerTests(unittest.TestCase):
                 mock.patch.object(parity, "sccache_stats", return_value=None), \
                 mock.patch.object(parity, "PREBUILD_LIMIT", {"main": 2}), \
                 mock.patch.object(parity.compile_lock, "active", return_value=False), \
-                patched_environment({"HORIZON_COMPILE_LOCK_ROLE": "main"}), \
+                patched_environment({"DUSK_COMPILE_LOCK_ROLE": "main"}), \
                 mock.patch("builtins.print") as printed:
             started = time.monotonic()
             with self.assertRaises(SystemExit):
@@ -361,7 +361,7 @@ class ParityRunnerTests(unittest.TestCase):
                     mock.patch.object(parity.compile_lock, "active", return_value=False):
                 parity.prebuild([], 2)
         """)
-        process = subprocess.Popen([sys.executable, "-c", script], env=dict(os.environ, HORIZON_COMPILE_LOCK_ROLE="main"),
+        process = subprocess.Popen([sys.executable, "-c", script], env=dict(os.environ, DUSK_COMPILE_LOCK_ROLE="main"),
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.addCleanup(lambda: (process.poll() is None and process.kill(), process.wait()))
         for _ in range(100):
@@ -516,7 +516,7 @@ class ParityRunnerTests(unittest.TestCase):
         if switch:
             environment[parity.PREBUILD_TIMINGS] = "1"
         if role:
-            environment["HORIZON_COMPILE_LOCK_ROLE"] = role
+            environment["DUSK_COMPILE_LOCK_ROLE"] = role
         events = []
 
         class Turn:
@@ -551,7 +551,7 @@ class ParityRunnerTests(unittest.TestCase):
             ]:
                 stack.enter_context(patch)
             if not role:
-                os.environ.pop("HORIZON_COMPILE_LOCK_ROLE", None)
+                os.environ.pop("DUSK_COMPILE_LOCK_ROLE", None)
             if not switch:
                 os.environ.pop(parity.PREBUILD_TIMINGS, None)
             try:
@@ -1348,14 +1348,14 @@ class ShimDecisionSummaryTests(unittest.TestCase):
     def test_the_summary_counts_reasons_and_seconds(self):
         lines = [{"harness": "a", "reason": "hit", "seconds": 30.0, "call": "c1"},
                  {"harness": "a", "reason": "input-set", "seconds": 50.0, "call": "c2"},
-                 {"harness": "b", "reason": "environment", "seconds": 20.0, "variables": ["HORIZON_ORDER"]},
+                 {"harness": "b", "reason": "environment", "seconds": 20.0, "variables": ["DUSK_ORDER"]},
                  {"harness": "b", "reason": "passthrough-pipe", "seconds": None}]
         printed = self.summary("".join(json.dumps(line) + "\n" for line in lines))
         self.assertIn("Java calls: 4 (", printed)
         self.assertIn("Java ran 70 s, replayed 30 s; 1 calls untimed", printed)
         self.assertIn("Most Java seconds not replayed: a 50 s, b 20 s", printed)
         # Nothing from the calls themselves.
-        self.assertNotIn("HORIZON_ORDER", printed)
+        self.assertNotIn("DUSK_ORDER", printed)
         self.assertNotIn("c1", printed)
 
     def test_a_broken_line_is_skipped_and_counted(self):
@@ -1419,7 +1419,7 @@ class OracleReuseTests(unittest.TestCase):
         self.env = dict(os.environ, PATH=f"{self.shim}:{self.bin}:{python}", PARITY_SHIM_REAL_PATH=str(self.bin),
                         PARITY_SHIM_CACHE=str(root / "cache"), PARITY_SHIM_DECISIONS=str(self.decisions),
                         PARITY_SHIM_HARNESS="fake")
-        for name in ("PARITY_JAVA_CACHE", "HORIZON_PHASE", "HORIZON_ORDER", "HORIZON_DATAPACKS", *UNKEYED_VARIABLES):
+        for name in ("PARITY_JAVA_CACHE", "DUSK_PHASE", "DUSK_ORDER", "DUSK_DATAPACKS", *UNKEYED_VARIABLES):
             self.env.pop(name, None)
         self.subprocess = subprocess
 
@@ -1494,19 +1494,19 @@ class OracleReuseTests(unittest.TestCase):
         self.output.write_text("tampered")
         self.oracle(extra)
         self.assertEqual(self.reasons(), ["output-stamp"])
-        self.oracle(extra, HORIZON_PHASE="terrain")
+        self.oracle(extra, DUSK_PHASE="terrain")
         line = self.last()
         self.assertEqual(self.reasons(), ["environment"])
-        self.assertEqual(line["variables"], ["HORIZON_PHASE"])
+        self.assertEqual(line["variables"], ["DUSK_PHASE"])
         self.fake_java("2.0")  # another size, as a JDK update gives
-        self.oracle(extra, HORIZON_PHASE="terrain")
+        self.oracle(extra, DUSK_PHASE="terrain")
         self.assertEqual(self.reasons(), ["java-runtime"])
         self.call("-version")
-        self.call(extra, stdin=self.subprocess.PIPE, HORIZON_PHASE="terrain")
-        self.call(extra, PARITY_JAVA_CACHE="0", HORIZON_PHASE="terrain")
-        self.call(extra, HORIZON_PHASE="terrain", JAVA_TOOL_OPTIONS="-javaagent:/x/agent.jar")
+        self.call(extra, stdin=self.subprocess.PIPE, DUSK_PHASE="terrain")
+        self.call(extra, PARITY_JAVA_CACHE="0", DUSK_PHASE="terrain")
+        self.call(extra, DUSK_PHASE="terrain", JAVA_TOOL_OPTIONS="-javaagent:/x/agent.jar")
         self.input.write_text("fail")
-        self.assertEqual(self.call(extra, check=False, HORIZON_PHASE="terrain").returncode, 2)
+        self.assertEqual(self.call(extra, check=False, DUSK_PHASE="terrain").returncode, 2)
         line = self.last()
         self.assertEqual(self.reasons(), ["passthrough-version", "passthrough-pipe", "passthrough-off",
                                           "passthrough-jvm-options", "passthrough-failed"])
@@ -1817,18 +1817,18 @@ class OracleReuseTests(unittest.TestCase):
     def test_the_key_holds_the_variables_oracles_read_and_what_they_name(self):
         order = self.input.parent.parent / "order.txt"
         order.write_text("0 0\n")
-        self.assertEqual(self.oracle(HORIZON_PHASE="full", HORIZON_ORDER=str(order)), 1)
+        self.assertEqual(self.oracle(DUSK_PHASE="full", DUSK_ORDER=str(order)), 1)
         # Variables that change between runs of the same call stay out of it.
-        self.assertEqual(self.oracle(HORIZON_PHASE="full", HORIZON_ORDER=str(order), TERM="dumb", PARITY_RUN_ID="7",
-                                     GITHUB_RUN_ID="8", HORIZON_HOME="/elsewhere", BASE_SHA="c0ffee", GH_TOKEN="t",
+        self.assertEqual(self.oracle(DUSK_PHASE="full", DUSK_ORDER=str(order), TERM="dumb", PARITY_RUN_ID="7",
+                                     GITHUB_RUN_ID="8", DUSK_HOME="/elsewhere", BASE_SHA="c0ffee", GH_TOKEN="t",
                                      XDG_SESSION_ID="3"), 1)
         self.assertEqual(self.reasons(), ["no-record", "hit"])
-        # The same file name with other content: Horizon writes HORIZON_ORDER's file.
+        # The same file name with other content: Horizon writes DUSK_ORDER's file.
         order.write_text("1 1\n")
-        self.assertEqual(self.oracle(HORIZON_PHASE="full", HORIZON_ORDER=str(order)), 2)
-        self.assertEqual(self.oracle(HORIZON_PHASE="terrain", HORIZON_ORDER=str(order)), 3)
-        self.assertEqual(self.oracle(HORIZON_PHASE="terrain", HORIZON_ORDER=str(order), SOMETHING_NEW="1"), 4)
-        self.assertEqual(self.oracle(HORIZON_PHASE="terrain", HORIZON_ORDER=str(order), SOMETHING_NEW="1"), 4)
+        self.assertEqual(self.oracle(DUSK_PHASE="full", DUSK_ORDER=str(order)), 2)
+        self.assertEqual(self.oracle(DUSK_PHASE="terrain", DUSK_ORDER=str(order)), 3)
+        self.assertEqual(self.oracle(DUSK_PHASE="terrain", DUSK_ORDER=str(order), SOMETHING_NEW="1"), 4)
+        self.assertEqual(self.oracle(DUSK_PHASE="terrain", DUSK_ORDER=str(order), SOMETHING_NEW="1"), 4)
         self.assertEqual(self.reasons(), ["environment", "environment", "environment", "hit"])
 
     def test_a_call_on_another_hosted_runner_replays(self):
@@ -2055,11 +2055,11 @@ class OracleReuseTests(unittest.TestCase):
     def test_an_environment_miss_names_every_variable_that_differs(self):
         # Against the last run of the same command line: one changed, one added, one gone, and an ignored one that
         # changed too, which is not named. Names only: no value reaches the line.
-        self.assertEqual(self.oracle(HORIZON_PHASE="full", HORIZON_A="1", HORIZON_GONE="x", VM_ID="vm-1"), 1)
-        self.assertEqual(self.oracle(HORIZON_PHASE="terrain", HORIZON_A="1", HORIZON_NEW="y", VM_ID="vm-2"), 2)
+        self.assertEqual(self.oracle(DUSK_PHASE="full", DUSK_A="1", DUSK_GONE="x", VM_ID="vm-1"), 1)
+        self.assertEqual(self.oracle(DUSK_PHASE="terrain", DUSK_A="1", DUSK_NEW="y", VM_ID="vm-2"), 2)
         line = self.last()
         self.assertEqual(line["reason"], "environment")
-        self.assertEqual(line["variables"], ["HORIZON_GONE", "HORIZON_NEW", "HORIZON_PHASE"])
+        self.assertEqual(line["variables"], ["DUSK_GONE", "DUSK_NEW", "DUSK_PHASE"])
         self.assertNotIn("terrain", json.dumps(line))
 
     def test_a_datapack_folder_is_keyed_through_its_linked_folders(self):
@@ -2070,10 +2070,10 @@ class OracleReuseTests(unittest.TestCase):
         (elsewhere / "pack.mcmeta").write_text("1")
         (packs / "linked").symlink_to(elsewhere, target_is_directory=True)
         (elsewhere / "loop").symlink_to(packs, target_is_directory=True)  # a cycle: named once, not walked forever
-        self.assertEqual(self.oracle(HORIZON_DATAPACKS=str(packs)), 1)
-        self.assertEqual(self.oracle(HORIZON_DATAPACKS=str(packs)), 1)
+        self.assertEqual(self.oracle(DUSK_DATAPACKS=str(packs)), 1)
+        self.assertEqual(self.oracle(DUSK_DATAPACKS=str(packs)), 1)
         (elsewhere / "pack.mcmeta").write_text("2")
-        self.assertEqual(self.oracle(HORIZON_DATAPACKS=str(packs)), 2)
+        self.assertEqual(self.oracle(DUSK_DATAPACKS=str(packs)), 2)
         self.assertEqual(self.reasons(), ["no-record", "hit", "environment"])
 
     def test_a_datapack_link_retargeted_to_an_equal_looking_pack_changes_the_key(self):
@@ -2085,14 +2085,14 @@ class OracleReuseTests(unittest.TestCase):
             os.utime(folder / "pack.mcmeta", ns=(10**18, 10**18))  # the same size and mtime in both
         packs.mkdir()
         (packs / "linked").symlink_to(first, target_is_directory=True)
-        self.assertEqual(self.oracle(HORIZON_DATAPACKS=str(packs)), 1)
+        self.assertEqual(self.oracle(DUSK_DATAPACKS=str(packs)), 1)
         (packs / "linked").unlink()
         (packs / "linked").symlink_to(second, target_is_directory=True)
-        self.assertEqual(self.oracle(HORIZON_DATAPACKS=str(packs)), 2)
+        self.assertEqual(self.oracle(DUSK_DATAPACKS=str(packs)), 2)
         # The same bytes as before, size and mtime kept: hashed again, not taken from a memo.
         (second / "pack.mcmeta").write_text("3")
         os.utime(second / "pack.mcmeta", ns=(10**18, 10**18))
-        self.assertEqual(self.oracle(HORIZON_DATAPACKS=str(packs)), 3)
+        self.assertEqual(self.oracle(DUSK_DATAPACKS=str(packs)), 3)
         self.assertEqual(self.reasons(), ["no-record", "environment", "environment"])
 
     @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root reads any folder")
@@ -2102,7 +2102,7 @@ class OracleReuseTests(unittest.TestCase):
         (packs / "locked").mkdir(parents=True)
         (packs / "locked").chmod(0)
         try:
-            result = self.call(HORIZON_DATAPACKS=str(packs))
+            result = self.call(DUSK_DATAPACKS=str(packs))
         finally:
             (packs / "locked").chmod(0o755)
         self.assertEqual(result.stdout, "done\n")
@@ -2116,7 +2116,7 @@ class OracleReuseTests(unittest.TestCase):
         (locked / "order.txt").write_text("a\n")
         locked.chmod(0)
         try:
-            result = self.call(HORIZON_ORDER=str(locked / "order.txt"))
+            result = self.call(DUSK_ORDER=str(locked / "order.txt"))
         finally:
             locked.chmod(0o755)
         self.assertEqual(result.stdout, "done\n")

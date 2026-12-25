@@ -111,7 +111,7 @@ class ParityFuzzWorkflowTests(unittest.TestCase):
         # The plan's copied step only asks whether the sealing script exists; no job fetches or runs it.
         for job in ("build", "fuzz", "summary"):
             self.assertNotIn("sealed-cache", yaml.safe_dump(self.fuzz["jobs"][job]), job)
-        self.assertNotIn("sccache", self.text.replace("HORIZON_NO_SCCACHE", ""))
+        self.assertNotIn("sccache", self.text.replace("DUSK_NO_SCCACHE", ""))
         self.assertEqual(self.fuzz["cache-mode"], "none")
         for name, job in self.fuzz["jobs"].items():
             self.assertEqual(job["cache-mode"], "none", name)
@@ -128,7 +128,7 @@ class ParityFuzzWorkflowTests(unittest.TestCase):
                 self.assertNotRegex(step.get("run", ""), r"\bcargo\b", (job, step.get("name")))
                 self.assertNotIn("rust-toolchain", str(step.get("uses", "")), job)
         prepared = named(self.fuzz, "fuzz", "Vanilla data, and resources prepared by the built preparer")["run"]
-        self.assertIn('HORIZON_PREPARE_BINARY="$RUNNER_TEMP/built/horizon-prepare" bash tools/ci/vanilla-data.sh', prepared)
+        self.assertIn('DUSK_PREPARE_BINARY="$RUNNER_TEMP/built/horizon-prepare" bash tools/ci/vanilla-data.sh', prepared)
         script = (ROOT / "tools/ci/vanilla-data.sh").read_text(encoding="utf-8")
         given = script.index('if [ -n "$preparer" ]; then')
         self.assertLess(given, script.index("cargo build --release --locked -p horizon-prepare"))

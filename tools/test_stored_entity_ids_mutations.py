@@ -1,4 +1,4 @@
-"""Run from a clean checkout with HORIZON_TEST_RESOURCES pointing to prepared data.
+"""Run from a clean checkout with DUSK_TEST_RESOURCES pointing to prepared data.
 
 This exclusively owns the three production sources while running: do not build,
 edit or switch branches concurrently. Each mutation is restored in finally.
@@ -16,8 +16,8 @@ def terminate(signum, _frame):
 
 
 signal.signal(signal.SIGTERM, terminate)
-if not os.environ.get("HORIZON_TEST_RESOURCES"):
-    raise SystemExit("Set HORIZON_TEST_RESOURCES to prepared game data first")
+if not os.environ.get("DUSK_TEST_RESOURCES"):
+    raise SystemExit("Set DUSK_TEST_RESOURCES to prepared game data first")
 
 
 @dataclass(frozen=True)

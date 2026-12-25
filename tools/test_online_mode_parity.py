@@ -5,7 +5,7 @@ A small mock of the Minecraft services (dev only: the discovery document and
 the session service's join and hasJoined endpoints) stands in for Mojang's.
 The pinned vanilla 26.3 dedicated server runs in online mode and finds the
 mock through authlib's own override, `-Dminecraft.api.discovery.host`;
-Horizon's client finds it through `HORIZON_API_DISCOVERY` and signs in with a
+Horizon's client finds it through `DUSK_API_DISCOVERY` and signs in with a
 session file holding a mock token, as the launcher hands it over.
 
 The client must answer the server's encryption request: generate the shared
@@ -27,7 +27,7 @@ Also checked, with vanilla's messages:
   and one with no account is refused ("That player does not exist").
 
 Horizon's dedicated server then runs the same steps in online mode
-(`HORIZON_API_DISCOVERY` points it at the mock too): it must give the client
+(`DUSK_API_DISCOVERY` points it at the mock too): it must give the client
 the same answers and log the same lines about the player as vanilla's
 ("UUID of player ...", "Disconnecting ...", "... lost connection: ...").
 
@@ -186,7 +186,7 @@ def run_client(binary, build, port, label, token, discovery):
     shutil.rmtree(directory, ignore_errors=True)
     directory.mkdir()
     report = directory / 'report.json'
-    env = lab.game_env(HORIZON_NET_REPORT=report, HORIZON_API_DISCOVERY=discovery)
+    env = lab.game_env(DUSK_NET_REPORT=report, DUSK_API_DISCOVERY=discovery)
     command = [binary, '--resources', lab.RESOURCES, '--render-distance', 2,
                '--server', f'127.0.0.1:{port}', '--name', PLAYER]
     if token:
@@ -253,7 +253,7 @@ def run_side(label, command, binary, build, services, discovery):
     props = dict(PROPERTIES, **{'server-port': str(port)})
     (directory / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()))
     (directory / 'eula.txt').write_text('eula=true\n')
-    os.environ.update(lab.game_env(HORIZON_API_DISCOVERY=discovery))
+    os.environ.update(lab.game_env(DUSK_API_DISCOVERY=discovery))
     server = Server(command, directory, f'{label}-online')
     checks = []
     starts = []

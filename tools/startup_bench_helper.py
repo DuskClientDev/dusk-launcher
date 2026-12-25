@@ -225,7 +225,7 @@ import json, os, subprocess, sys, time
 W, example, pairs, run_timeout = sys.argv[1], sys.argv[2], int(sys.argv[3]), float(sys.argv[4])
 exargs = sys.argv[5:]
 out = os.path.join(W, "out")
-env = dict(os.environ, HORIZON_NO_AUDIO="1", HORIZON_TELEMETRY_URL="off")
+env = dict(os.environ, DUSK_NO_AUDIO="1", DUSK_TELEMETRY_URL="off")
 recs = []
 def one(label, pair, idx, warmup=False):
     name = f"{label}-pair{pair}-run{idx}" + ("-warmup" if warmup else "")

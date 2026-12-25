@@ -432,7 +432,7 @@ def horizon_client_joins(vanilla_server, binary, world, build, reference):
     server = Server(vanilla_server, directory, label)
     try:
         server.wait_for(r'Done \(')
-        env = lab.game_env(HORIZON_NET_REPORT=report)
+        env = lab.game_env(DUSK_NET_REPORT=report)
         with (build / 'horizon-client-run.log').open('w') as log:
             run_game([str(c) for c in [binary, '--resources', lab.RESOURCES, '--render-distance', 2,
                                              '--game-dir', client_dir,

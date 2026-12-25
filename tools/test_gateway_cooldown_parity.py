@@ -49,11 +49,11 @@ def main():
     if args.reference_only:
         return
     inherited = dict(os.environ)
-    for key in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         inherited.pop(key, None)
-    env = lab.game_env(inherited, HORIZON_TELEMETRY_URL="off", HORIZON_PORTAL_REFERENCE=reference.resolve(),
-                       HORIZON_PORTAL_REPORT=(build / 'native.json').resolve(),
-                       HORIZON_TEST_RESOURCES=args.resources.resolve(strict=True))
+    env = lab.game_env(inherited, DUSK_TELEMETRY_URL="off", DUSK_PORTAL_REFERENCE=reference.resolve(),
+                       DUSK_PORTAL_REPORT=(build / 'native.json').resolve(),
+                       DUSK_TEST_RESOURCES=args.resources.resolve(strict=True))
     run(['cargo', 'test', '-p', 'horizon-client', '--lib', '--no-run',
          '--message-format=json'], 'build-native', env)
     records = (json.loads(line) for line in (build / 'build-native.log').read_text(encoding='utf-8').splitlines()

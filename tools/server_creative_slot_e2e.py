@@ -13,7 +13,7 @@ A second bot sends stone ×100 into slot 36 and a third sends stone ×100 into s
 counts of 1 to 99, so vanilla fails the packet and disconnects the player, before `validSlot` or the
 creative-mode check is reached.
 
-horizon-bots stand in for the clients (`--give`). The server runs in a fresh folder with fresh HORIZON_HOME
+horizon-bots stand in for the clients (`--give`). The server runs in a fresh folder with fresh DUSK_HOME
 and XDG folders (lab.game_env), on a free port. Build first:
     cargo build --profile fast -p horizon-game --bin horizon-client
     cargo build --profile fast -p horizon-bots

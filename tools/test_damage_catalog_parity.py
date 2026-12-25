@@ -17,8 +17,8 @@ def snapshot_tests(build):
     """Run the prepared-resource hurt, landing, world lifetime and wire cases."""
     # Fresh-case tests read the prepared resources from the environment
     # (native_entity_refs.rs:980); without them the parent panics.
-    resources = os.environ.get("HORIZON_TEST_RESOURCES") or str(lab.RESOURCES)
-    env = {**os.environ, "HORIZON_TEST_RESOURCES": resources}
+    resources = os.environ.get("DUSK_TEST_RESOURCES") or str(lab.RESOURCES)
+    env = {**os.environ, "DUSK_TEST_RESOURCES": resources}
     packages = ("horizon-client", "horizon-client-lib")
     logs = []
     passed = []

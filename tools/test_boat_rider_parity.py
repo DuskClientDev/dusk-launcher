@@ -118,8 +118,8 @@ def main():
             try:
                 run_game([str(binary.resolve()), '--headless', '--resources', str(args.resources.resolve()),
                           '--game-dir', scratch], cwd=scratch,
-                         env=lab.game_env(HORIZON_BOAT_RIDER_FIXTURE=str(work),
-                                          HORIZON_API_DISCOVERY='http://127.0.0.1:9'),
+                         env=lab.game_env(DUSK_BOAT_RIDER_FIXTURE=str(work),
+                                          DUSK_API_DISCOVERY='http://127.0.0.1:9'),
                          stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
             except subprocess.CalledProcessError:
                 try:

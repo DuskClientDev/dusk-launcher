@@ -136,7 +136,7 @@ containers, weather-driven blocks. The library code lives in
 
   They need the feature block exports in `worldgen/blocks`
   (`block-properties.nbt`). The shared `.local` bundle lacks those files, so
-  run the tests with `HORIZON_RESOURCES` pointing at a complete prepared
+  run the tests with `DUSK_RESOURCES` pointing at a complete prepared
   bundle. Without one, the tests skip.
 - Client tests cover the Java `Vec3i` hash and compare order and the
   explosion stack merging.

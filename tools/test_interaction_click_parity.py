@@ -60,8 +60,8 @@ def main():
     # build artifact, and a test binary's own writes are the run's, not the driver's.
     with tempfile.TemporaryDirectory(prefix='interaction-click-') as scratch:
         trace = Path(scratch) / 'rust.json'
-        env = lab.game_env(HORIZON_TEST_RESOURCES=args.resources.resolve(),
-                           HORIZON_INTERACTION_CLICK_TRACE=trace)
+        env = lab.game_env(DUSK_TEST_RESOURCES=args.resources.resolve(),
+                           DUSK_INTERACTION_CLICK_TRACE=trace)
         with (build / 'rust.log').open('w') as log:
             subprocess.run(
                 ['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',

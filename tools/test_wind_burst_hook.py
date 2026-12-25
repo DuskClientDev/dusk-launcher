@@ -51,16 +51,16 @@ def check(binary, resources, timeout=600, evidence=None):
         results = {}
         for mode in ['no_mod', 'noop', 'protect']:
             output = work / (mode + '.txt')
-            env = dict(os.environ, HORIZON_DISPENSE_FIXTURE=f'{inputs},{output}')
+            env = dict(os.environ, DUSK_DISPENSE_FIXTURE=f'{inputs},{output}')
             env['RUST_MIN_STACK'] = str(64 * 1024 * 1024)
-            env.setdefault('HORIZON_WORKER_THREADS', '2')
-            env.setdefault('HORIZON_JOB_THREADS', '2')
-            env.pop('HORIZON_WIND_NO_MOD', None)
-            env.pop('HORIZON_WIND_PROTECT', None)
+            env.setdefault('DUSK_WORKER_THREADS', '2')
+            env.setdefault('DUSK_JOB_THREADS', '2')
+            env.pop('DUSK_WIND_NO_MOD', None)
+            env.pop('DUSK_WIND_PROTECT', None)
             if mode == 'no_mod':
-                env['HORIZON_WIND_NO_MOD'] = '1'
+                env['DUSK_WIND_NO_MOD'] = '1'
             elif mode == 'protect':
-                env['HORIZON_WIND_PROTECT'] = '1'
+                env['DUSK_WIND_PROTECT'] = '1'
             run_game([str(binary), '--headless', '--resources', str(resources)],
                      cwd=work, env=env, check=True, timeout=timeout)
             text = output.read_text()

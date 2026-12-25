@@ -14,17 +14,17 @@
 # uses the machine (screen locked or untouched for 15 min, no game), and stops it otherwise. The runner runs nice,
 # in horizon-ci.slice (low CPU and I/O weight, memory capped), on its own virtual screen: vscreen (a headless sway)
 # where it is installed, else Xvfb with Mesa's Vulkan drivers (from nixpkgs on NixOS, from the system elsewhere).
-# HORIZON_SHARED_SOURCE: the imported vanilla data (default ~/horizon-local/shared-local, else
+# DUSK_SHARED_SOURCE: the imported vanilla data (default ~/horizon-local/shared-local, else
 # ~/code/horizon/.local); RUNNER_JOBS: cargo jobs and harnesses at once (default a third of the threads, at most 8:
 # the maintainer's desktop froze under ~7 cold cargo builds on 2026-10-14).
 # RUNNER_CPUS and RUNNER_MEMORY (GB): the slice's CPU quota and memory cap (default half the threads, two thirds of
 # the memory), for a machine that does nothing else. RUNNER_TOKEN: the registration (or, for uninstall, removal)
 # token, made with gh on another machine, where gh must not be logged in (a machine someone else also runs):
-#   RUNNER_TOKEN=$(gh api -X POST repos/horizon-rust/horizon/actions/runners/registration-token --jq .token)
+#   RUNNER_TOKEN=$(gh api -X POST repos/DuskClientDev/dusk-launcher/actions/runners/registration-token --jq .token)
 # Without Nix (Debian, Ubuntu), the packages come from apt (the list in system_packages) and python3.13 from the
 # PATH (uv python install 3.13, linked into ~/.local/bin).
 set -euo pipefail
-repo=horizon-rust/horizon
+repo=DuskClientDev/dusk-launcher
 dir=$HOME/.actions-runners/horizon
 units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 version=2.338.0
@@ -72,13 +72,13 @@ install() {
   local name=${RUNNER_NAME:-$(hostname)-horizon} threads jobs
   threads=$(nproc)
   jobs=${RUNNER_JOBS:-$(( threads / 3 > 8 ? 8 : threads / 3 > 1 ? threads / 3 : 1 ))}
-  local source=${HORIZON_SHARED_SOURCE:-}
+  local source=${DUSK_SHARED_SOURCE:-}
   if [ -z "$source" ]; then
     for candidate in "$HOME/horizon-local/shared-local" "$HOME/code/horizon/.local"; do
       [ -d "$candidate/minecraft" ] && { source=$candidate; break; }
     done
   fi
-  [ -n "$source" ] && [ -d "$source/minecraft" ] || { echo "no imported Minecraft (HORIZON_SHARED_SOURCE)"; exit 1; }
+  [ -n "$source" ] && [ -d "$source/minecraft" ] || { echo "no imported Minecraft (DUSK_SHARED_SOURCE)"; exit 1; }
   mkdir -p "$dir/nix" "$units"
   cp "$here/linux-runner.sh" "$here/runner_pause.py" "$dir/"
 
@@ -151,9 +151,9 @@ CARGO_BUILD_JOBS=$jobs
 PARITY_MACHINE_JOBS=$jobs
 PARITY_LOCAL_JOBS=$jobs
 JAVA_HOME=$java
-HORIZON_SHARED_SOURCE=$source
-HORIZON_NO_AUDIO=1
-HORIZON_LAUNCHER_NO_SELF_UPDATE=1
+DUSK_SHARED_SOURCE=$source
+DUSK_NO_AUDIO=1
+DUSK_LAUNCHER_NO_SELF_UPDATE=1
 EOF
     [ -n "$platform_env" ] && echo "$platform_env"
     command -v vscreen > /dev/null && echo "VSCREEN=ci-horizon"

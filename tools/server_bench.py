@@ -54,8 +54,8 @@ the other in the opposite order every second round; the report gives each region
 the reasons regions came home (`region_windows`).
 
 Three more load shapes for the chunk senders (`--churn`, `--slow`, `--hop`, below) run beside the main bots; with
-`HORIZON_CHUNK_STATS=10` Horizon logs how its chunk caches did (`chunk_cache` in each run), and
-`HORIZON_CHUNK_CACHE=...` changes their policy (src/lan/chunk_cache.rs).
+`DUSK_CHUNK_STATS=10` Horizon logs how its chunk caches did (`chunk_cache` in each run), and
+`DUSK_CHUNK_CACHE=...` changes their policy (src/lan/chunk_cache.rs).
 
 `--profile[=ARGS]` has Horizon record its measure window with `horizon-report ARGS` and attaches the run's record with `horizon-perf attach` (docs/hosting.md).
 
@@ -100,7 +100,7 @@ except ImportError:
 ROOT = lab.ROOT
 EXE = '.exe' if os.name == 'nt' else ''
 # Where horizon-server and horizon-bots are (the engine is found beside horizon-server or on the PATH).
-BIN = Path(os.environ.get('HORIZON_BENCH_BIN', ROOT / 'target/release'))
+BIN = Path(os.environ.get('DUSK_BENCH_BIN', ROOT / 'target/release'))
 
 PERF = BIN / f'horizon-perf{EXE}'
 # The longest window horizon-report records.
@@ -112,8 +112,8 @@ SAVED = re.compile(r'Saved (.+?\.hzperf) \(the file stays')
 
 PROPERTIES = {
     'level-seed': '12345',
-    'view-distance': os.environ.get('HORIZON_BENCH_VIEW', '10'),
-    'simulation-distance': os.environ.get('HORIZON_BENCH_VIEW', '10'),
+    'view-distance': os.environ.get('DUSK_BENCH_VIEW', '10'),
+    'simulation-distance': os.environ.get('DUSK_BENCH_VIEW', '10'),
     'online-mode': 'false',
     'white-list': 'false',
     'gamemode': 'creative',
@@ -417,7 +417,7 @@ def paper_jar():
     lock, _ = lab.config()
     version = lock['minecraft']['version']
     request = urllib.request.Request(PAPER_API.format(version=version),
-                                     headers={'User-Agent': 'horizon-server-bench (github.com/horizon-rust/horizon)'})
+                                     headers={'User-Agent': 'horizon-server-bench (github.com/DuskClientDev/dusk-launcher)'})
     with urllib.request.urlopen(request, timeout=30) as response:
         build = json.load(response)
     download = build['downloads']['server:default']
@@ -545,7 +545,7 @@ def pumpkin_config(text, port, args):
 
 
 def save_stats(lines):
-    """The last `save-palette-stats` line the server printed (HORIZON_SAVE_STATS=1), as numbers."""
+    """The last `save-palette-stats` line the server printed (DUSK_SAVE_STATS=1), as numbers."""
     found = [l for l in lines if 'save-palette-stats' in l]
     if not found:
         return {}
@@ -1019,7 +1019,7 @@ CHUNK_CACHE = re.compile(r'\[chunk-cache\] (\{.*\})')
 
 
 def chunk_cache_stats(lines):
-    """The last `[chunk-cache]` statistics line in `lines` (`HORIZON_CHUNK_STATS`), or None."""
+    """The last `[chunk-cache]` statistics line in `lines` (`DUSK_CHUNK_STATS`), or None."""
     for line in reversed(lines):
         if match := CHUNK_CACHE.search(line):
             return json.loads(match.group(1))
@@ -1118,9 +1118,9 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
     if args.nice:
         command = ['nice', '-n', str(args.nice), *command]
     started = time.time()
-    env = lab.game_env(HORIZON_TRACE_MOVEMENT=1) if kind == 'horizon' else None
+    env = lab.game_env(DUSK_TRACE_MOVEMENT=1) if kind == 'horizon' else None
     if env is not None and args.region_profile:
-        env['HORIZON_REGION_PROFILE'] = '1'
+        env['DUSK_REGION_PROFILE'] = '1'
     server = Server(command, directory, out / f'{name}.log', env=env)
     try:
         server.wait_for(PUMPKIN_READY if kind == 'pumpkin' else DONE, 600)
@@ -1178,7 +1178,7 @@ def run_once(kind, bots, behaviour, args, out, regions=None):
                 server.console(f'tp Bot{b} {(cell % 13 - 6) * grid} 169 {(cell // 13 - 6) * grid}')
                 time.sleep(0.02)
             time.sleep(45)
-        if os.environ.get('HORIZON_BENCH_PROBE'):
+        if os.environ.get('DUSK_BENCH_PROBE'):
             for b in range(0, bots, max(1, bots // 12)):
                 server.console(f'data get entity Bot{b} Pos')
             time.sleep(2)
@@ -1548,7 +1548,7 @@ def parse_args(argv=None):
                         help='server.properties view-distance (every server)')
     parser.add_argument('--save-every', type=int, default=0,
                         help='run `save-all flush` every N seconds of the measure window and report how long each takes; '
-                             'the Horizon save-palette counters in the report also need HORIZON_SAVE_STATS=1 in the environment')
+                             'the Horizon save-palette counters in the report also need DUSK_SAVE_STATS=1 in the environment')
     parser.add_argument('--seconds', type=int, default=300)
     parser.add_argument('--seed', type=int, default=12345)
     parser.add_argument('--explore-speed', type=float, default=0,
@@ -1577,7 +1577,7 @@ def parse_args(argv=None):
                         help='summon this many mobs ~100 blocks from the spawn, away from the bots (the DAB fixture)')
     parser.add_argument('--anticheat', action='store_true',
                         help="turn Horizon's anticheat on (server.toml [anticheat]); its flags are counted")
-    parser.add_argument('--grid', type=int, default=os.environ.get('HORIZON_BENCH_GRID', '0'), metavar='BLOCKS',
+    parser.add_argument('--grid', type=int, default=os.environ.get('DUSK_BENCH_GRID', '0'), metavar='BLOCKS',
                         help='teleport bots to a grid this many blocks apart after warmup, then settle for 45 s')
     parser.add_argument('--grid-group', type=int, default=1, metavar='N', help='bots per grid location')
     parser.add_argument('--region-profile', action='store_true',
@@ -1603,7 +1603,7 @@ def parse_args(argv=None):
                         help='server simulation distance (defaults to the view distance)')
     parser.add_argument('--view', type=int, default=0,
                         help='view distance of the server and the bots (default 10, or '
-                             'HORIZON_BENCH_VIEW)')
+                             'DUSK_BENCH_VIEW)')
     parser.add_argument('--ground', action='store_true',
                         help='a flat survival world, the bots walking on its ground and saying so in every move '
                              "(what the anticheat's ground check judges)")

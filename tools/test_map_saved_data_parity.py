@@ -85,7 +85,7 @@ def main():
         return
     rust = out / "rust.txt"
     rust.unlink(missing_ok=True)
-    env = dict(os.environ, HORIZON_MAP_SAVE_CASES=str(inputs), HORIZON_MAP_SAVE_OUTPUT=str(rust))
+    env = dict(os.environ, DUSK_MAP_SAVE_CASES=str(inputs), DUSK_MAP_SAVE_OUTPUT=str(rust))
     run(["cargo", "test", "-p", "horizon-client", "--lib",
          "game::maps::save_tests::saved_map_codec_fixture", "--", "--ignored", "--exact"],
         "rust", env)

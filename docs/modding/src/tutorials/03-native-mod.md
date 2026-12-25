@@ -88,7 +88,7 @@ files into your user cache and compiles a local library. Share the `.hmod`, not 
 ## 4. Play it
 
 To play, you also need prepared game resources. `run` does not prepare them. If you have a Horizon checkout, run
-[`horizon-prepare` from it](https://github.com/horizon-rust/horizon/blob/main/docs/native-client.md#run-from-a-checkout)
+[`horizon-prepare` from it](https://github.com/DuskClientDev/dusk-launcher/blob/main/docs/native-client.md#run-from-a-checkout)
 with your own copy of Minecraft: Java Edition. Back in the mod project, replace `/path/to/resources` with the
 absolute path to the output folder holding `horizon-resources.json`:
 

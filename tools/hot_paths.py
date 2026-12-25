@@ -5,7 +5,7 @@
     python3 tools/hot_paths.py record run.json HISTORY     # validate, keep only known fields, add to HISTORY/runs
     python3 tools/hot_paths.py page HISTORY                # write HISTORY/index.html and HISTORY/README.md
 
-`measure` runs the game's built-in benchmark (`HORIZON_HOT_PATHS`, crates/horizon-client/src/game/runtime/
+`measure` runs the game's built-in benchmark (`DUSK_HOT_PATHS`, crates/horizon-client/src/game/runtime/
 hot_paths/; the executable is crates/horizon-hot-paths-game) on fixed, seeded workloads. Each workload is one measured region, and three numbers come out of it,
 each divided by the workload's operations:
 
@@ -54,12 +54,12 @@ def scratch_env(root, **extra):
     """The game's environment for one run: lab.game_env with its homes under `root`, and no telemetry."""
     import lab  # here, so the record and page commands need nothing beside this file
     homes = {}
-    for key in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         folder = Path(root) / key.lower()
         folder.mkdir(parents=True, exist_ok=True)
         homes[key] = folder
     # The worker pools' size follows the machine's cores unless it is fixed.
-    return lab.game_env(HORIZON_TELEMETRY_URL='off', HORIZON_WORKER_THREADS='2', **homes, **extra)
+    return lab.game_env(DUSK_TELEMETRY_URL='off', DUSK_WORKER_THREADS='2', **homes, **extra)
 
 
 # The native mod built into horizon-hot-paths-game: its package beside the executable, as the launcher leaves one.
@@ -104,9 +104,9 @@ def run_game(game, resources, work, mods, only, prefix=()):
     """One process of the benchmark; returns its lines by workload name."""
     work.mkdir(parents=True)
     out = work / 'workloads.jsonl'
-    env = scratch_env(work, HORIZON_HOT_PATHS=str(out), HORIZON_HOT_PATHS_MODS=mods)
+    env = scratch_env(work, DUSK_HOT_PATHS=str(out), DUSK_HOT_PATHS_MODS=mods)
     if only:
-        env['HORIZON_HOT_PATHS_ONLY'] = only
+        env['DUSK_HOT_PATHS_ONLY'] = only
     game_dir = work / 'game'
     game_dir.mkdir()
     command = [*prefix, str(game), '--resources', str(resources), '--game-dir', str(game_dir)]

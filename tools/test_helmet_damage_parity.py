@@ -60,7 +60,7 @@ def main():
          oracle_root, '-cp', dependencies, '-d', classes, oracle], 'compile-java')
     with tempfile.TemporaryDirectory(prefix='horizon-helmet-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env['HORIZON_TEST_RESOURCES'] = str(Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)).resolve())
+        env['DUSK_TEST_RESOURCES'] = str(Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)).resolve())
         run(['java', '-Xmx768m', '-Djava.awt.headless=true', '-cp',
              str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaHelmetDamageOracle',
              fixtures, build / 'server.txt'], 'server', cwd=scratch, env=env)

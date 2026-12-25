@@ -276,17 +276,17 @@ class OwnRunnerTests(unittest.TestCase):
 
     def test_only_the_checks_runners_take_forks(self):
         script = (ROOT / "tools/ci/checks-runners.sh").read_text()
-        self.assertIn('[ "${HORIZON_RUNNER_POOL:-}" != checks ]', script)
-        self.assertIn('echo "HORIZON_RUNNER_POOL=checks"', script)
+        self.assertIn('[ "${DUSK_RUNNER_POOL:-}" != checks ]', script)
+        self.assertIn('echo "DUSK_RUNNER_POOL=checks"', script)
         # Only inside the branch of the runner that has the rust toolchain (the checks runner), never the light ones.
-        env = script.split('echo "HORIZON_RUNNER_POOL=checks"')[0].rsplit("if [", 1)[1]
+        env = script.split('echo "DUSK_RUNNER_POOL=checks"')[0].rsplit("if [", 1)[1]
         self.assertTrue(env.startswith(' "$label" = playhorizon-ci'), env)
 
     def test_the_light_runners_refuse_forks_themselves(self):
         script = (ROOT / "tools/ci/checks-runners.sh").read_text()
         self.assertIn("ACTIONS_RUNNER_HOOK_JOB_STARTED=$shared/job-started.sh", script)
         self.assertIn('.pull_request.head.repo.full_name // "unknown"', script)
-        self.assertIn('if [ "$head" != "${GITHUB_REPOSITORY:-}" ]', script)  # refuses unless HORIZON_RUNNER_POOL=checks
+        self.assertIn('if [ "$head" != "${GITHUB_REPOSITORY:-}" ]', script)  # refuses unless DUSK_RUNNER_POOL=checks
 
 
 class HostedParityTests(unittest.TestCase):
@@ -595,7 +595,7 @@ class HostedParityTests(unittest.TestCase):
             for step in body["steps"]:
                 uses = step.get("uses", "")
                 self.assertFalse(re.search(r"^actions/cache@|sticky|useblacksmith/|rust-cache", uses), uses)
-        self.assertEqual(self.workflow["jobs"]["run"]["env"]["HORIZON_NO_SCCACHE"], "1")
+        self.assertEqual(self.workflow["jobs"]["run"]["env"]["DUSK_NO_SCCACHE"], "1")
 
     def test_the_harnesses_see_nothing_that_differs_between_a_saving_and_a_reading_run(self):
         # The oracle shim keys every variable the harnesses see but those it ignores (tools/parity_shim.py): one that
@@ -1181,7 +1181,7 @@ class InstallRustTests(unittest.TestCase):
             # These tests cover apt beside rustup, not sccache: without the opt-out an inherited GITHUB_ENV on a
             # hosted runner sends install_rust.sh into its real sccache download (120 s per attempt, 3 retries),
             # past the 60 s cap below, instead of the warn-and-compile-uncached path.
-            env = {**os.environ, "HOSTED": "true", "HORIZON_NO_SCCACHE": "1", **env,
+            env = {**os.environ, "HOSTED": "true", "DUSK_NO_SCCACHE": "1", **env,
                    "PATH": scratch + os.pathsep + os.environ["PATH"]}
             return subprocess.run([BASH, str(ROOT / "tools/ci/install_rust.sh"), *packages], env=env,
                                   capture_output=True, text=True, timeout=60)
@@ -1272,7 +1272,7 @@ class TryRunTests(unittest.TestCase):
         # The job runs only where verify-scope's answer let it start: no step asks again.
         self.assertNotIn("steps.rust", report[0])
         self.assertIn("cargo build --locked --quiet -p horizon-stage --bin horizon-stage\n", report[0])
-        self.assertIn("HORIZON_STAGE_TOOL=", report[0])
+        self.assertIn("DUSK_STAGE_TOOL=", report[0])
         self.assertIn("EVENT: ${{ github.event_name }}\n", report[0])
         self.assertNotIn("continue-on-error", report[0])
         # The base's compiled layouts come from the store main's runs fill (wire-layouts, by commit).

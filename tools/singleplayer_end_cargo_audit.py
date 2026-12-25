@@ -50,8 +50,8 @@ def run(bin_dir, resources):
     with tempfile.TemporaryDirectory(prefix='hz-end-gateway-') as scratch:
         work = Path(scratch)
         env = lab.game_env({k: v for k, v in os.environ.items() if k not in (
-            'HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')})
-        home = Path(env['HORIZON_HOME'])
+            'DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')})
+        home = Path(env['DUSK_HOME'])
         socket = work / 'game.sock'
         cli = Cli(lab.binary(bin_dir, 'horizon-ctl'), socket, home, env)
         args = [str(lab.binary(bin_dir, 'horizon-client')), '--resources', str(resources),

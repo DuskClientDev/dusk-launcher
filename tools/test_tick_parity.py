@@ -173,7 +173,7 @@ def main():
             test_rust_parity.run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]), "dev.horizonlab.parity.VanillaTickOracle", str(inputs), str(reference)], stdout=log, stderr=subprocess.STDOUT)
         matched = test_rust_parity.compare(reference, candidate)
         output = data_java(side, "verify")
-        marker = "HORIZON_TICK_DATA_RESULT "
+        marker = "DUSK_TICK_DATA_RESULT "
         counts = [json.loads(line.split(marker, 1)[1]) for line in output.splitlines() if marker in line]
         if len(counts) != 1 or counts[0] != {"block_ticks": 251, "fluid_ticks": 251, "region_chunks": 1}:
             raise AssertionError(f"Incomplete tick save fixture: {counts}")

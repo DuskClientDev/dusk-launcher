@@ -105,7 +105,7 @@ What that takes, and what it doesn't:
   merge queue.
 
 A format conversion the game cannot render still passes `verify` and then reaches a player as the raw template
-([#19966](https://github.com/horizon-rust/horizon/issues/19966) tracks that check, which the import does not do yet);
+([#19966](https://github.com/DuskClientDev/dusk-launcher/issues/19966) tracks that check, which the import does not do yet);
 the guard above is about who wrote a string, not about how it is formatted.
 
 What gets imported does not change: the placeholder, untranslated and key-set guards above run before the commit

@@ -98,13 +98,13 @@ class ResolveProvenanceTests(unittest.TestCase):
 class DefaultResourcesTests(unittest.TestCase):
     def test_env_override_wins_when_it_exists(self):
         with tempfile.TemporaryDirectory() as folder:
-            with patched_environment({"HORIZON_TEST_RESOURCES": folder}):
+            with patched_environment({"DUSK_TEST_RESOURCES": folder}):
                 self.assertEqual(bench.default_resources_src(), folder)
 
     def test_no_hardcoded_maintainer_home(self):
         # Path.home() still needs the user profile on Windows.
         with patched_environment() as environment:
-            environment.pop("HORIZON_TEST_RESOURCES", None)
+            environment.pop("DUSK_TEST_RESOURCES", None)
             result = bench.default_resources_src()
         if str(Path.home()) != "/home/bob":
             self.assertNotIn("/home/bob/", result)

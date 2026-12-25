@@ -31,7 +31,7 @@ class TestCompileLockTests(unittest.TestCase):
                                 "sys.exit(7)\n")
             compiler.chmod(0o755)
             env = dict(os.environ, RUNNER_TEMP=directory, CHILD_PID=str(pid_file),
-                       HORIZON_TEST_RUSTC_WRAPPER="")
+                       DUSK_TEST_RUSTC_WRAPPER="")
             try:
                 first = subprocess.run([WRAPPER, compiler, '--crate-name', 'horizon_client_lib',
                                         '--test', '--spawn-child'], env=env, timeout=5)
@@ -59,7 +59,7 @@ class TestCompileLockTests(unittest.TestCase):
             compiler.chmod(0o755)
             response = root / "arguments with spaces"
             response.write_text('--crate-name\nhorizon_client_lib\n--cfg\nfeature="with spaces"\n--test')
-            env = dict(os.environ, RUNNER_TEMP=directory, HORIZON_TEST_RUSTC_WRAPPER="")
+            env = dict(os.environ, RUNNER_TEMP=directory, DUSK_TEST_RUSTC_WRAPPER="")
             for args in (["@" + str(response)], ["--crate-name=horizon_client", "--test"]):
                 with self.subTest(args=args), (root / "horizon-lib-test-compile.lock").open("w") as lock:
                     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -91,7 +91,7 @@ class TestCompileLockTests(unittest.TestCase):
             cache.write_text('#!/usr/bin/env bash\necho cached >> "$RUNNER_TEMP/cache-calls"\nexec "$@"\n')
             cache.chmod(0o755)
             env = dict(os.environ, RUNNER_TEMP=directory,
-                       HORIZON_TEST_RUSTC_WRAPPER=str(cache))
+                       DUSK_TEST_RUSTC_WRAPPER=str(cache))
             args = ["--crate-name", "horizon_client_lib", "--test", "--hold"]
             first = subprocess.Popen([WRAPPER, compiler, *args], env=env,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
@@ -118,7 +118,7 @@ class TestCompileLockTests(unittest.TestCase):
                 self.assertEqual(json.loads(output), second_args)
                 self.assertEqual((root / "cache-calls").read_text().splitlines(), ["cached"] * 5)
                 # An unset upstream wrapper executes the compiler directly too.
-                env.pop("HORIZON_TEST_RUSTC_WRAPPER")
+                env.pop("DUSK_TEST_RUSTC_WRAPPER")
                 direct = subprocess.run([WRAPPER, compiler, "--version"], env=env,
                                         capture_output=True, text=True, timeout=5)
                 self.assertEqual(direct.returncode, 7)

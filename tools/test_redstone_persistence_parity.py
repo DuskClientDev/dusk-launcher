@@ -37,7 +37,7 @@ def main():
         print(reference.read_text())
         return
     resources = (args.resources or lab.LOCAL / 'horizon-client' / lock['minecraft']['version']).resolve()
-    env = lab.game_env(HORIZON_TEST_RESOURCES=resources, HORIZON_PERSISTENCE_ORACLE=reference)
+    env = lab.game_env(DUSK_TEST_RESOURCES=resources, DUSK_PERSISTENCE_ORACLE=reference)
     result = subprocess.run(['cargo', 'test', '-p', 'horizon-client', '--lib', '--no-run',
                              '--message-format=json'], cwd=lab.ROOT, env=env,
                             capture_output=True, text=True, timeout=3600)

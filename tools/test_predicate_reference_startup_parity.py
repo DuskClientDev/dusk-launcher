@@ -270,7 +270,7 @@ def run(kind, case, parent, binary, timeout, reload=False):
     command = ([java, '-Xms256M', '-Xmx2G', '-jar', str(lab.GAME / 'jars/server.jar'), '--nogui']
                if kind == 'java' else
                [str(binary), '--resources', str(lab.RESOURCES), '--dedicated', '--nogui'])
-    env = lab.game_env(HORIZON_HOME=out / 'homes/horizon', HORIZON_LAUNCHER_HOME=out / 'homes/launcher',
+    env = lab.game_env(DUSK_HOME=out / 'homes/horizon', DUSK_LAUNCHER_HOME=out / 'homes/launcher',
                        XDG_DATA_HOME=out / 'homes/xdg-data', XDG_CONFIG_HOME=out / 'homes/xdg-config')
     start = time.monotonic()
     facts = dict(start_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), kind=kind, case=case,
@@ -369,11 +369,11 @@ def run_integrated(case, parent, binary, timeout):
                                 for command in SERVICE))
     result = out / 'commands-out.jsonl'
     env = lab.game_env(
-        HORIZON_HOME=out / 'homes/horizon', HORIZON_LAUNCHER_HOME=out / 'homes/launcher',
+        DUSK_HOME=out / 'homes/horizon', DUSK_LAUNCHER_HOME=out / 'homes/launcher',
         XDG_DATA_HOME=out / 'homes/xdg-data', XDG_CONFIG_HOME=out / 'homes/xdg-config',
-        HORIZON_COMMAND_SCRIPT=script, HORIZON_COMMAND_OUTPUT=result,
-        HORIZON_API_DISCOVERY='http://127.0.0.1:9/', HORIZON_PLAYER_NAME='PredicateProbe',
-        HORIZON_COMMAND_SIMULATION_DISTANCE='2', HORIZON_HARNESS_TIMEOUT=str(int(timeout)))
+        DUSK_COMMAND_SCRIPT=script, DUSK_COMMAND_OUTPUT=result,
+        DUSK_API_DISCOVERY='http://127.0.0.1:9/', DUSK_PLAYER_NAME='PredicateProbe',
+        DUSK_COMMAND_SIMULATION_DISTANCE='2', DUSK_HARNESS_TIMEOUT=str(int(timeout)))
     command = [str(binary), '--resources', str(lab.RESOURCES),
                '--world', 'prg', '--seed', '121', '--radius', '2', '--headless']
     with (out / 'server.log').open('w', encoding='utf-8') as log:

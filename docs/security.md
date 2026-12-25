@@ -6,10 +6,10 @@ what stops them now, and what still needs Ludovic.
 
 ## Official download sources
 
-Download Horizon only from [playhorizon.dev](https://playhorizon.dev/download) or this repository's
-[Releases](https://github.com/horizon-rust/horizon/releases). The official Discord server is
+Download Horizon only from [duskclientdev.github.io/dusk-launcher](https://duskclientdev.github.io/dusk-launcher/download) or this repository's
+[Releases](https://github.com/DuskClientDev/dusk-launcher/releases). The official Discord server is
 [discord.gg/playhorizon](https://discord.gg/playhorizon), and the install scripts are served from
-`dl.playhorizon.dev/install/`, a subdomain of playhorizon.dev. Anything else that calls itself Horizon is not
+`dl.duskclientdev.github.io/dusk-launcher/install/`, a subdomain of duskclientdev.github.io/dusk-launcher. Anything else that calls itself Horizon is not
 Horizon. That includes other domains, installers from file hosts, and repositories that claim to be official. Do
 not run an installer from a source that is not listed here.
 
@@ -90,14 +90,14 @@ and some are waiting for Ludovic:
   that signs runs nothing from the repository but a short script calling OpenSSL, so no pull request can read the
   key by changing the code that gets built. Nobody, maintainers included, ever needs to see it.
 - **Native build queue.** Before dispatching a new build, the public registry requires GitLab to confirm that
-  the exact requested game commit is `horizon-rust/horizon`'s `main` tip or one of its ancestors. Older releases
+  the exact requested game commit is `DuskClientDev/dusk-launcher`'s `main` tip or one of its ancestors. Older releases
   on `main` can still build. This admission check is separate from the signature check on downloaded artifacts.
 - **A test SDK key, developer builds only.** `cargo horizon-mod` checks an SDK the releases list offers against the
   list's pins, and any other against the current roles' release keys (its `SHA256SUMS.sig`). A cached SDK is
   checked so again before it authorizes a further download, and `nightly` is read only from the signed list. The
   function-replacement check (`tools/ci/fn_replace_check.sh`), run by hand as `docs/release-flow.md` describes since
   the daily run is gone, can check an unpublished SDK signed with a throwaway key made for the dry run that built
-  it; the debug launcher it uses takes that public key in `HORIZON_SDK_TRUSTED_KEY` (one base64 Ed25519 key, `ephemeral.pub` from
+  it; the debug launcher it uses takes that public key in `DUSK_SDK_TRUSTED_KEY` (one base64 Ed25519 key, `ephemeral.pub` from
   `EPHEMERAL=yes tools/ci/sign_release.sh`). `horizon_release_sign::sdk_keys_for` adds it for SDK checks only (the
   launcher's SDK index and `cargo horizon-mod`'s fetch) and only in a build with `debug_assertions`: a release build
   does not compile the lookup, so no environment adds trust to a shipped launcher, and game and launcher releases
@@ -230,12 +230,12 @@ For version-pinned records of what a source review actually covered, see
   maintainer reads a fork's change before labelling it.
 - **The first install** with `install.sh` or `install.ps1` (and the panels' install, which runs `install.sh`)
   installs only what Horizon's signed releases list pins. The scripts are a second bootstrap path: fetched over TLS on
-  each use from `dl.playhorizon.dev/install/` (the panels fall back to GitHub main when the file isn't there), where
+  each use from `dl.duskclientdev.github.io/dusk-launcher/install/` (the panels fall back to GitHub main when the file isn't there), where
   maintainers upload them from reviewed main. They come from the same host as the list, so their key pin guards
   against a tampered list or archive, not against someone who can write to that host. They pin the release keys directly rather than walking the roles, and check the
   list's signature against them with OpenSSL 3. `install.ps1` looks for OpenSSL on the PATH and in Git for Windows,
   which ships it. Without OpenSSL 3 (macOS ships LibreSSL: `brew install openssl@3`) nothing is installed. A
-  rotation of the release keys must also update the scripts' copies and re-upload them to `dl.playhorizon.dev/install/` (`tests/test_release_key_copies.py`). They
+  rotation of the release keys must also update the scripts' copies and re-upload them to `dl.duskclientdev.github.io/dusk-launcher/install/` (`tests/test_release_key_copies.py`). They
   check that the signed list is a format 2 releases list, but keep no record, so they have no rollback floor: a
   host can serve a fresh install an older list still signed by a pinned key, and with it an older Nightly. The
   server's own `update` then moves forward from its stored records.

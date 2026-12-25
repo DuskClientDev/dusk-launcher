@@ -2395,7 +2395,7 @@ def emit(out, as_json, empty):
         print()
 
 
-ISSUE_REPO = "horizon-rust/horizon"
+ISSUE_REPO = "DuskClientDev/dusk-launcher"
 # Class-name affixes a player never says: "ender pearl" is ThrownEnderpearl, "shulker bullet" ShulkerBullet.
 CLASS_AFFIXES = re.compile(r"^(Thrown|Abstract|Base|Client|Server)|(Entity|Item|Block|BlockEntity|Renderer|Model|Goal)$")
 

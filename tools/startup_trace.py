@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The game's start, step by step: launches it the way a player does (no
 control socket, so the title shows while the world tables load), with
-`HORIZON_STARTUP_TRACE` set, and prints the timeline the game wrote: every
+`DUSK_STARTUP_TRACE` set, and prints the timeline the game wrote: every
 named step (resource tables, the renderer's device and pipelines, the world's
 open on the server thread) on the thread that ran it, and the marks (title
 drawn, first frame in a world, the view filled).
@@ -12,7 +12,7 @@ drawn, first frame in a world, the view filled).
     python3 tools/startup_trace.py --runs 3 --warm         # 3 later starts (caches built by a first one)
     python3 tools/startup_trace.py --runs 5 --stats       # named-step and RSS breakdown
 
-Every run gets fresh scratch folders (HORIZON_HOME, launcher and XDG dirs, the
+Every run gets fresh scratch folders (DUSK_HOME, launcher and XDG dirs, the
 working directory where saves go); `--warm` keeps one scratch for all runs and
 starts once first, so the runs measured are later starts. `--keep FILE` writes
 the trace wrapped as a JSON array: Perfetto (ui.perfetto.dev) opens it.
@@ -117,18 +117,18 @@ def scratch_env(home):
     for d in ("home", "launcher", "data", "config", "trash"):
         (home / d).mkdir(parents=True, exist_ok=True)
     return lab.game_env(
-        HORIZON_HOME=home / "home",
-        HORIZON_LAUNCHER_HOME=home / "launcher",
+        DUSK_HOME=home / "home",
+        DUSK_LAUNCHER_HOME=home / "launcher",
         XDG_DATA_HOME=home / "data",
         XDG_CONFIG_HOME=home / "config",
-        HORIZON_LAUNCHER_TRASH=home / "trash",
+        DUSK_LAUNCHER_TRASH=home / "trash",
     )
 
 
 def run_once(args, home, label):
     trace = home / f"trace-{label}.jsonl"
     env = scratch_env(home)
-    env["HORIZON_STARTUP_TRACE"] = str(trace)
+    env["DUSK_STARTUP_TRACE"] = str(trace)
     cmd = [args.bin, "--resources", args.resources]
     if args.world:
         cmd += ["--world", args.world, "--seed", str(args.seed), "--creative",

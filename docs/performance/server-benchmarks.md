@@ -236,7 +236,7 @@ Change one condition at a time.
 
 - Omit `--grid` for players together at spawn. One group may never form resident regions.
 - Add `--grid-group 5` to put five players at each location. The grid uses the original 13 columns at Y 169,
-  with 45 seconds to settle after teleporting. `HORIZON_BENCH_GRID` still supplies the default spacing.
+  with 45 seconds to settle after teleporting. `DUSK_BENCH_GRID` still supplies the default spacing.
   The readiness gate runs **before** teleportation. Inspect `ready_min` and chunk throughput afterwards.
   A location is not guaranteed to become a separate region.
 - Use `--behaviour walk` for movement or `explore` for terrain generation. Check new and total chunks per
@@ -264,7 +264,7 @@ guarantee equal simulation work. Check tick counts, deadlines and world load bef
   CPU excludes time waiting on the executing thread. Elapsed time includes preemption and waits.
   A gap does not identify a specific lock. The CPU field is absent without a thread clock.
   `server_ms_per_tick` is elapsed time on the server thread. Its streaming substeps overlap `stream`.
-- `--region-profile` sets `HORIZON_REGION_PROFILE=1` for Horizon. It separates inbox work, stray entity
+- `--region-profile` sets `DUSK_REGION_PROFILE=1` for Horizon. It separates inbox work, stray entity
   handoff, saving, topology and reporting from setup and finish. `worker_detail` counts loaded chunks visited
   during topology fingerprinting and attempts to rebuild the partition. Start lag includes prior overruns
   and time parked for the server. A tick misses its deadline when start lag plus execution exceeds the

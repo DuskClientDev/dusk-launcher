@@ -89,7 +89,7 @@ and **Data packs**, each with a search field (Enter searches). Mods, Modpacks, R
 source: Horizon's registry or Modrinth, with **CurseForge (coming soon)** beside them, disabled. Mods start on
 Horizon's registry; **Shader packs** search it only (Horizon's own packs); data packs install into the world picked
 under the search. On Horizon's registry, **Filters** lists the kind's categories (`horizon_mod_package::index::page::categories`,
-named and ordered as on playhorizon.dev) and the tags its projects carry (the 30 most used, `#tag`): a result has
+named and ordered as on duskclientdev.github.io/dusk-launcher) and the tags its projects carry (the 30 most used, `#tag`): a result has
 every category and tag picked, and the search words, which also match a project's tags, narrow them further. While
 the panel is closed, what is picked stays in view as chips under **Filters**, each with a cross that removes it, and
 **Clear filters**. A project's page shows its categories. A Java instance's tabs always search Modrinth for its version and
@@ -186,13 +186,13 @@ horizon-launcher mods remove faithful-32x
 ## Sources
 
 **Horizon's registry.** Content mods (`.hmod`), native mods (`.hmod`), modpacks (`.hpack`), resource packs and shader packs (`.hshader`) made for Horizon, reviewed as pull requests in
-[horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods) ([modding/src/reference/registry-index.md](modding/src/reference/registry-index.md)). The
+[DuskClientDev/dusk-launcher-mods](https://github.com/DuskClientDev/dusk-launcher-mods) ([modding/src/reference/registry-index.md](modding/src/reference/registry-index.md)). The
 launcher reads its `index.json` as Horizon's signed registry list (`dist/registry.json`) pins it by SHA-256 and
 size: the list is refreshed from the network at most every ten minutes and read from the verified local copy at
 every browse, install and start. The index is fetched as `objects/<sha256>` from the list's bases and kept in
 `mod-browser/v2/index-<sha256>.json`, which `mod-browser/v2/record.json` names for the game (`browser/horizon/list.rs`).
 With no verified list it lists nothing. It still writes `mod-browser/horizon-index.json` for older games and never
-reads it. `HORIZON_MOD_INDEX=<file or https address>` reads a test registry instead, whose files may then be on
+reads it. `DUSK_MOD_INDEX=<file or https address>` reads a test registry instead, whose files may then be on
 disk. Before a result is installed it shows whether its files are signed and, for a mod,
 what it may do, in the words of the game's Options > Mods. A download goes to `mod-browser/downloads/` and is moved
 into place only after `horizon_mod_package::index::check_file` passes (size, SHA-256, the author's signature when the project

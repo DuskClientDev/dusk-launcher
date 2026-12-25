@@ -48,11 +48,11 @@ class HomebrewCaskTests(unittest.TestCase):
         arm = cask.split("on_arm do", 1)[1].split("end", 1)[0]
         intel = cask.split("on_intel do", 1)[1].split("end", 1)[0]
         self.assertIn(
-            "https://github.com/horizon-rust/horizon/releases/download/launcher@#{version}/"
+            "https://github.com/DuskClientDev/dusk-launcher/releases/download/launcher@#{version}/"
             "horizon-launcher-macos-arm64.dmg", arm)
         self.assertIn(f'sha256 "{ARM_SHA}"', arm)
         self.assertIn(
-            "https://github.com/horizon-rust/horizon/releases/download/launcher@#{version}/"
+            "https://github.com/DuskClientDev/dusk-launcher/releases/download/launcher@#{version}/"
             "horizon-launcher-macos-x64.dmg", intel)
         self.assertIn(f'sha256 "{INTEL_SHA}"', intel)
         self.assertIn("auto_updates true", cask)

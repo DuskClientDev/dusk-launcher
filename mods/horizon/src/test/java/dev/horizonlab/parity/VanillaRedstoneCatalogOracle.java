@@ -94,8 +94,8 @@ public final class VanillaRedstoneCatalogOracle {
     static final List<JsonObject> CASES = new ArrayList<>();
     static PrintWriter out;
     static int maxX = 16, maxZ = 16;
-    /** HORIZON_CATALOG_TRACE=1: every block tick run and every block at a step's end, as `#` lines the harness ignores. */
-    static final boolean TRACE = System.getenv("HORIZON_CATALOG_TRACE") != null;
+    /** DUSK_CATALOG_TRACE=1: every block tick run and every block at a step's end, as `#` lines the harness ignores. */
+    static final boolean TRACE = System.getenv("DUSK_CATALOG_TRACE") != null;
 
     public static void main(String[] args) throws Exception {
         for (String line : Files.readAllLines(Path.of(args[0]))) {

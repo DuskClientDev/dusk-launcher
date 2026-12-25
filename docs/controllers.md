@@ -87,7 +87,7 @@ The read is main-thread-only, which the game's poll already is.
     work without it, so press a button. With the line before and, after a
     press, not this one, the pad is listed and its input doesn't reach the
     game.
-- `HORIZON_CONTROLLER_OUTPUT=0` in the environment turns off Horizon's own
+- `DUSK_CONTROLLER_OUTPUT=0` in the environment turns off Horizon's own
   output to the pads: no HID handle to a DualSense, an Xbox One pad or a
   DualShock 4 is opened and no report is written to one ("DualSense output"
   and "Xbox One and DualShock 4 output" below). The log says `Controller
@@ -895,7 +895,7 @@ shared, so gilrs keeps reading the same pad), the HID API on Windows.
   0x01 instead and would stop seeing the pad (SDL's
   `SDL_HINT_JOYSTICK_ENHANCED_REPORTS`: "break Windows DirectInput for other
   applications"), so there a pad on Bluetooth gets no output unless
-  `HORIZON_DUALSENSE_BT=1`. Doing it for everyone means reading the pad's
+  `DUSK_DUALSENSE_BT=1`. Doing it for everyone means reading the pad's
   input ourselves over HID, as SDL does (a later PR). A pad on both cables is
   written over USB.
 - **Writer thread.** Writes block (a Bluetooth write can take milliseconds),
@@ -1048,8 +1048,8 @@ report 0x32, reverse-engineered by
 and [dualsense-bt-haptics](https://github.com/awalol/dualsense-bt-haptics);
 it needs Bluetooth output, which only Linux gets (see above), and isn't
 done: there the motors' emulation is used. HD haptics are opt-in for now
-(`HORIZON_DUALSENSE_HAPTICS=1`) until they are confirmed on a real pad;
-games started for tests (`HORIZON_NO_AUDIO`) never open them, and the pad's
+(`DUSK_DUALSENSE_HAPTICS=1`) until they are confirmed on a real pad;
+games started for tests (`DUSK_NO_AUDIO`) never open them, and the pad's
 audio device is only ever opened by name, never the system's default output.
 
 ### Lightbar and player LEDs
@@ -1203,7 +1203,7 @@ ids.
   expose keeps Sony's report, as before. The log says which was opened, the
   product, maker and serial the pad lists, and which report it got. A clone that
   copies a serial too is the one guess that can go wrong, so
-  `HORIZON_CONTROLLER_REPORT=btusb|usb|sony` forces the report.
+  `DUSK_CONTROLLER_REPORT=btusb|usb|sony` forces the report.
 - **A Bluetooth report takes the interrupt pipe first.** A report written to
   a Bluetooth pad's interrupt-out pipe can be accepted and never delivered: the
   driver returns success and the adapter drops it (hidapi's known issue,
@@ -1219,11 +1219,11 @@ ids.
   and the control pipe is the fallback only for a stack that refuses the
   interrupt write: one report that has to take it says so once in the log. The
   other pads keep the interrupt-out pipe. That fallback cannot see a silent
-  drop, which also returns success, so `HORIZON_CONTROLLER_PIPE=control` sends
+  drop, which also returns success, so `DUSK_CONTROLLER_PIPE=control` sends
   a Bluetooth pad's report on the control pipe first: it is the way out for a
   genuine pad that comes out silent on an adapter with that fault, without a
   build.
-  `HORIZON_CONTROLLER_LOG` also logs the collection the writer opened (vendor
+  `DUSK_CONTROLLER_LOG` also logs the collection the writer opened (vendor
   and product ids, usage page, usage, interface) beside each report.
 - **Splitscreen.** Each player's pad keeps its own four motors. P1's game owns
   its output while its turn runs; a guest's game has no output path of its own,
@@ -1274,7 +1274,7 @@ ids.
   `ERROR_BUSY` (0xAA) whenever no input report is waiting, which closed the link
   on the first vibration over Bluetooth. A handle the launcher holds makes the
   HID open fail, and the writer then tries WGI, which isn't exclusive.
-- **Seeing what is sent.** `HORIZON_CONTROLLER_LOG=1` logs, at info level,
+- **Seeing what is sent.** `DUSK_CONTROLLER_LOG=1` logs, at info level,
   every rumble the game plays (its name, the path it took and the four levels
   after the strengths split them) and, once per pad, what the link opened
   (frame and transport) or that it found none — and for a DualShock 4 on

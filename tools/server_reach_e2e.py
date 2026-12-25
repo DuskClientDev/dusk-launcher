@@ -21,7 +21,7 @@ ServerboundAttackPacket at its victim twice a second (`--attack`) from:
 - 9 blocks (creative): refused.
 
 A hit shows in the victim's health (SetHealth, in the bots' report). The server runs in a fresh folder with
-fresh HORIZON_HOME and XDG folders (lab.game_env), on a free port. Build first:
+fresh DUSK_HOME and XDG folders (lab.game_env), on a free port. Build first:
     cargo build --profile fast -p horizon-game --bin horizon-client
     cargo build --profile fast -p horizon-bots
 """

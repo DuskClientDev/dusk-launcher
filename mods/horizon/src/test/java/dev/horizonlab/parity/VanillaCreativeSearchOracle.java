@@ -122,7 +122,7 @@ public final class VanillaCreativeSearchOracle {
     private static JsonArray displayCopies(JsonArray stacks) throws Exception {
         // 26.4's slotClicked takes a SlotWidget, not a Slot; that branch is covered by the
         // screen harness. The creative tab/search results below are the item registry check.
-        if (System.getenv("HORIZON_DISPLAY_COPIES") == null) return new JsonArray();
+        if (System.getenv("DUSK_DISPLAY_COPIES") == null) return new JsonArray();
         Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
         var unsafe = field(unsafeClass, "theUnsafe").get(null);
         var allocate = unsafeClass.getMethod("allocateInstance", Class.class);

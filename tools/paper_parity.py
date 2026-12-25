@@ -36,8 +36,8 @@ import server_bench as bench
 
 FIXTURES = lab.ROOT / 'tools/fixtures'
 SCENARIOS = lab.ROOT / 'tools/paper_parity_scenarios.json'
-HOME_KEYS = ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME',
-             'HORIZON_LAUNCHER_TRASH', 'HORIZON_LAUNCHER_CLIPBOARD', 'HORIZON_LAUNCHER_DESKTOP')
+HOME_KEYS = ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME',
+             'DUSK_LAUNCHER_TRASH', 'DUSK_LAUNCHER_CLIPBOARD', 'DUSK_LAUNCHER_DESKTOP')
 
 
 def hook_map():
@@ -305,8 +305,8 @@ def run_case(args, scenario, cancel, out):
                 shutil.copyfile(plugin, directory / 'plugins/paper-trace.jar')
                 command = [paper[0], f'-Dpaper.trace={trace_path}', f'-Dpaper.trace.config={config_path}', *paper[1:]]
             else:
-                env['HORIZON_PAPER_TRACE'] = str(trace_path)
-                env['HORIZON_PAPER_TRACE_CONFIG'] = str(config_path)
+                env['DUSK_PAPER_TRACE'] = str(trace_path)
+                env['DUSK_PAPER_TRACE_CONFIG'] = str(config_path)
                 command = [args.engine, '--resources', args.resources, '--dedicated', '--nogui']
             server = bench.Server(command, directory, out / f'{side}.log', env)
             try:

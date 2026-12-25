@@ -30,7 +30,7 @@ with Friends** (`game/friends/screen.rs`); its **Start Sharing** opens the world
 LAN's defaults), then the host's game, on its own:
 
 1. listens on its **direct port**, TCP 25580 by default (the same port every time, so a port forwarded
-   by hand keeps working; another one if it is taken; `HORIZON_FRIENDS_PORT` picks it);
+   by hand keeps working; another one if it is taken; `DUSK_FRIENDS_PORT` picks it);
 2. collects this computer's addresses: the LAN address, VPN addresses (Tailscale's `100.x`, ZeroTier
    and others), IPv6. Container and VM bridges are left out;
 3. asks the home router to open the direct port for an hour, renewed every half hour and deleted when
@@ -40,7 +40,7 @@ LAN's defaults), then the host's game, on its own:
    hour; a permanent one stays until it is removed in the router's settings);
 4. asks public **STUN** servers for its public IPv4 address (only the address: STUN sees UDP, the game
    is TCP). Defaults: `stun.cloudflare.com:3478` and `stun.l.google.com:19302`, two independent
-   operators of free STUN at a global scale, so one outage doesn't break discovery. `HORIZON_STUN_SERVERS`
+   operators of free STUN at a global scale, so one outage doesn't break discovery. `DUSK_STUN_SERVERS`
    (a comma list, or `none`) changes them;
 5. builds the **invite code**: the endpoints (the router mapping, the public address on the direct
    port, the interface addresses) and a fresh 80-bit secret, in base32 with a checksum.
@@ -103,7 +103,7 @@ run at once there, and each must finish within 10 seconds however slowly its byt
 - **Friends with the code** see the host's addresses in it (LAN, VPN, public), as with any server
   address. A guest's address is seen by the host, as on any server.
 - **STUN servers** see the host's public IP address and a 20-byte request, like any website it visits.
-  Turn them off with `HORIZON_STUN_SERVERS=none` (the code then lacks the public address unless the
+  Turn them off with `DUSK_STUN_SERVERS=none` (the code then lacks the public address unless the
   router reported it).
 - **The router** gets a port mapping named "Horizon (play with friends)".
 - **A relay** (only if one is configured) sees the IP addresses of the host and the guests, the short
@@ -133,7 +133,7 @@ There is no default relay. With one configured:
   simultaneous open from the direct port), and stays on the relay only if none connects.
 
 Configuring it: the **Relay** field on the Join a friend page (saved to `horizon.txt` as
-`friendsRelay:host:port`, used for hosting too), or `HORIZON_RELAY_URL`.
+`friendsRelay:host:port`, used for hosting too), or `DUSK_RELAY_URL`.
 
 ### Running your own relay
 

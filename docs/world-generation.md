@@ -18,7 +18,7 @@ references, biomes, noise, surface, carvers, then biome decoration and structure
 `crates/horizon-world/examples/probe/chunk_dump.rs`, and compares every block state, quart biome and block entity (canonical NBT) of each target
 chunk, and the scheduled block and fluid ticks each proto chunk carries into the live world. Cases are terrain sites for several seeds
 across the overworld, Nether and End, plus rectangles around every structure kind found by scanning the seed. `--phase structures`
-isolates terrain plus structure pieces, `--phase terrain` stops before features. `HORIZON_ORDER` (a file of `x z` lines) makes both sides
+isolates terrain plus structure pieces, `--phase terrain` stops before features. `DUSK_ORDER` (a file of `x z` lines) makes both sides
 decorate in that order instead of row-major.
 
 ### Data packs
@@ -33,7 +33,7 @@ their tag entries and climate points go with them) and folders the generator doe
 height ([world-height.md](world-height.md)); noise settings taller than the level generate only inside it, as `clampToHeightAccessor`. Sapling growth and bone
 meal still place vanilla's features.
 
-`tools/test_datapack_worldgen_parity.py` runs the whole-chunk harness with `HORIZON_DATAPACKS=tools/fixtures/datapacks` on both sides
+`tools/test_datapack_worldgen_parity.py` runs the whole-chunk harness with `DUSK_DATAPACKS=tools/fixtures/datapacks` on both sides
 (the oracle selects every pack of the folder after vanilla through vanilla's own pack repository): its pack overrides a noise, a density
 function, the overworld noise settings (sea level 70, no aquifers, a new final density with a new noise added), a placed feature and a
 biome tag. Every site must match vanilla with the pack and differ from Horizon without it.

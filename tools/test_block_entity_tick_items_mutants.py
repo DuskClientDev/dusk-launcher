@@ -20,7 +20,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--resources", type=Path, required=True)
 args = parser.parse_args()
 resources = args.resources.resolve()
-shared = os.environ.get("HORIZON_SHARED_SOURCE") or Path.home() / "code/horizon-parity/shared-local"
+shared = os.environ.get("DUSK_SHARED_SOURCE") or Path.home() / "code/horizon-parity/shared-local"
 if resources.is_relative_to(Path(shared)):
     parser.error("use a private resource copy, not the read-only shared tree")
 logs = ROOT / ".local/row4-mutants"
@@ -34,7 +34,7 @@ mutants = [
      "native_tick_publishes_or_rejects_item_proposals_with_writeback", {"ROW4_NATIVE_CASE": "invalid_stack"}),
     ("skip_original_stack_check", "crates/horizon-client/src/game/modding/block_entity_tick_items.rs",
      "e.id == proposal.id && e.stack == proposal.original", "e.id == proposal.id",
-     "finalization_never_retargets_stale_items_or_replaced_placeholders", {"ROW4_PRECONDITION_CASE": "stack", "HORIZON_LIVE_HOLDER_GAME_CHILD": "valid"}),
+     "finalization_never_retargets_stale_items_or_replaced_placeholders", {"ROW4_PRECONDITION_CASE": "stack", "DUSK_LIVE_HOLDER_GAME_CHILD": "valid"}),
     ("drop_decode_poison", "crates/horizon-mod-wasm/src/runtime.rs",
      "horizon_mod_runtime::dispatch_failures::record_dispatch_failure();", "// mutant: discard decode-failure poison",
      "native_tick_publishes_or_rejects_item_proposals_with_writeback", {"ROW4_NATIVE_CASE": "wasm_malformed"}),
@@ -60,8 +60,8 @@ for name, relative, old, new, test, case in mutants:
         assert executable, "missing test executable"
         with tempfile.TemporaryDirectory(prefix="row4-mutant-") as home:
             env.update(case)
-            homes = {key: str(Path(home) / key) for key in ["HORIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "HORIZON_LAUNCHER_TRASH", "HORIZON_LAUNCHER_CLIPBOARD", "HORIZON_LAUNCHER_DESKTOP"]}
-            env = lab.game_env(env, HORIZON_TEST_RESOURCES=str(resources), HORIZON_HOME=home, **homes)
+            homes = {key: str(Path(home) / key) for key in ["DUSK_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "DUSK_LAUNCHER_TRASH", "DUSK_LAUNCHER_CLIPBOARD", "DUSK_LAUNCHER_DESKTOP"]}
+            env = lab.game_env(env, DUSK_TEST_RESOURCES=str(resources), DUSK_HOME=home, **homes)
             result = subprocess.run([executable, test, "--ignored", "--nocapture", "--test-threads=1"], cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             (logs / (name + "-test.log")).write_text(result.stdout)
             assert result.returncode == 101 and "assertion" in result.stdout and "FAILED" in result.stdout, (name, "mutant survived or failed for a non-assertion reason")

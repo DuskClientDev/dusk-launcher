@@ -56,7 +56,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     with tempfile.TemporaryDirectory(prefix='horizon-mob-air-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(HORIZON_MOB_AIR_INPUT=str(inputs), HORIZON_MOB_AIR_OUTPUT=str(build / 'rust.txt'))
+        env.update(DUSK_MOB_AIR_INPUT=str(inputs), DUSK_MOB_AIR_OUTPUT=str(build / 'rust.txt'))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
                             'game::remote_mob_data::tests::mob_air_parity_fixture',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)

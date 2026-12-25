@@ -42,7 +42,7 @@ Checks:
          glides with an elytra and a firework, through the same relay: it is never flagged. It hits the
          cow too, and `combat` never flags it.
 
-Each server runs in a fresh folder with fresh HORIZON_HOME and XDG folders (lab.game_env), on a free port,
+Each server runs in a fresh folder with fresh DUSK_HOME and XDG folders (lab.game_env), on a free port,
 in a flat world (creative unless the check says otherwise: the bots fly). Build first:
     cargo build --profile fast -p horizon-game -p horizon-client-lib --bin horizon-client -p horizon-ctl --bin horizon-ctl
     cargo build --profile fast -p horizon-bots
@@ -635,14 +635,14 @@ def check_prediction(bins, scratch, out, seconds, name='prediction', play=None):
     server, port = start(bins, folder, toml, out, name, gamemode='survival', difficulty='peaceful')
     from lan_e2e import Game  # noqa: E402 (only this check drives a client)
     game = Game('client', bins / f'horizon-ctl{EXE}', lab.RESOURCES.resolve())
-    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'HORIZON_LAUNCHER_HOME'):
+    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'DUSK_LAUNCHER_HOME'):
         game.d.env[key] = str(game.work / key.lower())
-    game.d.env['HORIZON_LAUNCHER_NO_SELF_UPDATE'] = '1'
+    game.d.env['DUSK_LAUNCHER_NO_SELF_UPDATE'] = '1'
     relay = Jitter(port)
     try:
         try:
             game('launch', wait=False,
-                     offscreen=sys.platform == 'darwin' or bool(os.environ.get('HORIZON_E2E_HEADLESS')))
+                     offscreen=sys.platform == 'darwin' or bool(os.environ.get('DUSK_E2E_HEADLESS')))
             game.raw('connect', f'127.0.0.1:{relay.port}', 'Walker')
             game.raw('wait-for', 'loaded', '--timeout', 300)
             game.wait(60)
@@ -963,7 +963,7 @@ def main():
     bins, out = Path(args.bin_dir).resolve(), Path(args.out)
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    # One set of scratch HORIZON_HOME and XDG folders for every server below.
+    # One set of scratch DUSK_HOME and XDG folders for every server below.
     os.environ.update(lab.game_env())
     failed = []
     with lab.temp_folder('anticheat-e2e-') as scratch:

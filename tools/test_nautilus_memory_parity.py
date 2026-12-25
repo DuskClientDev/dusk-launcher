@@ -44,7 +44,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=False)
         for name in ['script.jsonl', 'vanilla.jsonl']: shutil.copyfile(reference / name, folder / name)
         scratch = folder / 'rust'; scratch.mkdir()
-        env = runner.lab.game_env(HORIZON_PLAYER_NAME='Player', HORIZON_COMMAND_SCRIPT=folder/'script.jsonl', HORIZON_COMMAND_OUTPUT=folder/'rust.jsonl', HORIZON_API_DISCOVERY='http://127.0.0.1:9/')
+        env = runner.lab.game_env(DUSK_PLAYER_NAME='Player', DUSK_COMMAND_SCRIPT=folder/'script.jsonl', DUSK_COMMAND_OUTPUT=folder/'rust.jsonl', DUSK_API_DISCOVERY='http://127.0.0.1:9/')
         with (folder / 'rust.log').open('w') as log:
             result = runner.run_game([str(binary), '--resources', str(runner.lab.RESOURCES), '--world', 'harness', '--seed', str(runner.SEED), '--radius', '4'], cwd=scratch, env=env, stdout=log, stderr=runner.subprocess.STDOUT)
         assert result.returncode == 0, 'native process prerequisite failed'

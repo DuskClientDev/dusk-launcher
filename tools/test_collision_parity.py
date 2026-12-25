@@ -17,7 +17,7 @@ except ImportError:
 
 
 def counts(output):
-    marker = "HORIZON_COLLISION_RESULT "
+    marker = "DUSK_COLLISION_RESULT "
     found = [json.loads(line.split(marker, 1)[1]) for line in output.splitlines() if marker in line]
     if len(found) != 1:
         raise AssertionError(f"Missing collision counts: {found}")

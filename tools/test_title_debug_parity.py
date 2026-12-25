@@ -22,7 +22,7 @@ TEST = 'game::debug_options::tests::title_debug_'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('DUSK_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--lab-root', type=Path)
     parser.add_argument('--work-dir', type=Path, default=lab.LOCAL / 'title-debug-parity')
     args = parser.parse_args()
@@ -59,7 +59,7 @@ def main():
     cp = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
     with tempfile.TemporaryDirectory(prefix='horizon-title-debug-') as tmp:
         scratch = Path(tmp)
-        homes = {key: scratch / key for key in ('HORIZON_HOME', 'HORIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {key: scratch / key for key in ('DUSK_HOME', 'DUSK_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, CARGO_BUILD_JOBS='2', RUST_TEST_THREADS='2', RUST_MIN_STACK='16777216')
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp,
              '-d', classes, source], 'javac', cwd=scratch, env=env)
@@ -84,7 +84,7 @@ def main():
                 binaries.append(Path(row['executable']))
         assert len(binaries) == 1, 'expected one actual Game test binary'
         binary_hash = lab.digest(binaries[0], 'sha256')
-        env['HORIZON_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['DUSK_TEST_RESOURCES'] = str(args.resources.resolve())
         result = run([binaries[0], TEST, '--ignored', '--nocapture'], 'game', cwd=scratch, env=env)
         text = result.read_text(encoding='utf-8')
         assert 'running 2 tests' in text and '2 passed; 0 failed' in text, 'regression did not execute'

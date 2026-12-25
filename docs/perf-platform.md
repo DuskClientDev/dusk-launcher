@@ -27,10 +27,10 @@ in `.local/minecraft/26.3/sources/server/`.
 |---|---|---|
 | `horizon-report [SECONDS\|stop\|status]` (dedicated console) and `horizon-server report` | `crates/horizon-client/src/game/interface/dedicated/report.rs`; console parse `game/dedicated.rs:1651-1687`; recorder fed each tick `dedicated.rs:1343-1356`; max 600 s (`report.rs:23`). Writes `reports/perf-<time>.json` (`"format": 2`, keys `report.rs:370-393`) and a 9-line `.txt` (`report.rs:414-533`) in the server folder. `horizon-server report` POSTs the console line and polls `reports/` (`crates/horizon-server/src/cli.rs:289-347`). Nothing in `tools/` or CI reads `perf-*.json`. | **Folds.** The command names stay; the output becomes one `.hzperf` (§3). Ticks go to `health` and `span_blocks`; `spans`, `worst_ticks` and `chunk_workers` go to `spans` and `workers`; `mob_costs` and `levels` go to `world`; `network` goes to `net`; `machine`, `config` and `process` go to `Start`; `overhead` goes to `Stop.overhead`. The `.txt` is gone: `horizon-server report` prints a few lines from the capture (`horizon_perf_format::server_brief`: TPS, MSPT, CPU, memory, players, heaviest tick phases) and the file's path, and `horizon-perf summary` is the full text form. |
 | `tick_profile.rs` | Mob cost by type, 1 tick in `SAMPLE_EVERY = 4` (`game/tick_profile.rs:16`); span users bitmask `SPANS_SPIKES/REPORT/MOD` (`:38-51`). | **Stays as a producer** of `world.entity_costs`. Its span-user switch gains `SPANS_CAPTURE`. |
-| `HORIZON_SPIKES=MS` slow-frame / slow-tick lines | `crates/horizon-client-render/src/spans.rs`; frame line `game.rs:20055-20058`, tick line `game/levels.rs:631-640`; dedicated default 250 ms (`dedicated.rs:673-676`). Parsed by `tools/pacing_bench.py:103` and by the ad-hoc scripts. | **Leaves the log entirely.** Slow ticks and frames go into the in-memory slow ring, which every capture carries (`slow`, §3). The env var stays as the ring's threshold. Vanilla's "Can't keep up!" warning is untouched (`dedicated.rs:316`, rate limit `:678`; vanilla `MinecraftServer.java:723`). |
-| `HORIZON_TRACE=FILE`, `horizon-ctl trace`, console `horizon-trace` | Chrome-trace JSON writer `spans.rs:303-454`, streamed with a 256 KiB buffer, global mutex per span while on; ctl row `commands.rs:587` (`mcp: false`); console max 300 s (`report.rs:563`). | **Folds.** The span timeline becomes `timeline` chunks of a capture, and Perfetto JSON becomes `horizon-perf export --perfetto`. The three entry points stay as aliases that start a timeline-only capture. |
-| `HORIZON_STARTUP_TRACE=FILE` | JSON-lines startup steps, marks and counters (`spans.rs:456-641`); read by `tools/startup_trace.py`, and for the dedicated server by `tools/server_startup_trace.py` (launch to `Done`). | **Stays for now.** It runs before the game home and reports folder exist, and it streams line by line so a startup crash keeps what ran. It could fold in once `HORIZON_PROFILE` covers startup (later). |
-| `gpu-passes [on\|off]`, F3 pass timings, `HORIZON_SHADER_PACK_TIMING` | `PassTiming` in `gfx/pack_timing.rs` (64 passes, 15-frame medians, `:16-20`, `:273-283`); ctl `game/control.rs:454-462`, row `commands.rs:586`; F3 `game/debug_lines.rs:160-176`; log line `pack_timing.rs:264-267`; bench metrics `benchmark.rs:119-150`. | **The producer folds into `gpu`.** `gpu-passes` stays as the live switch (`benchmark.rs` sends it in-process), and F3 stays as a live overlay. The `HORIZON_SHADER_PACK_TIMING` log line is retired: `profile client start --gpu` records the same data. |
+| `DUSK_SPIKES=MS` slow-frame / slow-tick lines | `crates/horizon-client-render/src/spans.rs`; frame line `game.rs:20055-20058`, tick line `game/levels.rs:631-640`; dedicated default 250 ms (`dedicated.rs:673-676`). Parsed by `tools/pacing_bench.py:103` and by the ad-hoc scripts. | **Leaves the log entirely.** Slow ticks and frames go into the in-memory slow ring, which every capture carries (`slow`, §3). The env var stays as the ring's threshold. Vanilla's "Can't keep up!" warning is untouched (`dedicated.rs:316`, rate limit `:678`; vanilla `MinecraftServer.java:723`). |
+| `DUSK_TRACE=FILE`, `horizon-ctl trace`, console `horizon-trace` | Chrome-trace JSON writer `spans.rs:303-454`, streamed with a 256 KiB buffer, global mutex per span while on; ctl row `commands.rs:587` (`mcp: false`); console max 300 s (`report.rs:563`). | **Folds.** The span timeline becomes `timeline` chunks of a capture, and Perfetto JSON becomes `horizon-perf export --perfetto`. The three entry points stay as aliases that start a timeline-only capture. |
+| `DUSK_STARTUP_TRACE=FILE` | JSON-lines startup steps, marks and counters (`spans.rs:456-641`); read by `tools/startup_trace.py`, and for the dedicated server by `tools/server_startup_trace.py` (launch to `Done`). | **Stays for now.** It runs before the game home and reports folder exist, and it streams line by line so a startup crash keeps what ran. It could fold in once `DUSK_PROFILE` covers startup (later). |
+| `gpu-passes [on\|off]`, F3 pass timings, `DUSK_SHADER_PACK_TIMING` | `PassTiming` in `gfx/pack_timing.rs` (64 passes, 15-frame medians, `:16-20`, `:273-283`); ctl `game/control.rs:454-462`, row `commands.rs:586`; F3 `game/debug_lines.rs:160-176`; log line `pack_timing.rs:264-267`; bench metrics `benchmark.rs:119-150`. | **The producer folds into `gpu`.** `gpu-passes` stays as the live switch (`benchmark.rs` sends it in-process), and F3 stays as a live overlay. The `DUSK_SHADER_PACK_TIMING` log line is retired: `profile client start --gpu` records the same data. |
 | `crates/horizon-bench` (benchmark report v1) and `--benchmark SCENARIO` | `FORMAT = "horizon-benchmark-report"`, `VERSION = 1` (`crates/horizon-bench/src/lib.rs:18-19`); `Report` `:222-243`; telemetry upload via `for_upload` `:295-303`; written to `<game_dir>/benchmarks/`. Also written by the launcher (`launcher/src/perf.rs`) and re-implemented by `tools/perf_bench.py:137-138`. | **Stays as the share and upload format** (telemetry contract, 128 KiB cap, launcher). A capture's `bench` field embeds reports verbatim. `horizon-perf` also reads a bare `benchmarks/*.json`, so `diff` compares benchmark reports too. |
 | `tools/server_bench.py` | Load driver: MSPT from `/tick query`, RSS/CPU, chunks/s, bot counts; report kind `horizon-server-benchmark` (`:595-609`). Compares Horizon with vanilla and other servers, which cannot write `.hzperf`. | **Stays as the driver.** It gains a `--profile[=ARGS]` flag, which runs `horizon-report` for the measure window and adds its run record with `horizon-perf attach`. This replaces `perf/streaming-caps`' `--horizon-report` and `perf/sampler`'s `--console-at`. |
 | `tools/perf_bench.py`, `graphics_bench.py`, `pacing_bench.py`, `entity_occlusion_bench.py`, `bench.py` | Client and server drivers with their own JSON. | **Stay as drivers**, out of scope. `pacing_bench.py` stops parsing `slow frame` log lines and runs `horizon-perf query ticks --worst` on its capture (it needs each frame's span list). |
@@ -41,22 +41,22 @@ in `.local/minecraft/26.3/sources/server/`.
 | `/debug start\|stop`, `/jfr`, `/perf` | Vanilla commands (`game/commands/extra.rs:1006-1163`); `/perf` is listed but has no executor. | **Stay.** They are vanilla parity, not this platform; `/perf` is a separate parity item. Remote profiling borrows its permission level (§4.2). |
 | F3+2/F3+3 charts, performance overlay | `debug_chart.rs`, `perf_overlay.rs`. | **Stay** (live UI). |
 | `render-capture` / `scene_replay` | Input fixture: mesh state + camera, hundreds of MB to 1.45 GB, built from Mojang assets (spec B). | **Stays separate.** A scene capture is a renderer input, not a measurement. `scene_replay --json` results can be stored as a `bench` entry referencing the scene by `corpus_id`. |
-| `HORIZON_SPLIT_STATS`, `HORIZON_OCCLUSION_PROFILE` | Subsystem log lines every few seconds (`game/split/frames.rs:1-10`, `game/occlusion_culling.rs:856`). | **Fold when next touched**, as counters (§3.6). Nothing reads them yet. |
+| `DUSK_SPLIT_STATS`, `DUSK_OCCLUSION_PROFILE` | Subsystem log lines every few seconds (`game/split/frames.rs:1-10`, `game/occlusion_culling.rs:856`). | **Fold when next touched**, as counters (§3.6). Nothing reads them yet. |
 | `examples/*_bench.rs`, `*_profile.rs` | Microbenchmarks. | **Stay**, out of scope. |
 
 ### On local branches (not on main)
 
 | Branch | What it adds | Fate |
 |---|---|---|
-| `perf/sampler-core` ⊂ `-stackcopy` ⊂ `-report` ⊂ `perf/sampler` ⊂ `perf/sampler-viewer` (= `perf/sampler-tree`, same tree `d5dc833c75`); `perf/sampler-context` is an outdated sibling | SIGPROF/SIGRTMIN per-thread timers, rings, `.eh_frame` stack copies (`perf/sampler-viewer:crates/horizon-threads/src/sampler/linux.rs:39-77`, `sampler.rs:421-485`); context stores `horizon_threads::work` (`work.rs:117-180`); bounded trie aggregation (`profile/agg.rs:8-37`); in-process symbolization; writer emitting `profile-*.html` + `.pb.gz` + `.folded` (`profile/write.rs:29-105`), with `viewer.js` inlined into every HTML (`profile/viewer.rs:10`, `:209-212`); `horizon-report --profile`, `horizon-ctl profile`, F3+O, `HORIZON_PROFILE=DIR` (`crates/horizon-client/src/profiling.rs:104-308`). | **The producer lands; the outputs fold.** Sampler, stack copies, context stores, aggregation, symbolization and the commands land as spec H plans them. `html.rs`, `viewer.rs`, `viewer.js` and the folded writer do not land: the `samples` field replaces them, the web UI (§7) replaces the HTML, and `horizon-perf export` (§6.4) replaces the pprof and folded writers. **`perf/sampler-viewer` is not opened as is.** Its tree logic informs the web UI. |
+| `perf/sampler-core` ⊂ `-stackcopy` ⊂ `-report` ⊂ `perf/sampler` ⊂ `perf/sampler-viewer` (= `perf/sampler-tree`, same tree `d5dc833c75`); `perf/sampler-context` is an outdated sibling | SIGPROF/SIGRTMIN per-thread timers, rings, `.eh_frame` stack copies (`perf/sampler-viewer:crates/horizon-threads/src/sampler/linux.rs:39-77`, `sampler.rs:421-485`); context stores `horizon_threads::work` (`work.rs:117-180`); bounded trie aggregation (`profile/agg.rs:8-37`); in-process symbolization; writer emitting `profile-*.html` + `.pb.gz` + `.folded` (`profile/write.rs:29-105`), with `viewer.js` inlined into every HTML (`profile/viewer.rs:10`, `:209-212`); `horizon-report --profile`, `horizon-ctl profile`, F3+O, `DUSK_PROFILE=DIR` (`crates/horizon-client/src/profiling.rs:104-308`). | **The producer lands; the outputs fold.** Sampler, stack copies, context stores, aggregation, symbolization and the commands land as spec H plans them. `html.rs`, `viewer.rs`, `viewer.js` and the folded writer do not land: the `samples` field replaces them, the web UI (§7) replaces the HTML, and `horizon-perf export` (§6.4) replaces the pprof and folded writers. **`perf/sampler-viewer` is not opened as is.** Its tree logic informs the web UI. |
 | `perf/alloc-count` | Per-thread alloc counters (`crates/horizon-threads/src/alloc_count.rs:35-171`) in `stats`/`bench` replies; `docs/memory.md`. | **The producer lands.** The counters become `health` fields (`allocs_per_s`, `alloc_mib_per_s`). `docs/memory.md` gains a capture section. Its conflict with `perf/sampler`'s 5-line `docs/memory.md` is resolved by keeping alloc-count's version. |
 | `perf/bench-ab-statistics-impl` (A PR 1) | Hodges–Lehmann + exact Wilcoxon signed-rank CI (`crates/horizon-bench/src/compare.rs:54-109`), verdicts, `Report.ab`; Python twin `tools/bench_stats.py`. | **Lands without `tools/bench_stats.py`.** The paired statistic stays in `horizon-bench`: the game computes `Report.ab` and the launcher shows it, so it must ship, and `horizon-perf` is not shipped. `horizon-perf` reads `Report.ab`; it does not recompute it (§6.6). The Python vectors become Rust tests in `horizon-bench`. |
 | `perf/bench-travel` (= `perf/bench-ab`) | `--benchmark travel`, `--benchmark-set` (`perf/bench-travel:crates/horizon-client/src/benchmark.rs:58-140`, `:476-518`). | **Lands as is.** It is a scenario, so a producer. `--benchmark … --profile` records the run as a capture. |
 | `perf/capture-format-v1`, `-packed`, `-journal` (= `perf/scene-corpus`) | Scene capture v1 (directory, `format`/`version` with `MAX_MAJOR`, `perf/capture-journal:crates/horizon-client-render/src/gfx/capture.rs:765-779`), journal `HZJ1`. | **Stays separate** (input fixture). |
-| `perf/gpu-pass-detail`, `-counters`, `-detail-output` (C PRs 1-3) | Dispatch parts, pipeline statistics, `gpu_pass_parts`/`gpu_counters` in stats JSON (`perf/gpu-pass-detail-output:crates/horizon-client-render/src/gfx/pack_timing.rs:852`), F3 lines, `HORIZON_GPU_PASS_DETAIL`. | **The producer lands.** Captures record the same data into `gpu`. `HORIZON_GPU_PASS_DETAIL` becomes an alias of `profile client start --gpu=detail`. |
+| `perf/gpu-pass-detail`, `-counters`, `-detail-output` (C PRs 1-3) | Dispatch parts, pipeline statistics, `gpu_pass_parts`/`gpu_counters` in stats JSON (`perf/gpu-pass-detail-output:crates/horizon-client-render/src/gfx/pack_timing.rs:852`), F3 lines, `DUSK_GPU_PASS_DETAIL`. | **The producer lands.** Captures record the same data into `gpu`. `DUSK_GPU_PASS_DETAIL` becomes an alias of `profile client start --gpu=detail`. |
 | `perf/streaming-caps` `212d478830` (S3-0) | Streaming `updates` and caps in `perf-*.json` (`perf/streaming-caps:crates/horizon-client/src/game/dedicated/report.rs:216-225`), `server_bench.py --horizon-report` (`:412-422`, `:477-478`). | **Absorbed.** `job_stats::take_updates()` (`streaming.rs:39-66`) feeds counters (`streaming.updates`, `streaming.cap{kind=decoration\|generation\|light}`). The bots-stderr fix lands alone; `--horizon-report` becomes `--profile`. |
 | `perf/hitch-fixes` | `culprit_with_wait`, `off-CPU` in the slow-frame line (`perf/hitch-fixes:crates/horizon-client-render/src/spans.rs:228-269`). | **Lands into the slow ring, not the log.** `slow` keeps `cpu_ms` per slow frame, so "waited" is a query (`spans --slow` reports `waited_ms`). |
-| `perf/tick-proof-tools` | Tick digest (`HORIZON_TICK_DIGEST`). | **Stays separate:** it is a determinism proof, not a timing tool. |
+| `perf/tick-proof-tools` | Tick digest (`DUSK_TICK_DIGEST`). | **Stays separate:** it is a determinism proof, not a timing tool. |
 
 ### Ad-hoc scripts from the perf work → `horizon-perf query`
 
@@ -144,7 +144,7 @@ known to build for wasm32. A dev-dependency test checks that a report written by
 | `horizon-client-lib`, `horizon-client` (game, dedicated server) | `horizon-perf-format` | triggers, the writer, the remote channel (§4.2) |
 | `horizon-threads` | nothing new | stays free of internal dependencies; it keeps producing its in-memory `Profile` |
 | `horizon-perf` | `horizon-perf-format` | never a dependency of anything shipped |
-| web UI (`horizon-rust/horizon-site`) | `horizon_perf.wasm`, a build artifact of this repo | draws only |
+| web UI (`DuskClientDev/dusk-launcher-site`) | `horizon_perf.wasm`, a build artifact of this repo | draws only |
 
 The conversion from `horizon_threads::Profile` to the `samples` message lives in horizon-client-render. It replaces
 `profile/viewer.rs`, which today builds the same columnar data inside horizon-threads
@@ -440,7 +440,7 @@ Notes on fields:
     were seen), its `parts`, and `GpuCounter`s with the totals, the target's `pixels` and the segments. The device
     carries `fragment_unit` and `fragments_per_pixel` is derived when reading (`query gpu`), so the unit travels
     with the counts. `--gpu` without a device that times passes writes `WARNING_CODE_GPU_UNAVAILABLE` and no field.
-    `Options.gpu` records `--gpu` as asked. `HORIZON_SHADER_PACK_TIMING` and `HORIZON_GPU_PASS_DETAIL` start a capture
+    `Options.gpu` records `--gpu` as asked. `DUSK_SHADER_PACK_TIMING` and `DUSK_GPU_PASS_DETAIL` start a capture
     (`--gpu`, `--gpu=detail`) at launch; the renderer no longer reads them.
   - **Per frame:** every frame a timer times during a capture goes into `gpu_frames` (`GpuFrame`: its start on the
     capture clock, `total_ms` from its first timestamp to its last, each pass and part with a name's occurrences
@@ -491,7 +491,7 @@ Notes on fields:
   15 minutes and last night. After that, `health` gets one sample per second.
 - **No health file.** Nothing is written to disk unless a capture runs. If a rolling health file is ever added, it is
   off by default.
-- **The slow ring** keeps the last 256 ticks or frames over the `HORIZON_SPIKES` threshold (dedicated default 250 ms,
+- **The slow ring** keeps the last 256 ticks or frames over the `DUSK_SPIKES` threshold (dedicated default 250 ms,
   `dedicated.rs:673-676`), each with its top 8 spans. Captures copy it into `slow_history` at start and append new ones
   to `slow`.
 - **Counters:** `horizon_perf_format::counter("streaming.cap", &[("kind", "light")])` returns a handle; `add` and
@@ -505,12 +505,12 @@ Notes on fields:
 
 - **Where:** a dedicated server writes to `reports/` in its folder, as documented today (`docs/hosting.md:358-368`).
   A client writes to `<game home>/reports/`, beside `logs/` and `crash-reports/`. The game home is `--home`, else
-  `HORIZON_HOME`, else the platform data folder (`crates/horizon-client-render/src/logging.rs:111-121`). Today the
+  `DUSK_HOME`, else the platform data folder (`crates/horizon-client-render/src/logging.rs:111-121`). Today the
   sampler branch writes into the working directory
   (`perf/sampler-viewer:crates/horizon-client/src/game/profile_control.rs:10-12`). Moving to the game home also keeps
-  agent runs isolated by their scratch `HORIZON_HOME`. `HORIZON_PROFILE=DIR` overrides the folder.
+  agent runs isolated by their scratch `DUSK_HOME`. `DUSK_PROFILE=DIR` overrides the folder.
 - **Names:** `profile-<YYYYMMDD-HHMMSS>Z.hzperf` (UTC).
-- **On finish:** saving is local, Open is local, Share is the only upload, and none of the three reads the telemetry switches. An in-game `/profiler stop` saves the file and prints its name (a click opens the folder). Only a build with a captures part (`horizon-official`: `Hooks::captures`, `horizon-perf-share`) adds `[Open]` and `[Share]` to that line; they run `/profiler open <id>` and `/profiler share <id>`, `<id>` being the file's stem (no id: the last capture this player saved). Only the client's own buttons and the player's typing reach the local `/profiler`: a server's `run_command` click is sent to the server like any other, and on a server whose command tree has its own `profiler` a typed `/profiler` and its completion are the server's. Open serves the file once on 127.0.0.1 behind a random token and opens the viewer on it (`<viewer>#local=http://127.0.0.1:<port>/<token>`); Share uploads it (§7.3) and prints the link. A build without the part replies "not available in this build" and `profile stop` has no `open_at`. Control-socket, environment and dedicated-console captures print the local path; `horizon-ctl profile open|share FILE` and `horizon-perf open|share FILE` do the same from outside. A server capture a Horizon client asks for arrives in the client's `reports/` and gets the same buttons; a Java client on a Horizon server gets none, and a plain dedicated server (no captures part, by design) prints the file's path in its log. The viewer and upload addresses are `horizon-addresses`' `PERF_VIEWER` and `PERF_CAPTURES` (`HORIZON_PERF_VIEWER`, `HORIZON_PERF_CAPTURES` override them).
+- **On finish:** saving is local, Open is local, Share is the only upload, and none of the three reads the telemetry switches. An in-game `/profiler stop` saves the file and prints its name (a click opens the folder). Only a build with a captures part (`horizon-official`: `Hooks::captures`, `horizon-perf-share`) adds `[Open]` and `[Share]` to that line; they run `/profiler open <id>` and `/profiler share <id>`, `<id>` being the file's stem (no id: the last capture this player saved). Only the client's own buttons and the player's typing reach the local `/profiler`: a server's `run_command` click is sent to the server like any other, and on a server whose command tree has its own `profiler` a typed `/profiler` and its completion are the server's. Open serves the file once on 127.0.0.1 behind a random token and opens the viewer on it (`<viewer>#local=http://127.0.0.1:<port>/<token>`); Share uploads it (§7.3) and prints the link. A build without the part replies "not available in this build" and `profile stop` has no `open_at`. Control-socket, environment and dedicated-console captures print the local path; `horizon-ctl profile open|share FILE` and `horizon-perf open|share FILE` do the same from outside. A server capture a Horizon client asks for arrives in the client's `reports/` and gets the same buttons; a Java client on a Horizon server gets none, and a plain dedicated server (no captures part, by design) prints the file's path in its log. The viewer and upload addresses are `horizon-addresses`' `PERF_VIEWER` and `PERF_CAPTURES` (`DUSK_PERF_VIEWER`, `DUSK_PERF_CAPTURES` override them).
 - **Retention:** after writing, the game deletes the oldest `profile-*.hzperf` beyond 30 files or 1 GiB in that folder,
   and logs what it deleted. Files that don't match the pattern, for example files the user renamed, are never touched.
   Old `perf-*.json` and `.txt` files are left alone.
@@ -551,13 +551,13 @@ horizon-ctl profile mark NAME
   thread; when connected to a server, it is that server, through §4.2.
 - **`stop`** replies with the written path and the web UI's address. **`status`** gives the running sides, elapsed
   time and bytes written.
-- **`/profiler start|stop [client|server]`** in chat runs `profile start` / `profile stop`. **`HORIZON_PROFILE=DIR`** captures the whole run and
+- **`/profiler start|stop [client|server]`** in chat runs `profile start` / `profile stop`. **`DUSK_PROFILE=DIR`** captures the whole run and
   writes it into DIR at exit.
 - **As built:** in single player a bare `profile` writes both sides into the window's file. The server thread
   (`game/integrated/capture.rs`) is handed the file's writer, a clone of its sender, and the capture's start as an
   instant, so both sides' `t` count from the same zero; it writes `Start` (kind `INTEGRATED`), its ticks, spans,
   mob costs and `tick` thread samples, and its own `Stop`, and the window finishes the file once both are in. A bare
-  `profile start` before a world opens, `HORIZON_PROFILE` and `/profiler` are joined by the server when it comes up (once per
+  `profile start` before a world opens, `DUSK_PROFILE` and `/profiler` are joined by the server when it comes up (once per
   capture). `profile server start` makes a file of the server thread alone (on a server joined over the network, see §4.2).
   `stop` ends the capture with every side it holds (a `--side` it does not hold is an error), `status` lists
   the sides that run, and `mark` goes to every running side or the one `--side` names. Replies list `sides`, server first; on `start` they are the sides asked for, and `status` and `stop` confirm which wrote. A `mark` reply's `t` is the window's game clock for every side, while the file stores it from the capture's start. With `--threads all`
@@ -588,11 +588,11 @@ horizon-ctl profile mark NAME
   and gets `SERVER_PART_INCOMPLETE` after the client's `Stop` (the cut is only known then), plus a server `Stop` with reason
   `DISCONNECTED` when the part had begun without one, so the whole-file reader still opens it; a file of its own is removed.
 - **As built:** `profile client` captures the window only. A client capture without `--seconds` stops at the 600 s window cap with
-  `STOP_REASON_WINDOW_CAP`, so `HORIZON_PROFILE` records the first 10 minutes of a run. The client's slow ring takes
-  frames over `HORIZON_SPIKES`, else 50 ms. The health gauges (process and machine probes) are read on a thread of their
+  `STOP_REASON_WINDOW_CAP`, so `DUSK_PROFILE` records the first 10 minutes of a run. The client's slow ring takes
+  frames over `DUSK_SPIKES`, else 50 ms. The health gauges (process and machine probes) are read on a thread of their
   own so a frame never waits on `ps`.
 - **As built:** `--timeline` on `profile start` and `horizon-report`, `horizon-ctl trace FILE [SECONDS]`,
-  `HORIZON_TRACE=FILE` (client once the first hardware probe has finished, server from its first tick) and `horizon-trace [SECONDS]` start a
+  `DUSK_TRACE=FILE` (client once the first hardware probe has finished, server from its first tick) and `horizon-trace [SECONDS]` start a
   timeline-only capture; with FILE it is written exactly there and retention leaves the folder alone. One `timeline`
   chunk per thread per second, `start_us` since the capture began, `thread` a string id of the thread name (threads
   alive together under one name get `#2`, `#3`). The process has one timeline: a second capture asking for it
@@ -654,7 +654,7 @@ sign and a connected player's IP. It writes a capture; the test inflates it and 
 occurs in the bytes, except the players' names, which `net` must hold.
 
 That is two checks. `a_capture_of_a_server_with_names_text_and_a_seed_holds_none_of_them` (in `report.rs`) has no
-connected player and is `#[ignore]`d: it needs `HORIZON_TEST_RESOURCES`, so run it with `--ignored`. IP addresses are
+connected player and is `#[ignore]`d: it needs `DUSK_TEST_RESOURCES`, so run it with `--ignored`. IP addresses are
 covered by `tools/server_perf_e2e.py`, which joins bots named `SteveSecret` from `127.0.0.1` to a fixture server and checks
 the capture names them in `net` (build with `cargo build --profile fast -p horizon-game -p horizon-bots -p horizon-perf`, then run
 `python3 tools/server_perf_e2e.py --bin-dir target/fast`). It is not in CI yet: run it by hand before merging a change to what a capture holds.
@@ -777,7 +777,7 @@ horizon-perf attach  FILE --name NAME --body JSONFILE                  adds an A
 horizon-perf mcp                                                       §8
 ```
 
-`FILE` defaults to `latest`: the newest finished `.hzperf` in `--dir DIR`, else in `$HORIZON_HOME/reports`, else in
+`FILE` defaults to `latest`: the newest finished `.hzperf` in `--dir DIR`, else in `$DUSK_HOME/reports`, else in
 `./reports`. A bare `benchmarks/*.json` is accepted wherever a capture is.
 
 ### 6.2 Operations
@@ -913,11 +913,11 @@ the load settle before stopping it.
 - Spec B's nightly regression rule (permutation test, MAD history) stays in its own tool. It is a CI policy over a
   history, not a question about two captures.
 
-## 7. The web UI (`horizon-rust/horizon-site`)
+## 7. The web UI (`DuskClientDev/dusk-launcher-site`)
 
 ### 7.1 What it is and where it lives
 
-- **Location and stack.** The browser UI and upload API live in horizon-rust/horizon-site, the Next.js App Router website behind playhorizon.dev. The UI has its own root layout under `app/perf/`; helpers live under `lib/perf/`, translations under `messages/perf/`, and static assets under `public/perf/`. The routes are `/perf`, `/perf/c/<id>` and `/api/perf/captures`; configuration stays in environment variables. The game's defaults are playhorizon.dev's (`PERF_VIEWER` and `PERF_CAPTURES` in `horizon-addresses`), and `HORIZON_PERF_VIEWER` and `HORIZON_PERF_CAPTURES` point a build elsewhere.
+- **Location and stack.** The browser UI and upload API live in DuskClientDev/dusk-launcher-site, the Next.js App Router website behind duskclientdev.github.io/dusk-launcher. The UI has its own root layout under `app/perf/`; helpers live under `lib/perf/`, translations under `messages/perf/`, and static assets under `public/perf/`. The routes are `/perf`, `/perf/c/<id>` and `/api/perf/captures`; configuration stays in environment variables. The game's defaults are duskclientdev.github.io/dusk-launcher's (`PERF_VIEWER` and `PERF_CAPTURES` in `horizon-addresses`), and `DUSK_PERF_VIEWER` and `DUSK_PERF_CAPTURES` point a build elsewhere.
 - **The wasm does the computing.** The page loads `horizon_perf.wasm`, the `horizon-perf` library built for
   `wasm32-unknown-unknown` with feature `wasm`, for reading, queries and statistics. The UI only draws, and every
   number it shows comes from a wasm call. So the web UI and the CLI cannot disagree, and no second implementation
@@ -937,7 +937,7 @@ the load settle before stopping it.
   A ~60-line `horizon_perf.js` shipped beside the wasm wraps these, so the UI does not manage wasm memory itself.
   The wasm returns data, ids and warning codes, never English sentences except `summary`. UI strings live in the
   UI's own translation files (`messages/perf/` in the site repository, translation-ready from the start).
-- **The build.** `cargo xtask perf-wasm` writes `target/perf-wasm/{horizon_perf.wasm,horizon_perf.js}`. The `perf-wasm` workflow tests the ABI and uploads that bundle. The site imports the matching reader and wrapper with `npm run perf:import -- HORIZON_SOURCE_DIR PERF_WASM_DIR`, records their source revision and checksums, and checks them before every build. Normal site builds need Node only.
+- **The build.** `cargo xtask perf-wasm` writes `target/perf-wasm/{horizon_perf.wasm,horizon_perf.js}`. The `perf-wasm` workflow tests the ABI and uploads that bundle. The site imports the matching reader and wrapper with `npm run perf:import -- DUSK_SOURCE_DIR PERF_WASM_DIR`, records their source revision and checksums, and checks them before every build. Normal site builds need Node only.
 - **Local first, upload by choice.** The page opens a `.hzperf` from a file picker or drag and drop and reads it in
   the browser; nothing leaves the machine unless the user presses **Share**, which uploads and pins it through §7.3
   after a one-line notice of what the file holds (§4.3) and returns a link `…/perf/c/<id>`. Opening a link fetches the capture
@@ -993,7 +993,7 @@ Same conventions as the site's API: JSON replies, `cache-control: no-store` on e
   90 % of its size (`PERF_S3_*`), new uploads get `507 storage_full`; shared captures are never evicted early.
 - **Abuse limits:** per-IP rate limit (default 20 uploads an hour), size cap, no executable content served (the bytes
   are only ever served with the capture content type).
-- **The CLI:** `horizon-perf share FILE` uploads and pins (posts to `PERF_UPLOAD_URL`, else `HORIZON_PERF_CAPTURES`, else the address list's) and
+- **The CLI:** `horizon-perf share FILE` uploads and pins (posts to `PERF_UPLOAD_URL`, else `DUSK_PERF_CAPTURES`, else the address list's) and
   prints the link and delete token; `horizon-perf upload FILE` makes a 1-hour temporary upload; `horizon-perf summary|query|diff` accept a share link wherever they accept a file.
 - **The game:** nothing uploads by itself. `[Share]` or `/profiler share [id]` uploads the capture in the background and prints a clickable `/perf/c/<id>` link in chat; a failure keeps the file and offers `/profiler share` to retry. An adjacent `.hzperf.share.json` receipt stores the endpoint and owner/delete token (mode 0600 on Unix), so a retry after a failed share pin reuses the upload; when the server no longer has that upload (404 or 410 on the pin) the capture is uploaded again and the receipt replaced. Control-socket, environment and dedicated report captures remain local unless explicitly shared through the CLI. Do not share the owner receipt.
 
@@ -1029,12 +1029,12 @@ What leaves the game: there are no `profile-summary`, `-query`, `-diff`, `-list`
 | `horizon-report monitor [MS\|off]` (branch) | sets the slow ring's threshold at runtime | same |
 | `profile-*.html/.pb.gz/.folded` (branch, never shipped) | not written; the web UI and `horizon-perf export` | none needed |
 | `horizon-ctl profile start\|stop\|status\|mark` (branch) | `horizon-ctl profile [server\|client] …`; no side means both | same words |
-| `HORIZON_PROFILE=DIR` | writes a `.hzperf` into DIR at exit | same |
-| `HORIZON_SPIKES=MS` + `slow tick … : spans` / `slow frame` lines | threshold of the slow ring; no log line at all | env var |
+| `DUSK_PROFILE=DIR` | writes a `.hzperf` into DIR at exit | same |
+| `DUSK_SPIKES=MS` + `slow tick … : spans` / `slow frame` lines | threshold of the slow ring; no log line at all | env var |
 | "Can't keep up!" (`dedicated.rs:316`) | unchanged, exactly as vanilla prints it | — |
-| `HORIZON_TRACE=FILE`, `trace FILE SECS`, `horizon-trace SECS` | a timeline-only capture; with FILE, the `.hzperf` is written there, otherwise into `reports/`; Perfetto JSON comes from `horizon-perf export --perfetto` | all three names |
-| `HORIZON_SHADER_PACK_TIMING` log | `profile client start --gpu` | env var: starts pass timing and logs where the capture goes |
-| `HORIZON_GPU_PASS_DETAIL` (branch) | `profile client start --gpu=detail` | env var |
+| `DUSK_TRACE=FILE`, `trace FILE SECS`, `horizon-trace SECS` | a timeline-only capture; with FILE, the `.hzperf` is written there, otherwise into `reports/`; Perfetto JSON comes from `horizon-perf export --perfetto` | all three names |
+| `DUSK_SHADER_PACK_TIMING` log | `profile client start --gpu` | env var: starts pass timing and logs where the capture goes |
+| `DUSK_GPU_PASS_DETAIL` (branch) | `profile client start --gpu=detail` | env var |
 | `server_bench.py --horizon-report` / `--console-at` (branches) | `--profile[=ARGS]` | `--horizon-report` as an alias for one release |
 | `tools/bench_stats.py` (branch) | `horizon-bench`'s Rust tests for `ab`; `horizon-perf diff` for two captures | dropped |
 | spec D `memory-diff A.json B.json` (spec) | `horizon-perf query memory --diff` | not built |
@@ -1058,7 +1058,7 @@ prints it, and adds a warning when a budget is exceeded.
 | Spans aggregate | during a capture; always on dedicated servers (it feeds the slow ring) | ≤ 1% of MSPT | "usually well under 1%" (`docs/hosting.md`), calibrated per machine (`report.rs:282-293`) |
 | CPU samples, 250 Hz | during a capture | < 1% of the sampled thread; writer < 0.5% of a core | ~0.05% + 0.13% of a core (measured during the sampler work) |
 | Wall samples | `--wall` | < 1% of the sampled thread | same handler |
-| Heap samples (`alloc`, `live`) | with the CPU samples, one session per process; every 512 KiB on average (`HORIZON_HEAP_SAMPLE_KIB`, 0 turns it off) | < 3% of MSPT; off: one relaxed load per alloc and per free | 200 walking bots: 1.2% of the tick thread's CPU, most of it `.eh_frame` unwinding (~40-70 µs a sample without frame pointers); captures +22-35%. Off: within the margin of error |
+| Heap samples (`alloc`, `live`) | with the CPU samples, one session per process; every 512 KiB on average (`DUSK_HEAP_SAMPLE_KIB`, 0 turns it off) | < 3% of MSPT; off: one relaxed load per alloc and per free | 200 walking bots: 1.2% of the tick thread's CPU, most of it `.eh_frame` unwinding (~40-70 µs a sample without frame pointers); captures +22-35%. Off: within the margin of error |
 | Context stores | always (plain stores) | < 2 ns each | within the margin of error |
 | Alloc counters | `alloc-count` builds | +1-2 ns per allocation | `docs/memory.md` on `perf/alloc-count` |
 | Counters | always | one relaxed atomic per `add` | |

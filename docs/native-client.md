@@ -41,7 +41,7 @@ the previous settings if they have not been manually changed since applying.
 ## musl Linux: manual installation
 
 On x86-64 musl distributions, download `horizon-linux-musl-x86_64.tar.gz` from the
-[Nightly release](https://github.com/horizon-rust/horizon/releases/tag/nightly), when available. This optional
+[Nightly release](https://github.com/DuskClientDev/dusk-launcher/releases/tag/nightly), when available. This optional
 build is omitted if its build fails. The launcher does not install or update it. Its desktop gameplay and
 vanilla parity are still unverified; see the [musl build limitations](release-flow.md#builds).
 
@@ -75,7 +75,7 @@ incomplete, obtain the missing assets through your Minecraft launcher first. Pre
 layouts are described below.
 
 Updates are manual: download and extract the next musl archive, prepare its resources, and use that version's
-programs. Keep your saves in a separate `HORIZON_HOME` and point each version at it. Back up saves before
+programs. Keep your saves in a separate `DUSK_HOME` and point each version at it. Back up saves before
 updating. The bundled `horizon-server` also refuses automatic updates because the server update archives use
 glibc. An absent musl archive is not a reason to install the glibc archive on a musl system.
 
@@ -147,7 +147,7 @@ It builds `target\fast\horizon-client.exe`, passes along game arguments, and pri
 temporary run directory. Saves, options and logs stay there by default, not in the checkout
 or in your regular Horizon profile. Each invocation starts with a fresh directory.
 
-`HORIZON_OCCLUSION_PROFILE=1` enables detailed entity-occlusion phase and bounds-scan timings
+`DUSK_OCCLUSION_PROFILE=1` enables detailed entity-occlusion phase and bounds-scan timings
 in `horizon-ctl stats` and `bench`. The normal benchmark keeps these CPU-clock reads disabled;
 query, cache-hit and cull counters remain available without profiling.
 
@@ -184,14 +184,14 @@ dialog returns to the open inventory, container, or other screen.
 
 Sound: the game prints the output it opened (`Horizon: audio output ...`) or
 why it has none (`Horizon: no sound: ...`). It opens none with
-`HORIZON_NO_AUDIO` set, nor on a `vscreen`, where tests run beside someone
-listening; `HORIZON_AUDIO=1` opens it there anyway, so send it to a null sink
+`DUSK_NO_AUDIO` set, nor on a `vscreen`, where tests run beside someone
+listening; `DUSK_AUDIO=1` opens it there anyway, so send it to a null sink
 (`PIPEWIRE_PROPS='{ target.object=<sink> node.dont-fallback=true }'`). Don't
 mute a test run's stream in the mixer: PipeWire remembers the mute for every
 later `horizon-client`. The launcher starts the game as "Horizon" for that
 reason. On Linux, Horizon requests a 1024-frame fixed buffer for lower latency;
 if your audio server underruns (e.g. PipeWire with `min-quantum` ≥ 1024), set
-`HORIZON_AUDIO_BUFFER=2048` or `HORIZON_AUDIO_BUFFER=default` to use the backend's
+`DUSK_AUDIO_BUFFER=2048` or `DUSK_AUDIO_BUFFER=default` to use the backend's
 default buffer size.
 
 ### Older servers
@@ -199,15 +199,15 @@ default buffer size.
 The native Rust adapter recognizes 26.2, 26.1.x, 1.21.11, 1.21.9/1.21.10,
 1.21.7/1.21.8, 1.21.6, 1.21.5, 1.21.4, 1.21.2/1.21.3, 1.21/1.21.1,
 1.20.5/1.20.6, 1.20.3/1.20.4 and 1.20.2. It is on by default: the server's status ping selects the adapter. Set
-`HORIZON_OLDER_SERVERS=0` before starting the game to turn it off. The client still needs its prepared **26.4** resources.
+`DUSK_OLDER_SERVERS=0` before starting the game to turn it off. The client still needs its prepared **26.4** resources.
 
 To turn it off for one run:
 
 ```sh
-HORIZON_OLDER_SERVERS=0 cargo run --profile fast -p horizon-game -- --server 127.0.0.1:25565
+DUSK_OLDER_SERVERS=0 cargo run --profile fast -p horizon-game -- --server 127.0.0.1:25565
 ```
 
-In PowerShell, set `$env:HORIZON_OLDER_SERVERS = '0'`, then run the same Cargo
+In PowerShell, set `$env:DUSK_OLDER_SERVERS = '0'`, then run the same Cargo
 command without the environment assignment at its start.
 
 This does not load Fabric JARs or emulate every older version's movement and
@@ -304,7 +304,7 @@ python3 tools/regenerate_registry_id_adapters.py --versions /path/to/prepared/ve
 python3 tools/regenerate_registry_id_adapters.py --versions /path/to/prepared/versions --check
 ```
 
-The version store defaults to `HORIZON_VERSIONS` (or `~/code/horizon-parity/versions`).
+The version store defaults to `DUSK_VERSIONS` (or `~/code/horizon-parity/versions`).
 The pin uses the repository's imported `.local/` jar and reports; `--new DIR`
 selects a separately prepared pin. `--only VERSION...` selects releases while
 still checking pinned constants. `--check` writes no tracked files and fails if
@@ -411,7 +411,7 @@ Other arguments go to the game; its output goes to a `.log` file beside the
 socket.
 
 **Logs and crash reports.** Like vanilla, the game writes `logs/latest.log`
-in the game home (`$HORIZON_HOME`, else `~/.local/share/horizon`; the
+in the game home (`$DUSK_HOME`, else `~/.local/share/horizon`; the
 dedicated server in its own folder) with lines like
 `[12:04:31] [Render thread/INFO]: message`, and at start archives the last
 run's as `logs/<yyyy-mm-dd>-<n>.log.gz` (seven a day). Messages still print on
@@ -422,7 +422,7 @@ last 50 log lines) and the game exits with a non-zero code. `horizon-ctl logs
 [--lines N]` prints the end of latest.log and `horizon-ctl logs --crash` the
 newest report (the `logs` tool returns the same). F3 + C held for ten
 seconds crashes the game on purpose, as in vanilla (the world is saved first);
-development builds also crash with `HORIZON_DEBUG_CRASH=SECONDS`, that long
+development builds also crash with `DUSK_DEBUG_CRASH=SECONDS`, that long
 after the first frame.
 
 **MCP.** `horizon-ctl mcp` serves the Model Context Protocol over stdin and
@@ -432,7 +432,7 @@ in an client as a stdio server with the command `horizon-ctl` and the
 argument `mcp` (`--socket PATH` before `mcp` to pick a socket).
 
 **Transport.** On Linux and macOS the endpoint is a Unix socket:
-`$HORIZON_CONTROL`, else `$XDG_RUNTIME_DIR/horizon-control.sock` (without a runtime
+`$DUSK_CONTROL`, else `$XDG_RUNTIME_DIR/horizon-control.sock` (without a runtime
 directory and with a temporary directory every user shares, as `/tmp`,
 `horizon-<uid>/horizon-control.sock` in it, a folder only that user may open), or
 `--control-socket PATH` (`horizon-ctl --socket PATH`). The socket file is made owner-only
@@ -467,7 +467,7 @@ While Discord runs on the same computer, the player's Discord profile shows
 world's name or a server's address. The switch is on the Extras page, in its
 Multiplayer group (**Discord Rich Presence**, on by default; `discordPresence`
 in `horizon-extras.txt`; in splitscreen only the first player has it), and
-`HORIZON_NO_DISCORD=1` turns it off for one run.
+`DUSK_NO_DISCORD=1` turns it off for one run.
 
 The crate `horizon-discord` (Horizon layer) speaks Discord's local IPC itself
 (the `discord-ipc-N` socket or named pipe, no SDK) from a thread of its own.
@@ -478,9 +478,9 @@ and pages registries). Only the official executable (`horizon-official`)
 registers it: horizon-client's own executable shows no presence and no switch. It retries every 15 s
 while Discord isn't running and stays within Discord's 5 updates per 20 s.
 Dedicated servers never start it, and automated runs (offscreen, benchmarks)
-only talk to a fake Discord: `lab.game_env` sets `HORIZON_NO_DISCORD=1`, and
+only talk to a fake Discord: `lab.game_env` sets `DUSK_NO_DISCORD=1`, and
 `tools/discord_presence_e2e.py` points games at a fake server with
-`HORIZON_DISCORD_IPC_DIR` (title, world, Nether and quit on both single-player
+`DUSK_DISCORD_IPC_DIR` (title, world, Nether and quit on both single-player
 paths; a LAN host and guest; the switch; a Discord started after the game).
 `DISCORD_APP_ID` is Discord's "Horizon" application, whose `horizon` image is
 the large one; there are no game-mode images yet.
@@ -499,7 +499,7 @@ python3 tools/package_native_client.py --out ~/builds/horizon
 The archive holds the binary, the prepared resources and `horizon.sh`. Copy it
 to the target machine (same OS and architecture), unpack it and run
 `horizon/horizon.sh`; `horizon.sh --install` adds an application menu entry.
-Saves and `options.txt` go to `~/.local/share/horizon` (or `$HORIZON_HOME`), so
+Saves and `options.txt` go to `~/.local/share/horizon` (or `$DUSK_HOME`), so
 unpacking an update keeps them. The archive contains Mojang assets: keep it
 private.
 

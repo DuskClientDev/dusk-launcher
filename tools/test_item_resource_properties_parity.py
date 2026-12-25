@@ -76,14 +76,14 @@ def main():
     executable = executables.pop()
     with tempfile.TemporaryDirectory(prefix='horizon-item-properties-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        for key in ('XDG_CACHE_HOME', 'HORIZON_LAUNCHER_TRASH', 'HORIZON_LAUNCHER_CLIPBOARD',
-                    'HORIZON_LAUNCHER_DESKTOP', 'TMPDIR'):
+        for key in ('XDG_CACHE_HOME', 'DUSK_LAUNCHER_TRASH', 'DUSK_LAUNCHER_CLIPBOARD',
+                    'DUSK_LAUNCHER_DESKTOP', 'TMPDIR'):
             directory = Path(scratch) / key
             directory.mkdir()
             env[key] = str(directory)
-        env.update(HORIZON_TEST_RESOURCES=str(lab.RESOURCES),
-                   HORIZON_ITEM_PROPERTIES_CASES=str(inputs),
-                   HORIZON_ITEM_PROPERTIES_EXPECTED=str(build / 'server-expected.jsonl'))
+        env.update(DUSK_TEST_RESOURCES=str(lab.RESOURCES),
+                   DUSK_ITEM_PROPERTIES_CASES=str(inputs),
+                   DUSK_ITEM_PROPERTIES_EXPECTED=str(build / 'server-expected.jsonl'))
         with (build / 'rust.log').open('w') as output:
             subprocess.run([executable, 'item_resource_property_tests',
                             '--ignored', '--test-threads=1', '--nocapture'],
