@@ -7,7 +7,7 @@ struct Mod;
 /// The counter's block and its block entity type.
 const COUNTER: &str = "fnr_loop:counter";
 
-#[mod_api::horizon_mod]
+#[mod_api::dusk_mod]
 impl mod_api::Hooks for Mod {
     fn register(&self, r: &mut dyn mod_api::Registrar, _: &mod_api::RegistrationContext) {
         let kind = r.block_entity_type("counter").blocks(&[COUNTER]).build();
@@ -22,9 +22,9 @@ impl mod_api::Hooks for Mod {
 
 /// Makes the counter's block entity tick.
 struct Counter;
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::BlockPart for Counter {}
-#[mod_api::horizon_part]
+#[mod_api::dusk_part]
 impl mod_api::BlockEntityPart for Counter {
     fn block_entity_ticks(
         &self,

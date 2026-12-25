@@ -9,16 +9,16 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 [[native.state]]
 id = "count"
-owner = "horizon_client::game::Game"
+owner = "dusk_client::game::Game"
 field = "count"
 type = "u32"
 
 [[native.bridge]]
 id = "clock"
-owner = "horizon_client::game::Game"
+owner = "dusk_client::game::Game"
 field = "clock"

@@ -58,7 +58,7 @@ mods=$scratch/mods/fnr
 mkdir -p "$mods"
 for mod in ${FNR_MODS:-alpha beta}; do
   cp -r "${FNR_MOD_ROOT:-$root/tools/ci/fn-replace-check}/$mod" "$mods/fnr_$mod"
-  sed -i "s/^game = \"GAME\"$/game = \"$game\"/; s/^horizon = \"HEAD\"$/horizon = \"$revision\"/; s/^mixins = \"MIXINS\"$/mixins = \"$mixins\"/" "$mods/fnr_$mod/horizon-mod.toml"
+  sed -i "s/^game = \"GAME\"$/game = \"$game\"/; s/^horizon = \"HEAD\"$/horizon = \"$revision\"/; s/^mixins = \"MIXINS\"$/mixins = \"$mixins\"/" "$mods/fnr_$mod/dusk-mod.toml"
 done
 # The game library (libhorizon_mod_host.so / .dylib, or horizon_mod_host.dll on Windows): its SHA-256 in the SDK's
 # runtime archive for this side, which the unpacked copy must still match once the mods are built.
@@ -142,7 +142,7 @@ for unit in sorted(units, key=lambda u: -u.get("duration", 0)):
 PY
 fi
 # Only a `[[native.*]]` row patches a function; a mod of hooks alone must not say it did.
-if grep -qs '^\[\[native\.' "$mods"/*/horizon-mod.toml; then
+if grep -qs '^\[\[native\.' "$mods"/*/dusk-mod.toml; then
   grep -F 'Function replacement:' "$log"
 elif grep -sF 'Function replacement:' "$log"; then
   echo "a set with no [[native.*]] row logged a function replacement"; exit 1
@@ -179,7 +179,7 @@ import json, pathlib, sys, tomllib
 record = json.loads(pathlib.Path(sys.argv[1]).read_text())
 mod_id = next(r["mod"] for r in record["libraries"] if r["kind"] == "mod")
 for folder in pathlib.Path(sys.argv[2]).iterdir():
-    manifest = folder / "horizon-mod.toml"
+    manifest = folder / "dusk-mod.toml"
     if manifest.is_file() and tomllib.loads(manifest.read_text())["id"] == mod_id:
         cargo = tomllib.loads((folder / "Cargo.toml").read_text())
         source = folder / cargo.get("lib", {}).get("path", "src/lib.rs")

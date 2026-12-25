@@ -9,7 +9,7 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 # Counts this mod's counters among everything the loop visits, fnr_loop's counters included.

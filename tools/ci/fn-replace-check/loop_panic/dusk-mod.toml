@@ -9,7 +9,7 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 [[native.loop]]

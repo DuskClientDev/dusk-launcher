@@ -9,12 +9,12 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 [[native.mixin]]
 id = "overwrite"
-target = "horizon_client::game::commands::misc::millis"
+target = "dusk_client::game::commands::misc::millis"
 kind = "OVERWRITE"
 helper = "src/mixins/overwrite.rs"
 bindings = [{ name = "nanos", ty = "u64", value = "nanos" }]

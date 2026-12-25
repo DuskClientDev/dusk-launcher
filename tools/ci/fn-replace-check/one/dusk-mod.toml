@@ -9,11 +9,11 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 [[native.mixin]]
 id = "head0"
-target = "horizon_client::game::native_item_entity_refs::Game<'_>::item_entity_owner"
+target = "dusk_client::game::native_item_entity_refs::Game<'_>::item_entity_owner"
 kind = "HEAD"
 helper = "src/mixins/head.rs"

@@ -5,5 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
-horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+dusk-mod-api = { path = ".dusk/sdk/api/crates/dusk-mod-api" }
 itoa = "1"

@@ -9,12 +9,12 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 # No mod fills the loop: the copy is compiled for the empty slot `()`.
 [[native.mixin]]
 id = "head"
-target = "horizon_client::game::block_entity_ticks::Game<'_>::tick_block_entities_with"
+target = "dusk_client::game::block_entity_ticks::Game<'_>::tick_block_entities_with"
 kind = "HEAD"
 helper = "src/mixins/head.rs"

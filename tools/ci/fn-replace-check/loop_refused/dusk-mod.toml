@@ -9,7 +9,7 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 # A loop the game does not publish: E_LOOP_UNKNOWN, listing the published ones.
@@ -29,6 +29,6 @@ with = "Slot"
 # ...whose entry an OVERWRITE would replace: E_LOOP_ENTRY_REPLACED.
 [[native.mixin]]
 id = "overwrite"
-target = "horizon_client::game::block_entity_ticks::Game<'_>::tick_block_entities"
+target = "dusk_client::game::block_entity_ticks::Game<'_>::tick_block_entities"
 kind = "OVERWRITE"
 helper = "src/mixins/overwrite.rs"

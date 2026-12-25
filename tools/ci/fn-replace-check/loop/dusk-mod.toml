@@ -9,7 +9,7 @@ capabilities = ["registries"]
 
 [native]
 game = "GAME"
-horizon = "HEAD"
+dusk = "HEAD"
 mixins = "MIXINS"
 
 # Asked second: hoppers cooling down lose one tick of their real cooldown and skip their tick.
@@ -32,7 +32,7 @@ priority = 10
 # A HEAD mixin on the loop's entry composes around the loop's copy.
 [[native.mixin]]
 id = "entry"
-target = "horizon_client::game::block_entity_ticks::Game<'_>::tick_block_entities"
+target = "dusk_client::game::block_entity_ticks::Game<'_>::tick_block_entities"
 kind = "HEAD"
 helper = "src/mixins/entry.rs"
 bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
@@ -41,7 +41,7 @@ bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
 # function is copied for the slots' type, and this row is applied to that copy.
 [[native.mixin]]
 id = "inside"
-target = "horizon_client::game::block_entity_ticks::Game<'_>::tick_block_entities_with"
+target = "dusk_client::game::block_entity_ticks::Game<'_>::tick_block_entities_with"
 kind = "MODIFY_EXPRESSION_VALUE"
 selector = "ticking(pos.0, pos.2)"
 require = 1

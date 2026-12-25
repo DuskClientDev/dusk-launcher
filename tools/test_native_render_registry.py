@@ -182,7 +182,7 @@ def stage_mod(source):
         manifest += MIXIN.format(writer=writer)
         (fixture / "src" / "mixins" / f"{writer}.rs").write_text(
             PATCH.format(writer=writer), encoding="utf-8")
-    for name, contents in (("Cargo.toml", CARGO), ("horizon-mod.toml", manifest),
+    for name, contents in (("Cargo.toml", CARGO), ("dusk-mod.toml", manifest),
                            ("src/lib.rs", RUST)):
         (fixture / name).write_text(contents, encoding="utf-8")
 
