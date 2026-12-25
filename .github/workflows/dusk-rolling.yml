@@ -104,13 +104,13 @@ jobs:
           path: dist
           pattern: dusk-*
           merge-multiple: true
-      - name: Publish rolling pre-release
+      - name: Publish nightly pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=rolling
+          tag=nightly
           cd dist
           sha256sum dusk-* > SHA256SUMS
           cat SHA256SUMS
