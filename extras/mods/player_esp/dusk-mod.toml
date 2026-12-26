@@ -1,0 +1,5 @@
+id = "player_esp"
+name = "Player ESP"
+version = "0.1.0"
+description = "Toggleable player-head ESP overlay indicator."
+authors = ["Dusk"]

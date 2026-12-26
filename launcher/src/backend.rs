@@ -2264,8 +2264,8 @@ fn download_for_owner(
     log: &dyn Fn(String),
 ) -> OwnerDownload {
     let mut accounts = account::Accounts::load();
-    // Any account that owns the game may download it (`launch`), not only the one that plays.
-    let pass = account::launch(
+    // Any account that owns the game may download it (`launch_fresh`), not only the one that plays.
+    let pass = account::launch_fresh(
         &account::Endpoints::live(),
         account::client_id().as_deref(),
         account::store(),
@@ -2424,11 +2424,16 @@ fn download_for(
             })
         }
         // An owner by its last answer, who can't be asked now.
-        Ok(pass) => Err(format!(
-            "\n  • Downloading {v} from Mojang needs your Microsoft account, which could not be \
-             checked: {}. Check your internet connection and try signing in again.",
-            pass.offline.unwrap_or_default()
-        )),
+        Ok(pass) => {
+            let reason = pass
+                .offline
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| "no details from the account check".into());
+            Err(format!(
+                "\n  • Downloading {v} from Mojang needs your Microsoft account, which could not be \
+             checked: {reason}. Check your internet connection and try signing in again.",
+            ))
+        }
         Err(_) if signed_in => Err(
             "\n  • No signed-in account owns Minecraft: Java Edition, so Dusk can't download it."
                 .into(),
@@ -5862,7 +5867,7 @@ mod tests {
             &backend[start..start + backend[start + 1..].find("\n}\n").unwrap()]
         };
         assert!(body("download_for").contains("mojang::download_http("));
-        assert!(body("download_for_owner").contains("account::launch("));
+        assert!(body("download_for_owner").contains("account::launch_fresh("));
         assert!(!body("download_for_owner").contains("launch_for_game("));
         // `download_for` is defined once and called once, by `download_for_owner`.
         assert_eq!(backend.matches("download_for(").count(), 2);

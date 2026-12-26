@@ -2623,6 +2623,7 @@ dependencies = [
  "dusk-official-servers",
  "dusk-perf-share",
  "dusk-platform",
+ "dusk-player-esp",
  "dusk-pregen",
  "dusk-theme",
  "log",
@@ -2720,6 +2721,13 @@ dependencies = [
  "dusk-server-files",
  "dusk-system",
  "dusk-world",
+]
+
+[[package]]
+name = "dusk-player-esp"
+version = "0.1.0"
+dependencies = [
+ "dusk-mod-api",
 ]
 
 [[package]]

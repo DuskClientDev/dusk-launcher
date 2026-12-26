@@ -26,6 +26,7 @@ dusk-name-tag = { path = "../dusk-name-tag" }
 dusk-pregen = { path = "../dusk-pregen" }
 dusk-perf-share = { path = "../dusk-perf-share" }
 dusk-inventory = { path = "../../extras/mods/inventory" }
+dusk-player-esp = { path = "../../extras/mods/player_esp" }
 log = "0.4"
 
 [build-dependencies]

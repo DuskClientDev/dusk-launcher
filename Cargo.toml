@@ -11,6 +11,7 @@ members = [
     "crates/dusk-game",
     "crates/dusk-official",
     "extras/mods/inventory",
+    "extras/mods/player_esp",
     "crates/dusk-heartbeat",
     "crates/dusk-name-tag",
     "crates/dusk-pregen",

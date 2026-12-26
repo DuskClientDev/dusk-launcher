@@ -76,6 +76,13 @@ pub fn register() {
         entry: dusk_inventory::entry,
         legacy_preferences: dusk_inventory::settings::legacy_preferences,
     });
+
+    dusk_game::register_builtin_mod(dusk_game::BuiltinMod {
+        built: dusk_player_esp::BUILT,
+        manifest_toml: dusk_player_esp::MANIFEST_TOML,
+        entry: dusk_player_esp::entry,
+        legacy_preferences: dusk_player_esp::settings::legacy_preferences,
+    });
     let late = PARTS.into_iter().map(hooks::register);
     let late = late.chain(STORES.into_iter().map(settings::register));
     let late = late.chain(MOD_LINKS.iter().map(mod_links::register));
