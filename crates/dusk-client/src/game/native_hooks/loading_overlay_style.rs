@@ -21,7 +21,7 @@ impl Game<'_> {
         progress: f32,
     ) -> (LoadingOverlayStyle, crate::game::LoadingOverlayLogo) {
         let _ = (dark, w, h);
-        let style = level_loading::stock_style();
+        let mut style = level_loading::stock_style();
         let logo = [];
         Self::native_loading_overlay_style(phase, progress, &mut style);
         (style, logo)
