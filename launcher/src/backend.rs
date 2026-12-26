@@ -1766,7 +1766,7 @@ fn same_preparer(from: &Path, to: &Path, manifest: &serde_json::Value) -> bool {
     if !preparer.iter().all(|p| same_or_absent(p)) {
         return false;
     }
-    let sources: Vec<String> = LEGACY_EXPORTERS
+    let mut sources: Vec<String> = LEGACY_EXPORTERS
         .iter()
         .map(|name| format!("mods/dusk/src/test/java/dev/dusklab/parity/{name}"))
         .collect();
