@@ -1079,9 +1079,6 @@ struct TickScratch {
     dripleaf_sections: dusk_client::portal_sections::PortalSections,
 }
 
-#[cfg(feature = "dusk-extras")]
-type LoadingOverlayLogo = [dusk_client::level_loading::LogoFill; 5];
-#[cfg(not(feature = "dusk-extras"))]
 type LoadingOverlayLogo = [dusk_client::level_loading::LogoFill; 0];
 
 #[derive(Clone, Copy)]

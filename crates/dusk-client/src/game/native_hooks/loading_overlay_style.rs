@@ -20,14 +20,9 @@ impl Game<'_> {
         phase: LoadingOverlayPhase,
         progress: f32,
     ) -> (LoadingOverlayStyle, crate::game::LoadingOverlayLogo) {
-        let mut style = level_loading::stock_style();
-        #[cfg(feature = "dusk-extras")]
-        let logo = crate::game::loading_mark::brand(&mut style, dark, w, h);
-        #[cfg(not(feature = "dusk-extras"))]
-        let logo = {
-            let _ = (dark, w, h);
-            []
-        };
+        let _ = (dark, w, h);
+        let style = level_loading::stock_style();
+        let logo = [];
         Self::native_loading_overlay_style(phase, progress, &mut style);
         (style, logo)
     }
