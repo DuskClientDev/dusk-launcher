@@ -1,6 +1,36 @@
 use super::*;
 
 impl Title {
+    /// The mini assistant bot says the title splash from a small speech bubble
+    /// anchored above its head as it walks around the island.
+    fn draw_bot_splash(
+        &self,
+        atlas: &HudAtlas,
+        batch: &mut HudBatch,
+        splash: &str,
+        bx: f32,
+        by: f32,
+        w: f32,
+        h: f32,
+    ) {
+        let tw = HudBatch::text_width(atlas, splash);
+        let pad = 4.0;
+        let bw = tw + pad * 2.0;
+        let bh = 9.0 + pad * 2.0;
+        let x = (bx - bw / 2.0).round().clamp(2.0, (w - bw - 2.0).max(2.0));
+        let y = (by - bh - 14.0).round().clamp(2.0, (h - bh - 2.0).max(2.0));
+        let border = rgba(255, 255, 0, 255);
+        let fill = rgba(18, 20, 30, 220);
+        batch.fill(atlas, x - 1.0, y - 1.0, bw + 2.0, bh + 2.0, border);
+        batch.fill(atlas, x, y, bw, bh, fill);
+        let tail_x = bx.clamp(x + 5.0, x + bw - 5.0);
+        batch.fill(atlas, tail_x - 4.0, y + bh + 1.0, 8.0, 3.0, border);
+        batch.fill(atlas, tail_x - 3.0, y + bh + 1.0, 6.0, 2.0, fill);
+        batch.fill(atlas, tail_x - 2.0, y + bh + 4.0, 4.0, 3.0, border);
+        batch.fill(atlas, tail_x - 1.0, y + bh + 4.0, 2.0, 2.0, fill);
+        batch.text(atlas, splash, x + pad, y + pad, border, true);
+    }
+
     fn delete_lines(&self, atlas: &HudAtlas, w: f32, world: &WorldEntry) -> Vec<String> {
         let message = translate(
             "selectWorld.deleteWarning",
@@ -419,7 +449,11 @@ impl Title {
                     draw_logo(atlas, batch, w, logo_tint);
                 }
                 main_fade = Some((batch.vertices.len(), fade));
-                if let Some(splash) = self.splash_text(hide_splash) {
+                if let Some((bx, by)) = crate::gfx::title_scene::bot_screen_pos(w, h) {
+                    if let Some(splash) = self.splash_text(hide_splash) {
+                        self.draw_bot_splash(atlas, batch, splash, bx, by, w, h);
+                    }
+                } else if let Some(splash) = self.splash_text(hide_splash) {
                     let tw = HudBatch::text_width(atlas, splash);
                     let start = batch.vertices.len();
                     batch.text(

@@ -55,39 +55,67 @@ fn map(p: vec3f, time: f32) -> Hit {
     let bob = sin(time * 0.7) * 0.05;
     let q = p - vec3f(0.0, bob, 0.0);
 
-    let top  = sdBox(q - vec3f(0.0, -0.10, 0.0), vec3f(2.2, 0.22, 2.2));
-    let mid  = sdBox(q - vec3f(0.0, -0.62, 0.0), vec3f(1.8, 0.30, 1.8));
-    let low  = sdBox(q - vec3f(0.0, -1.20, 0.1), vec3f(1.2, 0.30, 1.1));
-    let tip  = sdBox(q - vec3f(0.0, -1.78, 0.0), vec3f(0.62, 0.32, 0.62));
-    let tip2 = sdBox(q - vec3f(0.0, -2.25, 0.0), vec3f(0.28, 0.20, 0.28));
+    // Layered island body (Minecraft-like blocky tiers), kept as boxes.
+    let top  = sdBox(q - vec3f(0.0, -0.10, 0.0), vec3f(2.3, 0.24, 2.3));
+    let mid  = sdBox(q - vec3f(0.1, -0.62, 0.0), vec3f(1.85, 0.30, 1.75));
+    let low  = sdBox(q - vec3f(-0.1, -1.18, 0.15), vec3f(1.25, 0.30, 1.05));
+    let tip  = sdBox(q - vec3f(0.0, -1.74, 0.0), vec3f(0.68, 0.30, 0.64));
+    let tip2 = sdBox(q - vec3f(0.05, -2.22, -0.05), vec3f(0.30, 0.20, 0.28));
     let island = min(min(min(top, mid), min(low, tip)), tip2);
     if island < h.d { h = Hit(island, 1); }
 
-    let grass = sdBox(q - vec3f(0.0, 0.18, 0.0), vec3f(2.05, 0.08, 2.05));
+    // Grass cap sits on top of the island (top surface ~ y=0.14).
+    let grass = sdBox(q - vec3f(0.0, 0.18, 0.0), vec3f(2.10, 0.08, 2.10));
     if grass < h.d { h = Hit(grass, 2); }
 
+    // Oak-like tree: trunk rooted into the grass cap.
     let trunk = sdBox(q - vec3f(-0.95, 0.62, -0.55), vec3f(0.12, 0.36, 0.12));
     if trunk < h.d { h = Hit(trunk, 3); }
-    let l1 = sdBox(q - vec3f(-0.95, 1.08, -0.55), vec3f(0.48, 0.18, 0.48));
-    let l2 = sdBox(q - vec3f(-0.95, 1.40, -0.55), vec3f(0.34, 0.16, 0.34));
-    let l3 = sdBox(q - vec3f(-0.95, 1.66, -0.55), vec3f(0.16, 0.12, 0.16));
+    let l1 = sdBox(q - vec3f(-0.95, 1.08, -0.55), vec3f(0.50, 0.18, 0.50));
+    let l2 = sdBox(q - vec3f(-0.95, 1.42, -0.55), vec3f(0.36, 0.16, 0.36));
+    let l3 = sdBox(q - vec3f(-0.95, 1.70, -0.55), vec3f(0.18, 0.12, 0.18));
     let leaves = min(l1, min(l2, l3));
     if leaves < h.d { h = Hit(leaves, 4); }
 
-    let bush = sdBox(q - vec3f(1.1, 0.40, -0.9), vec3f(0.28, 0.18, 0.28));
+    // A smaller bush.
+    let bush = sdBox(q - vec3f(1.15, 0.40, -0.85), vec3f(0.30, 0.18, 0.30));
     if bush < h.d { h = Hit(bush, 4); }
 
+    // Lantern post.
     let post = sdBox(q - vec3f(1.15, 0.52, 0.85), vec3f(0.05, 0.30, 0.05));
     if post < h.d { h = Hit(post, 3); }
     let lamp = sdBox(q - vec3f(1.15, 0.90, 0.85), vec3f(0.11, 0.13, 0.11));
     if lamp < h.d { h = Hit(lamp, 5); }
 
-    let r1 = sdBox(q - vec3f(3.0, -0.6, -1.5), vec3f(0.28, 0.20, 0.24));
-    let r2 = sdBox(q - vec3f(-3.2, 0.0, 1.7), vec3f(0.22, 0.16, 0.22));
-    let r3 = sdBox(q - vec3f(1.8, 1.7, -2.6), vec3f(0.14, 0.12, 0.14));
-    let r4 = sdBox(q - vec3f(-2.2, 1.2, -2.0), vec3f(0.10, 0.10, 0.10));
-    let rocks = min(min(r1, r2), min(r3, r4));
-    if rocks < h.d { h = Hit(rocks, 1); }
+    // Mini assistant bot strolling around the grass cap.
+    let walk_a = time * 0.32;
+    let bot_pos = vec3f(cos(walk_a) * 1.92, 0.26, sin(walk_a) * 1.88);
+    let step = sin(time * 6.5);
+    let fwd = normalize(vec3f(-sin(walk_a), 0.0, cos(walk_a)));
+    let side = normalize(vec3f(fwd.z, 0.0, -fwd.x));
+    let bp = q - bot_pos - vec3f(0.0, abs(step) * 0.025, 0.0);
+    let bl = vec3f(dot(bp, side), bp.y, dot(bp, fwd));
+    let legL = sdBox(bl - vec3f(-0.045, 0.045, step * 0.045), vec3f(0.035, 0.045, 0.035));
+    let legR = sdBox(bl - vec3f( 0.045, 0.045, -step * 0.045), vec3f(0.035, 0.045, 0.035));
+    let torso = sdBox(bl - vec3f(0.0, 0.165, 0.0), vec3f(0.085, 0.075, 0.055));
+    let armL = sdBox(bl - vec3f(-0.115, 0.165, -step * 0.040), vec3f(0.025, 0.060, 0.028));
+    let armR = sdBox(bl - vec3f( 0.115, 0.165,  step * 0.040), vec3f(0.025, 0.060, 0.028));
+    let head = sdBox(bl - vec3f(0.0, 0.295, 0.0), vec3f(0.10, 0.075, 0.09));
+    let face = sdBox(bl - vec3f(0.0, 0.295, 0.086), vec3f(0.072, 0.046, 0.012));
+    let ant = sdBox(bl - vec3f(0.0, 0.395, 0.0), vec3f(0.012, 0.035, 0.012));
+    let bot_shell = min(min(min(legL, legR), min(torso, min(armL, armR))), min(min(head, face), ant));
+    if bot_shell < h.d { h = Hit(bot_shell, 7); }
+    let eyeL = sdBox(bl - vec3f(-0.032, 0.305, 0.099), vec3f(0.016, 0.018, 0.006));
+    let eyeR = sdBox(bl - vec3f( 0.032, 0.305, 0.099), vec3f(0.016, 0.018, 0.006));
+    let antTip = sdBox(bl - vec3f(0.0, 0.435, 0.0), vec3f(0.025, 0.020, 0.025));
+    let bot_glow = min(min(eyeL, eyeR), antTip);
+    if bot_glow < h.d { h = Hit(bot_glow, 8); }
+
+    // Small cube moon orbiting the island.
+    let moon_a = time * 0.45;
+    let moon_pos = vec3f(cos(moon_a) * 3.1, 1.35 + sin(moon_a * 1.3) * 0.18, sin(moon_a) * 3.1);
+    let moon = sdBox(q - moon_pos, vec3f(0.24, 0.24, 0.24));
+    if moon < h.d { h = Hit(moon, 6); }
     return h;
 }
 
@@ -146,6 +174,29 @@ fn nebula(rd: vec3f) -> vec3f {
     return (purple + blue) * band * 0.10;
 }
 
+fn background_sun(rd: vec3f, time: f32) -> vec3f {
+    // A blocky cube sun in the background, framed behind the island and following
+    // the title camera's yaw so it stays in view as the camera orbits.
+    let yaw = radians(u.params.w) * 0.10 + time * 0.055;
+    let base = vec3f(-sin(yaw), 0.0, -cos(yaw));
+    let side = vec3f(cos(yaw), 0.0, -sin(yaw));
+    let center = normalize(base * 0.92 + vec3f(0.0, 0.08, 0.0) + side * 0.22);
+    let up = vec3f(0.0, 1.0, 0.0);
+    let right = normalize(cross(up, center));
+    let up2 = cross(center, right);
+    let local = rd - center * dot(rd, center);
+    let q = abs(vec2f(dot(local, right), dot(local, up2))) - vec2f(0.052, 0.052);
+    let d = length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0);
+    let vis = smoothstep(-0.15, 0.05, rd.y);
+
+    // cube face + warm bevelled edge + square glow
+    var c = vec3f(1.0, 0.82, 0.42) * smoothstep(0.008, -0.004, d) * 1.5;
+    c += vec3f(1.0, 0.55, 0.20) * smoothstep(0.012, 0.002, abs(d)) * 0.30;
+    c += vec3f(1.0, 0.58, 0.22) * (0.0045 / (max(d, 0.0) * max(d, 0.0) + 0.0025)) * 0.25;
+    c += vec3f(1.0, 0.88, 0.58) * smoothstep(0.14, 0.0, d) * 0.22;
+    return c * vis;
+}
+
 fn sky(rd: vec3f, time: f32) -> vec3f {
     let y = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
     let tod = u.params2.y; // local time of day 0..24
@@ -188,24 +239,7 @@ fn sky(rd: vec3f, time: f32) -> vec3f {
 
     let star_vis = clamp(night_w + dusk_w * 0.7 + dawn_w * 0.2, 0.0, 1.0);
     col += starfield(rd, time) * smoothstep(0.30, 0.82, y) * 1.25 * star_vis;
-
-    // Moon visible mostly at night/dusk
-    let moon_dir = normalize(vec3f(-0.55, 0.45, -0.7));
-    let md = acos(clamp(dot(rd, moon_dir), -1.0, 1.0));
-    let moon_vis = clamp(night_w + dusk_w * 0.5, 0.0, 1.0);
-    col += vec3f(0.98, 0.95, 0.88) * smoothstep(0.055, 0.045, md) * 1.5 * moon_vis;
-    col += vec3f(0.45, 0.42, 0.78) * (0.015 / (md + 0.03)) * moon_vis;
-
-    // Sun visible during day/dawn
-    let sun_dir = normalize(vec3f(0.45, 0.35, -0.65));
-    let sd = acos(clamp(dot(rd, sun_dir), -1.0, 1.0));
-    let sun_vis = clamp(day_w + dawn_w * 0.8, 0.0, 1.0);
-    col += vec3f(1.0, 0.95, 0.75) * smoothstep(0.07, 0.04, sd) * 2.0 * sun_vis;
-    col += vec3f(1.0, 0.75, 0.35) * (0.02 / (sd + 0.03)) * sun_vis;
-
-    let pdir = normalize(vec3f(0.7, 0.18, -0.6));
-    let pd = acos(clamp(dot(rd, pdir), -1.0, 1.0));
-    col += vec3f(0.35, 0.25, 0.70) * (0.004 / (pd + 0.04)) * (0.4 + night_w);
+    col += background_sun(rd, time);
     return col;
 }
 
@@ -264,6 +298,17 @@ fn block_color(mat: i32, p: vec3f, n: vec3f, time: f32) -> vec4f {
     }
     if mat == 5 { // glowstone/lamp
         return sample_block(TEX_GLOWSTONE, uv);
+    }
+    if mat == 6 { // moon
+        let t = sample_block(TEX_STONE, uv);
+        return vec4f(mix(t.rgb, vec3f(0.95, 0.94, 0.90), 0.72), 1.0);
+    }
+    if mat == 7 { // mini assistant bot shell
+        let t = sample_block(TEX_STONE, uv);
+        return vec4f(t.rgb * vec3f(0.22, 0.28, 0.38), 1.0);
+    }
+    if mat == 8 { // bot eyes and antenna light
+        return vec4f(vec3f(0.40, 0.95, 1.0), 1.0);
     }
     return vec4f(0.5, 0.4, 0.3, 1.0);
 }
@@ -332,6 +377,13 @@ fn fireflies(ro: vec3f, rd: vec3f, time: f32, tmax: f32) -> vec3f {
         var lit = base * (amb + diff * 0.95 + back);
         if hit.mat == 5 {
             lit = base * (1.8 * flicker) + vec3f(0.25, 0.14, 0.03) * flicker;
+        }
+        if hit.mat == 6 {
+            let moon_light = 0.65 + 0.35 * max(dot(n, sun), 0.0);
+            lit = base * moon_light + vec3f(0.22, 0.22, 0.26) * pow(1.0 - max(dot(n, -rd), 0.0), 2.0);
+        }
+        if hit.mat == 8 {
+            lit = base * 1.2 + vec3f(0.02, 0.08, 0.10);
         }
         lit += vec3f(1.0, 0.42, 0.24) * pow(1.0 - max(dot(n, -rd), 0.0), 4.0) * 0.18;
 
